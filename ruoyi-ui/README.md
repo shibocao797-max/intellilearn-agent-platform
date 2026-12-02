@@ -1,30 +1,33 @@
-## 开发
+# IntelliLearn Admin Frontend
+
+The administration frontend extends RuoYi-Vue and uses Vue 2, Vue CLI, Vuex, and Element UI. The student application is maintained separately in `../edu-ai-vue3`.
+
+## Development
+
+From the repository root:
 
 ```bash
-# 克隆项目
-git clone https://gitee.com/y_project/RuoYi-Vue
-
-# 进入项目目录
 cd ruoyi-ui
-
-# 安装依赖
-npm install
-
-# 建议不要直接使用 cnpm 安装依赖，会有各种诡异的 bug。可以通过如下操作解决 npm 下载速度慢的问题
-npm install --registry=https://registry.npmmirror.com
-
-# 启动服务
+npm ci
 npm run dev
 ```
 
-浏览器访问 http://localhost:80
+The default development proxy targets `http://localhost:18081`. See `.env.development` and `vue.config.js` for the API prefix, target, and port configuration. Configure and start the backend using the root [README](../README.md).
 
-## 发布
+## Production Build
 
 ```bash
-# 构建测试环境
-npm run build:stage
-
-# 构建生产环境
 npm run build:prod
 ```
+
+To build with staging settings:
+
+```bash
+npm run build:stage
+```
+
+Build output is written to `dist/` and must not be committed. Configure the deployment reverse proxy and API prefix before serving the static files.
+
+## Contributions
+
+Use English for documentation, commit messages, pull requests, and repository examples. Preserve upstream license attribution. Never place real API credentials or private data in frontend environment files; values shipped to a browser are public.

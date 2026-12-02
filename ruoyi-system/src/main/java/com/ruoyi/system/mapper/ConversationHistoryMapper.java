@@ -30,6 +30,9 @@ public interface ConversationHistoryMapper
      */
     public List<ConversationHistory> selectBySession(Long userId, String sessionId);
 
+    /** Return at most limit owned session messages, newest first with deterministic ties. */
+    public List<ConversationHistory> selectRecentBySession(Long userId, String sessionId, int limit);
+
     public int existsByUserAndSession(Long userId, String sessionId);
 
     /**

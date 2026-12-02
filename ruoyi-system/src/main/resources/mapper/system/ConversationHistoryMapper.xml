@@ -49,6 +49,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by create_time asc
     </select>
 
+    <select id="selectRecentBySession" resultMap="ConversationHistoryResult">
+        <include refid="selectHistoryVo"/>
+        where user_id = #{userId}
+          and session_id = #{sessionId}
+        order by create_time desc, id desc
+        limit #{limit}
+    </select>
+
     <select id="existsByUserAndSession" resultType="int">
         select count(1)
         from conversation_history

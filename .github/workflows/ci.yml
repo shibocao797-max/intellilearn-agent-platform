@@ -11,10 +11,30 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate English release content and private-file boundaries
+        run: |
+          python -m unittest discover -s scripts/ci -p "test_*.py"
+          python scripts/ci/check-release-content.py
 
       - name: Validate SQL manifest
         shell: bash
@@ -43,13 +63,15 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Run backend tests
-        run: mvn --batch-mode test
+      - name: Verify backend tests and packaging
+        env:
+          CONVERSATION_TEST_REDIS_PORT: "6379"
+        run: mvn --batch-mode verify
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: |
             ruoyi-ui/package-lock.json

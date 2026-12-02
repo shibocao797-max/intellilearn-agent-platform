@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -26,6 +27,19 @@ public class KnowledgeTool
     private static final int DEFAULT_TOP_K = 5;
     private static final int MAX_TOP_K = 8;
     private static final int MAX_SNIPPET_LENGTH = 360;
+    private static final Map<String, String> ENGLISH_SEED_ALIASES = Map.ofEntries(
+            Map.entry("C语言", "C programming"),
+            Map.entry("二叉树", "binary tree"),
+            Map.entry("冒泡排序", "bubble sort"),
+            Map.entry("指针", "pointer"),
+            Map.entry("机器学习", "machine learning"),
+            Map.entry("数组", "array"),
+            Map.entry("排序", "sort"),
+            Map.entry("算法", "algorithm"),
+            Map.entry("数据库", "database"),
+            Map.entry("回归", "regression"),
+            Map.entry("分类", "classification"),
+            Map.entry("监督学习", "supervised learning"));
 
     @Autowired
     private EduKnowledgeChunkMapper knowledgeChunkMapper;
@@ -177,6 +191,11 @@ public class KnowledgeTool
             if (text.contains(term))
             {
                 keywords.add(term);
+                String englishAlias = ENGLISH_SEED_ALIASES.get(term);
+                if (englishAlias != null)
+                {
+                    keywords.add(englishAlias);
+                }
             }
         }
 

@@ -10,7 +10,7 @@
 
     <name>IntelliLearn Agent Platform</name>
     <url>https://github.com/shibocao797-max/intellilearn-agent-platform</url>
-    <description>智学协同教育智能体平台</description>
+    <description>IntelliLearn multi-agent education platform</description>
     
     <properties>
         <ruoyi.version>3.9.2</ruoyi.version>

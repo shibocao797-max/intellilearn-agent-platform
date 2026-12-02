@@ -7,7 +7,7 @@ function resolve(dir) {
 
 const CompressionPlugin = require('compression-webpack-plugin')
 
-const name = process.env.VUE_APP_TITLE || '智学协同教育智能体平台管理端' // 网页标题
+const name = process.env.VUE_APP_TITLE || 'IntelliLearn Administration' // Page title
 
 const baseUrl = process.env.VUE_APP_DEV_API || 'http://localhost:18081' // 后端接口
 
