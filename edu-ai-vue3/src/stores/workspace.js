@@ -1,6 +1,7 @@
 import { t } from '@/locales'
 import { computed, reactive, readonly } from 'vue'
 import { authApi, eduApi } from '@/services/api'
+import { WorkspaceApiError } from '@/services/http'
 import { getAuthProfile, getToken, setAuthProfile } from '@/services/storage'
 
 const STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
@@ -28,7 +29,8 @@ const state = reactive({
   syncError: '',
   localCacheAvailable: true,
   conflict: null,
-  recoveryAvailable: false
+  recoveryAvailable: false,
+  recoveryDurable: true
 })
 
 let workspaceSaveQueue = Promise.resolve()
@@ -286,7 +288,7 @@ async function reviewWorkspaceConflict() {
     if (isCurrentWorkspaceContext(userId, contextVersion) && state.conflict === conflict) {
       conflict.remote = null
       conflict.revision = ''
-      conflict.error = error?.message || t('Your workspace could not be loaded. Retry synchronization.')
+      conflict.error = workspaceFailureMessage(error, 'Your workspace could not be loaded. Retry synchronization.')
     }
     return false
   } finally {
@@ -329,7 +331,7 @@ async function keepLocalWorkspace() {
       enterWorkspaceConflict()
       state.conflict.error = t('The remote workspace changed again. Review its latest version before choosing.')
     } else {
-      conflict.error = error?.message || t('Your latest changes have not been synced. Retry synchronization.')
+      conflict.error = workspaceFailureMessage(error, 'Your latest changes have not been synced. Retry synchronization.')
     }
     return false
   } finally {
@@ -658,6 +660,7 @@ function resetState() {
   state.localCacheAvailable = true
   state.conflict = null
   state.recoveryAvailable = false
+  state.recoveryDurable = true
 }
 
 function clearLocalCache() {
@@ -831,7 +834,7 @@ function persistScopedMetadata(userId, payload, pendingSync = true) {
   if (!userId) return
   try {
     localStorage.setItem(storageKeyForUser(userId), JSON.stringify({ ...payload, pendingSync, baseRevision: workspaceBaseRevision, origin: workspaceDraftOrigin, reviewRequired: workspaceReviewRequired }))
-    state.localCacheAvailable = true
+    state.localCacheAvailable = state.recoveryDurable
   } catch {
     state.localCacheAvailable = false
   }
@@ -855,6 +858,10 @@ function isWorkspaceConflict(error) {
   return error?.code === 409 && error?.status === 409
 }
 
+function workspaceFailureMessage(error, fallback) {
+  return error instanceof WorkspaceApiError ? error.message : t(fallback)
+}
+
 function recoveryKeyForUser(userId) {
   return STORAGE_KEY_PREFIX + '-recovery:' + userId
 }
@@ -873,8 +880,10 @@ function preserveRecoveryMetadata(userId) {
     ...buildMetadataPayload(), baseRevision: workspaceBaseRevision, origin: workspaceDraftOrigin, savedAt: new Date().toISOString()
   }
   state.recoveryAvailable = true
+  state.recoveryDurable = false
   try {
     localStorage.setItem(recoveryKeyForUser(userId), JSON.stringify(workspaceRecovery))
+    state.recoveryDurable = true
   } catch {
     state.localCacheAvailable = false
   }

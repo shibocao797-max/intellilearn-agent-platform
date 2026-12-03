@@ -14,6 +14,7 @@ const cacheKey = 'eduai-workspace-v2:12'
 const revision0 = 'v1:' + '0'.repeat(64)
 const revision1 = 'v1:' + '1'.repeat(64)
 const revision2 = 'v1:' + '2'.repeat(64)
+class WorkspaceApiError extends Error {}
 const metadata = name => ({
   revision: revision0,
   projects: [{ id: 'project-a', name, sessionIds: ['session-a'], collapsed: false, createdAt: '2026-12-01T12:00:00Z' }],
@@ -42,7 +43,7 @@ function fixture(options = {}) {
     ...vue, authApi: { getInfo: async () => ({ code: 200, user: { userId: account.id, userName: 'learner' }, roles: ['student'] }) },
     eduApi: api, getAuthProfile: () => null, getToken: () => account.token, setAuthProfile: () => {},
     localStorage: options.storage || { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, String(value)), removeItem: key => entries.delete(key) },
-    console, t
+    console, t, WorkspaceApiError
   })
   const store = vm.runInContext(`${source}\nuseWorkspaceStore()`, context)
   return { store, api, entries, saves, account }
@@ -528,4 +529,58 @@ test('imported session aliases preserve safe object-property names as authored d
   await store.importWorkspaceDraft(imported)
   assert.equal(Object.hasOwn(store.state.sessionNames, '__proto__'), true)
   assert.equal(store.state.sessionNames.__proto__, 'Authored alias')
+})
+
+test('failed recovery persistence stays visible after smaller active-cache writes succeed', async () => {
+  const entries = new Map([[cacheKey, JSON.stringify({ ...metadata('Private draft'), baseRevision: revision2, pendingSync: true })]])
+  let denyRecovery = true
+  const { store } = fixture({ storage: {
+    getItem: key => entries.get(key) ?? null,
+    setItem: (key, value) => {
+      if (denyRecovery && key === 'eduai-workspace-v2-recovery:12') throw new Error('Quota exceeded')
+      entries.set(key, String(value))
+    },
+    removeItem: key => entries.delete(key)
+  } })
+  await store.initialize()
+  await store.loadRemoteWorkspace()
+  assert.equal(JSON.parse(entries.get(cacheKey)).pendingSync, false)
+  assert.equal(store.state.recoveryAvailable, true)
+  assert.equal(store.state.localCacheAvailable, false)
+  assert.equal(store.state.recoveryDurable, false)
+  assert.equal(entries.has('eduai-workspace-v2-recovery:12'), false)
+  await store.restoreWorkspaceRecovery()
+  assert.equal(store.state.projects[0].name, 'Private draft')
+  assert.equal(store.state.localCacheAvailable, false)
+  denyRecovery = false
+  await store.loadRemoteWorkspace()
+  assert.equal(store.state.recoveryDurable, true)
+  assert.equal(store.state.localCacheAvailable, true)
+  assert.equal(JSON.parse(entries.get('eduai-workspace-v2-recovery:12')).projects[0].name, 'Private draft')
+})
+
+test('review network failures use controlled Chinese fallback messages', async () => {
+  const { store, api } = fixture({ cache: { [cacheKey]: JSON.stringify({ ...metadata('Private draft'), baseRevision: revision2, pendingSync: true }) } })
+  await store.initialize()
+  api.workspace = async () => { throw new TypeError('Failed to fetch') }
+  assert.equal(await store.reviewWorkspaceConflict(), false)
+  assert.equal(store.state.conflict.error, t('Your workspace could not be loaded. Retry synchronization.'))
+  assert.equal(store.state.projects[0].name, 'Private draft')
+  const safeMessage = t('A workspace revision is required. Reload before saving.')
+  api.workspace = async () => { throw new WorkspaceApiError(safeMessage) }
+  assert.equal(await store.reviewWorkspaceConflict(), false)
+  assert.equal(store.state.conflict.error, safeMessage)
+})
+
+test('conditional-save network failures use controlled Chinese fallback messages', async () => {
+  const { store, api } = fixture({ cache: { [cacheKey]: JSON.stringify({ ...metadata('Private draft'), baseRevision: revision2, pendingSync: true }) } })
+  await store.initialize()
+  api.saveWorkspace = async () => { throw new TypeError('Failed to fetch') }
+  assert.equal(await store.keepLocalWorkspace(), false)
+  assert.equal(store.state.conflict.error, t('Your latest changes have not been synced. Retry synchronization.'))
+  assert.equal(store.state.projects[0].name, 'Private draft')
+  const safeMessage = t('A workspace revision is required. Reload before saving.')
+  api.saveWorkspace = async () => { throw new WorkspaceApiError(safeMessage) }
+  assert.equal(await store.keepLocalWorkspace(), false)
+  assert.equal(store.state.conflict.error, safeMessage)
 })
