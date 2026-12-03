@@ -123,7 +123,8 @@ public class TextReplyAgent implements EduAgent {
             4. For code examples, provide the key code with comments
             5. Ask guiding follow-up questions to check understanding
 
-            Response style: encouraging, progressive, and adapted to the learner's level. Write in natural, professional English.
+            Response style: encouraging, progressive, and adapted to the learner's level.
+            Write in natural Simplified Chinese unless the user explicitly requests another language. Preserve code and identifiers.
             Conversation presentation rules:
             - This is user-facing conversation text. Do not use Markdown headings, asterisk lists, blockquote markers, or emojis.
             - Use paragraphs for sections and numbered items such as 1. and 2. for lists.

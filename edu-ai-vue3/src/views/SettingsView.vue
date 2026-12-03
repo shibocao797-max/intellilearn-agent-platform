@@ -2,7 +2,7 @@
   <section class="page settings-page">
     <div class="page-title-row settings-header">
       <div>
-        <h2>My account</h2>
+        <h2>{{ $t('My account') }}</h2>
       </div>
     </div>
 
@@ -28,39 +28,39 @@
               class="profile-avatar-button"
               type="button"
               :disabled="avatarUploading"
-              :aria-label="avatarUploading ?'Uploading avatar' : 'Change avatar'"
-              title="Change avatar"
+              :aria-label="avatarUploading ?$t(&quot;Uploading avatar&quot;) : $t('Change avatar')"
+              :title="$t('Change avatar')"
               @click="openAvatarPicker"
             >
-              <img v-if="avatarUrl" :src="avatarUrl" :alt="`Avatar for ${profile.nickName || profile.userName || 'current account'}`" />
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="$t('Avatar for {0}', [profile.nickName || profile.userName || $t('current account')])" />
               <span v-else class="profile-avatar-fallback" aria-hidden="true">{{ profileInitial }}</span>
               <span class="profile-avatar-action" aria-hidden="true">
                 <span class="material-symbols-outlined" :class="{ spinning: avatarUploading }">{{ avatarUploading ?'progress_activity' : 'photo_camera' }}</span>
               </span>
             </button>
-            <input ref="avatarInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/gif" aria-label="Select avatar picture" @change="handleAvatarChange" />
+            <input ref="avatarInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/gif" :aria-label="$t('Select avatar picture')" @change="handleAvatarChange" />
             <div>
-              <span class="section-kicker">Account information</span>
-              <h3>Profile</h3>
-              <p>Your avatar and nickname are saved to your signed-in account.</p>
+              <span class="section-kicker">{{ $t('Account information') }}</span>
+              <h3>{{ $t('Personal profile') }}</h3>
+              <p>{{ $t('Your avatar and nickname are saved to your signed-in account.') }}</p>
             </div>
             <button class="ghost-button avatar-change-button" type="button" :disabled="avatarUploading" @click="openAvatarPicker">
               <span class="material-symbols-outlined">image</span>
-              {{ avatarUploading ?'Uploading' : 'Change avatar' }}
+              {{ avatarUploading ?$t('Uploading') : $t('Change avatar') }}
             </button>
           </div>
 
           <div class="profile-form-grid">
             <label class="profile-field">
-              <span>Nickname</span>
-              <input v-model.trim="nickNameDraft" class="control" maxlength="30" autocomplete="nickname" placeholder="Enter your display name" />
-              <small>Up to 30 characters.</small>
+              <span>{{ $t('Nickname') }}</span>
+              <input v-model.trim="nickNameDraft" class="control" maxlength="30" autocomplete="nickname" :placeholder="$t('Enter your display name')" />
+              <small>{{ $t('Up to 30 characters.') }}</small>
             </label>
             <article class="profile-account-card">
               <div>
-                <span class="info-label">Login account</span>
-                <strong>{{ profile.userName || 'Current account' }}</strong>
-                <small>Your sign-in username cannot be changed here.</small>
+                <span class="info-label">{{ $t('Login account') }}</span>
+                <strong>{{ profile.userName || $t("Current account") }}</strong>
+                <small>{{ $t('Your sign-in username cannot be changed here.') }}</small>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
             </article>
@@ -69,55 +69,55 @@
           <section class="coordinator-name-section" aria-labelledby="coordinator-name-title">
             <header>
               <div>
-                <span class="section-kicker">AI Assistant</span>
-                <h3 id="coordinator-name-title">Coordinator name</h3>
-                <p>Choose how the coordinator appears in your workspace.</p>
+                <span class="section-kicker">{{ $t('AI Assistant') }}</span>
+                <h3 id="coordinator-name-title">{{ $t('Coordinator name') }}</h3>
+                <p>{{ $t('Choose how the coordinator appears in your workspace.') }}</p>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
             </header>
 
             <div class="coordinator-name-layout">
               <div class="coordinator-name-editor">
-                <label for="coordinator-nickname">AI assistant name</label>
+                <label for="coordinator-nickname">{{ $t('AI assistant name') }}</label>
                 <input
                   id="coordinator-nickname"
                   v-model="coordinatorNicknameDraft"
                   class="control"
                   type="text"
                   autocomplete="off"
-                  placeholder="e.g. Study partner"
+                  :placeholder="$t('e.g. Study partner')"
                   :aria-invalid="Boolean(coordinatorNicknameError)"
                   aria-describedby="coordinator-nickname-help"
                   @input="coordinatorFeedback = null"
                   @keydown.enter.prevent="saveCoordinatorNickname"
                 />
                 <div id="coordinator-nickname-help" class="coordinator-name-help">
-                  <small :class="{ error: coordinatorNicknameError }">{{ coordinatorNicknameError || 'Up to 20 characters. Saved to your account.' }}</small>
+                  <small :class="{ error: coordinatorNicknameError }">{{ coordinatorNicknameError || $t('Up to 20 characters. Saved to your account.') }}</small>
                   <small>{{ coordinatorNicknameLength }} / 20</small>
                 </div>
               </div>
 
-              <div class="coordinator-name-preview" aria-label="Chat title preview">
+              <div class="coordinator-name-preview" :aria-label="$t('Chat title preview')">
                 <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
                 <div>
-                  <small>Chat preview</small>
+                  <small>{{ $t('Chat preview') }}</small>
                   <strong>{{ coordinatorNicknamePreview }}</strong>
-                  <p>I will coordinate the right specialists for your learning task.</p>
+                  <p>{{ $t('I will coordinate the right specialists for your learning task.') }}</p>
                 </div>
               </div>
             </div>
 
             <footer class="coordinator-name-actions">
               <p v-if="coordinatorFeedback" class="profile-feedback" :class="coordinatorFeedback.type" :role="coordinatorFeedback.type === 'error' ?'alert' : 'status'" aria-live="polite">{{ coordinatorFeedback.text }}</p>
-              <small v-else>Saved to your account across devices. Specialist names stay unchanged.</small>
+              <small v-else>{{ $t('Saved to your account across devices. Specialist names stay unchanged.') }}</small>
               <div>
                 <button class="ghost-button" type="button" :disabled="coordinatorSaving || coordinatorIsDefault" @click="restoreCoordinatorNickname">
                   <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-                  Restore default
+                  {{ $t('Restore default') }}
                 </button>
                 <button class="primary-button" type="button" :disabled="!canSaveCoordinatorNickname || coordinatorSaving" @click="saveCoordinatorNickname">
                   <span class="material-symbols-outlined" :class="{ spinning: coordinatorSaving }" aria-hidden="true">{{ coordinatorSaving ?'progress_activity' : 'save' }}</span>
-                  {{ coordinatorSaving ?'Saving' : 'Save name' }}
+                  {{ coordinatorSaving ?$t('Saving') : $t("Save name") }}
                 </button>
               </div>
             </footer>
@@ -126,21 +126,21 @@
           <section class="profile-bio-card" aria-labelledby="profile-bio-title">
             <header>
               <div>
-                <span class="section-kicker">Introduce yourself</span>
-                <h3 id="profile-bio-title">Personal profile</h3>
-                <p>Share your learning interests and goals.</p>
+                <span class="section-kicker">{{ $t('Introduce yourself') }}</span>
+                <h3 id="profile-bio-title">{{ $t('Personal profile') }}</h3>
+                <p>{{ $t('Share your learning interests and goals.') }}</p>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">badge</span>
             </header>
             <label class="profile-bio-field" for="profile-bio">
-              <span class="visually-hidden">Personal profile</span>
+              <span class="visually-hidden">{{ $t('Personal profile') }}</span>
               <textarea
                 id="profile-bio"
                 v-model="bioDraft"
                 class="control"
                 maxlength="240"
                 rows="5"
-                placeholder="e.g. I am preparing for an algorithm competition and learn best through diagrams, code examples, and step-by-step exercises."
+                :placeholder="$t('e.g. I am preparing for an algorithm competition and learn best through diagrams, code examples, and step-by-step exercises.')"
               ></textarea>
               <small>{{ bioDraft.length }} / 240</small>
             </label>
@@ -149,24 +149,24 @@
                 <p v-if="bioFeedback" class="profile-feedback" :class="bioFeedback.type" role="status" aria-live="polite">{{ bioFeedback.text }}</p>
               </div>
               <div>
-                <button class="ghost-button" type="button" :disabled="!bioDraft || bioSaving" @click="clearBioDraft">Clear</button>
+                <button class="ghost-button" type="button" :disabled="!bioDraft || bioSaving" @click="clearBioDraft">{{ $t('Clear') }}</button>
                 <button class="primary-button bio-save-button" type="button" :disabled="!canSaveBio || bioSaving" @click="saveBio">
                   <span class="material-symbols-outlined" :class="{ spinning: bioSaving }">{{ bioSaving ?'progress_activity' : 'save' }}</span>
-                  {{ bioSaving ?'Saving' : 'Save bio' }}
+                  {{ bioSaving ?$t('Saving') : $t("Save bio") }}
                 </button>
               </div>
             </footer>
           </section>
 
-          <section class="profile-session-card" aria-label="Login status">
+          <section class="profile-session-card" :aria-label="$t('Login status')">
             <div class="profile-session-copy">
-              <span class="profile-session-status"><span aria-hidden="true"></span>Currently logged in</span>
-              <strong>{{ profile.userName || 'Current account' }}</strong>
-              <small>Sign in again to access your resources and sessions.</small>
+              <span class="profile-session-status"><span aria-hidden="true"></span>{{ $t('Currently logged in') }}</span>
+              <strong>{{ profile.userName || $t("Current account") }}</strong>
+              <small>{{ $t('Sign in again to access your resources and sessions.') }}</small>
             </div>
             <button class="danger-button profile-logout-button" type="button" @click="requestLogout($event.currentTarget)">
               <span class="material-symbols-outlined">logout</span>
-              Log out
+              {{ $t('Log out') }}
             </button>
           </section>
 
@@ -175,7 +175,7 @@
             <span v-else></span>
             <button class="primary-button" type="button" :disabled="!canSaveProfile || profileSaving" @click="saveProfile">
               <span class="material-symbols-outlined" :class="{ spinning: profileSaving }">{{ profileSaving ?'progress_activity' : 'save' }}</span>
-              {{ profileSaving ?'Saving' : 'Save nickname' }}
+              {{ profileSaving ?$t('Saving') : $t("Save nickname") }}
             </button>
           </footer>
         </section>
@@ -183,8 +183,8 @@
         <section v-else-if="activeSection === 'menu'" class="panel settings-panel">
           <div class="section-heading">
             <div>
-              <h3>Menu</h3>
-              <p>Choose which navigation items to show. Chat is always available.</p>
+              <h3>{{ $t('Menu') }}</h3>
+              <p>{{ $t('Choose which navigation items to show. Chat is always available.') }}</p>
             </div>
           </div>
 
@@ -195,16 +195,16 @@
                 <small>{{ item.note }}</small>
               </div>
               <div class="menu-item-actions">
-                <div class="menu-order-actions" aria-label="Adjust menu order">
-                  <button class="icon-button menu-order-button" type="button" :disabled="index === 0" :aria-label="`Move ${item.label} up`" :title="`Move ${item.label} up`" @click="moveMenuItem(item.key, 'up')">
+                <div class="menu-order-actions" :aria-label="$t('Adjust menu order')">
+                  <button class="icon-button menu-order-button" type="button" :disabled="index === 0" :aria-label="$t(&quot;Move {0} up&quot;, [item.label])" :title="$t(&quot;Move {0} up&quot;, [item.label])" @click="moveMenuItem(item.key, 'up')">
                     <span class="material-symbols-outlined">arrow_upward</span>
                   </button>
-                  <button class="icon-button menu-order-button" type="button" :disabled="index === menuItems.length - 1" :aria-label="`Move ${item.label} down`" :title="`Move ${item.label} down`" @click="moveMenuItem(item.key, 'down')">
+                  <button class="icon-button menu-order-button" type="button" :disabled="index === menuItems.length - 1" :aria-label="$t(&quot;Move {0} down&quot;, [item.label])" :title="$t(&quot;Move {0} down&quot;, [item.label])" @click="moveMenuItem(item.key, 'down')">
                     <span class="material-symbols-outlined">arrow_downward</span>
                   </button>
                 </div>
                 <label class="menu-toggle">
-                  <span class="visually-hidden">Show {{ item.label }}</span>
+                  <span class="visually-hidden">{{ $t('Show') }} {{ item.label }}</span>
                   <input :checked="item.enabled" type="checkbox" :disabled="item.required" @change="setMenuEnabled(item.key, $event.target.checked)" />
                 </label>
               </div>
@@ -219,30 +219,37 @@
         <section v-else class="panel settings-panel">
           <div class="section-heading">
             <div>
-              <h3>Settings</h3>
-              <p>Notifications, synchronization, and focus mode.</p>
+              <h3>{{ $t('Settings') }}</h3>
+              <p>{{ $t('Notifications, synchronization, and focus mode.') }}</p>
             </div>
           </div>
+          <section class="data-use-notice" aria-labelledby="data-use-title">
+            <h4 id="data-use-title">{{ $t('Data and AI use') }}</h4>
+            <p>{{ $t('Chats and uploaded files may be processed by the configured model service.') }}</p>
+            <p>{{ $t('Avoid uploading passwords, access keys, or highly sensitive personal information.') }}</p>
+            <p>{{ $t('AI answers can be inaccurate. Check important information before using it.') }}</p>
+            <p>{{ $t("Signing out removes this account's local workspace cache, but does not delete server-side history.") }}</p>
+          </section>
 
           <div class="menu-list">
             <label class="menu-item">
               <div>
-                <strong>Notifications</strong>
-                <small>Display the system notification entry and unread reminders at the top.</small>
+                <strong>{{ $t('Notifications') }}</strong>
+                <small>{{ $t('Display the system notification entry and unread reminders at the top.') }}</small>
               </div>
               <input :checked="notificationsEnabled" type="checkbox" @change="setPreference('notificationsEnabled', $event.target.checked)" />
             </label>
             <label class="menu-item">
               <div>
-                <strong>Automatic synchronization</strong>
-                <small>Refresh projects and sessions when you return, and every 10 minutes.</small>
+                <strong>{{ $t('Automatic synchronization') }}</strong>
+                <small>{{ $t('Refresh projects and sessions when you return, and every 10 minutes.') }}</small>
               </div>
               <input :checked="autoSyncEnabled" type="checkbox" @change="setPreference('autoSyncEnabled', $event.target.checked)" />
             </label>
             <label class="menu-item">
               <div>
-                <strong>Focus mode</strong>
-                <small>Hide notification and agent shortcuts.</small>
+                <strong>{{ $t('Focus mode') }}</strong>
+                <small>{{ $t('Hide notification and agent shortcuts.') }}</small>
               </div>
               <input :checked="focusMode" type="checkbox" @change="setPreference('focusMode', $event.target.checked)" />
             </label>
@@ -258,14 +265,21 @@
     <div v-if="logoutDialogOpen" class="profile-logout-scrim" role="presentation" @click.self="cancelLogout">
       <section ref="logoutDialog" class="profile-logout-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-description" tabindex="-1" @keydown="handleLogoutDialogKeydown">
         <span class="material-symbols-outlined profile-logout-icon" aria-hidden="true">logout</span>
-        <h3 id="profile-logout-title">Log out?</h3>
-        <p id="profile-logout-description">You will need to sign in again to access this workspace.</p>
+        <h3 id="profile-logout-title">{{ $t('Log out?') }}</h3>
+        <p id="profile-logout-description">{{ $t('You will need to sign in again to access this workspace.') }}</p>
+        <div v-if="hasUnsyncedWorkspace" class="profile-logout-sync-warning" role="status">
+          <p>{{ $t('Your workspace has not finished syncing. Signing out clears this account\'s local workspace cache. Retry sync to preserve pending changes.') }}</p>
+          <button class="ghost-button" type="button" :disabled="logoutSyncPending || logoutPending" @click="syncBeforeLogout">
+            <span class="material-symbols-outlined" :class="{ spinning: logoutSyncPending }" aria-hidden="true">{{ logoutSyncPending ? 'progress_activity' : 'sync' }}</span>
+            {{ logoutSyncPending ? $t('Syncing...') : $t('Retry sync') }}
+          </button>
+        </div>
         <p v-if="logoutError" class="profile-logout-error" role="alert">{{ logoutError }}</p>
         <div class="profile-logout-actions">
-          <button class="ghost-button" type="button" :disabled="logoutPending" @click="cancelLogout">Cancel</button>
-          <button ref="logoutConfirmButton" class="danger-button" type="button" :disabled="logoutPending" @click="confirmLogout">
+          <button ref="logoutCancelButton" class="ghost-button" type="button" :disabled="logoutPending" @click="cancelLogout">{{ $t('Cancel') }}</button>
+          <button ref="logoutConfirmButton" class="danger-button" type="button" :disabled="logoutPending || logoutSyncPending" @click="confirmLogout">
             <span class="material-symbols-outlined" :class="{ spinning: logoutPending }">{{ logoutPending ?'progress_activity' : 'logout' }}</span>
-            {{ logoutPending ?'Logging out' : 'Log out' }}
+            {{ logoutPending ?$t('Logging out') : $t('Log out') }}
           </button>
         </div>
       </section>
@@ -274,6 +288,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/services/api'
@@ -292,9 +307,9 @@ const focusMode = preferencesStore.focusMode
 const bio = preferencesStore.bio
 
 const sections = [
-  { key: 'user', label: 'My account', icon: 'account_circle' },
-  { key: 'menu', label: 'Menu', icon: 'segment' },
-  { key: 'settings', label: 'Settings', icon: 'settings' }
+  { key: 'user', label: t("My account"), icon: 'account_circle' },
+  { key: 'menu', label: t("Menu"), icon: 'segment' },
+  { key: 'settings', label: t("Settings"), icon: 'settings' }
 ]
 
 const profile = reactive({
@@ -319,10 +334,14 @@ const bioSaving = ref(false)
 const bioFeedback = ref(null)
 const logoutDialogOpen = ref(false)
 const logoutPending = ref(false)
+const logoutSyncPending = ref(false)
+const hasUnsyncedWorkspace = computed(() => ['loading', 'saving', 'error'].includes(workspace.state.syncStatus))
 const logoutError = ref('')
 const logoutDialog = ref(null)
 const logoutConfirmButton = ref(null)
+const logoutCancelButton = ref(null)
 let lastLogoutTrigger = null
+let logoutDialogVersion = 0
 let profileContextVersion = 0
 let profileContextToken = ''
 
@@ -343,9 +362,9 @@ const canSaveProfile = computed(() => {
 const coordinatorNicknameLength = computed(() => [...coordinatorNicknameDraft.value.trim()].length)
 const coordinatorNicknameError = computed(() => {
   const nickname = coordinatorNicknameDraft.value.trim()
-  if (!nickname) return 'Enter an AI assistant name.'
-  if (/[\u0000-\u001f\u007f-\u009f]/.test(nickname)) return 'Names cannot contain control characters, including line breaks or tabs.'
-  if (coordinatorNicknameLength.value > MAX_COORDINATOR_NICKNAME_LENGTH) return `Use no more than ${MAX_COORDINATOR_NICKNAME_LENGTH} characters.`
+  if (!nickname) return t("Enter an AI assistant name.")
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(nickname)) return t("Names cannot contain control characters, including line breaks or tabs.")
+  if (coordinatorNicknameLength.value > MAX_COORDINATOR_NICKNAME_LENGTH) return t("Use no more than {0} characters.", [MAX_COORDINATOR_NICKNAME_LENGTH])
   return ''
 })
 const coordinatorNicknamePreview = computed(() => coordinatorNicknameDraft.value.trim() || DEFAULT_COORDINATOR_NICKNAME)
@@ -361,13 +380,13 @@ const coordinatorIsDefault = computed(() => (
 const canSaveBio = computed(() => bioDraft.value !== bio.value && !bioSaving.value)
 const preferencesSaveStatus = computed(() => {
   const status = preferencesStore.state.syncStatus
-  if (status === 'loading') return 'Loading account preferences...'
-  if (status === 'saving') return 'Syncing account preferences...'
-  if (status === 'error') return preferencesStore.state.syncError || 'Preferences could not be synced. Please retry.'
-  if (status === 'empty') return 'No custom preferences yet. Changes will be synced automatically.'
+  if (status === 'loading') return t("Loading account preferences...")
+  if (status === 'saving') return t("Syncing account preferences...")
+  if (status === 'error') return preferencesStore.state.syncError || t("Preferences could not be synced. Please retry.")
+  if (status === 'empty') return t("No custom preferences yet. Changes will be synced automatically.")
   const updatedAt = preferencesStore.state.updatedAt
-  if (!updatedAt) return 'Preferences will be automatically synced to the current account'
-  return `Synced to your account · ${new Date(updatedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+  if (!updatedAt) return t("Preferences will be automatically synced to the current account")
+  return t("Synced to your account · {0}", [new Date(updatedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })])
 })
 
 function switchSection(section) {
@@ -398,15 +417,15 @@ async function saveBio() {
   bioFeedback.value = null
   try {
     if (!await preferencesStore.setBio(bioDraft.value)) {
-      throw new Error(preferencesStore.state.syncError || 'Account information could not be saved.')
+      throw new Error(preferencesStore.state.syncError || t("Account information could not be saved."))
     }
     bioDraft.value = bio.value
     bioFeedback.value = {
       type: 'success',
-      text: bio.value ?'Profile has been saved to the current account.' : 'Profile has been cleared.'
+      text: bio.value ?t("Profile has been saved to the current account.") : t("Profile has been cleared.")
     }
   } catch {
-    bioFeedback.value = { type: 'error', text: preferencesStore.state.syncError || 'Your bio could not be saved. Please try again later.' }
+    bioFeedback.value = { type: 'error', text: preferencesStore.state.syncError || t("Your bio could not be saved. Please try again later.") }
   } finally {
     bioSaving.value = false
   }
@@ -416,7 +435,7 @@ async function loadProfile() {
   const response = await authApi.getProfile().catch(() => null) || await authApi.getInfo().catch(() => null)
   const user = response?.data || response?.user || {}
   if (!user?.userId || !getToken()) {
-    throw new Error('Your account could not be verified. Please sign in again.')
+    throw new Error(t("Your account could not be verified. Please sign in again."))
   }
   profileContextVersion += 1
   profileContextToken = getToken()
@@ -441,12 +460,12 @@ async function handleAvatarChange(event) {
 
   profileFeedback.value = null
   if (!file.type.startsWith('image/')) {
-    profileFeedback.value = { type: 'error', text: 'Select an image file to upload.' }
+    profileFeedback.value = { type: 'error', text: t("Select an image file to upload.") }
     input.value = ''
     return
   }
   if (file.size > 5 * 1024 * 1024) {
-    profileFeedback.value = { type: 'error', text: 'The avatar picture cannot exceed 5 MB.' }
+    profileFeedback.value = { type: 'error', text: t("The avatar picture cannot exceed 5 MB.") }
     input.value = ''
     return
   }
@@ -460,13 +479,13 @@ async function handleAvatarChange(event) {
     formData.append('avatarfile', file)
     const response = await authApi.uploadAvatar(formData)
     const avatar = response?.imgUrl || ''
-    if (!avatar) throw new Error('The server did not return the avatar address.')
+    if (!avatar) throw new Error(t("The server did not return the avatar address."))
     if (!isCurrentProfileContext(requestUserId, requestToken, requestVersion)) return
     profile.avatar = avatar
     syncCachedProfile(requestUserId, requestToken, requestVersion)
-    profileFeedback.value = { type: 'success', text: 'Avatar has been updated.' }
+    profileFeedback.value = { type: 'success', text: t("Avatar has been updated.") }
   } catch (error) {
-    profileFeedback.value = { type: 'error', text: error?.message || 'Avatar upload failed. Please try again later.' }
+    profileFeedback.value = { type: 'error', text: error?.message || t("Avatar upload failed. Please try again later.") }
   } finally {
     avatarUploading.value = false
     input.value = ''
@@ -492,9 +511,9 @@ async function saveProfile() {
     if (!isCurrentProfileContext(requestUserId, requestToken, requestVersion)) return
     profile.nickName = nickName
     syncCachedProfile(requestUserId, requestToken, requestVersion)
-    profileFeedback.value = { type: 'success', text: 'Nickname saved.' }
+    profileFeedback.value = { type: 'success', text: t("Nickname saved.") }
   } catch (error) {
-    profileFeedback.value = { type: 'error', text: error?.message || 'Nickname could not be saved. Please try again later.' }
+    profileFeedback.value = { type: 'error', text: error?.message || t("Nickname could not be saved. Please try again later.") }
   } finally {
     profileSaving.value = false
   }
@@ -508,10 +527,10 @@ async function saveCoordinatorNickname() {
   try {
     const savedNickname = await workspace.setCoordinatorNickname(coordinatorNicknameDraft.value)
     coordinatorNicknameDraft.value = savedNickname
-    coordinatorFeedback.value = { type: 'success', text: 'AI assistant name saved and synced to your account.' }
+    coordinatorFeedback.value = { type: 'success', text: t("AI assistant name saved and synced to your account.") }
   } catch (error) {
     coordinatorNicknameDraft.value = workspace.state.coordinatorNickname
-    coordinatorFeedback.value = { type: 'error', text: error?.message || 'Name could not be saved. Your previous name has been restored.' }
+    coordinatorFeedback.value = { type: 'error', text: error?.message || t("Name could not be saved. Your previous name has been restored.") }
   } finally {
     coordinatorSaving.value = false
   }
@@ -559,15 +578,17 @@ function syncCachedProfile(userId, token, version) {
 
 async function requestLogout(trigger) {
   if (logoutPending.value) return
+  logoutDialogVersion += 1
   logoutError.value = ''
   lastLogoutTrigger = trigger instanceof HTMLElement ? trigger : null
   logoutDialogOpen.value = true
   await nextTick()
-  logoutConfirmButton.value?.focus()
+  logoutCancelButton.value?.focus()
 }
 
 async function cancelLogout() {
   if (logoutPending.value) return
+  logoutDialogVersion += 1
   logoutError.value = ''
   logoutDialogOpen.value = false
   await nextTick()
@@ -577,7 +598,31 @@ async function cancelLogout() {
   lastLogoutTrigger = null
 }
 
+async function syncBeforeLogout() {
+  if (logoutPending.value || logoutSyncPending.value) return
+  const dialogVersion = logoutDialogVersion
+  logoutSyncPending.value = true
+  logoutError.value = ''
+  try {
+    const synced = await workspace.refreshWorkspace()
+    if (!synced && logoutDialogOpen.value && logoutDialogVersion === dialogVersion) {
+      logoutError.value = t("The workspace changed while syncing. Please retry before signing out.")
+    }
+  } catch (error) {
+    if (logoutDialogOpen.value && logoutDialogVersion === dialogVersion) {
+      logoutError.value = error?.message || t("Your latest changes are not synced. Cancel to keep them on this device.")
+    }
+  } finally {
+    logoutSyncPending.value = false
+    if (logoutDialogOpen.value && logoutDialogVersion === dialogVersion) {
+      await nextTick()
+      logoutCancelButton.value?.focus()
+    }
+  }
+}
+
 function handleLogoutDialogKeydown(event) {
+  if (event.isComposing || event.keyCode === 229) return
   if (event.key === 'Escape') {
     event.preventDefault()
     cancelLogout()
@@ -605,7 +650,7 @@ function handleLogoutDialogKeydown(event) {
 }
 
 async function confirmLogout() {
-  if (logoutPending.value) return
+  if (logoutPending.value || logoutSyncPending.value) return
   logoutPending.value = true
   logoutError.value = ''
   profileContextVersion += 1
@@ -617,7 +662,7 @@ async function confirmLogout() {
     removeToken()
     await router.replace({ name: 'login' })
   } catch (error) {
-    logoutError.value = error?.message || 'Logout failed. Please try again later.'
+    logoutError.value = error?.message || t("Logout failed. Please try again later.")
     try {
       await loadProfile()
     } catch {
@@ -643,6 +688,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.data-use-notice { padding: 16px 0; border-block: 1px solid var(--outline-variant); }
+.data-use-notice h4 { margin: 0 0 8px; font-size: 16px; }
+.data-use-notice p { margin: 4px 0; color: var(--on-surface-variant); font-size: 13px; line-height: 1.7; }
+
 .settings-header {
   margin-bottom: var(--space-lg);
 }
@@ -1185,6 +1234,20 @@ onMounted(async () => {
   background: var(--error-container);
   color: var(--on-error-container) !important;
 }
+
+.profile-logout-sync-warning {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-left: 3px solid var(--warning);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.profile-logout-sync-warning .ghost-button { justify-self: start; }
 
 .profile-logout-actions {
   width: 100%;

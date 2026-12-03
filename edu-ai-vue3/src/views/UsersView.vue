@@ -1,38 +1,38 @@
 <template>
   <section class="page users-page">
     <div class="admin-breadcrumbs">
-      <span>Management</span>
+      <span>{{ $t('Management') }}</span>
       <span class="material-symbols-outlined">chevron_right</span>
-      <span>System</span>
+      <span>{{ $t('System') }}</span>
       <span class="material-symbols-outlined">chevron_right</span>
-      <strong>User management</strong>
+      <strong>{{ $t('User management') }}</strong>
     </div>
-    <h2 class="page-heading">User list</h2>
+    <h2 class="page-heading">{{ $t('User list') }}</h2>
 
     <section class="panel filter-panel">
       <div class="filter-grid">
         <label class="field">
-          <span>Username</span>
-          <input v-model.trim="query.userName" class="control" placeholder="Enter username" />
+          <span>{{ $t('Username') }}</span>
+          <input v-model.trim="query.userName" class="control" :placeholder="$t('Enter username')" />
         </label>
         <label class="field">
-          <span>Phone number</span>
-          <input v-model.trim="query.phonenumber" class="control" placeholder="Enter mobile phone number" />
+          <span>{{ $t('Phone number') }}</span>
+          <input v-model.trim="query.phonenumber" class="control" :placeholder="$t('Enter mobile phone number')" />
         </label>
         <label class="field">
-          <span>Status</span>
+          <span>{{ $t('Status') }}</span>
           <select v-model="query.status" class="control">
-            <option value="">All statuses</option>
-            <option value="0">Active</option>
-            <option value="1">Disabled</option>
+            <option value="">{{ $t('All statuses') }}</option>
+            <option value="0">{{ $t('Active') }}</option>
+            <option value="1">{{ $t('Disabled') }}</option>
           </select>
         </label>
         <div class="filter-actions">
           <button class="primary-button query-button" type="button" @click="search">
             <span class="material-symbols-outlined">search</span>
-            Search
+            {{ $t('Search') }}
           </button>
-          <button class="ghost-button" type="button" @click="reset">Reset</button>
+          <button class="ghost-button" type="button" @click="reset">{{ $t('Reset') }}</button>
         </div>
       </div>
     </section>
@@ -41,16 +41,16 @@
       <div>
         <button class="primary-button toolbar-button" type="button" @click="newUser">
           <span class="material-symbols-outlined">add</span>
-          Add user
+          {{ $t('Add user') }}
         </button>
         <button class="danger-button" type="button" :disabled="!selectedRows.length" @click="deleteSelected">
           <span class="material-symbols-outlined">delete</span>
-          Delete selected
+          {{ $t('Delete selected') }}
         </button>
       </div>
       <div>
-        <button class="ghost-button" type="button"><span class="material-symbols-outlined">upload</span>Import</button>
-        <button class="ghost-button" type="button"><span class="material-symbols-outlined">download</span>Export</button>
+        <button class="ghost-button" type="button"><span class="material-symbols-outlined">upload</span>{{ $t('Import') }}</button>
+        <button class="ghost-button" type="button"><span class="material-symbols-outlined">download</span>{{ $t('Export') }}</button>
       </div>
     </div>
 
@@ -63,19 +63,19 @@
           <thead>
             <tr>
               <th><input type="checkbox" :checked="allChecked" @change="toggleAll" /></th>
-              <th>User ID</th>
-              <th>Account</th>
-              <th>Nickname</th>
-              <th>Department</th>
-              <th>Status</th>
-              <th>Created at</th>
-              <th class="right">Actions</th>
+              <th>{{ $t('User ID') }}</th>
+              <th>{{ $t('Account') }}</th>
+              <th>{{ $t('Nickname') }}</th>
+              <th>{{ $t('Department') }}</th>
+              <th>{{ $t('Status') }}</th>
+              <th>{{ $t('Created at') }}</th>
+              <th class="right">{{ $t('Actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="user in users" :key="user.userId" :class="{ active: selected?.userId === user.userId }" @click="openUser(user)">
               <td><input type="checkbox" :checked="selectedRows.includes(user.userId)" @click.stop @change="toggleRow(user.userId)" /></td>
-              <td><code>User-{{ user.userId }}</code></td>
+              <td><code>{{ $t('User {0}', [user.userId]) }}</code></td>
               <td><strong class="account">{{ user.userName }}</strong></td>
               <td>
                 <div class="user-cell">
@@ -83,7 +83,7 @@
                   {{ user.nickName || user.userName }}
                 </div>
               </td>
-              <td>{{ user.dept?.deptName || user.deptName || 'Unassigned' }}</td>
+              <td>{{ user.dept?.deptName || user.deptName || $t('Unassigned') }}</td>
               <td>
                 <button class="toggle" :class="{ on: user.status === '0' }" type="button" @click.stop="changeStatus(user)">
                   <span></span>
@@ -91,19 +91,19 @@
               </td>
               <td>{{ formatDate(user.createTime) }}</td>
               <td class="right">
-                <button class="row-action" type="button" title="Edit" @click.stop="openUser(user)"><span class="material-symbols-outlined">edit</span></button>
-                <button class="row-action danger" type="button" title="Delete" @click.stop="deleteUser(user)"><span class="material-symbols-outlined">delete</span></button>
+                <button class="row-action" type="button" :title="$t('Edit')" @click.stop="openUser(user)"><span class="material-symbols-outlined">edit</span></button>
+                <button class="row-action danger" type="button" :title="$t('Delete')" @click.stop="deleteUser(user)"><span class="material-symbols-outlined">delete</span></button>
               </td>
             </tr>
             <tr v-if="!users.length">
               <td colspan="8">
-                <UiState compact icon="group_off" title="No user data yet" description="There are no user records under the current filter conditions." />
+                <UiState compact icon="group_off" :title="$t('No user data yet')" :description="$t('There are no user records under the current filter conditions.')" />
               </td>
             </tr>
           </tbody>
         </table>
         <footer class="table-footer">
-          <span>{{ users.length }} users on this page · {{ total }} total</span>
+          <span>{{ $t('Users on this page: {0} · Total: {1}', [users.length, total]) }}</span>
           <div class="pager-mini">
             <button type="button" :disabled="query.pageNum <= 1" @click="turnPage(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
             <strong>{{ query.pageNum }}</strong>
@@ -115,38 +115,38 @@
       <aside class="user-drawer" :class="{ empty: !selected }">
         <template v-if="selected">
           <header>
-            <h3>User details</h3>
+            <h3>{{ $t('User details') }}</h3>
             <button class="icon-button" type="button" @click="selected = null"><span class="material-symbols-outlined">close</span></button>
           </header>
           <div class="drawer-body">
             <div class="drawer-profile">
               <span class="drawer-avatar">{{ initials(editForm.nickName || editForm.userName) }}</span>
               <h4>{{ editForm.nickName || editForm.userName }}</h4>
-              <p>@{{ editForm.userName }} | User-{{ editForm.userId || 'New' }}</p>
+              <p>@{{ editForm.userName }} | {{ $t('User {0}', [editForm.userId || $t('New')]) }}</p>
             </div>
 
             <div class="drawer-section">
-              <h5>Basic information</h5>
+              <h5>{{ $t('Basic information') }}</h5>
               <label class="field">
-                <span>Account</span>
+                <span>{{ $t('Account') }}</span>
                 <input v-model.trim="editForm.userName" class="control" />
               </label>
               <label class="field">
-                <span>Nickname</span>
+                <span>{{ $t('Nickname') }}</span>
                 <input v-model.trim="editForm.nickName" class="control" />
               </label>
               <label class="field">
-                <span>Email</span>
+                <span>{{ $t('Email') }}</span>
                 <input v-model.trim="editForm.email" class="control" />
               </label>
               <label class="field">
-                <span>Mobile phone</span>
+                <span>{{ $t('Mobile phone') }}</span>
                 <input v-model.trim="editForm.phonenumber" class="control" />
               </label>
             </div>
 
             <div class="drawer-section">
-              <h5>Assign roles</h5>
+              <h5>{{ $t('Assign roles') }}</h5>
               <div class="role-pills">
                 <label v-for="role in roles" :key="role.roleId" :class="{ checked: editForm.roleIds?.includes(role.roleId) }">
                   <input v-model="editForm.roleIds" :value="role.roleId" type="checkbox" />
@@ -154,21 +154,22 @@
                   {{ role.roleName }}
                 </label>
               </div>
-              <p>Roles determine access to administration and AI features.</p>
+              <p>{{ $t('Roles determine access to administration and AI features.') }}</p>
             </div>
           </div>
           <footer>
-            <button class="ghost-button" type="button" @click="selected = null">Cancel</button>
-            <button class="primary-button save-button" type="button" :disabled="saving" @click="saveUser">Save changes</button>
+            <button class="ghost-button" type="button" @click="selected = null">{{ $t('Cancel') }}</button>
+            <button class="primary-button save-button" type="button" :disabled="saving" @click="saveUser">{{ $t('Save changes') }}</button>
           </footer>
         </template>
-        <UiState v-else compact icon="manage_accounts" title="Select user" description="Click the user row on the left to view details and role configuration." />
+        <UiState v-else compact icon="manage_accounts" :title="$t('Select user')" :description="$t('Click the user row on the left to view details and role configuration.')" />
       </aside>
     </div>
   </section>
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { systemApi } from '@/services/api'
 import { formatDate, rowsOf } from '@/utils/format'
@@ -226,7 +227,7 @@ async function loadUsers() {
     total.value = Number(res.total || users.value.length)
     if (!selected.value && users.value.length) openUser(users.value[0])
   } catch (e) {
-    console.warn('User list loading failed', e)
+    console.warn(t("User list loading failed"), e)
     users.value = []
     total.value = 0
   } finally {
@@ -236,7 +237,7 @@ async function loadUsers() {
 
 async function loadRoles() {
   const res = await systemApi.roles({ pageNum: 1, pageSize: 100 }).catch(e => {
-    console.warn('Role list failed to load', e)
+    console.warn(t("Role list failed to load"), e)
     return null
   })
   roles.value = rowsOf(res)
@@ -265,7 +266,7 @@ async function saveUser() {
     await systemApi.updateUser({ ...editForm })
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || 'Save failed')
+    window.alert(e.message || t("Save failed"))
   } finally {
     saving.value = false
   }
@@ -277,29 +278,29 @@ async function changeStatus(user) {
     await systemApi.changeUserStatus({ userId: user.userId, status: next })
     user.status = next
   } catch (e) {
-    window.alert(e.message || 'Failed to update status')
+    window.alert(e.message || t("Failed to update status"))
   }
 }
 
 async function deleteUser(user) {
-  if (!window.confirm(`Delete user ${user.userName}?`)) return
+  if (!window.confirm(t("Delete user {0}?", [user.userName]))) return
   try {
     await systemApi.deleteUser(user.userId)
     if (selected.value?.userId === user.userId) selected.value = null
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || 'Delete failed')
+    window.alert(e.message || t("Delete failed"))
   }
 }
 
 async function deleteSelected() {
-  if (!selectedRows.value.length || !window.confirm(`Delete ${selectedRows.value.length} selected users?`)) return
+  if (!selectedRows.value.length || !window.confirm(t("Delete {0} selected users?", [selectedRows.value.length]))) return
   try {
     await systemApi.deleteUser(selectedRows.value.join(','))
     selectedRows.value = []
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || 'Batch deletion failed')
+    window.alert(e.message || t("Batch deletion failed"))
   }
 }
 

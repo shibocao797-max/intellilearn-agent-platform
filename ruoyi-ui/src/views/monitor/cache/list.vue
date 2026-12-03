@@ -4,7 +4,7 @@
       <el-col :span="8">
         <el-card style="height: calc(100vh - 125px)">
           <div slot="header">
-            <span><i class="el-icon-collection"></i> Cache list</span>
+            <span><i class="el-icon-collection"></i> {{ $t('Cache list') }}</span>
             <el-button
               style="float: right; padding: 3px 0"
               type="text"
@@ -21,13 +21,13 @@
             style="width: 100%"
           >
             <el-table-column
-              label="No."
+              :label="$t('No.')"
               width="60"
               type="index"
             ></el-table-column>
 
             <el-table-column
-              label="cache name"
+              :label="$t('cache name')"
               align="center"
               prop="cacheName"
               :show-overflow-tooltip="true"
@@ -35,13 +35,13 @@
             ></el-table-column>
 
             <el-table-column
-              label="Notes"
+              :label="$t('Notes')"
               align="center"
               prop="remark"
               :show-overflow-tooltip="true"
             />
             <el-table-column
-              label="Actions"
+              :label="$t('Actions')"
               width="60"
               align="center"
               class-name="small-padding fixed-width"
@@ -62,7 +62,7 @@
       <el-col :span="8">
         <el-card style="height: calc(100vh - 125px)">
           <div slot="header">
-            <span><i class="el-icon-key"></i> Key name list</span>
+            <span><i class="el-icon-key"></i> {{ $t('Key name list') }}</span>
             <el-button
               style="float: right; padding: 3px 0"
               type="text"
@@ -79,19 +79,19 @@
             style="width: 100%"
           >
             <el-table-column
-              label="No."
+              :label="$t('No.')"
               width="60"
               type="index"
             ></el-table-column>
             <el-table-column
-              label="Cache key name"
+              :label="$t('Cache key name')"
               align="center"
               :show-overflow-tooltip="true"
               :formatter="keyFormatter"
             >
             </el-table-column>
             <el-table-column
-              label="Actions"
+              :label="$t('Actions')"
               width="60"
               align="center"
               class-name="small-padding fixed-width"
@@ -112,29 +112,29 @@
       <el-col :span="8">
         <el-card :bordered="false" style="height: calc(100vh - 125px)">
           <div slot="header">
-            <span><i class="el-icon-document"></i> Cache content</span>
+            <span><i class="el-icon-document"></i> {{ $t('Cache content') }}</span>
             <el-button
               style="float: right; padding: 3px 0"
               type="text"
               icon="el-icon-refresh-right"
               @click="handleClearCacheAll()"
-              >Clear all</el-button
+              >{{ $t('Clear all') }}</el-button
             >
           </div>
           <el-form :model="cacheForm">
             <el-row :gutter="32">
               <el-col :offset="1" :span="22">
-                <el-form-item label="cache name:" prop="cacheName">
+                <el-form-item :label="$t('cache name:')" prop="cacheName">
                   <el-input v-model="cacheForm.cacheName" :readOnly="true" />
                 </el-form-item>
               </el-col>
               <el-col :offset="1" :span="22">
-                <el-form-item label="Cache key name:" prop="cacheKey">
+                <el-form-item :label="$t('Cache key name:')" prop="cacheKey">
                   <el-input v-model="cacheForm.cacheKey" :readOnly="true" />
                 </el-form-item>
               </el-col>
               <el-col :offset="1" :span="22">
-                <el-form-item label="Cache content:" prop="cacheValue">
+                <el-form-item :label="$t('Cache content:')" prop="cacheValue">
                   <el-input
                     v-model="cacheForm.cacheValue"
                     type="textarea"
@@ -152,6 +152,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listCacheName, listCacheKey, getCacheValue, clearCacheName, clearCacheKey, clearCacheAll } from "@/api/monitor/cache"
 
 export default {
@@ -182,7 +184,7 @@ export default {
     /** Refresh cache name list */
     refreshCacheNames() {
       this.getCacheNames()
-      this.$modal.msgSuccess("Refresh cache list successfully")
+      this.$modal.msgSuccess(t("Refresh cache list successfully"))
     },
     /** Clean cache of specified name */
     handleClearCacheName(row) {
@@ -207,7 +209,7 @@ export default {
     /** Refresh the cache key list */
     refreshCacheKeys() {
       this.getCacheKeys()
-      this.$modal.msgSuccess("Refresh key list successfully")
+      this.$modal.msgSuccess(t("Refresh key list successfully"))
     },
     /** Clear cache of specified key name */
     handleClearCacheKey(cacheKey) {
@@ -233,7 +235,7 @@ export default {
     /** Clear all caches */
     handleClearCacheAll() {
       clearCacheAll().then(response => {
-        this.$modal.msgSuccess("Cleared all caches successfully")
+        this.$modal.msgSuccess(t("Cleared all caches successfully"))
       })
     }
   }

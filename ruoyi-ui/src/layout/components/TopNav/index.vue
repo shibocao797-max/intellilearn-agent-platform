@@ -9,13 +9,13 @@
         <svg-icon
         v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
         :icon-class="item.meta.icon"/>
-        {{ item.meta.title }}
+        {{ $t(item.meta.title) }}
       </el-menu-item>
     </template>
 
     <!-- Top menu collapsed beyond quantity -->
     <el-submenu :style="{'--theme': theme}" index="more" :key="visibleNumber" v-if="topMenus.length > visibleNumber">
-      <template slot="title">More menus</template>
+      <template slot="title">{{ $t('More menus') }}</template>
       <template v-for="(item, index) in topMenus">
         <el-menu-item
           :index="item.path"
@@ -24,7 +24,7 @@
           <svg-icon
             v-if="item.meta && item.meta.icon && item.meta.icon !== '#'"
             :icon-class="item.meta.icon"/>
-          {{ item.meta.title }}
+          {{ $t(item.meta.title) }}
         </el-menu-item>
       </template>
     </el-submenu>

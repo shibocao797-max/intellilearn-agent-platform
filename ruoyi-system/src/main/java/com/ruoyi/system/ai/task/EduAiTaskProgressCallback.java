@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import com.ruoyi.system.ai.graph.AgentProgressCallback;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
 import com.ruoyi.system.ai.task.EduAiTaskCancellationRegistry.CancellationToken;
 
@@ -163,7 +164,7 @@ public class EduAiTaskProgressCallback implements AgentProgressCallback
     @Override
     public void onError(String msg)
     {
-        append("error", null, Map.of("message", msg == null ? "Unknown error" : msg));
+        append("error", null, Map.of("message", AiFailureMessages.AI_UNAVAILABLE));
     }
 
     @Override

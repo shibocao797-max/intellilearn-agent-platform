@@ -1,3 +1,4 @@
+import { t } from '@/locales'
 import { computed, reactive, readonly } from 'vue'
 import { authApi } from '@/services/api'
 import { getToken, setAuthProfile } from '@/services/storage'
@@ -5,12 +6,12 @@ import { getToken, setAuthProfile } from '@/services/storage'
 const CACHE_KEY_PREFIX = 'eduai-account-profile-cache-v1'
 const LEGACY_KEY_PREFIX = 'eduai-learning-preferences-v1'
 const DEFAULT_MENU_ITEMS = [
-  { key: 'chat', label: 'Chat', note: 'Core learning entrance, always shown', icon: 'chat', enabled: true, required: true },
-  { key: 'agent-dispatch', label: 'Agent workspace', note: 'Check the learning collaboration and execution status of this round', icon: 'account_tree', enabled: true, required: false },
-  { key: 'profile', label: 'Profile', note: 'View learner profile and personal information', icon: 'person', enabled: true, required: false },
-  { key: 'resources', label: 'Resources', note: 'Browse generated learning resources', icon: 'article', enabled: true, required: false },
-  { key: 'quiz', label: 'Quiz', note: 'Enter exercises and knowledge tests', icon: 'quiz', enabled: true, required: false },
-  { key: 'report', label: 'Report', note: 'Review stage learning results', icon: 'analytics', enabled: true, required: false }
+  { key: 'chat', label: t("Chat"), note: t("Core learning entrance, always shown"), icon: 'chat', enabled: true, required: true },
+  { key: 'agent-dispatch', label: t("Agent workspace"), note: t("Check the learning collaboration and execution status of this round"), icon: 'account_tree', enabled: true, required: false },
+  { key: 'profile', label: t("Profile"), note: t("View learner profile and personal information"), icon: 'person', enabled: true, required: false },
+  { key: 'resources', label: t("Resources"), note: t("Browse generated learning resources"), icon: 'article', enabled: true, required: false },
+  { key: 'quiz', label: t("Quiz"), note: t("Enter exercises and knowledge tests"), icon: 'quiz', enabled: true, required: false },
+  { key: 'report', label: t("Report"), note: t("Review stage learning results"), icon: 'analytics', enabled: true, required: false }
 ]
 
 const state = reactive(createDefaultState())
@@ -73,7 +74,7 @@ async function initialize(userId) {
       if (isCurrentContext(resolvedUserId, requestContext)) {
         applyData(readCache(resolvedUserId) || readLegacyPreferences(resolvedUserId) || {})
         state.syncStatus = 'error'
-        state.syncError = error?.message || 'Failed to load account information'
+        state.syncError = error?.message || t("Failed to load account information")
       }
       return false
     })
@@ -233,7 +234,7 @@ async function persistCurrentData(userId, requestContext, options = {}) {
   } catch (error) {
     if (!isCurrentContext(userId, requestContext)) return false
     state.syncStatus = 'error'
-    state.syncError = error?.message || (migration ?'Old data migration failed' : 'Failed to save account information')
+    state.syncError = error?.message || (migration ?t("Old data migration failed") : t("Failed to save account information"))
     if (previous && version === mutationVersion) {
       applyData(previous)
       persistCache(userId)

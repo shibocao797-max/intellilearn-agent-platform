@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Dictionary name" prop="dictType">
+      <el-form-item :label="$t('Dictionary name')" prop="dictType">
         <el-select v-model="queryParams.dictType">
           <el-option
             v-for="item in typeOptions"
@@ -11,16 +11,16 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Dictionary tag" prop="dictLabel">
+      <el-form-item :label="$t('Dictionary tag')" prop="dictLabel">
         <el-input
           v-model="queryParams.dictLabel"
-          placeholder="Please enter a dictionary tag"
+          :placeholder="$t('Please enter a dictionary tag')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Status" prop="status">
-        <el-select v-model="queryParams.status" placeholder="Data status" clearable>
+      <el-form-item :label="$t('Status')" prop="status">
+        <el-select v-model="queryParams.status" :placeholder="$t('Data status')" clearable>
           <el-option
             v-for="dict in dict.type.sys_normal_disable"
             :key="dict.value"
@@ -30,8 +30,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -44,7 +44,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:dict:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -55,7 +55,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:dict:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -66,7 +66,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:dict:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -76,7 +76,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['system:dict:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -85,34 +85,34 @@
           icon="el-icon-close"
           size="mini"
           @click="handleClose"
-        >Close</el-button>
+        >{{ $t('Close') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="Dictionary encoding" align="center" prop="dictCode" />
-      <el-table-column label="Dictionary tag" align="center" prop="dictLabel">
+      <el-table-column :label="$t('Dictionary encoding')" align="center" prop="dictCode" />
+      <el-table-column :label="$t('Dictionary tag')" align="center" prop="dictLabel">
         <template slot-scope="scope">
           <span v-if="(scope.row.listClass == '' || scope.row.listClass == 'default') && (scope.row.cssClass == '' || scope.row.cssClass == null)">{{ scope.row.dictLabel }}</span>
           <el-tag v-else :type="scope.row.listClass == 'primary' ? '' : scope.row.listClass" :class="scope.row.cssClass">{{ scope.row.dictLabel }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Dictionary key value" align="center" prop="dictValue" />
-      <el-table-column label="Dictionary sorting" align="center" prop="dictSort" />
-      <el-table-column label="Status" align="center" prop="status">
+      <el-table-column :label="$t('Dictionary key value')" align="center" prop="dictValue" />
+      <el-table-column :label="$t('Dictionary sorting')" align="center" prop="dictSort" />
+      <el-table-column :label="$t('Status')" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Notes" align="center" prop="remark" :show-overflow-tooltip="true" />
-      <el-table-column label="Created at" align="center" prop="createTime" width="180">
+      <el-table-column :label="$t('Notes')" align="center" prop="remark" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -120,14 +120,14 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:dict:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -143,22 +143,22 @@
     <!-- Add or modify parameter configuration dialog box -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="Dictionary type">
+        <el-form-item :label="$t('Dictionary type')">
           <el-input v-model="form.dictType" :disabled="true" />
         </el-form-item>
-        <el-form-item label="Data tag" prop="dictLabel">
-          <el-input v-model="form.dictLabel" placeholder="Please enter data label" />
+        <el-form-item :label="$t('Data tag')" prop="dictLabel">
+          <el-input v-model="form.dictLabel" :placeholder="$t('Please enter data label')" />
         </el-form-item>
-        <el-form-item label="Data key value" prop="dictValue">
-          <el-input v-model="form.dictValue" placeholder="Please enter the data key value" />
+        <el-form-item :label="$t('Data key value')" prop="dictValue">
+          <el-input v-model="form.dictValue" :placeholder="$t('Please enter the data key value')" />
         </el-form-item>
-        <el-form-item label="Style attributes" prop="cssClass">
-          <el-input v-model="form.cssClass" placeholder="Please enter style attributes" />
+        <el-form-item :label="$t('Style attributes')" prop="cssClass">
+          <el-input v-model="form.cssClass" :placeholder="$t('Please enter style attributes')" />
         </el-form-item>
-        <el-form-item label="Show sorting" prop="dictSort">
+        <el-form-item :label="$t('Show sorting')" prop="dictSort">
           <el-input-number v-model="form.dictSort" controls-position="right" :min="0" />
         </el-form-item>
-        <el-form-item label="Echo style" prop="listClass">
+        <el-form-item :label="$t('Echo style')" prop="listClass">
           <el-select v-model="form.listClass">
             <el-option
               v-for="item in listClassOptions"
@@ -168,7 +168,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item :label="$t('Status')" prop="status">
           <el-radio-group v-model="form.status">
             <el-radio
               v-for="dict in dict.type.sys_normal_disable"
@@ -177,19 +177,21 @@
             >{{dict.label}}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="Notes" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="Enter content"></el-input>
+        <el-form-item :label="$t('Notes')" prop="remark">
+          <el-input v-model="form.remark" type="textarea" :placeholder="$t('Enter content')"></el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listData, getData, delData, addData, updateData } from "@/api/system/dict/data"
 import { optionselect as getDictOptionselect, getType } from "@/api/system/dict/type"
 
@@ -222,27 +224,27 @@ export default {
       listClassOptions: [
         {
           value: "default",
-          label: "Default"
+          label: t("Default")
         },
         {
           value: "primary",
-          label: "Mainly"
+          label: t("Mainly")
         },
         {
           value: "success",
-          label: "Success"
+          label: t("Success")
         },
         {
           value: "info",
-          label: "Information"
+          label: t("Information")
         },
         {
           value: "warning",
-          label: "Warning"
+          label: t("Warning")
         },
         {
           value: "danger",
-          label: "Danger"
+          label: t("Danger")
         }
       ],
       // Type data dictionary
@@ -260,13 +262,13 @@ export default {
       // Form validation
       rules: {
         dictLabel: [
-          { required: true, message: "Data tag cannot be empty", trigger: "blur" }
+          { required: true, message: t("Data tag cannot be empty"), trigger: "blur" }
         ],
         dictValue: [
-          { required: true, message: "Data key value cannot be empty", trigger: "blur" }
+          { required: true, message: t("Data key value cannot be empty"), trigger: "blur" }
         ],
         dictSort: [
-          { required: true, message: "Data sequence cannot be empty", trigger: "blur" }
+          { required: true, message: t("Data sequence cannot be empty"), trigger: "blur" }
         ]
       }
     }
@@ -339,7 +341,7 @@ export default {
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "Add dictionary data"
+      this.title = t("Add dictionary data")
       this.form.dictType = this.queryParams.dictType
     },
     // Selected rows
@@ -355,7 +357,7 @@ export default {
       getData(dictCode).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "Modify dictionary data"
+        this.title = t("Modify dictionary data")
       })
     },
     /** Submit action */
@@ -365,14 +367,14 @@ export default {
           if (this.form.dictCode != undefined) {
             updateData(this.form).then(() => {
               this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addData(this.form).then(() => {
               this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -383,11 +385,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const dictCodes = row.dictCode || this.ids
-      this.$modal.confirm('Delete dictionary entries with codes "' + dictCodes + '"?').then(function() {
+      this.$modal.confirm(t('Delete dictionary entries with codes "{ids}"?', { ids: dictCodes })).then(function() {
         return delData(dictCodes)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
         this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
       }).catch(() => {})
     },

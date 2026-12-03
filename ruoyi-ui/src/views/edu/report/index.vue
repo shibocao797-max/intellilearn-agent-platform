@@ -2,12 +2,12 @@
   <div class="app-container edu-report">
     <el-card v-loading="loading">
       <div slot="header">
-        <span>Learning report</span>
-        <el-button style="float: right; padding: 3px 0" type="text" @click="loadReport">Refresh</el-button>
+        <span>{{ $t('Learning report') }}</span>
+        <el-button style="float: right; padding: 3px 0" type="text" @click="loadReport">{{ $t('Refresh') }}</el-button>
       </div>
 
       <el-tabs v-model="activeTab">
-        <el-tab-pane label="Learning Overview" name="summary">
+        <el-tab-pane :label="$t('Learning Overview')" name="summary">
           <!-- Statistics card -->
           <el-row :gutter="20" class="stat-cards">
             <el-col :xs="24" :sm="12" :md="6">
@@ -15,7 +15,7 @@
                 <div class="stat-icon"><i class="el-icon-time"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.todayMinutes || 0 }}</div>
-                  <div class="stat-label">Todays study( minutes)</div>
+                  <div class="stat-label">{{ $t('Todays study( minutes)') }}</div>
                 </div>
               </div>
             </el-col>
@@ -24,7 +24,7 @@
                 <div class="stat-icon"><i class="el-icon-check"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.masteredConcepts || summary.profileDimensions || 0 }}</div>
-                  <div class="stat-label">Knowledge points have been mastered</div>
+                  <div class="stat-label">{{ $t('Knowledge points have been mastered') }}</div>
                 </div>
               </div>
             </el-col>
@@ -33,7 +33,7 @@
                 <div class="stat-icon"><i class="el-icon-edit"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.quizTotal || 0 }}</div>
-                  <div class="stat-label">Total number of answers</div>
+                  <div class="stat-label">{{ $t('Total number of answers') }}</div>
                 </div>
               </div>
             </el-col>
@@ -42,7 +42,7 @@
                 <div class="stat-icon"><i class="el-icon-trophy"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.consecutiveDays || 0 }}</div>
-                  <div class="stat-label">Number of consecutive learning days</div>
+                  <div class="stat-label">{{ $t('Number of consecutive learning days') }}</div>
                 </div>
               </div>
             </el-col>
@@ -52,22 +52,22 @@
           <el-row :gutter="20" style="margin-top: 20px;">
             <el-col :xs="24" :md="12">
               <div class="report-panel">
-                <div class="panel-title">Learning overview</div>
+                <div class="panel-title">{{ $t('Learning overview') }}</div>
                 <div class="detail-list">
                   <div class="detail-item">
-                    <span class="label">Cumulative learning time</span>
-                    <span class="value">{{ summary.totalStudyHours || 0 }}  hours</span>
+                    <span class="label">{{ $t('Cumulative learning time') }}</span>
+                    <span class="value">{{ summary.totalStudyHours || 0 }}  {{ $t('hours') }}</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">Correct answer rate</span>
+                    <span class="label">{{ $t('Correct answer rate') }}</span>
                     <span class="value">{{ formatRate(summary.quizCorrectRate) }}</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">Number of correct answers</span>
-                    <span class="value">{{ summary.quizCorrect || 0 }} questions</span>
+                    <span class="label">{{ $t('Number of correct answers') }}</span>
+                    <span class="value">{{ summary.quizCorrect || 0 }} {{ $t('questions') }}</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">Complete learning node</span>
+                    <span class="label">{{ $t('Complete learning node') }}</span>
                     <span class="value">{{ summary.completedNodes || 0 }} </span>
                   </div>
                 </div>
@@ -75,79 +75,79 @@
             </el-col>
             <el-col :xs="24" :md="12">
               <div class="report-panel">
-                <div class="panel-title">Learning trends</div>
+                <div class="panel-title">{{ $t('Learning trends') }}</div>
                 <div v-if="dailyDuration.length > 0" class="trend-chart">
                   <div v-for="(item, idx) in dailyDuration" :key="idx" class="trend-bar">
                     <div class="bar-label">{{ item.date }}</div>
                     <div class="bar-track">
                       <div class="bar-fill" :style="{ width: getBarWidth(item.minutes) }"></div>
                     </div>
-                    <div class="bar-value">{{ item.minutes }} minutes</div>
+                    <div class="bar-value">{{ item.minutes }} {{ $t('minutes') }}</div>
                   </div>
                 </div>
-                <div v-else class="empty-chart">No data yet</div>
+                <div v-else class="empty-chart">{{ $t('No data yet') }}</div>
               </div>
             </el-col>
           </el-row>
         </el-tab-pane>
 
-        <el-tab-pane label="Detailed report" name="detail">
+        <el-tab-pane :label="$t('Detailed report')" name="detail">
           <el-row :gutter="20" class="detail-summary">
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ monthlyStats.totalActions || 0 }}</div>
-                <div class="mini-label">Last 30 Tian Xing</div>
+                <div class="mini-label">{{ $t('Last 30 Tian Xing') }}</div>
               </div>
             </el-col>
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ monthlyStats.totalStudyHours || 0 }}</div>
-                <div class="mini-label">Last 30 Study hours per day</div>
+                <div class="mini-label">{{ $t('Last 30 Study hours per day') }}</div>
               </div>
             </el-col>
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ detailed.quizRecords.length }}</div>
-                <div class="mini-label">Recent answer records</div>
+                <div class="mini-label">{{ $t('Recent answer records') }}</div>
               </div>
             </el-col>
           </el-row>
 
-          <div class="section-title">Behavior type distribution</div>
+          <div class="section-title">{{ $t('Behavior type distribution') }}</div>
           <el-table :data="actionDistribution" size="small" border>
-            <el-table-column prop="actionType" label="Behavior type" min-width="160">
+            <el-table-column prop="actionType" :label="$t('Behavior type')" min-width="160">
               <template slot-scope="scope">{{ getActionName(scope.row.actionType) }}</template>
             </el-table-column>
-            <el-table-column prop="cnt" label="times" width="120" />
+            <el-table-column prop="cnt" :label="$t('times')" width="120" />
           </el-table>
 
-          <div class="section-title">Recent learning behavior</div>
+          <div class="section-title">{{ $t('Recent learning behavior') }}</div>
           <el-table :data="detailed.recentLogs" size="small" border>
-            <el-table-column prop="createTime" label="time" min-width="160" />
-            <el-table-column prop="actionType" label="behavior" min-width="150">
+            <el-table-column prop="createTime" :label="$t('time')" min-width="160" />
+            <el-table-column prop="actionType" :label="$t('behavior')" min-width="150">
               <template slot-scope="scope">{{ getActionName(scope.row.actionType) }}</template>
             </el-table-column>
-            <el-table-column prop="targetType" label="Object type" width="120" />
-            <el-table-column prop="targetId" label="object ID" width="100" />
-            <el-table-column prop="durationSec" label="Duration" width="100">
+            <el-table-column prop="targetType" :label="$t('Object type')" width="120" />
+            <el-table-column prop="targetId" :label="$t('object ID')" width="100" />
+            <el-table-column prop="durationSec" :label="$t('Duration')" width="100">
               <template slot-scope="scope">{{ formatSeconds(scope.row.durationSec) }}</template>
             </el-table-column>
           </el-table>
 
-          <div class="section-title">Recent answer records</div>
+          <div class="section-title">{{ $t('Recent answer records') }}</div>
           <el-table :data="detailed.quizRecords" size="small" border>
-            <el-table-column prop="answerTime" label="Answer time" min-width="160" />
-            <el-table-column prop="questionId" label="Question ID" width="100" />
-            <el-table-column prop="userAnswer" label="My answer" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="isCorrect" label="Results" width="100">
+            <el-table-column prop="answerTime" :label="$t('Answer time')" min-width="160" />
+            <el-table-column prop="questionId" :label="$t('Question ID')" width="100" />
+            <el-table-column prop="userAnswer" :label="$t('My answer')" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="isCorrect" :label="$t('Results')" width="100">
               <template slot-scope="scope">
                 <el-tag size="mini" :type="scope.row.isCorrect ? 'success' : 'danger'">
                   {{ scope.row.isCorrect ? 'Correct' : 'Error' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="score" label="Score" width="100" />
-            <el-table-column prop="timeSpentSec" label="Time used" width="100">
+            <el-table-column prop="score" :label="$t('Score')" width="100" />
+            <el-table-column prop="timeSpentSec" :label="$t('Time used')" width="100">
               <template slot-scope="scope">{{ formatSeconds(scope.row.timeSpentSec) }}</template>
             </el-table-column>
           </el-table>
@@ -158,6 +158,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getReportDetailed, getReportSummary } from '@/api/edu/report'
 
 export default {
@@ -195,7 +197,7 @@ export default {
         this.monthlyStats = detailData.monthlyStats || {}
         this.actionDistribution = this.monthlyStats.actionDistribution || []
       } catch (e) {
-        console.error('Failed to load report', e)
+        console.error(t('Failed to load report'), e)
       } finally {
         this.loading = false
       }
@@ -220,18 +222,18 @@ export default {
 
     formatSeconds(value) {
       if (!value) return '-'
-      if (value < 60) return value + 'seconds'
+      if (value < 60) return value + t('seconds')
       return Math.round(value / 60) + ' minutes'
     },
 
     getActionName(type) {
       const map = {
-        VIEW_RESOURCE: 'View resources',
-        ANSWER_QUIZ: 'Submit answer',
-        COMPLETE_NODE: 'Complete node',
-        CONVERSATION: 'AI Chat',
-        START_QUIZ: 'Start practice',
-        GENERATE_RESOURCE: 'Generate resources'
+        VIEW_RESOURCE: t('View resources'),
+        ANSWER_QUIZ: t('Submit answer'),
+        COMPLETE_NODE: t('Complete node'),
+        CONVERSATION: t('AI Chat'),
+        START_QUIZ: t('Start practice'),
+        GENERATE_RESOURCE: t('Generate resources')
       }
       return map[type] || type || '-'
     }

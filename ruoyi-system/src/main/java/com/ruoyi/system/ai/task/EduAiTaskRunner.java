@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import com.ruoyi.system.ai.graph.EducationGraphBuilder;
 import com.ruoyi.system.ai.graph.EducationState;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
 import com.ruoyi.system.ai.task.EduAiTaskCancellationRegistry.CancellationToken;
 import com.ruoyi.system.domain.EduAiTask;
@@ -144,7 +145,7 @@ public class EduAiTaskRunner
             log.error("AI background task {} failed: {}", taskId, e.getMessage(), e);
             try
             {
-                lifecycleService.fail(taskId, rootMessage(e), callback);
+                lifecycleService.fail(taskId, AiFailureMessages.AI_UNAVAILABLE, callback);
             }
             catch (Exception terminalError)
             {
@@ -255,15 +256,4 @@ public class EduAiTaskRunner
             .value(EducationState.GENERATED_RESOURCES).orElse(List.of());
     }
 
-    private String rootMessage(Throwable error)
-    {
-        Throwable current = error;
-        while (current.getCause() != null && current.getCause() != current)
-        {
-            current = current.getCause();
-        }
-        return current.getMessage() == null || current.getMessage().isBlank()
-            ? current.getClass().getSimpleName()
-            : current.getMessage();
-    }
 }

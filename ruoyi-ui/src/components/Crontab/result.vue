@@ -1,16 +1,18 @@
 <template>
 	<div class="popup-result">
-		<p class="title">Next five execution times</p>
+		<p class="title">{{ $t('Next five execution times') }}</p>
 		<ul class="popup-result-scroll">
 			<template v-if='isShow'>
 				<li v-for='item in resultList' :key="item">{{item}}</li>
 			</template>
-			<li v-else>Calculating...</li>
+			<li v-else>{{ $t('Calculating...') }}</li>
 		</ul>
 	</div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 export default {
 	data() {
 		return {
@@ -326,7 +328,7 @@ export default {
 			}
 			// Judgment 100 Number of results in the year
 			if (resultArr.length == 0) {
-				this.resultList = ['No matching execution times.']
+				this.resultList = [t('No matching execution times.')]
 			} else {
 				this.resultList = resultArr
 				if (resultArr.length !== 5) {

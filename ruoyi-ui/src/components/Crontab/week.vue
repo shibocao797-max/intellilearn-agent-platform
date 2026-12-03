@@ -2,19 +2,19 @@
 	<el-form size='small'>
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="1">
-				Every day of the week (wildcards: , - * ? / L #)
+				{{ $t('Every day of the week (wildcards: , - * ? / L #)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="2">
-				Not specified
+				{{ $t('Not specified') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="3">
-				Days of the week from
+				{{ $t('Days of the week from') }}
 				<el-select clearable v-model="cycle01">
 					<el-option
 						v-for="(item,index) of weekList"
@@ -39,8 +39,8 @@
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="4">
-				Occurrence
-				<el-input-number v-model='average01' :min="1" :max="4" /> of this day of the week each month:
+				{{ $t('Occurrence') }}
+				<el-input-number v-model='average01' :min="1" :max="4" /> {{ $t('of this day of the week each month:') }}
 				<el-select clearable v-model="average02">
 					<el-option v-for="(item,index) of weekList" :key="index" :label="item.value" :value="item.key">{{item.value}}</el-option>
 				</el-select>
@@ -49,7 +49,7 @@
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="5">
-				Last occurrence each month:
+				{{ $t('Last occurrence each month:') }}
 				<el-select clearable v-model="weekday">
 					<el-option v-for="(item,index) of weekList" :key="index" :label="item.value" :value="item.key">{{item.value}}</el-option>
 				</el-select>
@@ -58,8 +58,8 @@
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="6">
-				Specific
-				<el-select clearable v-model="checkboxList" placeholder="Multiple selections allowed" multiple style="width:100%">
+				{{ $t('Specific') }}
+				<el-select clearable v-model="checkboxList" :placeholder="$t('Multiple selections allowed')" multiple style="width:100%">
 					<el-option v-for="(item,index) of weekList" :key="index" :label="item.value" :value="String(item.key)">{{item.value}}</el-option>
 				</el-select>
 			</el-radio>

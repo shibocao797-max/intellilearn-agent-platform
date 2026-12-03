@@ -7,10 +7,10 @@
         <i :class="titleIconClass"></i> {{ title }}
       </span>
       <div class="tree-actions" v-show="!collapsed">
-        <el-tooltip :content="isExpandedAll ? 'Collapse all' : 'Expand all'" placement="right">
+        <el-tooltip :content="isExpandedAll ? $t('Collapse all') : $t('Expand all')" placement="right">
           <i class="tree-action-icon" :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'" @click="toggleExpandAll" />
         </el-tooltip>
-        <el-tooltip content="Refresh" placement="right">
+        <el-tooltip :content="$t('Refresh')" placement="right">
           <i class="tree-action-icon el-icon-refresh" @click="handleRefresh" />
         </el-tooltip>
         <slot name="actions"></slot>
@@ -19,7 +19,7 @@
     
     <!-- Sidebar expansion/Collapse button -->
     <div class="collapse-button-container">
-      <el-tooltip :content="collapsed ? 'Expand' : 'Close'" placement="right">
+      <el-tooltip :content="collapsed ? $t('Expand') : $t('Close')" placement="right">
         <i class="collapse-button" :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'" @click="toggleCollapsed" />
       </el-tooltip>
     </div>
@@ -57,6 +57,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 export default {
   name: "TreeSidebar",
   props: {
@@ -68,7 +70,7 @@ export default {
     // Title
     title: {
       type: String,
-      default: 'Tree structure'
+      default: t('Tree structure')
     },
     // Title icon class name
     titleIconClass: {
@@ -83,7 +85,7 @@ export default {
     // Search box placeholder
     searchPlaceholder: {
       type: String,
-      default: 'Please enter a name'
+      default: t('Please enter a name')
     },
     // Whether to collapse the sidebar by default
     defaultCollapsed: {

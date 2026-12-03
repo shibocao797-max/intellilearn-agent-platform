@@ -18,24 +18,24 @@
         >
           <el-col :span="24">
             <el-form-item
-              label="option name"
+              :label="$t('option name')"
               prop="label"
             >
               <el-input
                 v-model="formData.label"
-                placeholder="Please enter the option name"
+                :placeholder="$t('Please enter the option name')"
                 clearable
               />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item
-              label="option value"
+              :label="$t('option value')"
               prop="value"
             >
               <el-input
                 v-model="formData.value"
-                placeholder="Please enter the option value"
+                :placeholder="$t('Please enter the option value')"
                 clearable
               >
                 <el-select
@@ -61,16 +61,18 @@
           type="primary"
           @click="handleConfirm"
         >
-          Confirm
+          {{ $t('Confirm') }}
         </el-button>
         <el-button @click="close">
-          Cancel
+          {{ $t('Cancel') }}
         </el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 <script>
+import { t } from '@/locales'
+
 import { isNumberStr } from '@/utils/index'
 
 export default {
@@ -88,14 +90,14 @@ export default {
         label: [
           {
             required: true,
-            message: 'Please enter the option name',
+            message: t('Please enter the option name'),
             trigger: 'blur'
           }
         ],
         value: [
           {
             required: true,
-            message: 'Please enter the option value',
+            message: t('Please enter the option value'),
             trigger: 'blur'
           }
         ]
@@ -107,7 +109,7 @@ export default {
           value: 'string'
         },
         {
-          label: 'Number',
+          label: t('Number'),
           value: 'number'
         }
       ]

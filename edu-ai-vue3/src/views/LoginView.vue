@@ -11,9 +11,9 @@
         <section class="auth-form-panel" aria-labelledby="login-title">
         <div class="auth-form-content">
           <header class="auth-form-head">
-            <span class="auth-kicker">Welcome back</span>
-            <h1 id="login-title">Continue learning</h1>
-            <p>Pick up where you left off.</p>
+            <span class="auth-kicker">{{ $t('Welcome back') }}</span>
+            <h1 id="login-title">{{ $t('Continue learning') }}</h1>
+            <p>{{ $t('Pick up where you left off.') }}</p>
           </header>
 
           <div v-if="error" id="login-error" class="login-alert" role="alert" aria-live="polite">
@@ -28,20 +28,20 @@
 
           <form class="login-form" @submit.prevent="submit">
             <label class="field">
-              <span>Username</span>
+              <span>{{ $t('Username') }}</span>
               <input
                 v-model.trim="form.username"
                 class="control standalone-control"
                 required
                 autocomplete="username"
-                placeholder="Enter username"
+                :placeholder="$t('Enter username')"
                 :aria-describedby="error ?'login-error' : undefined"
                 :aria-invalid="Boolean(error)"
               />
             </label>
 
             <label class="field">
-              <span>Password</span>
+              <span>{{ $t('Password') }}</span>
               <div class="input-with-icon password-control">
                 <input
                   v-model="form.password"
@@ -49,31 +49,31 @@
                   required
                   autocomplete="current-password"
                   :type="showPassword ?'text' : 'password'"
-                  placeholder="Enter password"
+                  :placeholder="$t('Enter password')"
                   :aria-describedby="error ?'login-error' : undefined"
                   :aria-invalid="Boolean(error)"
                 />
-                <button class="password-toggle" type="button" :aria-label="showPassword ?'Hide password' : 'Show password'" @click="showPassword = !showPassword">
+                <button class="password-toggle" type="button" :aria-label="showPassword ?$t('Hide password') : $t('Show password')" @click="showPassword = !showPassword">
                   <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword ?'visibility_off' : 'visibility' }}</span>
                 </button>
               </div>
             </label>
 
             <label v-if="captchaEnabled" class="field">
-              <span>Verification code</span>
+              <span>{{ $t('Verification code') }}</span>
               <div class="captcha-row">
-                <button class="captcha-box" type="button" title="Refresh verification code" aria-label="Refresh verification code" @click="loadCaptcha">
-                  <img v-if="captchaImg" :src="captchaImg" alt="Verification code" />
+                <button class="captcha-box" type="button" :title="$t('Refresh verification code')" :aria-label="$t('Refresh verification code')" @click="loadCaptcha">
+                  <img v-if="captchaImg" :src="captchaImg" :alt="$t('Verification code')" />
                   <span v-else class="material-symbols-outlined" aria-hidden="true">refresh</span>
                 </button>
-                <input v-model.trim="form.code" class="control captcha-input" required autocomplete="one-time-code" inputmode="numeric" placeholder="Enter verification code" :aria-describedby="error ?'login-error' : undefined" :aria-invalid="Boolean(error)" />
+                <input v-model.trim="form.code" class="control captcha-input" required autocomplete="one-time-code" inputmode="numeric" :placeholder="$t('Enter verification code')" :aria-describedby="error ?'login-error' : undefined" :aria-invalid="Boolean(error)" />
               </div>
             </label>
 
             <button class="primary-button auth-submit login-submit" type="submit" :disabled="loading">
               <span v-if="loading" class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
               <span v-else class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-              {{ loading ?'Signing in.' : 'Sign in' }}
+              {{ loading ?$t("Signing in.") : $t('Sign in') }}
             </button>
           </form>
         </div>
@@ -84,6 +84,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/services/api'
@@ -132,7 +133,7 @@ async function submit() {
     })
     if (!info?.user?.userId) {
       removeToken()
-      throw new Error('Unable to verify your identity. Please sign in again.')
+      throw new Error(t("Unable to verify your identity. Please sign in again."))
     }
     setAuthProfile({
       userId: info.user.userId,
@@ -145,7 +146,7 @@ async function submit() {
 
     router.replace(route.query.redirect || '/chat')
   } catch (e) {
-    error.value = e.message || 'Check your username, password, and verification code.'
+    error.value = e.message || t("Check your username, password, and verification code.")
     if (captchaEnabled.value) await loadCaptcha()
   } finally {
     loading.value = false
@@ -154,7 +155,7 @@ async function submit() {
 
 onMounted(() => {
   form.username = String(route.query.username || '').trim()
-  successMessage.value = route.query.registered === '1' ?'Your account is ready. You can sign in now.' : ''
+  successMessage.value = route.query.registered === '1' ?t("Your account is ready. You can sign in now.") : ''
   loadCaptcha()
 })
 </script>

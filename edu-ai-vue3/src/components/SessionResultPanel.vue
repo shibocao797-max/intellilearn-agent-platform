@@ -4,69 +4,69 @@
 
     <div v-else-if="error" class="result-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('retry')">Retry</button>
+      <button type="button" @click="$emit('retry')">{{ $t('Retry') }}</button>
     </div>
 
     <template v-else>
       <header class="result-hero">
         <div>
           <span class="result-icon material-symbols-outlined" aria-hidden="true">fact_check</span>
-          <p class="section-kicker">Session results</p>
+          <p class="section-kicker">{{ $t('Session results') }}</p>
           <h1 id="result-title">{{ resultTitle }}</h1>
           <p>{{ resultSummary }}</p>
         </div>
       </header>
 
-      <section class="result-facts" aria-label="Practice statistics for this round">
-        <div><span>Submitted</span><strong>{{ submittedCount }}</strong><small>/ {{ totalCount }} questions</small></div>
-        <div v-if="hasObjectiveScore"><span>Correct objective answers</span><strong>{{ objectiveCorrectCount }}</strong><small>/ {{ objectiveSubmittedCount }} questions</small></div>
-        <div v-if="hasObjectiveScore"><span>Objective accuracy</span><strong>{{ objectiveCorrectRate }}%</strong></div>
-        <div v-if="pendingReviewCount"><span>Awaiting review</span><strong>{{ pendingReviewCount }}</strong><small>questions</small></div>
+      <section class="result-facts" :aria-label="$t('Practice statistics for this round')">
+        <div><span>{{ $t('Submitted') }}</span><strong>{{ submittedCount }}</strong><small>/ {{ totalCount }} {{ $t('questions') }}</small></div>
+        <div v-if="hasObjectiveScore"><span>{{ $t('Correct objective answers') }}</span><strong>{{ objectiveCorrectCount }}</strong><small>/ {{ objectiveSubmittedCount }} {{ $t('questions') }}</small></div>
+        <div v-if="hasObjectiveScore"><span>{{ $t('Objective accuracy') }}</span><strong>{{ objectiveCorrectRate }}%</strong></div>
+        <div v-if="pendingReviewCount"><span>{{ $t('Awaiting review') }}</span><strong>{{ pendingReviewCount }}</strong><small>{{ $t('questions') }}</small></div>
       </section>
 
       <section class="review-section" aria-labelledby="review-title">
         <header>
           <div>
-            <p class="section-kicker">Answer review</p>
-            <h2 id="review-title">{{ wrongItems.length ?'Questions to review' : 'No objective questions to review' }}</h2>
+            <p class="section-kicker">{{ $t('Answer review') }}</p>
+            <h2 id="review-title">{{ wrongItems.length ?$t('Questions to review') : $t('No objective questions to review') }}</h2>
           </div>
-          <button v-if="wrongItems.length" class="primary-button retry-button" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestWrongRetry" :aria-label="activeSession?.id ?'Start a new round with these wrong questions' : 'Review mistakes'">
-            {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Review mistakes' }}
+          <button v-if="wrongItems.length" class="primary-button retry-button" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestWrongRetry" :aria-label="activeSession?.id ?$t('Start a new round with these wrong questions') : $t('Review mistakes')">
+            {{ starting ?$t('Creating') : activeSession?.id ?$t('Start new practice') : $t('Review mistakes') }}
             <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           </button>
         </header>
 
         <p v-if="wrongItems.length && (activeSession?.id || !canCreate)" class="session-guard" :class="{ error: creationError }" role="status">
-          <span v-if="activeSession?.id">An unfinished practice session is available.</span>
-          <span v-else-if="creationChecking">Checking practice status.</span>
-          <span v-else>{{ creationError || 'A review session cannot be created right now.' }}</span>
-          <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
-          <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
+          <span v-if="activeSession?.id">{{ $t('An unfinished practice session is available.') }}</span>
+          <span v-else-if="creationChecking">{{ $t('Checking practice status.') }}</span>
+          <span v-else>{{ creationError || $t('A review session cannot be created right now.') }}</span>
+          <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">{{ $t('Resume practice') }}</button>
+          <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">{{ $t('Retry') }}</button>
         </p>
         <div v-if="wrongItems.length" class="review-list">
           <article v-for="item in wrongItems" :key="itemKey(item)" class="review-row">
             <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
             <div>
-              <p>Question {{ questionPosition(item) }}</p>
+              <p>{{ $t('Question') }} {{ questionPosition(item) }}</p>
               <h3>{{ questionStem(item) }}</h3>
             </div>
           </article>
         </div>
-        <p v-else class="review-empty">Short-answer and code responses awaiting review are not included in objective accuracy.</p>
+        <p v-else class="review-empty">{{ $t('Short-answer and code responses awaiting review are not included in objective accuracy.') }}</p>
       </section>
 
       <footer class="result-actions">
-        <button v-if="activeSession?.id" class="ghost-button result-action" type="button" @click="$emit('new-round', { source: 'BANK' })">
+        <button v-if="activeSession?.id" class="ghost-button result-action" type="button" @click="$emit('new-round', { source: $t('BANK') })">
           <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-          Start new practice
+          {{ $t('Start new practice') }}
         </button>
         <button class="ghost-button result-action" type="button" @click="$emit('open-bank')">
           <span class="material-symbols-outlined" aria-hidden="true">library_books</span>
-          Return to question bank
+          {{ $t('Return to question bank') }}
         </button>
         <button class="primary-button result-action" type="button" @click="$emit('open-wrong')">
           <span class="material-symbols-outlined" aria-hidden="true">history_edu</span>
-          Review mistakes
+          {{ $t('Review mistakes') }}
         </button>
       </footer>
     </template>
@@ -74,6 +74,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -102,12 +103,12 @@ function requestWrongRetry() {
   const ids = [...wrongIds.value]
   emit(props.activeSession?.id ?'new-round' : 'retry-wrong', props.activeSession?.id ? { questionIds: ids, source: 'WRONG' } : ids)
 }
-const resultTitle = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?'Practice complete' : 'Practice saved')
-const resultSummary = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?'Review your mistakes or return to the question bank for another session.' : `Answers submitted: ${submittedCount.value}. Questions without a submitted answer are not marked complete.`)
+const resultTitle = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?t("Practice complete") : t("Practice saved"))
+const resultSummary = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?t("Review your mistakes or return to the question bank for another session.") : t("Answers submitted: {0}. Questions without a submitted answer are not marked complete.", [submittedCount.value]))
 function submitted(item) { return Boolean(item.submittedAt || item.submittedAnswer || item.state === 'SUBMITTED') }
 function itemKey(item) { return String(item?.questionId ?? item?.question?.id ?? item?.id ??'') }
 function questionPosition(item) { return Number(item.position || 1) }
-function questionStem(item) { return item?.question?.stem || item?.stem || 'Question unavailable' }
+function questionStem(item) { return item?.question?.stem || item?.stem || t("Question unavailable") }
 </script>
 
 <style scoped>

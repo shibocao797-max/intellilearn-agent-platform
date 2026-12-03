@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import { parseTime } from './ruoyi'
 
 /**
@@ -32,16 +34,16 @@ export function formatTime(time, option) {
   const diff = (now - d) / 1000
 
   if (diff < 30) {
-    return 'Just now'
+    return t('Just now')
   } else if (diff < 3600) {
     // less 1 hour
     const minutes = Math.ceil(diff / 60)
-    return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
+    return t('{count} minutes ago', { count: minutes })
   } else if (diff < 3600 * 24) {
     const hours = Math.ceil(diff / 3600)
-    return `${hours} hour${hours === 1 ? '' : 's'} ago`
+    return t('{count} hours ago', { count: hours })
   } else if (diff < 3600 * 24 * 2) {
-    return '1 day ago'
+    return t('1 day ago')
   }
   if (option) {
     return parseTime(time, option)

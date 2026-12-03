@@ -18,7 +18,7 @@
           label-width="100px"
         >
           <el-col :span="24">
-            <el-form-item label="Generation type" prop="type">
+            <el-form-item :label="$t('Generation type')" prop="type">
               <el-radio-group v-model="formData.type">
                 <el-radio-button
                   v-for="(item, index) in typeOptions"
@@ -30,8 +30,8 @@
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item v-if="showFileName" label="File name" prop="fileName">
-              <el-input v-model="formData.fileName" placeholder="Please enter a file name" clearable />
+            <el-form-item v-if="showFileName" :label="$t('File name')" prop="fileName">
+              <el-input v-model="formData.fileName" :placeholder="$t('Please enter a file name')" clearable />
             </el-form-item>
           </el-col>
         </el-form>
@@ -39,16 +39,18 @@
 
       <div slot="footer">
         <el-button @click="close">
-          Cancel
+          {{ $t('Cancel') }}
         </el-button>
         <el-button type="primary" @click="handleConfirm">
-          Confirm
+          {{ $t('Confirm') }}
         </el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 <script>
+import { t } from '@/locales'
+
 export default {
   inheritAttrs: false,
   props: ['showFileName'],
@@ -61,20 +63,20 @@ export default {
       rules: {
         fileName: [{
           required: true,
-          message: 'Please enter a file name',
+          message: t('Please enter a file name'),
           trigger: 'blur'
         }],
         type: [{
           required: true,
-          message: 'The generated type cannot be empty',
+          message: t('The generated type cannot be empty'),
           trigger: 'change'
         }]
       },
       typeOptions: [{
-        label: 'page',
+        label: t('page'),
         value: 'file'
       }, {
-        label: 'Pop-up window',
+        label: t('Pop-up window'),
         value: 'dialog'
       }]
     }

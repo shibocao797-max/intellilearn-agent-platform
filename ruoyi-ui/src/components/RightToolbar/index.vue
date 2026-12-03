@@ -1,20 +1,20 @@
 <template>
   <div class="top-right-btn" :style="style">
     <el-row>
-      <el-tooltip class="item" effect="dark" :content="showSearch ? 'Hide search' : 'Show search'" placement="top" v-if="search">
+      <el-tooltip class="item" effect="dark" :content="showSearch ? $t('Hide search') : $t('Show search')" placement="top" v-if="search">
         <el-button size="mini" circle icon="el-icon-search" @click="toggleSearch()" />
       </el-tooltip>
-      <el-tooltip class="item" effect="dark" content="Refresh" placement="top">
+      <el-tooltip class="item" effect="dark" :content="$t('Refresh')" placement="top">
         <el-button size="mini" circle icon="el-icon-refresh" @click="refresh()" />
       </el-tooltip>
-      <el-tooltip class="item" effect="dark" content="Show and hide columns" placement="top" v-if="Object.keys(columns).length > 0">
+      <el-tooltip class="item" effect="dark" :content="$t('Show and hide columns')" placement="top" v-if="Object.keys(columns).length > 0">
         <el-button size="mini" circle icon="el-icon-menu" @click="showColumn()" v-if="showColumnsType == 'transfer'"/>
         <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px" v-if="showColumnsType == 'checkbox'">
           <el-button size="mini" circle icon="el-icon-menu" />
           <el-dropdown-menu slot="dropdown">
             <!-- Select all/Counter selection Button -->
             <el-dropdown-item>
-              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> Column display </el-checkbox>
+              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> {{ $t('Column display') }} </el-checkbox>
             </el-dropdown-item>
             <div class="check-line"></div>
             <template v-for="(item, key) in columns">
@@ -38,6 +38,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import cache from '@/plugins/cache'
 
 export default {
@@ -47,7 +49,7 @@ export default {
       // Explicit data
       value: [],
       // Dialog title
-      title: "Show/Hide",
+      title: t("Show/Hide"),
       // Dialog visibility
       open: false
     }

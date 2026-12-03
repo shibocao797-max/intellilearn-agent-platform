@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 /**
  * Password strength rules
  * According to parameters chrtype Dynamically generate verification rules
@@ -13,11 +15,11 @@ import cache from '@/plugins/cache'
 
 // Regular rules corresponding to each type、Error message
 const PWD_RULES = {
-  '0': { pattern: /^[^<>"'|\\]+$/, message: 'Password cannot contain illegal characters：< > " \' \\ |' },
-  '1': { pattern: /^[0-9]+$/, message: 'Password can only be numbers（0-9）' },
-  '2': { pattern: /^[a-zA-Z]+$/, message: 'The password can only be English letters（a-z、A-Z）' },
-  '3': { pattern: /^(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]+$/, message: 'Password must contain both letters and numbers' },
-  '4': { pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[~!@#$%^&*()\-=_+])[A-Za-z\d~!@#$%^&*()\-=_+]+$/, message: 'Password must contain both letters、Numbers and special characters（~!@#$%^&*()-=_+）' }
+  '0': { pattern: /^[^<>"'|\\]+$/, message: t('Password cannot contain illegal characters：< > " \' \\ |') },
+  '1': { pattern: /^[0-9]+$/, message: t('Password can only be numbers（0-9）') },
+  '2': { pattern: /^[a-zA-Z]+$/, message: t('The password can only be English letters（a-z、A-Z）') },
+  '3': { pattern: /^(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]+$/, message: t('Password must contain both letters and numbers') },
+  '4': { pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[~!@#$%^&*()\-=_+])[A-Za-z\d~!@#$%^&*()\-=_+]+$/, message: t('Password must contain both letters、Numbers and special characters（~!@#$%^&*()-=_+）') }
 }
 
 export default {
@@ -32,8 +34,8 @@ export default {
     pwdValidator() {
       const rule = PWD_RULES[this.pwdChrType] || PWD_RULES['0']
       return [
-        { required: true, message: 'Password cannot be empty', trigger: 'blur' },
-        { min: 6, max: 20, message: 'Password length must be between 6 and 20  between', trigger: 'blur' },
+        { required: true, message: t('Password cannot be empty'), trigger: 'blur' },
+        { min: 6, max: 20, message: t('Password length must be between 6 and 20  between'), trigger: 'blur' },
         { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
       ]
     },
@@ -42,7 +44,7 @@ export default {
       const rule = PWD_RULES['0']
       return (value) => {
         if (!value || value.length < 6 || value.length > 20) {
-          return 'Password length must be between 6 and 20  between'
+          return t('Password length must be between 6 and 20  between')
         }
         if (!rule.pattern.test(value)) {
           return rule.message
@@ -53,8 +55,8 @@ export default {
     infoPwdValidator() {
       const rule = PWD_RULES[this.pwdChrType] || PWD_RULES['0']
       return [
-        { required: true, message: 'New password cannot be empty', trigger: 'blur' },
-        { min: 6, max: 20, message: 'New password length must be between 6 and 20  between', trigger: 'blur' },
+        { required: true, message: t('New password cannot be empty'), trigger: 'blur' },
+        { min: 6, max: 20, message: t('New password length must be between 6 and 20  between'), trigger: 'blur' },
         { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
       ]
     },
@@ -62,8 +64,8 @@ export default {
     registerPwdValidator() {
       const rule = PWD_RULES['0']
       return [
-        { required: true, message: 'Please enter your password', trigger: 'blur' },
-        { min: 6, max: 20, message: 'User password length must be between 6 and 20  between', trigger: 'blur' },
+        { required: true, message: t('Please enter your password'), trigger: 'blur' },
+        { min: 6, max: 20, message: t('User password length must be between 6 and 20  between'), trigger: 'blur' },
         { pattern: rule.pattern, message: rule.message, trigger: 'blur' }
       ]
     }

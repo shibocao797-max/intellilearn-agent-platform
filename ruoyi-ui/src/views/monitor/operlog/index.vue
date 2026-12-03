@@ -1,37 +1,37 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Operation address" prop="operIp">
+      <el-form-item :label="$t('Operation address')" prop="operIp">
         <el-input
           v-model="queryParams.operIp"
-          placeholder="Please enter the operation address"
+          :placeholder="$t('Please enter the operation address')"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="System module" prop="title">
+      <el-form-item :label="$t('System module')" prop="title">
         <el-input
           v-model="queryParams.title"
-          placeholder="Please enter the system module"
+          :placeholder="$t('Please enter the system module')"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Operator" prop="operName">
+      <el-form-item :label="$t('Operator')" prop="operName">
         <el-input
           v-model="queryParams.operName"
-          placeholder="Please enter the operator"
+          :placeholder="$t('Please enter the operator')"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Type" prop="businessType">
+      <el-form-item :label="$t('Type')" prop="businessType">
         <el-select
           v-model="queryParams.businessType"
-          placeholder="Operation type"
+          :placeholder="$t('Operation type')"
           clearable
           style="width: 240px"
         >
@@ -43,10 +43,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Status" prop="status">
+      <el-form-item :label="$t('Status')" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="Operation status"
+          :placeholder="$t('Operation status')"
           clearable
           style="width: 240px"
         >
@@ -58,21 +58,21 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Operation time">
+      <el-form-item :label="$t('Operation time')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd HH:mm:ss"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
           :default-time="['00:00:00', '23:59:59']"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -86,7 +86,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:operlog:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -96,7 +96,7 @@
           size="mini"
           @click="handleClean"
           v-hasPermi="['monitor:operlog:remove']"
-        >Clear</el-button>
+        >{{ $t('Clear') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -106,39 +106,39 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:operlog:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="50" align="center" />
-      <el-table-column label="Log number" align="center" prop="operId" />
-      <el-table-column label="System module" align="center" prop="title" :show-overflow-tooltip="true" />
-      <el-table-column label="Operation type" align="center" prop="businessType">
+      <el-table-column :label="$t('Log number')" align="center" prop="operId" />
+      <el-table-column :label="$t('System module')" align="center" prop="title" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Operation type')" align="center" prop="businessType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_oper_type" :value="scope.row.businessType"/>
         </template>
       </el-table-column>
-      <el-table-column label="Operator" align="center" prop="operName" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
-      <el-table-column label="Operation address" align="center" prop="operIp" width="130" :show-overflow-tooltip="true" />
-      <el-table-column label="Operating location" align="center" prop="operLocation" :show-overflow-tooltip="true" />
-      <el-table-column label="Operation status" align="center" prop="status">
+      <el-table-column :label="$t('Operator')" align="center" prop="operName" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
+      <el-table-column :label="$t('Operation address')" align="center" prop="operIp" width="130" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Operating location')" align="center" prop="operLocation" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Operation status')" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Operation date" align="center" prop="operTime" width="160" sortable="custom" :sort-orders="['descending', 'ascending']">
+      <el-table-column :label="$t('Operation date')" align="center" prop="operTime" width="160" sortable="custom" :sort-orders="['descending', 'ascending']">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.operTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Time consuming" align="center" prop="costTime" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']">
+      <el-table-column :label="$t('Time consuming')" align="center" prop="costTime" width="110" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']">
         <template slot-scope="scope">
           <span>{{ scope.row.costTime }}milliseconds</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -146,7 +146,7 @@
             icon="el-icon-view"
             @click="handleDetail(scope.row,scope.index)"
             v-hasPermi="['monitor:operlog:query']"
-          >Details</el-button>
+          >{{ $t('Details') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -164,6 +164,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import OperlogDetail from './detail'
 import { list, delOperlog, cleanOperlog } from "@/api/monitor/operlog"
 
@@ -251,20 +253,20 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const operIds = row.operId || this.ids
-      this.$modal.confirm('Delete operation logs with IDs "' + operIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete operation logs with IDs "{ids}"?', { ids: operIds })).then(function() {
         return delOperlog(operIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Clear button operation */
     handleClean() {
-      this.$modal.confirm('Clear all operation logs?').then(function() {
+      this.$modal.confirm(t('Clear all operation logs?')).then(function() {
         return cleanOperlog()
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Cleared successfully")
+        this.$modal.msgSuccess(t("Cleared successfully"))
       }).catch(() => {})
     },
     /** Export action */

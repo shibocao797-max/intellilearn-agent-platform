@@ -3,7 +3,7 @@
     <sidebar-item :key="route.path + index" v-for="(route, index) in topMenus" :item="route" :base-path="route.path" />
 
     <el-submenu index="more" class="el-submenu__hide-arrow" v-if="moreRoutes.length > 0">
-      <template slot="title">More menus</template>
+      <template slot="title">{{ $t('More menus') }}</template>
       <sidebar-item :key="route.path + index" v-for="(route, index) in moreRoutes" :item="route" :base-path="route.path" />
     </el-submenu>
   </el-menu>

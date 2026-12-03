@@ -2,35 +2,35 @@
   <section class="page report-page">
     <div class="page-title-row">
       <div>
-        <span class="report-eyebrow">Learning review</span>
-        <h2>Learning report</h2>
-        <p>Based on recorded interactions, logged study time, and reviewed quiz answers.</p>
+        <span class="report-eyebrow">{{ $t('Learning review') }}</span>
+        <h2>{{ $t('Learning report') }}</h2>
+        <p>{{ $t('Based on recorded interactions, logged study time, and reviewed quiz answers.') }}</p>
       </div>
       <div class="report-actions">
         <label class="report-range">
-          <span>Date range</span>
+          <span>{{ $t('Date range') }}</span>
           <select v-model.number="rangeDays" class="control" :disabled="loading" @change="loadReport">
             <option v-for="option in rangeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
         <button class="ghost-button" type="button" :disabled="loading" @click="loadReport">
           <span class="material-symbols-outlined" :class="{ spin: loading }">refresh</span>
-          Refresh
+          {{ $t('Refresh') }}
         </button>
         <button class="primary-button export-button" type="button" :disabled="loading || reportError || !detailLoaded" @click="downloadReport">
           <span class="material-symbols-outlined filled">download</span>
-          Export HTML
+          {{ $t('Export HTML') }}
         </button>
       </div>
     </div>
 
     <section v-if="!loading && !reportError" class="report-insight" aria-labelledby="report-insight-title">
       <div class="report-insight-copy">
-        <span class="report-eyebrow">This period at a glance</span>
+        <span class="report-eyebrow">{{ $t('This period at a glance') }}</span>
         <div class="report-insight-heading">
           <h3 id="report-insight-title">{{ reportInsight.title }}</h3>
           <span v-if="profileSummary.status" class="status-pill" :class="profileStatusTone(profileSummary.status)">
-            Profile: {{ profileStatusLabel(profileSummary.status) }}
+            {{ $t('Profile:') }} {{ profileStatusLabel(profileSummary.status) }}
           </span>
         </div>
         <p>{{ reportInsight.description }}</p>
@@ -42,7 +42,7 @@
         </button>
         <button v-if="profileDetailAvailable" class="ghost-button" type="button" @click="router.push('/profile')">
           <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
-          View learner profile
+          {{ $t('View learner profile') }}
         </button>
       </div>
     </section>
@@ -54,9 +54,9 @@
     <UiState
       v-else-if="reportError"
       icon="error_outline"
-      title="Learning report unavailable"
+      :title="$t('Learning report unavailable')"
       :description="reportError"
-      action-label="Reload"
+      :action-label="$t('Reload')"
       action-icon="refresh"
       @action="loadReport"
     />
@@ -75,26 +75,26 @@
 
       <p class="report-data-note">
         <span class="material-symbols-outlined" aria-hidden="true">info</span>
-        Learner profile: {{ profileStatusText }}. Study time includes only durations recorded in activity logs.
+        {{ $t('Learner profile:') }} {{ profileStatusText }}{{ $t('. Study time includes only durations recorded in activity logs.') }}
       </p>
       <p v-if="reportSourceWarnings.length" class="report-source-warning" role="status">
         <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-        Some report data is temporarily unavailable: {{ reportSourceWarnings.join(', ') }}. Missing values are shown as unavailable, rather than zero or an empty history.
+        {{ $t('Some report data is temporarily unavailable:') }} {{ reportSourceWarnings.join(', ') }}{{ $t('. Missing values are shown as unavailable, rather than zero or an empty history.') }}
       </p>
       <div class="report-layout">
         <div class="left-column">
           <section class="panel heatmap-panel">
             <header>
               <div>
-                <h3>Daily learning activity</h3>
-                <p>Activity count for {{ rangeLabel }}, not a mastery score</p>
+                <h3>{{ $t('Daily learning activity') }}</h3>
+                <p>{{ $t('Activity count for') }} {{ rangeLabel }}{{ $t(', not a mastery score') }}</p>
               </div>
-              <span class="panel-total">{{ behaviorAvailable ?`${activeDayCount} active days · ${summary.rangeActions || 0} actions` : '—' }}</span>
+              <span class="panel-total">{{ behaviorAvailable ?$t('{0} active days · {1} actions', [activeDayCount, summary.rangeActions || 0]) : '—' }}</span>
             </header>
 
             <div v-if="!behaviorAvailable" class="report-source-unavailable">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>Learning activity is temporarily unavailable. Refresh and try again.</p>
+              <p>{{ $t('Learning activity is temporarily unavailable. Refresh and try again.') }}</p>
             </div>
             <div v-else-if="hasActivity" class="heatmap-scroll">
               <div class="heatmap-grid" :style="{ '--heatmap-columns': 7 }" role="grid" :aria-label="heatmapDescription">
@@ -102,16 +102,16 @@
                 <span v-for="(item, index) in paddedHeatmap" :key="`${item.date || 'blank'}-${index}`" class="heat-cell" :class="{ blank: !item.date }" :style="item.date ? { opacity: item.opacity } : undefined" :title="item.title" :aria-label="item.ariaLabel" :role="item.date ?'gridcell' : undefined"></span>
               </div>
               <div class="heatmap-meta">
-                <span>{{ activeDayCount }} active days</span>
-                <span>Daily peak: {{ maxActionCount }} actions</span>
+                <span>{{ activeDayCount }} {{ $t('active days') }}</span>
+                <span>{{ $t('Daily peak:') }} {{ $t('{0} actions', [maxActionCount]) }}</span>
               </div>
             </div>
             <div v-else class="report-empty-block">
               <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-              <p>No learning activity in the {{ rangeLabel.toLowerCase() }}. Start a chat, view a resource, or complete a quiz to record activity.</p>
+              <p>{{ $t('No learning activity in the') }} {{ rangeLabel.toLowerCase() }}{{ $t('. Start a chat, view a resource, or complete a quiz to record activity.') }}</p>
             </div>
 
-            <div v-if="hasActivity" class="heat-legend" aria-label="Activity legend">
+            <div v-if="hasActivity" class="heat-legend" :aria-label="$t('Activity legend')">
               <span>0 </span><i></i><i class="mid"></i><i class="high"></i><span>{{ maxActionCount }} </span>
             </div>
           </section>
@@ -119,15 +119,15 @@
           <section class="panel trend-panel">
             <header>
               <div>
-                <h3>Objective question accuracy</h3>
-                <p>Based on reviewed single-choice, multiple-choice, and fill-in-the-blank answers.</p>
+                <h3>{{ $t('Objective question accuracy') }}</h3>
+                <p>{{ $t('Based on reviewed single-choice, multiple-choice, and fill-in-the-blank answers.') }}</p>
               </div>
               <span v-if="trendPoints.length" class="panel-total">{{ trendSummary }}</span>
             </header>
 
             <div v-if="!quizAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>Quiz data is temporarily unavailable. Refresh and try again.</p>
+              <p>{{ $t('Quiz data is temporarily unavailable. Refresh and try again.') }}</p>
             </div>
             <div v-else-if="trendPoints.length > 1" class="trend-chart-wrap">
               <div class="trend-chart-content">
@@ -138,7 +138,7 @@
                   <div class="trend-grid-lines" aria-hidden="true">
                     <span v-for="value in trendAxisLabels" :key="value" :style="{ top: `${100 - value}%` }"></span>
                   </div>
-                  <svg class="trend-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="`Objective question accuracy in the ${rangeLabel.toLowerCase()}`">
+                  <svg class="trend-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="$t('Objective question accuracy in the {0}', [rangeLabel.toLowerCase()])">
                     <path :d="trendAreaPath" fill="var(--secondary)" opacity="0.12" />
                     <path :d="trendLinePath" fill="none" stroke="var(--secondary)" stroke-width="2" vector-effect="non-scaling-stroke" />
                   </svg>
@@ -149,15 +149,15 @@
                 <span>{{ trendPoints[0].date }}</span>
                 <span>{{ trendPoints[trendPoints.length - 1].date }}</span>
               </div>
-              <p class="trend-note">Each point shows that day's reviewed answers and accuracy. A trend requires data from more than one day.</p>
+              <p class="trend-note">{{ $t('Each point shows that day\'s reviewed answers and accuracy. A trend requires data from more than one day.') }}</p>
             </div>
             <div v-else-if="trendPoints.length" class="report-empty-block compact">
               <span class="single-trend-rate">{{ formatMetric(trendPoints[0].rate) }}%</span>
-              <p>Only one day of reviewed answers is available. A trend will appear as more days are recorded.</p>
+              <p>{{ $t('Only one day of reviewed answers is available. A trend will appear as more days are recorded.') }}</p>
             </div>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">query_stats</span>
-              <p>No reviewed objective answers yet.</p>
+              <p>{{ $t('No reviewed objective answers yet.') }}</p>
             </div>
           </section>
         </div>
@@ -166,22 +166,22 @@
           <section class="panel distribution-panel">
             <header>
               <div>
-                <h3>Activity breakdown</h3>
-                <p>Action counts for the {{ rangeLabel.toLowerCase() }}; these do not measure mastery.</p>
+                <h3>{{ $t('Activity breakdown') }}</h3>
+                <p>{{ $t('Action counts for the') }} {{ rangeLabel.toLowerCase() }}{{ $t('; these do not measure mastery.') }}</p>
               </div>
             </header>
             <div v-if="!behaviorAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>Learning activity is temporarily unavailable. Refresh and try again.</p>
+              <p>{{ $t('Learning activity is temporarily unavailable. Refresh and try again.') }}</p>
             </div>
             <template v-else-if="actionDistribution.length">
               <div class="distribution-list">
                 <div v-for="item in actionDistribution" :key="item.name" class="distribution-item">
                   <div class="distribution-item-head">
                     <span><i :style="{ background: item.color }"></i>{{ item.name }}</span>
-                    <strong>{{ item.percent }}% · {{ item.count }} actions</strong>
+                    <strong>{{ item.percent }}% · {{ $t('{0} actions', [item.count]) }}</strong>
                   </div>
-                  <div class="distribution-track" role="img" :aria-label="`${item.name}: ${item.percent}%, ${item.count} actions`">
+                  <div class="distribution-track" role="img" :aria-label="$t('{0}: {1}%, {2} actions', [item.name, item.percent, item.count])">
                     <span :style="{ width: `${item.percent}%`, background: item.color }"></span>
                   </div>
                 </div>
@@ -189,18 +189,18 @@
             </template>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">donut_small</span>
-              <p>No learning activity recorded yet.</p>
+              <p>{{ $t('No learning activity recorded yet.') }}</p>
             </div>
           </section>
 
           <section class="panel activity-panel">
             <header>
               <div>
-                <h3>Recent activities</h3>
-                <p>Recent learning actions and submitted answers</p>
+                <h3>{{ $t('Recent activities') }}</h3>
+                <p>{{ $t('Recent learning actions and submitted answers') }}</p>
               </div>
               <button v-if="recentActivities.length > activityDisplayLimit" type="button" @click="showAllActivities = !showAllActivities">
-                {{ showAllActivities ?'Show less' : 'View all' }}
+                {{ showAllActivities ?$t('Show less') : $t("View all") }}
               </button>
             </header>
             <div v-if="visibleActivities.length" class="activity-list">
@@ -216,11 +216,11 @@
             </div>
             <div v-else-if="!recentActivityAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>Some recent activity is temporarily unavailable. Refresh and try again.</p>
+              <p>{{ $t('Some recent activity is temporarily unavailable. Refresh and try again.') }}</p>
             </div>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">history</span>
-              <p>No recent activity.</p>
+              <p>{{ $t('No recent activity.') }}</p>
             </div>
           </section>
         </aside>
@@ -230,6 +230,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { eduApi } from '@/services/api'
@@ -238,11 +239,11 @@ import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import UiState from '@/components/UiState.vue'
 
 const rangeOptions = [
-  { value: 7, label: 'Last 7 days' },
-  { value: 30, label: 'Last 30 days' },
-  { value: 90, label: 'Last 90 days' }
+  { value: 7, label: t("Last 7 days") },
+  { value: 30, label: t("Last 30 days") },
+  { value: 90, label: t("Last 90 days") }
 ]
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const weekdays = [t("Mon"), t("Tue"), t("Wed"), t("Thu"), t("Fri"), t("Sat"), t("Sun")]
 const activityDisplayLimit = 8
 const trendAxisLabels = [100, 75, 50, 25, 0]
 
@@ -259,7 +260,7 @@ const profileDetailAvailable = ref(false)
 const profileLoadError = ref('')
 const router = useRouter()
 
-const rangeLabel = computed(() => rangeOptions.find(item => item.value === rangeDays.value)?.label || `Last ${rangeDays.value} days`)
+const rangeLabel = computed(() => rangeOptions.find(item => item.value === rangeDays.value)?.label || t("Last {0} days", [rangeDays.value]))
 const behaviorAvailable = computed(() => summary.value.behaviorAvailable === true)
 const quizAvailable = computed(() => summary.value.quizAvailable === true)
 const sourceErrors = computed(() => [...new Set([
@@ -268,8 +269,8 @@ const sourceErrors = computed(() => [...new Set([
 ])])
 const reportSourceWarnings = computed(() => [...new Set([
   ...sourceErrors.value,
-  ...(detailedLoadError.value ? ['Recent activities'] : []),
-  ...(profileLoadError.value ? ['Learner profile'] : [])
+  ...(detailedLoadError.value ? [t("Recent activities")] : []),
+  ...(profileLoadError.value ? [t("Learner profile")] : [])
 ])])
 const recentActivityAvailable = computed(() => detailLoaded.value && detailed.value.behaviorActivityAvailable !== false && detailed.value.quizActivityAvailable !== false)
 const profileOverview = computed(() => {
@@ -296,12 +297,12 @@ const profileSummary = computed(() => {
 })
 const profileStatusText = computed(() => {
   const item = profileSummary.value
-  if (!profileDetailAvailable.value) return 'Profile status is temporarily unavailable.'
-  if (!item.dimensionCount && !item.evidenceCount) return 'No profile evidence recorded yet'
-  const parts = [`${item.dimensionCount} dimensions`]
-  if (item.verified) parts.push(`${item.verified} verified`)
-  if (item.confirmed) parts.push(`${item.confirmed} confirmed`)
-  if (item.pending) parts.push(`${item.pending} awaiting confirmation`)
+  if (!profileDetailAvailable.value) return t("Profile status is temporarily unavailable.")
+  if (!item.dimensionCount && !item.evidenceCount) return t("No profile evidence recorded yet")
+  const parts = [t("{0} dimensions", [item.dimensionCount])]
+  if (item.verified) parts.push(t('Verified: {0}', [item.verified]))
+  if (item.confirmed) parts.push(t('Confirmed: {0}', [item.confirmed]))
+  if (item.pending) parts.push(t('Awaiting confirmation: {0}', [item.pending]))
   return parts.join(', ')
 })
 const reportInsight = computed(() => {
@@ -312,72 +313,72 @@ const reportInsight = computed(() => {
 
   if (!behaviorAvailable.value && !quizAvailable.value) {
     return {
-      title: 'Report data is temporarily unavailable',
-      description: 'Learning activity and quiz data could not be loaded. Refresh to view this period.',
-      actionLabel: 'Reload',
+      title: t("Report data is temporarily unavailable"),
+      description: t("Learning activity and quiz data could not be loaded. Refresh to view this period."),
+      actionLabel: t("Reload"),
       route: ''
     }
   }
   if (!behaviorAvailable.value) {
     return {
-      title: 'Learning activity is temporarily unavailable',
-      description: 'Quiz data is available, but activity counts and study time could not be loaded. Missing values remain unavailable until you refresh successfully.',
-      actionLabel: 'Reload',
+      title: t("Learning activity is temporarily unavailable"),
+      description: t("Quiz data is available, but activity counts and study time could not be loaded. Missing values remain unavailable until you refresh successfully."),
+      actionLabel: t("Reload"),
       route: ''
     }
   }
   if (!quizAvailable.value) {
     return {
-      title: 'Quiz data is temporarily unavailable',
-      description: 'Learning activity is available, but reviewed answers could not be loaded. Missing data does not mean that no quizzes were completed.',
-      actionLabel: 'Reload',
+      title: t("Quiz data is temporarily unavailable"),
+      description: t("Learning activity is available, but reviewed answers could not be loaded. Missing data does not mean that no quizzes were completed."),
+      actionLabel: t("Reload"),
       route: ''
     }
   }
   if (actions === 0 && assessed === 0) {
     return {
-      title: 'No learning records for this period yet',
-      description: 'Start an AI chat, study a resource, or complete a quiz to build your learning history.',
-      actionLabel: 'Start learning',
+      title: t("No learning records for this period yet"),
+      description: t("Start an AI chat, study a resource, or complete a quiz to build your learning history."),
+      actionLabel: t("Start learning"),
       route: '/chat'
     }
   }
   if (assessed === 0) {
     return {
-      title: 'Learning activity recorded; try a quiz next',
-      description: `The ${rangeLabel.value.toLowerCase()} include ${actions} learning actions, but no reviewed objective answers yet. Quiz performance is not available.`,
-      actionLabel: 'Take a quiz',
+      title: t("Learning activity recorded; try a quiz next"),
+      description: t("The {0} include {1} learning actions, but no reviewed objective answers yet. Quiz performance is not available.", [rangeLabel.value.toLowerCase(), actions]),
+      actionLabel: t("Take a quiz"),
       route: '/quiz'
     }
   }
   if (assessed < 5) {
     return {
-      title: 'More quiz answers are needed for a reliable trend',
-      description: `Only ${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}. Treat the current accuracy as an early record and continue practicing.`,
-      actionLabel: 'Continue practicing',
+      title: t("More quiz answers are needed for a reliable trend"),
+      description: t("Only {0} objective answers were reviewed in the {1}. Treat the current accuracy as an early record and continue practicing.", [assessed, rangeLabel.value.toLowerCase()]),
+      actionLabel: t("Continue practicing"),
       route: '/quiz'
     }
   }
   if (Number.isFinite(rate) && rate < 60) {
     return {
-      title: 'Objective question accuracy needs attention',
-      description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}, with ${formatMetric(rate)}% accuracy. Review incorrect answers to identify topics for further practice.`,
-      actionLabel: 'Practice now',
+      title: t("Objective question accuracy needs attention"),
+      description: t("{0} objective answers were reviewed in the {1}, with {2}% accuracy. Review incorrect answers to identify topics for further practice.", [assessed, rangeLabel.value.toLowerCase(), formatMetric(rate)]),
+      actionLabel: t("Practice now"),
       route: '/quiz'
     }
   }
   if (pendingProfile > 0) {
     return {
-      title: 'Your profile has insights awaiting confirmation',
-      description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}. Your profile has ${pendingProfile} insights awaiting your confirmation.`,
-      actionLabel: 'View profile',
+      title: t("Your profile has insights awaiting confirmation"),
+      description: t("{0} objective answers were reviewed in the {1}. Your profile has {2} insights awaiting your confirmation.", [assessed, rangeLabel.value.toLowerCase(), pendingProfile]),
+      actionLabel: t("View profile"),
       route: '/profile'
     }
   }
   return {
-    title: 'Keep building your learning history',
-    description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}, with ${formatMetric(rate)}% accuracy. More learning records will make future trends more informative.`,
-    actionLabel: 'Continue learning',
+    title: t("Keep building your learning history"),
+    description: t("{0} objective answers were reviewed in the {1}, with {2}% accuracy. More learning records will make future trends more informative.", [assessed, rangeLabel.value.toLowerCase(), formatMetric(rate)]),
+    actionLabel: t("Continue learning"),
     route: '/chat'
   }
 })
@@ -389,36 +390,36 @@ const statCards = computed(() => {
   const todayMinutes = Number(summary.value.todayMinutes || 0)
   return [
     {
-      label: 'Learning actions today',
+      label: t("Learning actions today"),
       value: behaviorAvailable.value ? todayActions : '—',
       unit: behaviorAvailable.value ?'' : '',
       note: behaviorAvailable.value
-        ? (todayActions === 0 ?'No learning actions today' : todayMinutes > 0 ?`${todayMinutes} minutes logged` : 'Activity recorded without a logged duration')
-        : 'Learning activity is temporarily unavailable',
+        ? (todayActions === 0 ?t("No learning actions today") : todayMinutes > 0 ?t("{0} minutes logged", [todayMinutes]) : t("Activity recorded without a logged duration"))
+        : t("Learning activity is temporarily unavailable"),
       icon: 'touch_app',
       color: 'var(--secondary)'
     },
     {
-      label: `Logged study time · ${rangeLabel.value.toLowerCase()}`,
+      label: t("Logged study time · {0}", [rangeLabel.value.toLowerCase()]),
       value: behaviorAvailable.value ? formatMetric(summary.value.rangeStudyHours) : '—',
-      unit: behaviorAvailable.value ?' hours' : '',
-      note: behaviorAvailable.value ?`${Number(summary.value.rangeActions || 0)} actions; includes only logged durations` : 'Learning activity is temporarily unavailable',
+      unit: behaviorAvailable.value ?t(" hours") : '',
+      note: behaviorAvailable.value ?t("{0} actions; includes only logged durations", [Number(summary.value.rangeActions || 0)]) : t("Learning activity is temporarily unavailable"),
       icon: 'timer',
       color: 'var(--primary)'
     },
     {
-      label: 'Objective question accuracy',
-      value: quizAvailable.value ? (assessed ? percent(correctRate) : 'None yet') : '—',
+      label: t("Objective question accuracy"),
+      value: quizAvailable.value ? (assessed ? percent(correctRate) : t("None yet")) : '—',
       unit: quizAvailable.value && assessed ?'%' : '',
-      note: quizAvailable.value ? (assessed ?`${assessed} reviewed answers${pending ?` · ${pending} awaiting review` : ''}` : (pending ?`${pending} answers awaiting review` : 'Available after objective answers are reviewed')) : 'Quiz data is temporarily unavailable',
+      note: quizAvailable.value ? (assessed ?t("{0} reviewed answers{1}", [assessed, pending ? ` · ${t('{0} answers awaiting review', [pending])}` : '']) : (pending ?t("{0} answers awaiting review", [pending]) : t("Available after objective answers are reviewed"))) : t("Quiz data is temporarily unavailable"),
       icon: 'quiz',
       color: 'var(--primary)'
     },
     {
-      label: 'Current learning streak',
+      label: t("Current learning streak"),
       value: behaviorAvailable.value ? Number(summary.value.consecutiveDays || 0) : '—',
-      unit: behaviorAvailable.value ?'days' : '',
-      note: behaviorAvailable.value ?'Consecutive days with recorded activity, including today' : 'Learning activity is temporarily unavailable',
+      unit: behaviorAvailable.value ? t('days') : '',
+      note: behaviorAvailable.value ?t("Consecutive days with recorded activity, including today") : t("Learning activity is temporarily unavailable"),
       icon: 'local_fire_department',
       color: 'var(--success)'
     }
@@ -441,8 +442,8 @@ const paddedHeatmap = computed(() => {
     return {
       date: item.date,
       opacity: count ? Math.min(1, 0.24 + (count / peak) * 0.76) : 0.08,
-      title: `${item.date}: ${count} learning actions, ${formatMetric(minutes)} minutes logged`,
-      ariaLabel: `${item.date}, ${count} learning actions, ${formatMetric(minutes)} minutes logged`
+      title: t("{0}: {1} learning actions, {2} minutes logged", [item.date, count, formatMetric(minutes)]),
+      ariaLabel: t("{0}, {1} learning actions, {2} minutes logged", [item.date, count, formatMetric(minutes)])
     }
   })
   return [...blanks, ...items]
@@ -450,9 +451,9 @@ const paddedHeatmap = computed(() => {
 
 const heatmapDescription = computed(() => {
   const activeDays = dailyActivity.value.filter(item => Number(item.actionCount || 0) > 0)
-  if (!activeDays.length) return `No learning activity in the ${rangeLabel.value.toLowerCase()}.`
+  if (!activeDays.length) return t("No learning activity in the {0}.", [rangeLabel.value.toLowerCase()])
   const busiestDay = activeDays.reduce((current, item) => Number(item.actionCount || 0) > Number(current.actionCount || 0) ? item : current)
-  return `${Number(summary.value.rangeActions || 0)} learning actions across ${activeDays.length} active days in the ${rangeLabel.value.toLowerCase()}. The busiest day was ${busiestDay.date}, with ${Number(busiestDay.actionCount || 0)} actions.`
+  return t("{0} learning actions across {1} active days in the {2}. The busiest day was {3}, with {4} actions.", [Number(summary.value.rangeActions || 0), activeDays.length, rangeLabel.value.toLowerCase(), busiestDay.date, Number(busiestDay.actionCount || 0)])
 })
 
 const actionDistribution = computed(() => {
@@ -487,7 +488,7 @@ const trendPoints = computed(() => {
 
 const trendSummary = computed(() => {
   const total = trendPoints.value.reduce((sum, item) => sum + item.assessed, 0)
-  return `${trendPoints.value.length} days · ${total} answers`
+  return t("{0} days · {1} answers", [trendPoints.value.length, total])
 })
 
 const trendLinePath = computed(() => createTrendPath(trendPoints.value))
@@ -514,15 +515,15 @@ const visibleActivities = computed(() => showAllActivities.value ? recentActivit
 
 function actionName(type) {
   const map = {
-    VIEW_RESOURCE: 'View resources',
-    CONVERSATION: 'AI Chat',
-    GENERATE_RESOURCE: 'Generate resources',
-    ANSWER_QUIZ: 'Question bank practice',
-    START_QUIZ: 'Start practice',
-    COMPLETE_NODE: 'Complete learning node',
-    DELETE_RESOURCE: 'Resource management'
+    VIEW_RESOURCE: t("View resources"),
+    CONVERSATION: t("AI Chat"),
+    GENERATE_RESOURCE: t("Generate resources"),
+    ANSWER_QUIZ: t("Question bank practice"),
+    START_QUIZ: t("Start practice"),
+    COMPLETE_NODE: t("Complete learning node"),
+    DELETE_RESOURCE: t("Resource management")
   }
-  return map[type] || type || 'Learning activity'
+  return map[type] || type || t("Learning activity")
 }
 
 function actionIcon(type) {
@@ -540,10 +541,10 @@ function actionIcon(type) {
 
 function actionText(item) {
   if (item.source === 'quiz') {
-    const score = item.score === undefined || item.score === null ?'Submitted' : `Score ${item.score}`
-    const result = item.isCorrect === true ?'Correct answer' : item.isCorrect === false ?'Wrong answer' : ''
-    const question = item.questionId ?`Question #${item.questionId}` : 'Objective questions'
-    return `Completed ${question}${result ?` · ${result}` : ''} · ${score}`
+    const score = item.score === undefined || item.score === null ?t("Submitted") : t("Score {0}", [item.score])
+    const result = item.isCorrect === true ?t("Correct answer") : item.isCorrect === false ?t("Wrong answer") : ''
+    const question = item.questionId ?t("Question #{0}", [item.questionId]) : t("Objective questions")
+    return t("Completed {0}{1} · {2}", [question, result ?` · ${result}` : '', score])
   }
   const subject = activitySubject(item)
   return subject ?`${actionName(item.actionType || item.type)} · ${subject}` : actionName(item.actionType || item.type)
@@ -553,7 +554,7 @@ function activitySubject(item) {
   const metadata = parseMetadata(item.metadataJson)
   const subject = metadata.title || metadata.resourceTitle || metadata.topic || metadata.name || metadata.subject
   if (subject) return String(subject)
-  if (item.targetId) return `${String(item.targetType || '').toLowerCase() === 'resource' ?'Resource' : 'Item'} #${item.targetId}`
+  if (item.targetId) return `${String(item.targetType || '').toLowerCase() === 'resource' ?t("Resource") : t("Item")} #${item.targetId}`
   return ''
 }
 
@@ -576,7 +577,7 @@ function trendPointStyle(point) {
 }
 
 function trendPointTitle(point) {
-  return `${point.date}: ${formatMetric(point.rate)}% accuracy, ${point.assessed} reviewed answers, ${point.correct} correct`
+  return t("{0}: {1}% accuracy, {2} reviewed answers, {3} correct", [point.date, formatMetric(point.rate), point.assessed, point.correct])
 }
 
 function trendPointX(points, point, index) {
@@ -592,14 +593,14 @@ function trendPointX(points, point, index) {
 
 function profileStatusLabel(status) {
   return {
-    INSUFFICIENT_EVIDENCE: 'Insufficient samples',
-    PENDING_CONFIRMATION: 'To be confirmed',
-    PARTIALLY_CONFIRMED: 'Partial confirmation',
-    CONFIRMED: 'Confirmed',
-    REJECTED: 'Rejected',
-    VERIFIED: 'Verified',
-    RECORDED: 'Recorded'
-  }[status] || 'Status unknown'
+    INSUFFICIENT_EVIDENCE: t("Insufficient samples"),
+    PENDING_CONFIRMATION: t("To be confirmed"),
+    PARTIALLY_CONFIRMED: t("Partial confirmation"),
+    CONFIRMED: t("Confirmed"),
+    REJECTED: t("Rejected"),
+    VERIFIED: t("Verified"),
+    RECORDED: t("Recorded")
+  }[status] || t("Status unknown")
 }
 
 function profileStatusTone(status) {
@@ -637,10 +638,14 @@ function escapeHtml(value) {
 
 function downloadReport() {
   const summaryRows = statCards.value.map(item => `<tr><th>${escapeHtml(item.label)}</th><td>${escapeHtml(item.value)} ${escapeHtml(item.unit)}</td><td>${escapeHtml(item.note)}</td></tr>`).join('')
-  const distributionRows = actionDistribution.value.map(item => `<li>${escapeHtml(item.name)}: ${item.percent}% (${item.count} actions)</li>`).join('') || '<li>No learning activity recorded yet</li>'
-  const trendRows = trendPoints.value.map(item => `<li>${escapeHtml(item.date)}: ${formatMetric(item.rate)}% accuracy, ${item.assessed} reviewed answers, ${item.correct} correct</li>`).join('') || '<li>No reviewed objective answer trends yet.</li>'
-  const activityRows = recentActivities.value.slice(0, 20).map(item => `<li>${escapeHtml(formatDate(item.time))} · ${escapeHtml(actionText(item))}</li>`).join('') || '<li>No recent activity</li>'
-  const documentHtml = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><title>Learning report</title><style>body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#0d1c2e;max-width:860px;margin:48px auto;padding:0 24px}h1{font-size:28px}h2{margin-top:32px;font-size:20px}table{width:100%;border-collapse:collapse}th,td{padding:12px;border:1px solid #dce3f2;text-align:left}th{width:30%;background:#f4f7ff}li{margin:6px 0}.meta{color:#5d6472}.insight{padding:16px;border-left:4px solid #1f4b7a;background:#f4f7ff}.warning{color:#9a6700}@media print{body{margin:0}}</style></head><body><h1>Learning report</h1><p class="meta">Date range: ${escapeHtml(rangeLabel.value)} · Exported: ${escapeHtml(formatDate(new Date()))}</p><div class="insight"><strong>${escapeHtml(reportInsight.value.title)}</strong><p>${escapeHtml(reportInsight.value.description)}</p></div><h2>Learning overview</h2><table>${summaryRows}</table><h2>Learner profile</h2><p>${escapeHtml(profileStatusText.value)}</p><h2>Activity breakdown</h2><ul>${distributionRows}</ul><h2>Accuracy trend</h2><ul>${trendRows}</ul><h2>Recent activities</h2><ul>${activityRows}</ul>${reportSourceWarnings.value.length ?`<p class="warning">Some data sources are unavailable: ${escapeHtml(reportSourceWarnings.value.join(', '))}</p>` : ''}</body></html>`
+  const distributionRows = actionDistribution.value.map(item => `<li>${escapeHtml(t('{0}: {1}%, {2} actions', [item.name, item.percent, item.count]))}</li>`).join('') || `<li>${escapeHtml(t('No learning activity recorded yet.'))}</li>`
+  const trendRows = trendPoints.value.map(item => `<li>${escapeHtml(t('{0}: {1}% accuracy, {2} reviewed answers, {3} correct', [item.date, formatMetric(item.rate), item.assessed, item.correct]))}</li>`).join('') || `<li>${escapeHtml(t('No reviewed objective answer trends yet.'))}</li>`
+  const activityRows = recentActivities.value.slice(0, 20).map(item => `<li>${escapeHtml(formatDate(item.time))} · ${escapeHtml(actionText(item))}</li>`).join('') || `<li>${escapeHtml(t('No recent activity.'))}</li>`
+  const label = key => escapeHtml(t(key))
+  const sourceWarning = reportSourceWarnings.value.length
+    ? `<p class="warning">${escapeHtml(t('Some data sources are unavailable: {0}', [reportSourceWarnings.value.join(', ')]))}</p>`
+    : ''
+  const documentHtml = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${label('Learning report')}</title><style>body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#0d1c2e;max-width:860px;margin:48px auto;padding:0 24px}h1{font-size:28px}h2{margin-top:32px;font-size:20px}table{width:100%;border-collapse:collapse}th,td{padding:12px;border:1px solid #dce3f2;text-align:left}th{width:30%;background:#f4f7ff}li{margin:6px 0}.meta{color:#5d6472}.insight{padding:16px;border-left:4px solid #1f4b7a;background:#f4f7ff}.warning{color:#9a6700}@media print{body{margin:0}}</style></head><body><h1>${label('Learning report')}</h1><p class="meta">${label('Date range')}: ${escapeHtml(rangeLabel.value)} · ${label('Exported')}: ${escapeHtml(formatDate(new Date()))}</p><div class="insight"><strong>${escapeHtml(reportInsight.value.title)}</strong><p>${escapeHtml(reportInsight.value.description)}</p></div><h2>${label('Learning overview')}</h2><table>${summaryRows}</table><h2>${label('Learner profile')}</h2><p>${escapeHtml(profileStatusText.value)}</p><h2>${label('Activity breakdown')}</h2><ul>${distributionRows}</ul><h2>${label('Accuracy trend')}</h2><ul>${trendRows}</ul><h2>${label('Recent activities')}</h2><ul>${activityRows}</ul>${sourceWarning}</body></html>`
   const blob = new Blob([documentHtml], { type: 'text/html;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -681,24 +686,24 @@ async function loadReport() {
     profileDetailAvailable.value = Boolean(profilePayload)
     if (!detailPayload) {
       detailedLoadError.value = detailResult.status === 'rejected'
-        ? detailResult.reason?.message || 'Recent activity is temporarily unavailable.'
-        : 'Recent activity data is incomplete. Refresh and try again.'
+        ? detailResult.reason?.message || t("Recent activity is temporarily unavailable.")
+        : t("Recent activity data is incomplete. Refresh and try again.")
     }
     if (!profilePayload) {
       profileLoadError.value = profileResult.status === 'rejected'
-        ? profileResult.reason?.message || 'Learner profile data is temporarily unavailable.'
-        : 'Profile data is incomplete. Refresh and try again.'
+        ? profileResult.reason?.message || t("Learner profile data is temporarily unavailable.")
+        : t("Profile data is incomplete. Refresh and try again.")
     }
     const serverRangeDays = Number(summary.value.rangeDays)
     if (rangeOptions.some(item => item.value === serverRangeDays)) {
       rangeDays.value = serverRangeDays
     }
   } catch (error) {
-    console.warn('Learning report failed to load', error)
+    console.warn(t("Learning report failed to load"), error)
     summary.value = {}
     detailed.value = {}
     profileDetail.value = {}
-    reportError.value = error?.message || 'Please check the network and reload.'
+    reportError.value = error?.message || t("Please check the network and reload.")
   } finally {
     loading.value = false
   }
@@ -741,7 +746,7 @@ function profileDetailPayloadOf(response) {
 function firstLoadError(summaryResult, detailResult) {
   const rejected = [summaryResult, detailResult].find(result => result.status === 'rejected')
   if (rejected?.reason?.message) return rejected.reason.message
-  return 'Report data is incomplete. Please reload and try again.'
+  return t("Report data is incomplete. Please reload and try again.")
 }
 
 onMounted(loadReport)

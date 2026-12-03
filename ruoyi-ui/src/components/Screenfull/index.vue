@@ -5,6 +5,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import screenfull from 'screenfull'
 
 export default {
@@ -23,7 +25,7 @@ export default {
   methods: {
     click() {
       if (!screenfull.isEnabled) {
-        this.$message({ message: 'Your browser does not support full screen', type: 'warning' })
+        this.$message({ message: t('Your browser does not support full screen'), type: 'warning' })
         return false
       }
       screenfull.toggle()

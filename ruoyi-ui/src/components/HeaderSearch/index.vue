@@ -15,7 +15,7 @@
         size="large"
         @input="querySearch"
         prefix-icon="el-icon-search"
-        placeholder="Search menus by title or URL"
+        :placeholder="$t('Search menus by title or URL')"
         clearable
         @keyup.enter.native="selectActiveResult"
         @keydown.up.native="navigateResult('up')"
@@ -24,7 +24,7 @@
       </el-input>
 
       <div class="result-count" v-if="search && options.length > 0">
-        found <strong>{{ options.length }}</strong> results
+        {{ $t('found') }} <strong>{{ options.length }}</strong> {{ $t('results') }}
       </div>
 
       <el-scrollbar wrap-class="right-scrollbar-wrapper">
@@ -52,8 +52,8 @@
 
           <div class="empty-state" v-else-if="search && options.length === 0">
             <i class="el-icon-search empty-icon"></i>
-            <p class="empty-text">not found "<strong>{{ search }}</strong>" Related menus</p>
-            <p class="empty-tip">Try other keywords or paths</p>
+            <p class="empty-text">{{ $t('not found \u0022') }}<strong>{{ search }}</strong>{{ $t('\u0022 Related menus') }}</p>
+            <p class="empty-tip">{{ $t('Try other keywords or paths') }}</p>
           </div>
 
         </div>
@@ -61,13 +61,13 @@
 
       <div class="search-footer">
         <span class="shortcut-item">
-          <kbd>↑</kbd><kbd>↓</kbd> switch
+          <kbd>↑</kbd><kbd>↓</kbd> {{ $t('switch') }}
         </span>
         <span class="shortcut-item">
-          <kbd>↵</kbd> Select
+          <kbd>↵</kbd> {{ $t('Select') }}
         </span>
         <span class="shortcut-item">
-          <kbd>Esc</kbd> Close
+          <kbd>Esc</kbd> {{ $t('Close') }}
         </span>
       </div>
     </el-dialog>
@@ -75,6 +75,7 @@
 </template>
 
 <script>
+import { t } from '@/locales'
 import Fuse from 'fuse.js/dist/fuse.min.js'
 import path from 'path'
 import { isHttp } from '@/utils/validate'
@@ -173,7 +174,7 @@ export default {
           icon: ''
         }
         if (router.meta && router.meta.title) {
-          data.title = [...data.title, router.meta.title]
+          data.title = [...data.title, t(router.meta.title)]
           data.icon = router.meta.icon
           if (router.redirect !== 'noRedirect') {
             res.push(data)

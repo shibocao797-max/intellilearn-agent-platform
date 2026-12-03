@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 /**
  * General js Method encapsulation processing
  * Copyright (c) 2019 ruoyi
@@ -35,7 +37,7 @@ export function parseTime(time, pattern) {
   const time_str = format.replace(/{(y|m|d|h|i|s|a)+}/g, (result, key) => {
     let value = formatObj[key]
     // Note: getDay() returns 0 on Sunday
-    if (key === 'a') { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][value] }
+    if (key === 'a') { return [t('Sun'), t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri'), t('Sat')][value] }
     if (result.length > 0 && value < 10) {
       value = '0' + value
     }

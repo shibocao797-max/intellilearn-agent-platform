@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import Vue from 'vue'
 import Router from 'vue-router'
 
@@ -70,7 +72,7 @@ export const constantRoutes = [
         path: 'index',
         component: () => import('@/views/index'),
         name: 'Index',
-        meta: { title: 'Home page', icon: 'dashboard', affix: true }
+        meta: { title: t('Home page'), icon: 'dashboard', affix: true }
       }
     ]
   },
@@ -78,7 +80,7 @@ export const constantRoutes = [
     path: '/lock',
     component: () => import('@/views/lock'),
     hidden: true,
-    meta: { title: 'Lock screen' }
+    meta: { title: t('Lock screen') }
   },
   {
     path: '/user',
@@ -90,7 +92,7 @@ export const constantRoutes = [
         path: 'profile',
         component: () => import('@/views/system/user/profile/index'),
         name: 'Profile',
-        meta: { title: 'My account', icon: 'user' }
+        meta: { title: t('My account'), icon: 'user' }
       }
     ]
   }
@@ -108,7 +110,7 @@ export const dynamicRoutes = [
         path: 'role/:userId(\\d+)',
         component: () => import('@/views/system/user/authRole'),
         name: 'AuthRole',
-        meta: { title: 'Assign roles', activeMenu: '/system/user' }
+        meta: { title: t('Assign roles'), activeMenu: '/system/user' }
       }
     ]
   },
@@ -122,7 +124,7 @@ export const dynamicRoutes = [
         path: 'user/:roleId(\\d+)',
         component: () => import('@/views/system/role/authUser'),
         name: 'AuthUser',
-        meta: { title: 'Assign users', activeMenu: '/system/role' }
+        meta: { title: t('Assign users'), activeMenu: '/system/role' }
       }
     ]
   },
@@ -136,7 +138,7 @@ export const dynamicRoutes = [
         path: 'index/:dictId(\\d+)',
         component: () => import('@/views/system/dict/data'),
         name: 'Data',
-        meta: { title: 'Dictionary data', activeMenu: '/system/dict' }
+        meta: { title: t('Dictionary data'), activeMenu: '/system/dict' }
       }
     ]
   },
@@ -150,7 +152,7 @@ export const dynamicRoutes = [
         path: 'index/:jobId(\\d+)',
         component: () => import('@/views/monitor/job/log'),
         name: 'JobLog',
-        meta: { title: 'Scheduling log', activeMenu: '/monitor/job' }
+        meta: { title: t('Scheduling log'), activeMenu: '/monitor/job' }
       }
     ]
   },
@@ -164,7 +166,7 @@ export const dynamicRoutes = [
         path: 'index/:tableId(\\d+)',
         component: () => import('@/views/tool/gen/editTable'),
         name: 'GenEdit',
-        meta: { title: 'Modify build configuration', activeMenu: '/tool/gen' }
+        meta: { title: t('Modify build configuration'), activeMenu: '/tool/gen' }
       }
     ]
   }

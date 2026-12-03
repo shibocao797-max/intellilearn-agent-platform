@@ -47,7 +47,7 @@ public class AnimationGenAgent implements ResourceGenAgent {
     public String buildSystemPrompt(EducationState state) {
         return String.format("""
             You are an educational animation director and frontend animation engineer. Turn abstract concepts into implementable educational animations.
-            Write all generated prose in English.
+            Write visible labels and explanations in Simplified Chinese unless the user explicitly requests another language. Preserve executable syntax and identifiers.
 
             ## Student profile
             %s

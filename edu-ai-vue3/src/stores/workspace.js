@@ -1,13 +1,14 @@
+import { t } from '@/locales'
 import { computed, reactive, readonly } from 'vue'
 import { authApi, eduApi } from '@/services/api'
 import { getAuthProfile, getToken, setAuthProfile } from '@/services/storage'
 
 const STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
+// Preserve the historical stored identity; localization belongs to the display projection.
 const DEFAULT_PROJECT_NAME = 'Default project'
-const UNTITLED_PROJECT_NAME = 'Unnamed project'
-const NEW_SESSION_NAME = 'New session'
-const PROJECT_NAME_PREFIX = 'project'
-const DEFAULT_COORDINATOR_NICKNAME = 'Coordinating agents'
+const UNTITLED_PROJECT_NAME = t("Unnamed project")
+const NEW_SESSION_NAME = t("New session")
+const DEFAULT_COORDINATOR_NICKNAME = t("Coordinating agents")
 const MAX_COORDINATOR_NICKNAME_LENGTH = 20
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f-\u009f]/
 
@@ -21,7 +22,10 @@ const state = reactive({
   coordinatorNickname: DEFAULT_COORDINATOR_NICKNAME,
   activeProjectId: '',
   activeSessionId: '',
-  sessionSelectionVersion: 0
+  sessionSelectionVersion: 0,
+  syncStatus: 'idle',
+  syncError: '',
+  localCacheAvailable: true
 })
 
 let workspaceSaveQueue = Promise.resolve()
@@ -29,6 +33,7 @@ let workspaceMutationVersion = 0
 let workspaceSyncedVersion = 0
 let workspaceContextVersion = 0
 let workspaceToken = ''
+let workspaceRemoteReady = false
 
 const projectTree = computed(() => {
   const sessionMap = new Map(
@@ -44,6 +49,7 @@ const projectTree = computed(() => {
 
   return state.projects.map(project => ({
     ...project,
+    name: isDefaultProject(project) ? t('Default project') : project.name,
     sessions: project.sessionIds
       .map(sessionId => sessionMap.get(sessionId))
       .filter(Boolean)
@@ -68,7 +74,7 @@ function useWorkspaceStore() {
     selectProject,
     selectSession,
     toggleProject,
-    clear: resetState
+    clear: clearLocalCache
   }
 }
 
@@ -100,32 +106,65 @@ async function initialize() {
 async function bootstrapWorkspace(userId, contextVersion) {
   const scopedMetadata = loadScopedMetadata(userId)
   if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return
-  const remoteResponse = await eduApi.workspace().catch(() => null)
+  applyMetadata(scopedMetadata)
+  const hasPendingLocalChanges = scopedMetadata?.pendingSync === true
+  if (hasPendingLocalChanges) markWorkspaceMutation()
+  const mutationVersionBeforeRequest = workspaceMutationVersion
+  state.syncStatus = 'loading'
+  let remoteResponse
+  try {
+    remoteResponse = await eduApi.workspace()
+  } catch (error) {
+    if (!isCurrentWorkspaceContext(userId, contextVersion)) return
+    state.syncStatus = 'error'
+    state.syncError = error?.message || t("Your workspace could not be loaded. Retry synchronization.")
+    return
+  }
   if (!isCurrentWorkspaceContext(userId, contextVersion)) return
   const remotePayload = remoteResponse?.data || null
   const remoteMetadata = normalizeMetadata(remotePayload)
   const hasRemoteWorkspace = hasWorkspaceData(remotePayload)
-  const initialMetadata = normalizeMetadata(hasRemoteWorkspace ? remoteMetadata : scopedMetadata)
-
-  if (!hasRemoteWorkspace && hasCoordinatorNicknameField(remotePayload)) {
-    initialMetadata.coordinatorNickname = remoteMetadata.coordinatorNickname
+  if (mutationVersionBeforeRequest === workspaceMutationVersion && !hasPendingLocalChanges) {
+    if (hasRemoteWorkspace) applyMetadata(remoteMetadata)
+    else if (hasCoordinatorNicknameField(remotePayload)) state.coordinatorNickname = remoteMetadata.coordinatorNickname
   }
 
-  applyMetadata(initialMetadata)
-  await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion })
+  try {
+    const refreshed = await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion, throwOnError: true })
+    if (!refreshed) {
+      if (isCurrentWorkspaceContext(userId, contextVersion)) {
+        state.syncStatus = 'error'
+        state.syncError = t("Your workspace changed while loading. Retry synchronization.")
+      }
+      return
+    }
+  } catch (error) {
+    if (!isCurrentWorkspaceContext(userId, contextVersion)) return
+    workspaceRemoteReady = false
+    state.syncStatus = 'error'
+    state.syncError = error?.message || t("Your sessions could not be loaded. Retry synchronization.")
+    return
+  }
   if (!isCurrentWorkspaceContext(userId, contextVersion)) return
+  workspaceRemoteReady = true
   persistMetadata()
 }
 
 async function refreshSessions(options = {}) {
-  const { persist = true, expectedUserId = '', expectedContextVersion = workspaceContextVersion } = options
+  const { persist = true, expectedUserId = '', expectedContextVersion = workspaceContextVersion, throwOnError = false } = options
   const requestUserId = expectedUserId || state.currentUserId || await resolveCurrentUserId()
   if (!isCurrentWorkspaceContext(requestUserId, expectedContextVersion)) return false
   const mutationVersionBeforeRequest = workspaceMutationVersion
-  const res = await eduApi.sessions().catch(() => null)
+  const res = await eduApi.sessions().catch(error => {
+    if (throwOnError) throw error
+    return null
+  })
   if (!isCurrentWorkspaceContext(requestUserId, expectedContextVersion) || mutationVersionBeforeRequest !== workspaceMutationVersion) return false
   const rows = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : null
-  if (!rows) return false
+  if (!rows) {
+    if (throwOnError) throw new Error(t("The session list could not be loaded. Retry synchronization."))
+    return false
+  }
 
   state.sessions = rows
     .map(session => ({
@@ -145,14 +184,23 @@ async function refreshSessions(options = {}) {
 async function refreshWorkspace() {
   if (!state.currentUserId) await initialize()
   const userId = state.currentUserId
-  if (!userId) return
+  if (!userId) throw new Error(t("Sign in again to synchronize your workspace."))
   const contextVersion = workspaceContextVersion
-  if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return
+  if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return false
 
   const mutationVersionBeforeRequest = workspaceMutationVersion
 
-  const remoteResponse = await eduApi.workspace()
-  if (!isCurrentWorkspaceContext(userId, contextVersion)) return
+  let remoteResponse
+  try {
+    remoteResponse = await eduApi.workspace()
+  } catch (error) {
+    if (isCurrentWorkspaceContext(userId, contextVersion)) {
+      state.syncStatus = 'error'
+      state.syncError = error?.message || t("Your workspace could not be loaded. Retry synchronization.")
+    }
+    throw error
+  }
+  if (!isCurrentWorkspaceContext(userId, contextVersion)) return false
   const remotePayload = remoteResponse?.data || null
   const localWorkspaceIsSynced = workspaceSyncedVersion >= workspaceMutationVersion
   if (mutationVersionBeforeRequest === workspaceMutationVersion && localWorkspaceIsSynced) {
@@ -163,9 +211,24 @@ async function refreshWorkspace() {
     }
   }
 
-  await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion })
-  if (!isCurrentWorkspaceContext(userId, contextVersion)) return
+  try {
+    const refreshed = await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion, throwOnError: true })
+    if (!refreshed) return false
+  } catch (error) {
+    if (isCurrentWorkspaceContext(userId, contextVersion)) {
+      state.syncStatus = 'error'
+      state.syncError = error?.message || t("Your sessions could not be loaded. Retry synchronization.")
+    }
+    throw error
+  }
+  if (!isCurrentWorkspaceContext(userId, contextVersion)) return false
+  workspaceRemoteReady = true
   persistMetadata()
+  if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return false
+  if (workspaceSyncedVersion < workspaceMutationVersion) {
+    throw new Error(state.syncError || t("Your latest changes have not been synced. Retry synchronization."))
+  }
+  return true
 }
 
 function createProject(name = '') {
@@ -195,12 +258,16 @@ function renameProject(projectId, name) {
 }
 
 async function deleteProject(projectId) {
+  const requestUserId = state.currentUserId
+  const requestContextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
   const project = state.projects.find(item => item.id === projectId)
   if (!project) return
 
   const sessionIds = [...project.sessionIds]
   for (const sessionId of sessionIds) {
     await deleteSession(sessionId, { persist: false, allowEmptyProject: true })
+    requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
   }
 
   state.projects = state.projects.filter(item => item.id !== projectId)
@@ -213,10 +280,15 @@ async function deleteProject(projectId) {
 }
 
 async function createSessionInProject(projectId) {
-  const targetProject = ensureProject(projectId || state.activeProjectId)
+  const requestUserId = state.currentUserId
+  const requestContextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
+  const targetProjectId = ensureProject(projectId || state.activeProjectId).id
   const res = await eduApi.newSession()
+  requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
   const newSessionId = String(res?.data?.sessionId || res?.sessionId || '').trim()
   if (!newSessionId) return ''
+  const targetProject = state.projects.find(project => project.id === targetProjectId) || ensureProject(state.activeProjectId)
 
   state.sessions.unshift({
     sessionId: newSessionId,
@@ -235,8 +307,7 @@ async function createSessionInProject(projectId) {
 }
 
 async function createSessionInActiveProject() {
-  const activeProject = ensureProject(state.activeProjectId)
-  return createSessionInProject(activeProject.id)
+  return createSessionInProject(state.activeProjectId)
 }
 
 function renameSession(sessionId, name) {
@@ -253,7 +324,7 @@ async function setCoordinatorNickname(value) {
   if (nextNickname === previousNickname) return nextNickname
   const requestUserId = state.currentUserId
   const requestContextVersion = workspaceContextVersion
-  if (!requestUserId) throw new Error('The current account has not been initialized yet., Refresh and try again.')
+  if (!requestUserId) throw new Error(t("The current account has not been initialized yet., Refresh and try again."))
 
   state.coordinatorNickname = nextNickname
   markWorkspaceMutation()
@@ -263,7 +334,7 @@ async function setCoordinatorNickname(value) {
     persistScopedMetadata(requestUserId, payload)
     await enqueueWorkspaceSave(requestUserId, payload, { throwOnError: true, contextVersion: requestContextVersion })
     if (!isCurrentWorkspaceContext(requestUserId, requestContextVersion)) {
-      throw new Error('The login account has been switched, The saved title result is not applied to the current page.')
+      throw new Error(t("The login account has been switched, The saved title result is not applied to the current page."))
     }
     return nextNickname
   } catch (error) {
@@ -285,10 +356,14 @@ async function setCoordinatorNickname(value) {
 }
 
 async function deleteSession(sessionId, options = {}) {
+  const requestUserId = state.currentUserId
+  const requestContextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
   const { persist = true, allowEmptyProject = false } = options
   const previousActiveSessionId = state.activeSessionId
 
   await eduApi.deleteSession(sessionId)
+  requireCurrentWorkspaceContext(requestUserId, requestContextVersion)
 
   state.sessions = state.sessions.filter(item => item.sessionId !== sessionId)
   delete state.sessionNames[sessionId]
@@ -375,6 +450,23 @@ function resetState() {
   workspaceSyncedVersion = 0
   workspaceContextVersion += 1
   workspaceToken = ''
+  workspaceRemoteReady = false
+  workspaceSaveQueue = Promise.resolve()
+  state.syncStatus = 'idle'
+  state.syncError = ''
+  state.localCacheAvailable = true
+}
+
+function clearLocalCache() {
+  const userId = state.currentUserId
+  resetState()
+  if (!userId) return
+  try {
+    localStorage.removeItem(storageKeyForUser(userId))
+    localStorage.removeItem(`eduai-sidebar-layout-v1:${userId}`)
+  } catch {
+    // Browser storage can be disabled; the authenticated in-memory state is cleared.
+  }
 }
 
 function applyMetadata(payload) {
@@ -406,10 +498,10 @@ function normalizeCoordinatorNickname(value) {
 
 function validateCoordinatorNickname(value) {
   const nickname = String(value || '').trim()
-  if (!nickname) throw new Error('AI Assistant name cannot be empty.')
-  if (CONTROL_CHARACTER_PATTERN.test(nickname)) throw new Error('AI Assistant title cannot contain control characters.')
+  if (!nickname) throw new Error(t("AI Assistant name cannot be empty."))
+  if (CONTROL_CHARACTER_PATTERN.test(nickname)) throw new Error(t("AI Assistant title cannot contain control characters."))
   if ([...nickname].length > MAX_COORDINATOR_NICKNAME_LENGTH) {
-    throw new Error(`AI The assistants title cannot exceed ${MAX_COORDINATOR_NICKNAME_LENGTH}  characters.`)
+    throw new Error(t("AI The assistants title cannot exceed {0}  characters.", [MAX_COORDINATOR_NICKNAME_LENGTH]))
   }
   return nickname
 }
@@ -446,7 +538,7 @@ function buildMetadataPayload() {
 function persistMetadata() {
   markWorkspaceMutation()
   const payload = buildMetadataPayload()
-  persistScopedMetadata(state.currentUserId, payload)
+  persistScopedMetadata(state.currentUserId, payload, true)
   enqueueWorkspaceSave(state.currentUserId, payload)
 }
 
@@ -471,6 +563,14 @@ function enqueueWorkspaceSave(userId, payload, options = {}) {
     contextVersion = workspaceContextVersion
   } = options
   const snapshot = JSON.parse(JSON.stringify(payload))
+  if (!workspaceRemoteReady) {
+    state.syncStatus = 'error'
+    state.syncError = t("Load your workspace before syncing local changes. Retry synchronization.")
+    const error = new Error(state.syncError)
+    return throwOnError ? Promise.reject(error) : Promise.resolve(null)
+  }
+  state.syncStatus = 'saving'
+  state.syncError = ''
 
   const saveOperation = workspaceSaveQueue
     .catch(() => null)
@@ -479,9 +579,20 @@ function enqueueWorkspaceSave(userId, payload, options = {}) {
       return eduApi.saveWorkspace(snapshot).then(result => {
         if (isCurrentWorkspaceContext(userId, contextVersion)) {
           workspaceSyncedVersion = Math.max(workspaceSyncedVersion, mutationVersion)
+          if (workspaceSyncedVersion >= workspaceMutationVersion) {
+            state.syncStatus = 'synced'
+            state.syncError = ''
+            persistScopedMetadata(userId, buildMetadataPayload(), false)
+          }
         }
         return result
       })
+    }).catch(error => {
+      if (isCurrentWorkspaceContext(userId, contextVersion)) {
+        state.syncStatus = 'error'
+        state.syncError = error?.message || t("Your latest changes have not been synced.")
+      }
+      throw error
     })
 
   workspaceSaveQueue = saveOperation.catch(() => null)
@@ -499,9 +610,14 @@ function loadScopedMetadata(userId) {
   }
 }
 
-function persistScopedMetadata(userId, payload) {
+function persistScopedMetadata(userId, payload, pendingSync = true) {
   if (!userId) return
-  localStorage.setItem(storageKeyForUser(userId), JSON.stringify(payload))
+  try {
+    localStorage.setItem(storageKeyForUser(userId), JSON.stringify({ ...payload, pendingSync }))
+    state.localCacheAvailable = true
+  } catch {
+    state.localCacheAvailable = false
+  }
 }
 
 function storageKeyForUser(userId) {
@@ -516,6 +632,12 @@ function isCurrentWorkspaceContext(userId, contextVersion) {
     workspaceToken &&
     workspaceToken === getToken()
   )
+}
+
+function requireCurrentWorkspaceContext(userId, contextVersion) {
+  if (!isCurrentWorkspaceContext(userId, contextVersion)) {
+    throw new Error(t("Your account or workspace changed. Refresh before trying again."))
+  }
 }
 
 function hasWorkspaceData(payload) {
@@ -617,10 +739,10 @@ function formatSessionTime(value) {
   const now = new Date()
   const sameDay = date.toDateString() === now.toDateString()
   if (sameDay) {
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+    return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
   }
 
-  return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+  return date.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
 }
 
 function normalizeProject(project) {
@@ -680,7 +802,7 @@ function createSeedProject() {
 }
 
 function createProjectName() {
-  return `${PROJECT_NAME_PREFIX} ${state.projects.length + 1}`
+  return t('project {0}', [state.projects.length + 1])
 }
 
 function createId(prefix) {

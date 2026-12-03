@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import axios from 'axios'
 import {Loading, Message} from 'element-ui'
 import { saveAs } from 'file-saver'
@@ -45,7 +47,7 @@ export default {
   },
   zip(url, name) {
     var url = baseURL + url
-    downloadLoadingInstance = Loading.service({ text: "Downloading...", spinner: "el-icon-loading", background: "rgba(0, 0, 0, 0.7)", })
+    downloadLoadingInstance = Loading.service({ text: t("Downloading..."), spinner: "el-icon-loading", background: "rgba(0, 0, 0, 0.7)", })
     axios({
       method: 'get',
       url: url,
@@ -62,7 +64,7 @@ export default {
       downloadLoadingInstance.close()
     }).catch((r) => {
       console.error(r)
-      Message.error('Download failed. Contact your administrator.')
+      Message.error(t('Download failed. Contact your administrator.'))
       downloadLoadingInstance.close()
     })
   },

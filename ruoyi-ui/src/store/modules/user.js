@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import store from '@/store'
 import router from '@/router'
 import cache from '@/plugins/cache'
@@ -83,13 +85,13 @@ const user = {
           cache.session.set('pwrChrtype', res.pwdChrtype)
           /* Initial password prompt */
           if(res.isDefaultModifyPwd) {
-            MessageBox.confirm('You are using the initial password. Change it to secure your account.',  'Account security', {  confirmButtonText: 'Confirm',  cancelButtonText: 'Cancel',  type: 'warning' }).then(() => {
+            MessageBox.confirm(t('You are using the initial password. Change it to secure your account.'),  t('Account security'), {  confirmButtonText: t('Confirm'),  cancelButtonText: t('Cancel'),  type: 'warning' }).then(() => {
               router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
             }).catch(() => {})
           }
           /* Expired password reminder */
           if(!res.isDefaultModifyPwd && res.isPasswordExpired) {
-            MessageBox.confirm('Your password has expired. Change it to continue securely.',  'Account security', {  confirmButtonText: 'Confirm',  cancelButtonText: 'Cancel',  type: 'warning' }).then(() => {
+            MessageBox.confirm(t('Your password has expired. Change it to continue securely.'),  t('Account security'), {  confirmButtonText: t('Confirm'),  cancelButtonText: t('Cancel'),  type: 'warning' }).then(() => {
               router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
             }).catch(() => {})
           }

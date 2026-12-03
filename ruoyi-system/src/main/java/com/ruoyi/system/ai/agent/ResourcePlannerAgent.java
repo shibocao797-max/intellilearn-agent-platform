@@ -1,6 +1,7 @@
 package com.ruoyi.system.ai.agent;
 
 import com.ruoyi.system.ai.graph.EducationState;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import dev.langchain4j.model.chat.ChatModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,7 +80,7 @@ public class ResourcePlannerAgent implements EduAgent {
             plan.put("persistedId", "resource_plan:" + id);
         } catch (Exception e) {
             plan.put("persistedId", "");
-            plan.put("persistError", e.getMessage());
+            plan.put("persistError", AiFailureMessages.AI_UNAVAILABLE);
         }
         return plan;
     }
@@ -165,7 +166,7 @@ public class ResourcePlannerAgent implements EduAgent {
     private String buildLlmSystemPrompt() {
         return """
             You are ResourcePlannerAgent in an educational multi-agent system. Rank reviewed resources using the student profile, behavior data, and learning path.
-            Write all generated prose in English. Preserve the specified JSON keys and identifiers.
+            Write learner-facing prose in Simplified Chinese unless the user explicitly requests another language. Preserve the specified JSON keys and identifiers.
             Do not rank by fixed resource types. Explain why this student should use each resource at this time.
 
             Output only a JSON object, without Markdown. Use these fixed fields:

@@ -1,28 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Dictionary name" prop="dictName">
+      <el-form-item :label="$t('Dictionary name')" prop="dictName">
         <el-input
           v-model="queryParams.dictName"
-          placeholder="Please enter the dictionary name"
+          :placeholder="$t('Please enter the dictionary name')"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Dictionary type" prop="dictType">
+      <el-form-item :label="$t('Dictionary type')" prop="dictType">
         <el-input
           v-model="queryParams.dictType"
-          placeholder="Please enter dictionary type"
+          :placeholder="$t('Please enter dictionary type')"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Status" prop="status">
+      <el-form-item :label="$t('Status')" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="Dictionary status"
+          :placeholder="$t('Dictionary status')"
           clearable
           style="width: 240px"
         >
@@ -34,20 +34,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Created at">
+      <el-form-item :label="$t('Created at')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -60,7 +60,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:dict:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -71,7 +71,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:dict:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -82,7 +82,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:dict:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -92,7 +92,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['system:dict:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -102,32 +102,32 @@
           size="mini"
           @click="handleRefreshCache"
           v-hasPermi="['system:dict:remove']"
-        >Refresh cache</el-button>
+        >{{ $t('Refresh cache') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="typeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="dictionary number" align="center" prop="dictId" />
-      <el-table-column label="Dictionary name" align="center" prop="dictName" :show-overflow-tooltip="true" />
-      <el-table-column label="Dictionary type" align="center" :show-overflow-tooltip="true">
+      <el-table-column :label="$t('dictionary number')" align="center" prop="dictId" />
+      <el-table-column :label="$t('Dictionary name')" align="center" prop="dictName" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Dictionary type')" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.dictType }}</a>
         </template>
       </el-table-column>
-      <el-table-column label="Status" align="center" prop="status">
+      <el-table-column :label="$t('Status')" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Notes" align="center" prop="remark" :show-overflow-tooltip="true" />
-      <el-table-column label="Created at" align="center" prop="createTime" width="180">
+      <el-table-column :label="$t('Notes')" align="center" prop="remark" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -135,21 +135,21 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-s-operation"
             @click="handleDataList(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >list</el-button>
+          >{{ $t('list') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:dict:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -165,19 +165,19 @@
     <!-- Add or modify parameter configuration dialog box -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Dictionary name" prop="dictName">
-          <el-input v-model="form.dictName" placeholder="Please enter the dictionary name" />
+        <el-form-item :label="$t('Dictionary name')" prop="dictName">
+          <el-input v-model="form.dictName" :placeholder="$t('Please enter the dictionary name')" />
         </el-form-item>
         <el-form-item prop="dictType">
-          <el-input v-model="form.dictType" placeholder="Please enter dictionary type" maxlength="100" />
+          <el-input v-model="form.dictType" :placeholder="$t('Please enter dictionary type')" maxlength="100" />
           <span slot="label">
-            <el-tooltip content="in data storage Key value，e.g.：sys_user_sex" placement="top">
+            <el-tooltip :content="$t('in data storage Key value，e.g.：sys_user_sex')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
-            Dictionary type
+            {{ $t('Dictionary type') }}
           </span>
         </el-form-item>
-        <el-form-item label="Status" prop="status">
+        <el-form-item :label="$t('Status')" prop="status">
           <el-radio-group v-model="form.status">
             <el-radio
               v-for="dict in dict.type.sys_normal_disable"
@@ -186,13 +186,13 @@
             >{{dict.label}}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="Notes" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="Enter content"></el-input>
+        <el-form-item :label="$t('Notes')" prop="remark">
+          <el-input v-model="form.remark" type="textarea" :placeholder="$t('Enter content')"></el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
 
@@ -201,6 +201,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import DictDataDrawer from './detail'
 import { listType, getType, delType, addType, updateType, refreshCache } from "@/api/system/dict/type"
 
@@ -247,10 +249,10 @@ export default {
       // Form validation
       rules: {
         dictName: [
-          { required: true, message: "Dictionary name cannot be empty", trigger: "blur" }
+          { required: true, message: t("Dictionary name cannot be empty"), trigger: "blur" }
         ],
         dictType: [
-          { required: true, message: "Dictionary type cannot be empty", trigger: "blur" }
+          { required: true, message: t("Dictionary type cannot be empty"), trigger: "blur" }
         ]
       }
     }
@@ -300,7 +302,7 @@ export default {
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "Add dictionary type"
+      this.title = t("Add dictionary type")
     },
     // Selected rows
     handleSelectionChange(selection) {
@@ -315,7 +317,7 @@ export default {
     },
     /** Dictionary data list page */
     handleDataList(row) {
-      this.$tab.openPage("Dictionary data", '/system/dict-data/index/' + row.dictId)
+      this.$tab.openPage(t("Dictionary data"), '/system/dict-data/index/' + row.dictId)
     },
     /** Edit action */
     handleUpdate(row) {
@@ -324,7 +326,7 @@ export default {
       getType(dictId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "Modify dictionary type"
+        this.title = t("Modify dictionary type")
       })
     },
     /** Submit action */
@@ -333,13 +335,13 @@ export default {
         if (valid) {
           if (this.form.dictId != undefined) {
             updateType(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addType(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -350,11 +352,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const dictIds = row.dictId || this.ids
-      this.$modal.confirm('Delete dictionaries with IDs "' + dictIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete dictionaries with IDs "{ids}"?', { ids: dictIds })).then(function() {
         return delType(dictIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Export action */
@@ -366,7 +368,7 @@ export default {
     /** Refresh cache button operation */
     handleRefreshCache() {
       refreshCache().then(() => {
-        this.$modal.msgSuccess("Refresh successful")
+        this.$modal.msgSuccess(t("Refresh successful"))
         this.$store.dispatch('dict/cleanDict')
       })
     }

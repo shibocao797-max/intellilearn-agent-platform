@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="user-info-head" @click="editCropper()"><img v-bind:src="options.img" title="Click to upload avatar" class="img-circle img-lg" /></div>
+    <div class="user-info-head" @click="editCropper()"><img v-bind:src="options.img" :title="$t('Click to upload avatar')" class="img-circle img-lg" /></div>
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body @opened="modalOpened"  @close="closeDialog">
       <el-row>
         <el-col :xs="24" :md="12" :style="{height: '350px'}">
@@ -28,7 +28,7 @@
         <el-col :lg="2" :sm="3" :xs="3">
           <el-upload action="#" :http-request="requestUpload" :show-file-list="false" :before-upload="beforeUpload">
             <el-button size="small">
-              Select
+              {{ $t('Select') }}
               <i class="el-icon-upload el-icon--right"></i>
             </el-button>
           </el-upload>
@@ -46,7 +46,7 @@
           <el-button icon="el-icon-refresh-right" size="small" @click="rotateRight()"></el-button>
         </el-col>
         <el-col :lg="{span: 2, offset: 6}" :sm="2" :xs="2">
-          <el-button type="primary" size="small" @click="uploadImg()">Mention Hand over</el-button>
+          <el-button type="primary" size="small" @click="uploadImg()">{{ $t('Mention Hand over') }}</el-button>
         </el-col>
       </el-row>
     </el-dialog>
@@ -54,6 +54,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import store from "@/store"
 import { VueCropper } from "vue-cropper"
 import { uploadAvatar } from "@/api/system/user"
@@ -68,7 +70,7 @@ export default {
       // Whether to display cropper
       visible: false,
       // Dialog title
-      title: "Modify avatar",
+      title: t("Modify avatar"),
       options: {
         img: store.getters.avatar,  //Address of cropped image
         autoCrop: true,             // Whether to generate a screenshot box by default
@@ -120,7 +122,7 @@ export default {
     // Upload preprocessing
     beforeUpload(file) {
       if (file.type.indexOf("image/") == -1) {
-        this.$modal.msgError("File format error，Please upload image type,e.g.：JPG，PNG files with suffix。")
+        this.$modal.msgError(t("File format error，Please upload image type,e.g.：JPG，PNG files with suffix。"))
       } else {
         const reader = new FileReader()
         reader.readAsDataURL(file)
@@ -139,7 +141,7 @@ export default {
           this.open = false
           this.options.img = process.env.VUE_APP_BASE_API + response.imgUrl
           store.commit('SET_AVATAR', this.options.img)
-          this.$modal.msgSuccess("Updated successfully")
+          this.$modal.msgSuccess(t("Updated successfully"))
           this.visible = false
         })
       })

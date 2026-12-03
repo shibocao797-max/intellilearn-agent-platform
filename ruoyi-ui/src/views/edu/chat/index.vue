@@ -4,7 +4,7 @@
     <div class="chat-sidebar">
       <div class="sidebar-header">
         <el-button type="primary" icon="el-icon-plus" size="small" @click="handleNewSession">
-          New conversation
+          {{ $t('New conversation') }}
         </el-button>
       </div>
       <div class="session-list">
@@ -14,9 +14,9 @@
           :class="['session-item', { active: currentSessionId === item.sessionId }]"
           @click="switchSession(item.sessionId)"
         >
-          <div class="session-title">{{ item.title || 'New dialogue' }}</div>
+          <div class="session-title">{{ item.title || $t('New dialogue') }}</div>
           <div class="session-meta">
-            <span>{{ item.messageCount }} messages</span>
+            <span>{{ item.messageCount }} {{ $t('messages') }}</span>
             <el-button
               type="text"
               icon="el-icon-delete"
@@ -25,7 +25,7 @@
             />
           </div>
         </div>
-        <div v-if="sessions.length === 0" class="empty-tip">No sessions yet</div>
+        <div v-if="sessions.length === 0" class="empty-tip">{{ $t('No sessions yet') }}</div>
       </div>
     </div>
 
@@ -36,18 +36,18 @@
         <!-- Welcome page -->
         <div v-if="messages.length === 0" class="welcome">
           <div class="welcome-icon">🎓</div>
-          <h2>Education AI Intelligent Assistant</h2>
-          <p>Your study assistant coordinates specialist agents to create personalized learning resources.</p>
+          <h2>{{ $t('Education AI Intelligent Assistant') }}</h2>
+          <p>{{ $t('Your study assistant coordinates specialist agents to create personalized learning resources.') }}</p>
           <div class="agent-tags">
             <el-tag v-for="agent in agentList" :key="agent.name" :type="agent.type" size="small">
-              {{ agent.icon }} {{ agent.name }}
+              {{ agent.icon }} {{ $t(agent.name) }}
             </el-tag>
           </div>
           <div class="quick-actions">
-            <el-button size="small" @click="sendQuick('Help me explain the binary tree in the data structure')">Explain binary trees</el-button>
-            <el-button size="small" @click="sendQuick('Generate a set of SQL Exercises')">SQL Practice questions</el-button>
-            <el-button size="small" @click="sendQuick('Draw a mind map of machine learning')">Machine learning mind map</el-button>
-            <el-button size="small" @click="sendQuick('Write a Python Bubble sort code example')">Python Sorting code</el-button>
+            <el-button size="small" @click="sendQuick($t('Help me explain the binary tree in the data structure'))">{{ $t('Explain binary trees') }}</el-button>
+            <el-button size="small" @click="sendQuick($t('Generate a set of SQL Exercises'))">{{ $t('SQL Practice questions') }}</el-button>
+            <el-button size="small" @click="sendQuick($t('Draw a mind map of machine learning'))">{{ $t('Machine learning mind map') }}</el-button>
+            <el-button size="small" @click="sendQuick($t('Write a Python Bubble sort code example'))">{{ $t('Python Sorting code') }}</el-button>
           </div>
         </div>
 
@@ -67,8 +67,8 @@
               <div v-if="msg.agentProgress && msg.agentProgress.length > 0" class="agent-workflow">
                 <div class="workflow-header">
                   <i class="el-icon-connection"></i>
-                  <span>Multi-agent collaboration completed</span>
-                  <el-tag size="mini" type="success">Total calls {{ msg.agentProgress.length }} agents</el-tag>
+                  <span>{{ $t('Multi-agent collaboration completed') }}</span>
+                  <el-tag size="mini" type="success">{{ $t('Total calls') }} {{ msg.agentProgress.length }} {{ $t('agents') }}</el-tag>
                 </div>
                 <div class="workflow-steps">
                   <div
@@ -80,7 +80,7 @@
                       <i :class="getStepIcon(agent.status)"></i>
                     </div>
                     <div class="step-info">
-                      <span class="step-name">{{ agent.displayName }}</span>
+                      <span class="step-name">{{ $t(agent.displayName) }}</span>
                       <span v-if="agent.durationMs" class="step-time">{{ formatDuration(agent.durationMs) }}</span>
                     </div>
                   </div>
@@ -94,7 +94,7 @@
               <div v-if="msg.resources && msg.resources.length > 0" class="resource-section">
                 <div class="resource-title">
                   <i class="el-icon-folder-opened"></i>
-                  <span>Generated learning resources</span>
+                  <span>{{ $t('Generated learning resources') }}</span>
                 </div>
                 <div class="resource-cards">
                   <div
@@ -111,7 +111,7 @@
                           {{ getResourceTypeName(res.resourceType) }}
                         </el-tag>
                         <span v-if="res.quality" class="quality">
-                          <i class="el-icon-circle-check"></i> Quality {{ (res.quality * 100).toFixed(0) }}%
+                          <i class="el-icon-circle-check"></i> {{ $t('Quality') }} {{ (res.quality * 100).toFixed(0) }}%
                         </span>
                       </div>
                     </div>
@@ -135,7 +135,7 @@
             <div class="agent-workflow working">
               <div class="workflow-header">
                 <i class="el-icon-loading"></i>
-                <span>The agent is working...</span>
+                <span>{{ $t('The agent is working...') }}</span>
               </div>
 
               <!-- Intent analysis -->
@@ -143,7 +143,7 @@
                 <div class="phase-icon analyzing">
                   <i class="el-icon-search"></i>
                 </div>
-                <div class="phase-text">is analyzing your problem...</div>
+                <div class="phase-text">{{ $t('is analyzing your problem...') }}</div>
               </div>
 
               <!-- Selected agent -->
@@ -159,9 +159,9 @@
                     <i v-else class="el-icon-time"></i>
                   </div>
                   <div class="step-info">
-                    <span class="step-name">{{ agent.displayName }}</span>
-                    <span v-if="agent.status === 'running'" class="step-status">Running...</span>
-                    <span v-else-if="agent.status === 'completed'" class="step-status success">Completed</span>
+                    <span class="step-name">{{ $t(agent.displayName) }}</span>
+                    <span v-if="agent.status === 'running'" class="step-status">{{ $t('Running...') }}</span>
+                    <span v-else-if="agent.status === 'completed'" class="step-status success">{{ $t('Completed') }}</span>
                   </div>
                 </div>
               </div>
@@ -177,7 +177,7 @@
             <div v-if="streamingResources.length > 0" class="resource-section">
               <div class="resource-title">
                 <i class="el-icon-folder-opened"></i>
-                <span>generated {{ streamingResources.length }} resources</span>
+                <span>{{ $t('generated') }} {{ streamingResources.length }} {{ $t('resources') }}</span>
               </div>
               <div class="resource-cards">
                 <div
@@ -209,7 +209,7 @@
             v-model="inputMessage"
             type="textarea"
             :rows="2"
-            :placeholder="isStreaming ? 'The agent is working...' : 'Ask a learning question...'"
+            :placeholder="isStreaming ? $t('The agent is working...') : $t('Ask a learning question...')"
             resize="none"
             :disabled="isStreaming"
             @keydown.enter.native.exact="handleSend"
@@ -223,7 +223,7 @@
             :disabled="isStreaming"
             @click="toggleRecording"
           >
-            {{ isRecording ? 'Stop recording' : 'Voice input' }}
+            {{ isRecording ? $t('Stop recording') : $t('Voice input') }}
           </el-button>
           <el-button
             class="send-btn"
@@ -233,7 +233,7 @@
             :disabled="!inputMessage.trim() && !isStreaming"
             @click="handleSend"
           >
-            {{ isStreaming ? 'Processing' : 'Send' }}
+            {{ isStreaming ? $t('Processing') : $t('Send') }}
           </el-button>
         </div>
         <div
@@ -257,11 +257,11 @@
             sandbox="allow-scripts"
             frameborder="0"
           ></iframe>
-          <el-empty v-else description="Animation resources currently have no content to play." />
+          <el-empty v-else :description="$t('Animation resources currently have no content to play.')" />
         </div>
         <!-- Mind map pictures -->
         <div v-else-if="resourceDialogType === 'mindmap' && isMindmapImageTag(resourceDialogTag)" class="detail-image">
-          <img :src="resourceDialogImageSrc || resourceDialogContent" alt="Mind map" style="max-width: 100%;" />
+          <img :src="resourceDialogImageSrc || resourceDialogContent" :alt="$t('Mind map')" style="max-width: 100%;" />
         </div>
         <!-- Code type -->
         <div v-else-if="resourceDialogType === 'code'" class="detail-code">
@@ -275,6 +275,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getSessions, newSession, deleteSession, getConversation, chatStream, transcribeSpeech } from '@/api/edu/agent'
 import { fetchAnimationHtml, getResourceDetail } from '@/api/edu/resource'
 import { sanitizeHtml } from '@/utils/sanitize'
@@ -355,15 +357,15 @@ export default {
     async startRecording() {
       this.speechChunks = []
       this.isSpeechConnecting = true
-      this.speechStatusText = 'Preparing microphone...'
+      this.speechStatusText = t('Preparing microphone...')
       try {
         await this.openMicrophone()
         this.isRecording = true
-        this.speechStatusText = 'Recording. Select Stop recording to finish.'
+        this.speechStatusText = t('Recording. Select Stop recording to finish.')
       } catch (err) {
         this.cleanupAudio()
         this.speechStatusText = ''
-        this.$message.error(err.message || 'Failed to start voice input')
+        this.$message.error(t('Failed to start voice input'))
       } finally {
         this.isSpeechConnecting = false
       }
@@ -405,7 +407,7 @@ export default {
       }
       if (recordedChunks.length) {
         this.isSpeechConnecting = true
-        this.speechStatusText = 'Recording stopped. Transcribing...'
+        this.speechStatusText = t('Recording stopped. Transcribing...')
         const samples = this.mergePcmChunks(recordedChunks)
         const audioData = this.encodeWavBase64(samples, 16000)
         return transcribeSpeech({ audioData, mimeType: 'audio/wav' })
@@ -413,15 +415,15 @@ export default {
             const text = (((res || {}).data || {}).text || '').trim()
             if (text) {
               this.inputMessage = this.inputMessage ? `${this.inputMessage} ${text}` : text
-              this.speechStatusText = 'Transcription ready to send'
+              this.speechStatusText = t('Transcription ready to send')
             } else {
               this.speechStatusText = ''
-              this.$message.warning('No valid voice content was recognized')
+              this.$message.warning(t('No valid voice content was recognized'))
             }
           })
           .catch(err => {
             this.speechStatusText = ''
-            this.$message.error((err && err.message) || 'Speech recognition failed. Try again.')
+            this.$message.error(t('Speech transcription is temporarily unavailable. Please try again later'))
           })
           .finally(() => {
             this.isSpeechConnecting = false
@@ -490,7 +492,7 @@ export default {
         const res = await getSessions()
         this.sessions = res.data || []
       } catch (e) {
-        console.error('Failed to load session list', e)
+        console.error(t('Failed to load session list'), e)
       }
     },
 
@@ -502,7 +504,7 @@ export default {
         this.messages = []
         await this.loadSessions()
       } catch (e) {
-        this.$message.error('Failed to create new session')
+        this.$message.error(t('Failed to create new session'))
       }
     },
 
@@ -526,24 +528,24 @@ export default {
         })
         this.scrollToBottom()
       } catch (e) {
-        console.error('Failed to load conversation history', e)
+        console.error(t('Failed to load conversation history'), e)
       }
     },
 
     // Delete session
     async handleDeleteSession(sessionId) {
       try {
-        await this.$confirm('Delete this conversation?', 'Tips', { type: 'warning' })
+        await this.$confirm(t('Delete this conversation?'), t('Tips'), { type: 'warning' })
         await deleteSession(sessionId)
         if (this.currentSessionId === sessionId) {
           this.currentSessionId = ''
           this.messages = []
         }
         await this.loadSessions()
-        this.$message.success('Deleted successfully')
+        this.$message.success(t('Deleted successfully'))
       } catch (e) {
         if (e !== 'cancel') {
-          this.$message.error('Delete failed')
+          this.$message.error(t('Delete failed'))
         }
       }
     },
@@ -594,7 +596,7 @@ export default {
         onDone: this.finishStreaming,
         onError: err => {
           console.error('SSE Request error', err)
-          this.$message.error('AI Streaming connection exception')
+          this.$message.error(t('AI Streaming connection exception'))
           this.finishStreaming()
         }
       })
@@ -622,7 +624,7 @@ export default {
           try {
             const intentData = JSON.parse(data)
             this.streamingPhase = 'INTENT_DONE'
-            console.log('Intent recognition:', intentData)
+            console.log(t('Intent recognition:'), intentData)
           } catch (e) {}
           break
 
@@ -714,7 +716,7 @@ export default {
           break
 
         case 'error':
-          this.$message.error(data || 'AI Processing failed')
+          this.$message.error(t('AI service is temporarily unavailable. Please try again later'))
           this.finishStreaming()
           break
       }
@@ -758,7 +760,7 @@ export default {
       if (!rawId) return
 
       const id = String(rawId).split(':').pop()
-      this.resourceDialogTitle = res.displayName || res.title || 'Resource details'
+      this.resourceDialogTitle = res.displayName || res.title || t('Resource details')
       this.resourceDialogContent = ''
       this.resourceDialogImageSrc = ''
       this.resourceDialogType = res.resourceType || res.type || ''
@@ -771,7 +773,7 @@ export default {
         const detail = await getResourceDetail(id)
         const data = detail.data || {}
         this.resourceDialogType = data.type || this.resourceDialogType
-        this.resourceDialogContent = data.content || 'No content yet'
+        this.resourceDialogContent = data.content || t('No content yet')
         this.resourceDialogImageSrc = data.sourceUrl || data.coverUrl || ''
         this.resourceDialogTag = data.tag || ''
 
@@ -780,9 +782,9 @@ export default {
           this.animationFrameUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         }
       } catch (e) {
-        this.resourceDialogContent = 'Loading failed'
+        this.resourceDialogContent = t('Loading failed')
         this.resourceDialogImageSrc = ''
-        this.$message.error('Failed to load resource details')
+        this.$message.error(t('Failed to load resource details'))
       } finally {
         this.resourceDialogLoading = false
       }
@@ -840,13 +842,13 @@ export default {
     // Get the agent display name
     getAgentDisplayName(name) {
       const nameMap = {
-        textReply: 'Text reply Agent',
-        docGen: 'Document generation Agent',
-        quizGen: 'Quiz generation Agent',
-        mindmapGen: 'Mind map Agent',
-        codeGen: 'Code examples Agent',
-        animationGen: 'Learning animation Agent',
-        videoGen: 'Video generation Agent'
+        textReply: t('Text reply Agent'),
+        docGen: t('Document generation Agent'),
+        quizGen: t('Quiz generation Agent'),
+        mindmapGen: t('Mind map Agent'),
+        codeGen: t('Code examples Agent'),
+        animationGen: t('Learning animation Agent'),
+        videoGen: t('Video generation Agent')
       }
       return nameMap[name] || name
     },
@@ -867,12 +869,12 @@ export default {
     // Get resource type name
     getResourceTypeName(type) {
       const typeMap = {
-        document: 'Learning document',
-        quiz: 'Practice question bank',
-        mindmap: 'Mind map',
-        code: 'Code examples',
-        animation: 'Learning animation',
-        video: 'Teaching video'
+        document: t('Learning document'),
+        quiz: t('Practice question bank'),
+        mindmap: t('Mind map'),
+        code: t('Code examples'),
+        animation: t('Learning animation'),
+        video: t('Teaching video')
       }
       return typeMap[type] || type
     },

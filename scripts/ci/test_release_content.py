@@ -1,10 +1,12 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 
 SCRIPT = Path(__file__).with_name("check-release-content.py")
+CHINESE_FIXTURE = chr(0x767B) + chr(0x5F55)
 
 
 class ReleaseContentTests(unittest.TestCase):
@@ -57,12 +59,46 @@ class ReleaseContentTests(unittest.TestCase):
         self.assertEqual(1, len(violations))
         self.assertNotIn(token, violations[0])
 
-    def test_application_ui_and_source_comments_must_be_english(self):
+    def test_chinese_copy_belongs_in_locale_resources_not_source_comments(self):
         violations = self.check_files({
             "edu-ai-vue3/src/views/ChatView.vue": "<p>\u5b66\u4e60</p>\n",
             "ruoyi-system/src/main/java/Example.java": '// \u591a\u8bed\u8a00\n',
         })
         self.assertEqual(2, len(violations))
+
+    def test_approved_chinese_locale_resources_pass(self):
+        for name in ("edu-ai-vue3/src/locales/zh-CN.json", "ruoyi-ui/src/locales/zh-CN.json"):
+            with self.subTest(name=name):
+                self.assertEqual([], self.check_files({name: json.dumps({"Sign in": CHINESE_FIXTURE}, ensure_ascii=False)}))
+
+    def test_locale_allowlist_does_not_exempt_siblings_or_documentation(self):
+        violations = self.check_files({
+            "edu-ai-vue3/src/locales/notes.md": CHINESE_FIXTURE,
+            "ruoyi-ui/src/locales/zh-CN.js": 'const message = ' + json.dumps(CHINESE_FIXTURE, ensure_ascii=False),
+            "docs/locales/zh-CN.json": json.dumps({"Sign in": CHINESE_FIXTURE}, ensure_ascii=False),
+        })
+        self.assertEqual(3, len(violations))
+
+    def test_locale_resources_require_flat_json_with_english_keys(self):
+        for content in ('broken json', '[]', json.dumps({CHINESE_FIXTURE: CHINESE_FIXTURE}, ensure_ascii=False), '{"Sign in": {"label": "invalid nested value"}}'):
+            with self.subTest(content=content):
+                violations = self.check_files({"ruoyi-ui/src/locales/zh-CN.json": content})
+                self.assertTrue(violations)
+
+    def test_locale_resources_still_reject_credentials(self):
+        token = "ghp_" + "A" * 36
+        violations = self.check_files({
+            "ruoyi-ui/src/locales/zh-CN.json": json.dumps({"Sign in": token}),
+        })
+        self.assertEqual(1, len(violations))
+        self.assertNotIn(token, violations[0])
+
+    def test_locale_resources_reject_duplicate_keys(self):
+        for name in ("edu-ai-vue3/src/locales/zh-CN.json", "ruoyi-ui/src/locales/zh-CN.json"):
+            with self.subTest(name=name):
+                violations = self.check_files({name: '{"Sign in": "First", "Sign in": "Second"}'})
+                self.assertEqual(1, len(violations))
+                self.assertIn("locale resource", violations[0])
 
     def test_legacy_input_patterns_can_remain_escaped(self):
         self.assertEqual([], self.check_files({

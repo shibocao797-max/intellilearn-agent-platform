@@ -3,7 +3,7 @@
     <el-form ref="registerForm" :model="registerForm" :rules="registerRules" class="register-form">
       <h3 class="title">{{title}}</h3>
       <el-form-item prop="username">
-        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="Account">
+        <el-input v-model="registerForm.username" type="text" auto-complete="off" :placeholder="$t('Account')">
           <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
@@ -12,7 +12,7 @@
           v-model="registerForm.password"
           type="password"
           auto-complete="off"
-          placeholder="Password"
+          :placeholder="$t('Password')"
           @keyup.enter.native="handleRegister"
         >
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
@@ -23,7 +23,7 @@
           v-model="registerForm.confirmPassword"
           type="password"
           auto-complete="off"
-          placeholder="Confirm password"
+          :placeholder="$t('Confirm password')"
           @keyup.enter.native="handleRegister"
         >
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
@@ -33,7 +33,7 @@
         <el-input
           v-model="registerForm.code"
           auto-complete="off"
-          placeholder="Verification code"
+          :placeholder="$t('Verification code')"
           style="width: 63%"
           @keyup.enter.native="handleRegister"
         >
@@ -51,11 +51,11 @@
           style="width:100%;"
           @click.native.prevent="handleRegister"
         >
-          <span v-if="!loading">Note Volume</span>
-          <span v-else>Note Volume in...</span>
+          <span v-if="!loading">{{ $t('Create account') }}</span>
+          <span v-else>{{ $t('Creating account...') }}</span>
         </el-button>
         <div style="float: right;">
-          <router-link class="link-type" :to="'/login'">Sign in with an existing account</router-link>
+          <router-link class="link-type" :to="'/login'">{{ $t('Sign in with an existing account') }}</router-link>
         </div>
       </el-form-item>
     </el-form>
@@ -67,6 +67,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getCodeImg, register } from "@/api/login"
 import passwordRule from "@/utils/passwordRule"
 import defaultSettings from '@/settings'
@@ -75,7 +77,7 @@ export default {
   mixins: [passwordRule],
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: t(process.env.VUE_APP_TITLE),
       footerContent: defaultSettings.footerContent,
       codeUrl: "",
       registerForm: {
@@ -93,22 +95,22 @@ export default {
     registerRules() {
       return {
         username: [
-          { required: true, trigger: "blur", message: "Enter your username" },
-          { min: 2, max: 20, message: 'User account length must be between 2 and 20  between', trigger: 'blur' }
+          { required: true, trigger: "blur", message: t("Enter your username") },
+          { min: 2, max: 20, message: t('User account length must be between 2 and 20  between'), trigger: 'blur' }
         ],
         confirmPassword: [
-          { required: true, message: "Please enter your password again", trigger: "blur" },
+          { required: true, message: t("Please enter your password again"), trigger: "blur" },
           {
             validator: (rule, value, callback) => {
               if (this.registerForm.password !== value) {
-                callback(new Error("The passwords entered twice are inconsistent."))
+                callback(new Error(t("The passwords entered twice are inconsistent.")))
               } else {
                 callback()
               }
             }, trigger: "blur"
           }
         ],
-        code: [{ required: true, trigger: "change", message: "Please enter the verification code" }]
+        code: [{ required: true, trigger: "change", message: t("Please enter the verification code") }]
       }
     }
   },
@@ -131,8 +133,7 @@ export default {
           this.loading = true
           register(this.registerForm).then(() => {
             const username = this.registerForm.username
-            this.$alert("<font color='red'>Account " + username + " was created successfully.</font>", 'Notice', {
-              dangerouslyUseHTMLString: true,
+            this.$alert(t('Account "{name}" was created successfully.', { name: username }), t('Notice'), {
               type: 'success'
             }).then(() => {
               this.$router.push("/login")

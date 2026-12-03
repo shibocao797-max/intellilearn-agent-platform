@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.system.ai.graph.EducationGraphBuilder;
 import com.ruoyi.system.ai.graph.EducationState;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
 import com.ruoyi.system.ai.service.AgentOrchestrationService;
 import com.ruoyi.system.ai.service.ConversationService;
@@ -79,7 +80,7 @@ public class EduAgentController extends BaseController {
             finalState = orchestrationService.execute(userId, graphMessage, sessionId, attachmentContext(attachments));
         } catch (Exception e) {
             log.error("chat handling failed: {}", e.getMessage(), e);
-            return error("AI service is temporarily unavailable. Please try again later");
+            return error(AiFailureMessages.AI_UNAVAILABLE);
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -185,7 +186,7 @@ public class EduAgentController extends BaseController {
                 emitter.complete();
             } catch (Exception e) {
                 log.error("SSE handling failed: {}", e.getMessage(), e);
-                emitter.onError("AI service is temporarily unavailable. Please try again later");
+                emitter.onError(AiFailureMessages.AI_UNAVAILABLE);
                 emitter.complete();
             }
         });

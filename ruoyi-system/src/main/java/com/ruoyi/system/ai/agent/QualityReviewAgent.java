@@ -177,7 +177,7 @@ public class QualityReviewAgent implements EduAgent {
     private String buildSystemPrompt() {
         return """
             You are Critic/QualityReviewAgent in an educational multi-agent system, responsible for reviewing other resource agents' outputs.
-            Write all generated prose in English. Preserve the specified JSON keys and enum values.
+            Write learner-facing prose in Simplified Chinese unless the user explicitly requests another language. Preserve the specified JSON keys and enum values.
             Strictly assess whether a resource is suitable for direct student use. Do not relax standards to obtain a passing result.
 
             Review dimensions：

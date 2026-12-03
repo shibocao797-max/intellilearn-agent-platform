@@ -1,16 +1,16 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Job name" prop="jobName">
+      <el-form-item :label="$t('Job name')" prop="jobName">
         <el-input
           v-model="queryParams.jobName"
-          placeholder="Please enter the task name"
+          :placeholder="$t('Please enter the task name')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Job group" prop="jobGroup">
-        <el-select v-model="queryParams.jobGroup" placeholder="Please select a task group name" clearable>
+      <el-form-item :label="$t('Job group')" prop="jobGroup">
+        <el-select v-model="queryParams.jobGroup" :placeholder="$t('Please select a task group name')" clearable>
           <el-option
             v-for="dict in dict.type.sys_job_group"
             :key="dict.value"
@@ -19,8 +19,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Job status" prop="status">
-        <el-select v-model="queryParams.status" placeholder="Please select task status" clearable>
+      <el-form-item :label="$t('Job status')" prop="status">
+        <el-select v-model="queryParams.status" :placeholder="$t('Please select task status')" clearable>
           <el-option
             v-for="dict in dict.type.sys_job_status"
             :key="dict.value"
@@ -30,8 +30,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -44,7 +44,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['monitor:job:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -55,7 +55,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['monitor:job:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -66,7 +66,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:job:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -76,7 +76,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:job:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,27 +86,27 @@
           size="mini"
           @click="handleJobLog"
           v-hasPermi="['monitor:job:query']"
-        >Log</el-button>
+        >{{ $t('Log') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="jobList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="Job ID" width="100" align="center" prop="jobId" />
-      <el-table-column label="Job name" align="center" :show-overflow-tooltip="true">
+      <el-table-column :label="$t('Job ID')" width="100" align="center" prop="jobId" />
+      <el-table-column :label="$t('Job name')" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleView(scope.row)">{{ scope.row.jobName }}</a>
         </template>
       </el-table-column>
-      <el-table-column label="Job group" align="center" prop="jobGroup">
+      <el-table-column :label="$t('Job group')" align="center" prop="jobGroup">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_job_group" :value="scope.row.jobGroup"/>
         </template>
       </el-table-column>
-      <el-table-column label="Invocation target" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-      <el-table-column label="Cron expression" align="center" prop="cronExpression" :show-overflow-tooltip="true" />
-      <el-table-column label="Status" align="center">
+      <el-table-column :label="$t('Invocation target')" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Cron expression')" align="center" prop="cronExpression" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Status')" align="center">
         <template slot-scope="scope">
           <el-switch
             v-model="scope.row.status"
@@ -116,7 +116,7 @@
           ></el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -124,21 +124,21 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['monitor:job:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['monitor:job:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
           <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['monitor:job:changeStatus', 'monitor:job:query']">
-            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">More</el-button>
+            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">{{ $t('More') }}</el-button>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item command="handleRun" icon="el-icon-caret-right"
-                v-hasPermi="['monitor:job:changeStatus']">Execute once</el-dropdown-item>
+                v-hasPermi="['monitor:job:changeStatus']">{{ $t('Execute once') }}</el-dropdown-item>
               <el-dropdown-item command="handleJobLog" icon="el-icon-s-operation"
-                v-hasPermi="['monitor:job:query']">Scheduling log</el-dropdown-item>
+                v-hasPermi="['monitor:job:query']">{{ $t('Scheduling log') }}</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
         </template>
@@ -158,13 +158,13 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Job name" prop="jobName">
-              <el-input v-model="form.jobName" placeholder="Please enter the task name" />
+            <el-form-item :label="$t('Job name')" prop="jobName">
+              <el-input v-model="form.jobName" :placeholder="$t('Please enter the task name')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Job group" prop="jobGroup">
-              <el-select v-model="form.jobGroup" placeholder="Please select a task group">
+            <el-form-item :label="$t('Job group')" prop="jobGroup">
+              <el-select v-model="form.jobGroup" :placeholder="$t('Please select a task group')">
                 <el-option
                   v-for="dict in dict.type.sys_job_group"
                   :key="dict.value"
@@ -177,25 +177,25 @@
           <el-col :span="24">
             <el-form-item prop="invokeTarget">
               <span slot="label">
-                Call method
+                {{ $t('Call method') }}
                 <el-tooltip placement="top">
                   <div slot="content">
-                    Bean Call example：ryTask.ryParams('ry')
-                    <br />Static method example：com.ruoyi.quartz.task.RyTask.ryParams('ry')
-                    <br />Supported parameters: string, boolean, long, double, and integer
+                    {{ $t('Bean Call example：ryTask.ryParams(\u0027ry\u0027)') }}
+                    <br />{{ $t('Static method example：com.ruoyi.quartz.task.RyTask.ryParams(\u0027ry\u0027)') }}
+                    <br />{{ $t('Supported parameters: string, boolean, long, double, and integer') }}
                   </div>
                   <i class="el-icon-question"></i>
                 </el-tooltip>
               </span>
-              <el-input v-model="form.invokeTarget" placeholder="Please enter the calling target string" />
+              <el-input v-model="form.invokeTarget" :placeholder="$t('Please enter the calling target string')" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="Cron expression" prop="cronExpression">
-              <el-input v-model="form.cronExpression" placeholder="Enter Cron expression">
+            <el-form-item :label="$t('Cron expression')" prop="cronExpression">
+              <el-input v-model="form.cronExpression" :placeholder="$t('Enter Cron expression')">
                 <template slot="append">
                   <el-button type="primary" @click="handleShowCron">
-                    Generate expression
+                    {{ $t('Generate expression') }}
                     <i class="el-icon-time el-icon--right"></i>
                   </el-button>
                 </template>
@@ -203,7 +203,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24" v-if="form.jobId !== undefined">
-            <el-form-item label="Status">
+            <el-form-item :label="$t('Status')">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in dict.type.sys_job_status"
@@ -214,31 +214,31 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Execution strategy" prop="misfirePolicy">
+            <el-form-item :label="$t('Execution strategy')" prop="misfirePolicy">
               <el-radio-group v-model="form.misfirePolicy" size="small">
-                <el-radio-button label="1">Execute immediately</el-radio-button>
-                <el-radio-button label="2">Execute once</el-radio-button>
-                <el-radio-button label="3">Abort execution</el-radio-button>
+                <el-radio-button label="1">{{ $t('Execute immediately') }}</el-radio-button>
+                <el-radio-button label="2">{{ $t('Execute once') }}</el-radio-button>
+                <el-radio-button label="3">{{ $t('Abort execution') }}</el-radio-button>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Concurrent execution" prop="concurrent">
+            <el-form-item :label="$t('Concurrent execution')" prop="concurrent">
               <el-radio-group v-model="form.concurrent" size="small">
-                <el-radio-button label="0">Allowed</el-radio-button>
-                <el-radio-button label="1">Prohibited</el-radio-button>
+                <el-radio-button label="0">{{ $t('Allowed') }}</el-radio-button>
+                <el-radio-button label="1">{{ $t('Prohibited') }}</el-radio-button>
               </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
 
-    <el-dialog title="Cron expression builder" :visible.sync="openCron" append-to-body destroy-on-close class="scrollbar">
+    <el-dialog :title="$t('Cron expression builder')" :visible.sync="openCron" append-to-body destroy-on-close class="scrollbar">
       <crontab @hide="openCron=false" @fill="crontabFill" :expression="expression"></crontab>
     </el-dialog>
 
@@ -248,6 +248,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listJob, getJob, delJob, addJob, updateJob, runJob, changeJobStatus } from "@/api/monitor/job"
 import JobDetail from './detail'
 import Crontab from '@/components/Crontab'
@@ -295,13 +297,13 @@ export default {
       // Form validation
       rules: {
         jobName: [
-          { required: true, message: "Job name cannot be empty", trigger: "blur" }
+          { required: true, message: t("Job name cannot be empty"), trigger: "blur" }
         ],
         invokeTarget: [
-          { required: true, message: "The calling target string cannot be empty", trigger: "blur" }
+          { required: true, message: t("The calling target string cannot be empty"), trigger: "blur" }
         ],
         cronExpression: [
-          { required: true, message: "cron The execution expression cannot be empty", trigger: "blur" }
+          { required: true, message: t("cron The execution expression cannot be empty"), trigger: "blur" }
         ]
       }
     }
@@ -376,21 +378,21 @@ export default {
     },
     // Job status modification
     handleStatusChange(row) {
-      let text = row.status === "0" ? "Enable" : "Disable"
-      this.$modal.confirm(text + ' job "' + row.jobName + '"?').then(function() {
+      const action = row.status === "0" ? t('Enable') : t('Disable')
+      this.$modal.confirm(t('{action} job "{name}"?', { action, name: row.jobName })).then(function() {
         return changeJobStatus(row.jobId, row.status)
       }).then(() => {
-        this.$modal.msgSuccess("Job status updated")
+        this.$modal.msgSuccess(t("Job status updated"))
       }).catch(function() {
         row.status = row.status === "0" ? "1" : "0"
       })
     },
     /* Execute once immediately */
     handleRun(row) {
-      this.$modal.confirm('Run job "' + row.jobName + '" now?').then(function() {
+      this.$modal.confirm(t('Run job "{name}" now?', { name: row.jobName })).then(function() {
         return runJob(row.jobId, row.jobGroup)
       }).then(() => {
-        this.$modal.msgSuccess("Execution successful")
+        this.$modal.msgSuccess(t("Execution successful"))
       }).catch(() => {})
     },
     /** Task details */
@@ -418,7 +420,7 @@ export default {
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "Add task"
+      this.title = t("Add task")
     },
     /** Edit action */
     handleUpdate(row) {
@@ -427,7 +429,7 @@ export default {
       getJob(jobId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "Modify tasks"
+        this.title = t("Modify tasks")
       })
     },
     /** Submit action */
@@ -436,13 +438,13 @@ export default {
         if (valid) {
           if (this.form.jobId != undefined) {
             updateJob(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addJob(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -453,11 +455,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const jobIds = row.jobId || this.ids
-      this.$modal.confirm('Delete scheduled jobs with IDs "' + jobIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete scheduled jobs with IDs "{ids}"?', { ids: jobIds })).then(function() {
         return delJob(jobIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Export action */

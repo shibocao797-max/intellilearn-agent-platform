@@ -1,6 +1,7 @@
 package com.ruoyi.system.ai.agent;
 
 import com.ruoyi.system.ai.graph.EducationState;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import dev.langchain4j.model.chat.ChatModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,7 +70,7 @@ public class LearningPathAgent implements EduAgent {
             path.put("persistedId", "learning_path:" + id);
         } catch (Exception e) {
             path.put("persistedId", "");
-            path.put("persistError", e.getMessage());
+            path.put("persistError", AiFailureMessages.AI_UNAVAILABLE);
         }
         return path;
     }
@@ -147,7 +148,7 @@ public class LearningPathAgent implements EduAgent {
     private String buildLlmSystemPrompt() {
         return """
             You are LearningPathAgent in an educational multi-agent system. Dynamically plan a learning path using the student profile, reviewed resources, and quality feedback.
-            Write all generated prose in English. Preserve the specified JSON keys and identifiers.
+            Write learner-facing prose in Simplified Chinese unless the user explicitly requests another language. Preserve the specified JSON keys and identifiers.
             Do not mechanically apply a fixed template. Determine the number and order of stages from resource quality, profile, weak points, cognitive style, goals, and resource availability.
 
             Output only a JSON object, without Markdown. Use these fixed fields:

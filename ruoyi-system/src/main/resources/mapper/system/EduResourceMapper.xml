@@ -138,6 +138,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </update>
 
+    <update id="updateOwnedMediaResource" parameterType="EduResource">
+        update edu_resource
+        <set>
+            <if test="content != null">content = #{content},</if>
+            <if test="sourceUrl != null">source_url = #{sourceUrl},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="status != null">status = #{status},</if>
+            update_by = #{updateBy},
+            update_time = sysdate()
+        </set>
+        where id = #{id} and user_id = #{userId} and type = 'video'
+    </update>
+
     <delete id="deleteResourceByIdAndUserId">
         delete from edu_resource
         where id = #{id}

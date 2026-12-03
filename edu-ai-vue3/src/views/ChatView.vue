@@ -2,7 +2,7 @@
   <div class="chat-page" :class="{ 'trace-collapsed': traceCollapsed, 'trace-resizing': traceDragging }" :style="chatLayoutStyle">
     <section class="chat-stage">
       <div ref="chatScrollRef" class="chat-scroll" @scroll.passive="handleChatScroll">
-        <div class="date-pill">Today</div>
+        <div class="date-pill">{{ $t('Today') }}</div>
 
         <div v-if="loadingHistory" class="history-loading">
           <SkeletonBlock height="120px" />
@@ -16,10 +16,10 @@
           <div class="message-stack">
             <div v-if="message.role !== 'user'" class="message-meta">
               <strong>{{ displayMessageAgent(message) }}</strong>
-              <span>System</span>
+              <span>{{ $t('System') }}</span>
             </div>
             <div class="message-bubble">
-              <p>{{ displayMessageContent(message) || 'Generating reply.' }}</p>
+              <p>{{ displayMessageContent(message) || $t("Generating reply.") }}</p>
               <div v-if="message.attachments?.length" class="message-attachments">
                 <div v-for="attachment in message.attachments" :key="attachment.attachmentId || attachment.id || attachment.localId" class="message-attachment">
                   <span class="material-symbols-outlined">{{ attachmentIcon(attachment) }}</span>
@@ -30,8 +30,8 @@
                     class="attachment-download"
                     type="button"
                     :disabled="downloadingAttachmentIds.has(String(attachment.attachmentId))"
-                    :aria-label="`Download attachment: ${attachment.name}`"
-                    :title="downloadingAttachmentIds.has(String(attachment.attachmentId)) ?'Downloading' : 'Download attachment'"
+                    :aria-label="$t(&quot;Download attachment: {0}&quot;, [attachment.name])"
+                    :title="downloadingAttachmentIds.has(String(attachment.attachmentId)) ?$t('Downloading') : $t(&quot;Download attachment&quot;)"
                     @click="downloadMessageAttachment(attachment)"
                   >
                     <span class="material-symbols-outlined">{{ downloadingAttachmentIds.has(String(attachment.attachmentId)) ?'progress_activity' : 'download' }}</span>
@@ -41,7 +41,7 @@
               <div v-if="visibleMessageResources(message).length" class="embedded-resources">
                 <div class="resource-heading">
                   <span class="material-symbols-outlined">auto_awesome</span>
-                  Generated resources
+                  {{ $t('Generated resources') }}
                 </div>
                 <div class="embedded-grid">
                   <button
@@ -63,7 +63,7 @@
                         v-if="resourceImage(resource)"
                         class="embedded-thumb"
                         :src="resourceImage(resource)"
-                        :alt="resource.displayName || resource.title || 'Generated image'"
+                        :alt="resource.displayName || resource.title || $t(&quot;Generated image&quot;)"
                       />
                       <div v-else class="embedded-card-placeholder" :class="`placeholder-${resourceTypeOf(resource)}`">
                         <div class="embedded-placeholder-top">
@@ -78,22 +78,22 @@
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'quiz'">
                             <div class="embedded-quiz-preview">
-                              <span>Multiple choice questions</span>
-                              <span>True or false</span>
-                              <span>Short answer</span>
+                              <span>{{ $t('Multiple choice questions') }}</span>
+                              <span>{{ $t('True or false') }}</span>
+                              <span>{{ $t('Short answer') }}</span>
                             </div>
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'video'">
                             <div class="embedded-video-preview">
                               <span class="material-symbols-outlined">play_circle</span>
-                              <strong>{{ isResourceProcessing(resource) ?'Generating video' : 'Click to play' }}</strong>
+                              <strong>{{ isResourceProcessing(resource) ?$t("Generating video") : $t("Click to play") }}</strong>
                               <small>{{ embeddedSummary(resource) }}</small>
                             </div>
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'animation'">
                             <div class="embedded-animation-preview">
                               <span class="material-symbols-outlined">animation</span>
-                              <strong>{{ isResourceProcessing(resource) ?'Generating animation' : 'Interactive animation' }}</strong>
+                              <strong>{{ isResourceProcessing(resource) ?$t("Generating animation") : $t("Interactive animation") }}</strong>
                               <small>{{ embeddedSummary(resource) }}</small>
                             </div>
                           </template>
@@ -143,9 +143,9 @@
           <UiState
             compact
             icon="cloud_off"
-            title="Session history could not be loaded"
+            :title="$t('Session history could not be loaded')"
             :description="historyError"
-            action-label="Reload"
+            :action-label="$t('Reload')"
             action-icon="refresh"
             @action="loadConversation(activeSessionId)"
           />
@@ -161,7 +161,7 @@
             action-icon="auto_awesome"
             @action="sendQuick"
           />
-          <div class="chat-quick-suggestions" aria-label="Quick questions and suggestions">
+          <div class="chat-quick-suggestions" :aria-label="$t('Quick questions and suggestions')">
             <button
               v-for="suggestion in chatGuide.suggestions"
               :key="suggestion"
@@ -195,8 +195,8 @@
                 v-if="attachment.status === 'error'"
                 type="button"
                 class="attachment-action"
-                :title="attachment.errorAction === 'delete' ?'Retry removal' : 'Reupload'"
-                :aria-label="attachment.errorAction === 'delete' ?'Retry removal' : 'Reupload'"
+                :title="attachment.errorAction === 'delete' ?$t(&quot;Retry removal&quot;) : $t('Reupload')"
+                :aria-label="attachment.errorAction === 'delete' ?$t(&quot;Retry removal&quot;) : $t('Reupload')"
                 :disabled="streaming"
                 @click="retryAttachment(attachment)"
               >
@@ -205,8 +205,8 @@
               <button
                 type="button"
                 class="attachment-action"
-                title="Remove attachment"
-                aria-label="Remove attachment"
+                :title="$t('Remove attachment')"
+                :aria-label="$t('Remove attachment')"
                 :disabled="streaming || attachment.status === 'removing'"
                 @click="removeAttachment(attachment)"
               >
@@ -216,17 +216,18 @@
           </div>
           <textarea
             v-model="input"
+            :aria-label="$t('Message to your learning assistant')"
             :disabled="streaming || speechProcessing"
             :placeholder="chatGuide.inputPlaceholder"
-            @keydown.enter.exact.prevent="send"
+            @keydown="handleComposerEnter($event, send)"
           ></textarea>
           <div class="composer-actions">
             <div>
               <button
                 type="button"
                 class="icon-button"
-                title="Add attachment"
-                aria-label="Add attachment"
+                :title="$t('Add attachment')"
+                :aria-label="$t('Add attachment')"
                 :disabled="streaming || speechProcessing"
                 @click="openAttachmentPicker"
               >
@@ -237,8 +238,8 @@
                 class="icon-button speech-button"
                 :class="{ recording: speechRecording, processing: speechProcessing }"
                 :disabled="streaming || speechProcessing"
-                :title="speechRecording ?'End recording' : 'Voice input'"
-                :aria-label="speechRecording ?'End recording' : 'Voice input'"
+                :title="speechRecording ?$t(&quot;End recording&quot;) : $t(&quot;Voice input&quot;)"
+                :aria-label="speechRecording ?$t(&quot;End recording&quot;) : $t(&quot;Voice input&quot;)"
                 @click="toggleSpeechRecording"
               >
                 <span class="material-symbols-outlined">{{ speechRecording ?'stop_circle' : 'mic' }}</span>
@@ -254,8 +255,8 @@
               type="button"
               :class="{ cancelling: taskCancellationPending }"
               :disabled="taskCancellationPending"
-              :title="taskCancellationPending ?'Stopping task' : 'Stop the current task'"
-              :aria-label="taskCancellationPending ?'Stopping task' : 'Stop the current task'"
+              :title="taskCancellationPending ?$t('Stopping task') : $t('Stop the current task')"
+              :aria-label="taskCancellationPending ?$t('Stopping task') : $t('Stop the current task')"
               @click="cancelActiveTask"
             >
               <span class="material-symbols-outlined" :class="{ rotating: taskCancellationPending }">{{ taskCancellationPending ?'progress_activity' : 'stop' }}</span>
@@ -265,7 +266,7 @@
               class="send-button"
               type="submit"
               :disabled="!canSend || speechRecording || speechProcessing || attachmentSendBlocked"
-              aria-label="Send message"
+              :aria-label="$t('Send message')"
             >
               <span class="material-symbols-outlined">send</span>
             </button>
@@ -280,8 +281,8 @@
       ref="traceTriggerRef"
       class="edge-restore-button edge-restore-right"
       type="button"
-      aria-label="View the generation process"
-      title="View the generation process"
+      :aria-label="$t('View the generation process')"
+      :title="$t('View the generation process')"
       aria-controls="chat-agent-trace"
       :aria-expanded="!traceCollapsed"
       @click="expandTrace"
@@ -294,7 +295,7 @@
       class="trace-resize-handle"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Adjust the width of the right column"
+      :aria-label="$t('Adjust the width of the right column')"
       @pointerdown.prevent.stop="startTraceResize"
     ></div>
 
@@ -311,8 +312,8 @@
         <button
           class="panel-toggle-button"
           type="button"
-          aria-label="Toggle agent details panel"
-          title="Toggle agent details panel"
+          :aria-label="$t('Toggle agent details panel')"
+          :title="$t('Toggle agent details panel')"
           @click="handleTraceHeaderToggle"
         >
           <span class="material-symbols-outlined">
@@ -330,13 +331,13 @@
 
       <div class="trace-panel-tabs">
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'trace' }" @click="setRightPanelMode('trace')">
-          Generation process
+          {{ $t('Generation process') }}
         </button>
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'monitor' }" @click="setRightPanelMode('monitor')">
-          Call details
+          {{ $t('Call details') }}
         </button>
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'split' }" @click="setRightPanelMode('split')">
-          Full details
+          {{ $t('Full details') }}
         </button>
       </div>
 
@@ -344,10 +345,10 @@
         <section v-if="showMonitorPanel" class="trace-section monitor-section">
           <div class="trace-section-head">
             <div>
-              <strong>Agent monitoring</strong>
+              <strong>{{ $t('Agent monitoring') }}</strong>
               <small>{{ monitorSummary }}</small>
             </div>
-            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?'Running' : 'Idle' }}</span>
+            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?$t('Running') : $t('Idle') }}</span>
           </div>
 
           <div class="monitor-groups">
@@ -373,10 +374,10 @@
         <section v-if="showTracePanel" class="trace-section trace-section-panel">
           <div class="trace-status">
             <div>
-              <span>Current stage</span>
+              <span>{{ $t('Current stage') }}</span>
               <strong>{{ currentPhaseLabel }}</strong>
             </div>
-            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?'Scheduling' : 'Ready' }}</span>
+            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?$t('Scheduling') : $t('Ready') }}</span>
           </div>
 
           <div class="trace-list">
@@ -410,9 +411,9 @@
         <header>
           <div>
             <span class="status-pill primary">{{ resourceTypeLabel(previewResource.resourceType || previewResource.type) }}</span>
-            <h3 id="resource-preview-title">{{ previewResource.displayName || previewResource.title || 'Generated resource' }}</h3>
+            <h3 id="resource-preview-title">{{ previewResource.displayName || previewResource.title || $t('Generated resource') }}</h3>
           </div>
-          <button ref="resourcePreviewCloseRef" class="icon-button" type="button" aria-label="Close preview" title="Close preview" @click="closeResourcePreview">
+          <button ref="resourcePreviewCloseRef" class="icon-button" type="button" :aria-label="$t('Close preview')" :title="$t('Close preview')" @click="closeResourcePreview">
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
@@ -420,13 +421,13 @@
           <img
             v-if="resourceImage(previewResource)"
             :src="resourceImage(previewResource)"
-            :alt="previewResource.displayName || previewResource.title || 'Generated image'"
+            :alt="previewResource.displayName || previewResource.title || $t(&quot;Generated image&quot;)"
           />
           <iframe
             v-else-if="previewAnimationUrl"
             :src="previewAnimationUrl"
             class="preview-animation-frame"
-            title="Animation preview"
+            :title="$t('Animation preview')"
             sandbox="allow-scripts"
           ></iframe>
           <video
@@ -448,7 +449,9 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import { handleComposerEnter } from '@/utils/composer'
 import { useRoute, useRouter } from 'vue-router'
 import { eduApi } from '@/services/api'
 import { normalizeRightPanelMode, useUiStore } from '@/stores/ui'
@@ -478,12 +481,12 @@ const workspace = useWorkspaceStore()
 const taskRuntime = useTaskRuntimeStore()
 
 const chatGuide = Object.freeze({
-  emptyTitle: 'Start with a topic',
-  emptyDescription: 'Ask a question, explore an explanation, or practice what you have learned.',
-  primaryAction: 'Start learning from examples',
-  inputPlaceholder: 'Ask about a topic or request practice questions.',
-  quickPrompt: 'Explain quantum superposition for a high school student, and generate a mind map and practice questions.',
-  suggestions: ['Explain the core concepts first', 'Give me a step-by-step practice question', 'Help me plan my next study session']
+  emptyTitle: t("Start with a topic"),
+  emptyDescription: t("Ask a question, explore an explanation, or practice what you have learned."),
+  primaryAction: t("Start learning from examples"),
+  inputPlaceholder: t("Ask about a topic or request practice questions."),
+  quickPrompt: t("Explain quantum superposition for a high school student, and generate a mind map and practice questions."),
+  suggestions: [t("Explain the core concepts first"), t("Give me a step-by-step practice question"), t("Help me plan my next study session")]
 })
 
 const messages = ref([])
@@ -529,16 +532,16 @@ const runtimeAnnouncement = computed(() => {
   const task = activeRuntimeTask.value
   if (!task) return ''
   const status = String(task.status || '').toUpperCase()
-  if (status === 'CANCELLING') return 'Stopping current task.'
-  if (status === 'CANCELLED') return 'The current task has been stopped.'
-  if (status === 'FAILED') return `Current task execution failed. ${task.error || ''}`
-  if (status === 'SUCCEEDED') return 'The task is complete. Results have been saved to the session.'
+  if (status === 'CANCELLING') return t("Stopping current task.")
+  if (status === 'CANCELLED') return t("The current task has been stopped.")
+  if (status === 'FAILED') return t("Current task execution failed. {0}", [task.error || ''])
+  if (status === 'SUCCEEDED') return t("The task is complete. Results have been saved to the session.")
   const runningCount = Object.values(task.progressByAgent || {})
     .filter(progress => ['RUNNING', 'GENERATING', 'PROCESSING', 'REVISING', 'IN_PROGRESS'].includes(String(progress?.status || '').toUpperCase()))
     .length
   return runningCount
-    ?`The task is running in the background. Active agents: ${runningCount}. ${phaseLabel(task.currentPhase)}`
-    : `The task is executing in the background. ${phaseLabel(task.currentPhase)}`
+    ?t("The task is running in the background. Active agents: {0}. {1}", [runningCount, phaseLabel(task.currentPhase)])
+    : t("The task is executing in the background. {0}", [phaseLabel(task.currentPhase)])
 })
 const attachmentSendBlocked = computed(() => attachments.value.some(attachment => attachment.status !== 'ready'))
 const readyAttachmentIds = computed(() => attachments.value
@@ -577,31 +580,31 @@ const ACTIVE_TASK_STATUSES = new Set(['CREATED', 'ACCEPTED', 'PENDING', 'QUEUED'
 let failedTaskSubmission = null
 
 const monitorDefinitions = [
-  { key: 'textReply', description: 'Answer questions and explain key concepts.', fixed: false },
-  { key: 'docGen', description: 'Generate structured learning documents.', fixed: false },
-  { key: 'quizGen', description: 'Generate practice and test questions.', fixed: false },
-  { key: 'mindmapGen', description: 'Organize knowledge into mind maps.', fixed: false },
-  { key: 'codeGen', description: 'Generate code examples.', fixed: false },
-  { key: 'readingExpand', description: 'Provide supplementary reading materials.', fixed: false },
-  { key: 'imageGen', description: 'Generate educational images and illustrations.', fixed: false },
-  { key: 'videoGen', description: 'Generate teaching videos.', fixed: false },
-  { key: 'animationGen', description: 'Generate interactive teaching animations.', fixed: false },
-  { key: 'profileUpdate', description: 'Update learner profiles.', fixed: true },
-  { key: 'qualityReview', description: 'Review generated content quality.', fixed: true },
-  { key: 'learningPath', description: 'Organize staged learning paths.', fixed: true },
-  { key: 'resourcePlanner', description: 'Recommend learning resources and their order.', fixed: true }
+  { key: 'textReply', description: t("Answer questions and explain key concepts."), fixed: false },
+  { key: 'docGen', description: t("Generate structured learning documents."), fixed: false },
+  { key: 'quizGen', description: t("Generate practice and test questions."), fixed: false },
+  { key: 'mindmapGen', description: t("Organize knowledge into mind maps."), fixed: false },
+  { key: 'codeGen', description: t("Generate code examples."), fixed: false },
+  { key: 'readingExpand', description: t("Provide supplementary reading materials."), fixed: false },
+  { key: 'imageGen', description: t("Generate educational images and illustrations."), fixed: false },
+  { key: 'videoGen', description: t("Generate teaching videos."), fixed: false },
+  { key: 'animationGen', description: t("Generate interactive teaching animations."), fixed: false },
+  { key: 'profileUpdate', description: t("Update learner profiles."), fixed: true },
+  { key: 'qualityReview', description: t("Review generated content quality."), fixed: true },
+  { key: 'learningPath', description: t("Organize staged learning paths."), fixed: true },
+  { key: 'resourcePlanner', description: t("Recommend learning resources and their order."), fixed: true }
 ]
 
 const currentPhaseLabel = computed(() => phaseLabel(currentPhase.value))
 const rightPanelTitle = computed(() => {
-  if (rightPanelMode.value === 'monitor') return 'Call details'
-  if (rightPanelMode.value === 'split') return 'Full task details'
-  return 'Generation process'
+  if (rightPanelMode.value === 'monitor') return t("Call details")
+  if (rightPanelMode.value === 'split') return t("Full task details")
+  return t("Generation process")
 })
 const rightPanelHint = computed(() => {
-  if (rightPanelMode.value === 'monitor') return 'Participating agents and their execution status.'
-  if (rightPanelMode.value === 'split') return 'Task progress and agent activity.'
-  return 'Progress through the current learning task.'
+  if (rightPanelMode.value === 'monitor') return t("Participating agents and their execution status.")
+  if (rightPanelMode.value === 'split') return t("Task progress and agent activity.")
+  return t("Progress through the current learning task.")
 })
 const monitorItems = computed(() => monitorDefinitions.map(definition => {
   const progress = agentProgressMap.value[definition.key] || null
@@ -617,30 +620,30 @@ const monitorItems = computed(() => monitorDefinitions.map(definition => {
     statusLabel: monitorStatusLabel(status),
     tone: monitorTone(status, active),
     meta: progress?.durationMs
-      ?`Duration: ${formatDuration(progress.durationMs)}`
+      ?t("Duration: {0}", [formatDuration(progress.durationMs)])
       : definition.fixed
-        ?'Waiting for the next workflow stage'
+        ?t("Waiting for the next workflow stage")
         : selected
-          ?'Selected for this task'
-          : 'Not called this round'
+          ?t("Selected for this task")
+          : t("Not called this round")
   }
 }))
 const monitorSummary = computed(() => {
   const activeCount = monitorItems.value.filter(item => item.active).length
   const completedCount = monitorItems.value.filter(item => item.status === 'completed' || item.status === 'revised').length
-  return `Participating: ${activeCount} · Completed: ${completedCount}`
+  return t("Participating: {0} · Completed: {1}", [activeCount, completedCount])
 })
 const monitorGroups = computed(() => ([
   {
     key: 'selected',
-    title: 'Called this round',
-    subtitle: 'Agents actually participating in the current session',
+    title: t("Called this round"),
+    subtitle: t("Agents actually participating in the current session"),
     items: monitorItems.value.filter(item => item.active)
   },
   {
     key: 'available',
-    title: 'Available agents',
-    subtitle: 'Available but not participating in this task',
+    title: t("Available agents"),
+    subtitle: t("Available but not participating in this task"),
     items: monitorItems.value.filter(item => !item.active)
   }
 ]))
@@ -662,11 +665,11 @@ const traceSteps = computed(() => {
   }
   const doneIndex = phaseOrder[currentPhase.value] ?? -1
   const specs = [
-    ['intent', 'Intent analysis', 'Identify the learning objectives and resource requirements of the current problem.'],
-    ['profile', 'Profile update', 'Load and update the current learner profile.'],
-    ['dispatch', 'Agent scheduling', selectedAgents.value.length ? selectedAgents.value.map(agentLabel).join(', ') : 'Automatically select the appropriate agent based on the problem.'],
-    ['review', 'Quality review', 'Review the generated content and decide whether to revise it.'],
-    ['path', 'Learning path', 'Organize next step suggestions and resource combinations.']
+    ['intent', t("Intent analysis"), t("Identify the learning objectives and resource requirements of the current problem.")],
+    ['profile', t("Profile update"), t("Load and update the current learner profile.")],
+    ['dispatch', t("Agent scheduling"), selectedAgents.value.length ? selectedAgents.value.map(agentLabel).join(', ') : t("Automatically select the appropriate agent based on the problem.")],
+    ['review', t("Quality review"), t("Review the generated content and decide whether to revise it.")],
+    ['path', t("Learning path"), t("Organize next step suggestions and resource combinations.")]
   ]
   return specs.map((item, index) => {
     const running = streaming.value && index === Math.max(0, Math.min(specs.length - 1, doneIndex < 0 ? 0 : doneIndex))
@@ -676,7 +679,7 @@ const traceSteps = computed(() => {
       title: item[1],
       description: item[2],
       status: done ?'done' : running ?'running' : 'pending',
-      statusText: done ?'Complete' : running ?'Running' : 'Pending'
+      statusText: done ?t("Complete") : running ?t("Running") : t("Pending")
     }
   })
 })
@@ -693,54 +696,54 @@ const previewResourceText = computed(() => {
   if (content) return cleanAiDisplayText(content, { keepCodeBlocks: false })
   if (description) return cleanAiDisplayText(description, { keepCodeBlocks: false })
   if (type === 'quiz') {
-    return title ?`Question bank: ${title}\n\nThis question bank is saved in the current session. Continue the conversation to ask follow-up questions.` : 'The question bank has been generated.'
+    return title ?t("Question bank: {0}\n\nThis question bank is saved in the current session. Continue the conversation to ask follow-up questions.", [title]) : t("The question bank has been generated.")
   }
   return ''
 })
 
 function displayMessageContent(message) {
-  if (message?.role === 'user' && !message?.content && message?.attachments?.length) return 'Attachment sent'
+  if (message?.role === 'user' && !message?.content && message?.attachments?.length) return t("Attachment sent")
   if (message?.role !== 'user' && !message?.content && message?.statusMessage) return message.statusMessage
-  if (message?.role !== 'user' && !message?.content && message?.taskStatus === 'SUCCEEDED') return 'The task completed without displayable content.'
+  if (message?.role !== 'user' && !message?.content && message?.taskStatus === 'SUCCEEDED') return t("The task completed without displayable content.")
   return cleanAiDisplayText(message?.content || '', { keepCodeBlocks: true })
 }
 
 function phaseLabel(phase) {
   const map = {
-    START: 'Start analysis',
-    PROFILE_LOADED: 'Profile loading',
-    PROFILE_UPDATED: 'Profile update',
-    INTENT_ANALYZED: 'Intent analysis completed',
-    QUALITY_REVIEWING: 'Quality review',
-    QUALITY_CORRECTING: 'Content revision',
-    QUALITY_REVIEWED: 'Quality review completed',
-    LEARNING_PATH_PLANNING: 'Learning path planning',
-    LEARNING_PATH_READY: 'Learning path is ready',
-    LEARNING_PATH_SKIPPED: 'Learning path skipped',
-    RESOURCE_PLANNING: 'Resource planning',
-    RESOURCE_PLAN_READY: 'Resource plan ready',
-    RESOURCE_PLAN_SKIPPED: 'Resource planning skipped',
-    AGENTS_DONE: 'Content generation completed',
-    DONE: 'Completed',
-    FAILED: 'Failed',
-    CANCELLED: 'Stopped'
+    START: t("Start analysis"),
+    PROFILE_LOADED: t("Profile loading"),
+    PROFILE_UPDATED: t("Profile update"),
+    INTENT_ANALYZED: t("Intent analysis completed"),
+    QUALITY_REVIEWING: t("Quality review"),
+    QUALITY_CORRECTING: t("Content revision"),
+    QUALITY_REVIEWED: t("Quality review completed"),
+    LEARNING_PATH_PLANNING: t("Learning path planning"),
+    LEARNING_PATH_READY: t("Learning path is ready"),
+    LEARNING_PATH_SKIPPED: t("Learning path skipped"),
+    RESOURCE_PLANNING: t("Resource planning"),
+    RESOURCE_PLAN_READY: t("Resource plan ready"),
+    RESOURCE_PLAN_SKIPPED: t("Resource planning skipped"),
+    AGENTS_DONE: t("Content generation completed"),
+    DONE: t("Completed"),
+    FAILED: t("Failed"),
+    CANCELLED: t("Stopped")
   }
-  return map[String(phase || '').trim()] || 'Waiting for input'
+  return map[String(phase || '').trim()] || t("Waiting for input")
 }
 
 function monitorStatusLabel(status) {
   const map = {
-    idle: 'not called',
-    standby: 'Idle',
-    selected: 'Scheduled',
-    running: 'Running',
-    completed: 'Completed',
-    revising: 'Under revision',
-    revised: 'Revised',
+    idle: t("not called"),
+    standby: t("Idle"),
+    selected: t("Scheduled"),
+    running: t("Running"),
+    completed: t("Completed"),
+    revising: t("Under revision"),
+    revised: t("Revised"),
     failed: 'failed',
-    revision_failed: 'Revision failed'
+    revision_failed: t("Revision failed")
   }
-  return map[status] || 'Idle'
+  return map[status] || t("Idle")
 }
 
 function monitorTone(status, active) {
@@ -754,8 +757,8 @@ function monitorTone(status, active) {
 function formatDuration(durationMs) {
   const value = Number(durationMs)
   if (!Number.isFinite(value) || value <= 0) return ''
-  if (value < 1000) return `${Math.round(value)} ms`
-  return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)} s`
+  if (value < 1000) return t("{0} ms", [Math.round(value)])
+  return t("{0} s", [(value / 1000).toFixed(value >= 10000 ? 0 : 1)])
 }
 
 function setRightPanelMode(mode) {
@@ -814,9 +817,9 @@ function isCoordinatorAgent(value) {
     'coordinator',
     'orchestrator',
     'maincoordinator',
-    'Main coordinator agent',
-    'Main coordination agent',
-    'Coordinating agents'
+    t("Main coordinator agent"),
+    t("Main coordination agent"),
+    t("Coordinating agents")
   ].includes(normalized)
 }
 
@@ -926,7 +929,7 @@ async function loadConversation(targetSessionId = activeSessionId.value) {
     scrollToBottom('auto')
   } catch (error) {
     if (requestId !== latestConversationRequest) return
-    historyError.value = error?.message || 'Please check your network connection or try again later.'
+    historyError.value = error?.message || t("Please check your network connection or try again later.")
   } finally {
     if (requestId === latestConversationRequest) {
       loadingHistory.value = false
@@ -967,7 +970,7 @@ async function handleAttachmentSelection(event) {
   try {
     if (!activeSessionId.value) await createSession()
   } catch (error) {
-    window.alert(error?.message || 'Could not create a session. Attachments cannot be uploaded yet.')
+    window.alert(error?.message || t("Could not create a session. Attachments cannot be uploaded yet."))
     return
   }
 
@@ -975,7 +978,7 @@ async function handleAttachmentSelection(event) {
   const newAttachments = files.map(file => ({
     localId: `attachment-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     file,
-    name: file.name || 'Unnamed file',
+    name: file.name || t("Unnamed file"),
     size: file.size,
     type: file.type,
     status: 'uploading',
@@ -1007,7 +1010,7 @@ async function uploadAttachment(attachment) {
     const payload = response?.data || response || {}
     const attachmentId = payload.attachmentId ?? payload.id
     if (attachmentId === undefined || attachmentId === null || attachmentId === '') {
-      throw new Error('The upload response did not include an attachment ID.')
+      throw new Error(t("The upload response did not include an attachment ID."))
     }
     const pending = attachments.value.find(item => item.localId === attachment.localId)
     if (!pending) return
@@ -1020,7 +1023,7 @@ async function uploadAttachment(attachment) {
     const pending = attachments.value.find(item => item.localId === attachment.localId)
     if (!pending || controller.signal.aborted || error?.name === 'AbortError') return
     pending.status = 'error'
-    pending.error = error?.message || 'Upload failed. Please retry.'
+    pending.error = error?.message || t("Upload failed. Please retry.")
     pending.controller = null
     pending.errorAction = 'upload'
   }
@@ -1036,7 +1039,7 @@ async function retryAttachment(attachment) {
     try {
       await createSession()
     } catch (error) {
-      attachment.error = error?.message || 'Could not create a session. The attachment could not be uploaded again.'
+      attachment.error = error?.message || t("Could not create a session. The attachment could not be uploaded again.")
       return
     }
   }
@@ -1061,7 +1064,7 @@ async function removeAttachment(attachment) {
     attachments.value = attachments.value.filter(item => item.localId !== attachment.localId)
   } catch (error) {
     attachment.status = 'error'
-    attachment.error = error?.message || 'Failed to remove the attachment. Please retry.'
+    attachment.error = error?.message || t("Failed to remove the attachment. Please retry.")
     attachment.errorAction = 'delete'
   }
 }
@@ -1071,7 +1074,7 @@ function normalizeMessageAttachment(attachment) {
   const attachmentId = attachment.attachmentId ?? attachment.id
   return {
     attachmentId,
-    name: attachment.name || attachment.fileName || 'Attachment',
+    name: attachment.name || attachment.fileName || t("Attachment"),
     size: Number(attachment.size ?? attachment.fileSize ?? 0),
     type: attachment.type || attachment.contentType || ''
   }
@@ -1093,7 +1096,7 @@ async function downloadMessageAttachment(attachment) {
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
   } catch (error) {
-    window.alert(error?.message || 'Attachment download failed. Please try again later.')
+    window.alert(error?.message || t("Attachment download failed. Please try again later."))
   } finally {
     const next = new Set(downloadingAttachmentIds.value)
     next.delete(key)
@@ -1113,11 +1116,11 @@ function attachmentIcon(attachment) {
 }
 
 function attachmentStatusLabel(attachment) {
-  if (attachment.status === 'uploading') return 'Uploading'
-  if (attachment.status === 'removing') return 'Removing'
-  if (attachment.status === 'ready' && attachment.serverStatus === 'READY_IMAGE') return 'Image uploaded; image contents are not read in this conversation'
+  if (attachment.status === 'uploading') return t("Uploading")
+  if (attachment.status === 'removing') return t("Removing")
+  if (attachment.status === 'ready' && attachment.serverStatus === 'READY_IMAGE') return t("Image uploaded; image contents are not read in this conversation")
   if (attachment.status === 'ready') return 'attached'
-  return attachment.error || 'Upload failed'
+  return attachment.error || t("Upload failed")
 }
 
 function formatAttachmentSize(size) {
@@ -1140,13 +1143,13 @@ async function toggleSpeechRecording() {
 async function startSpeechRecording() {
   if (!navigator.mediaDevices?.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) {
     speechStatusText.value = ''
-    window.alert('Voice input is unavailable in this browser. Try a current version of Chrome or Edge.')
+    window.alert(t("Voice input is unavailable in this browser. Try a current version of Chrome or Edge."))
     return
   }
 
   speechChunks.value = []
   speechProcessing.value = true
-  speechStatusText.value = 'Preparing microphone.'
+  speechStatusText.value = t("Preparing microphone.")
   const requestVersion = ++speechRequestVersion
   try {
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext
@@ -1181,7 +1184,7 @@ async function startSpeechRecording() {
     speechSource.value = source
     speechProcessor.value = processor
     speechRecording.value = true
-    speechStatusText.value = 'Recording; select the microphone to stop'
+    speechStatusText.value = t("Recording; select the microphone to stop")
     speechStopTimer = window.setTimeout(() => {
       if (speechRecording.value) stopSpeechRecording({ timedOut: true })
     }, MAX_SPEECH_RECORDING_MS)
@@ -1190,8 +1193,8 @@ async function startSpeechRecording() {
     cleanupSpeechAudio()
     speechStatusText.value = ''
     window.alert(error?.name === 'NotAllowedError'
-      ?'Microphone access is blocked. Allow microphone access in your browser and try again.'
-      : (error?.message || 'Could not start voice input. Check your microphone.'))
+      ?t("Microphone access is blocked. Allow microphone access in your browser and try again.")
+      : (error?.message || t("Could not start voice input. Check your microphone.")))
   } finally {
     if (requestVersion === speechRequestVersion) speechProcessing.value = false
   }
@@ -1209,12 +1212,12 @@ async function stopSpeechRecording({ timedOut = false } = {}) {
 
   if (!chunks.length) {
     speechStatusText.value = ''
-    window.alert('No audio was recorded. Please try again.')
+    window.alert(t("No audio was recorded. Please try again."))
     return
   }
 
   speechProcessing.value = true
-  speechStatusText.value = timedOut ?'Recording limit reached. Transcribing audio.' : 'Recording ended. Transcribing audio.'
+  speechStatusText.value = timedOut ?t("Recording limit reached. Transcribing audio.") : t("Recording ended. Transcribing audio.")
   const requestVersion = ++speechRequestVersion
   speechAbortController?.abort()
   speechAbortController = new AbortController()
@@ -1228,14 +1231,14 @@ async function stopSpeechRecording({ timedOut = false } = {}) {
     if (speechDisposed || requestVersion !== speechRequestVersion) return
     const text = String(response?.data?.text || '').trim()
     if (!text) {
-      throw new Error('No speech was recognized')
+      throw new Error(t("No speech was recognized"))
     }
     input.value = input.value ?`${input.value} ${text}` : text
-    speechStatusText.value = 'Transcription ready to send'
+    speechStatusText.value = t("Transcription ready to send")
   } catch (error) {
     if (speechDisposed || requestVersion !== speechRequestVersion || error?.name === 'AbortError') return
     speechStatusText.value = ''
-    window.alert(error?.message || 'Speech recognition failed. Please retry.')
+    window.alert(error?.message || t("Speech recognition failed. Please retry."))
   } finally {
     if (requestVersion === speechRequestVersion) {
       speechProcessing.value = false
@@ -1384,7 +1387,7 @@ async function send() {
     }
     assistant.pendingTask = false
     streaming.value = false
-    streamError.value = error?.message || 'Task creation failed. Please try again later.'
+    streamError.value = error?.message || t("Task creation failed. Please try again later.")
     currentPhase.value = 'FAILED'
     assistant.content = streamError.value
     input.value = text
@@ -1411,8 +1414,8 @@ async function cancelActiveTask() {
     await taskRuntime.cancelTask(task.taskId)
   } catch (error) {
     const assistant = messages.value.find(message => message.taskId === task.taskId)
-    if (assistant && !assistant.content) assistant.statusMessage = error?.message || 'Could not stop the task. Please try again later.'
-    streamError.value = error?.message || 'Could not stop the task. Please try again later.'
+    if (assistant && !assistant.content) assistant.statusMessage = error?.message || t("Could not stop the task. Please try again later.")
+    streamError.value = error?.message || t("Could not stop the task. Please try again later.")
   }
 }
 
@@ -1453,7 +1456,7 @@ function syncRuntimeTask(task) {
     const runtimeResources = Array.isArray(task.resources) ? task.resources : []
     runtimeResources.forEach(resource => appendResource(assistant, resource))
     if (status === 'FAILED' && streamError.value && !assistant.content) assistant.content = streamError.value
-    if (status === 'CANCELLED' && !assistant.content) assistant.content = 'Learning task has been stopped.'
+    if (status === 'CANCELLED' && !assistant.content) assistant.content = t("Learning task has been stopped.")
   }
 
   if (!ACTIVE_TASK_STATUSES.has(status) && task.taskId && !reloadedTerminalTasks.has(task.taskId)) {
@@ -1569,8 +1572,8 @@ function resourceReviewStatus(resource) {
 
 function resourceReviewLabel(resource) {
   const labels = {
-    published: 'Published',
-    reviewing: 'Under review'
+    published: t("Published"),
+    reviewing: t("Under review")
   }
   return labels[resourceReviewStatus(resource)] || ''
 }
@@ -1595,12 +1598,12 @@ function isResourceProcessing(resource) {
 
 function readableResourceStatus(status) {
   const normalized = String(status || '').toLowerCase()
-  if (normalized === 'completed') return 'Completed'
-  if (normalized === 'failed') return 'Unavailable'
-  if (normalized === 'processing') return 'Generating'
-  if (normalized === 'pending') return 'Queuing'
-  if (normalized === 'submitted') return 'Submitted'
-  return normalized || 'Waiting for generation'
+  if (normalized === 'completed') return t("Completed")
+  if (normalized === 'failed') return t("Unavailable")
+  if (normalized === 'processing') return t("Generating")
+  if (normalized === 'pending') return t("Queuing")
+  if (normalized === 'submitted') return t("Submitted")
+  return normalized || t("Waiting for generation")
 }
 
 function embeddedSummary(resource) {
@@ -1613,47 +1616,47 @@ function embeddedSummary(resource) {
 
   const type = resourceTypeOf(resource)
   const fallback = {
-    mindmap: 'A structured knowledge map is ready to explore.',
-    code: 'Contains runnable code and key implementation instructions.',
-    quiz: 'Practice questions and answer explanations are ready.',
-    video: isResourceProcessing(resource) ?'The video is being generated. Playback will be available when it is ready.' : 'The teaching video is ready to play.',
-    animation: isResourceProcessing(resource) ?'The animation is being generated. An interactive preview will be available when it is ready.' : 'The interactive teaching animation is ready.',
-    article: 'Further reading is ready to open.',
-    document: 'The learning document is ready to read.',
-    image: 'The educational image is ready to open at full size.'
+    mindmap: t("A structured knowledge map is ready to explore."),
+    code: t("Contains runnable code and key implementation instructions."),
+    quiz: t("Practice questions and answer explanations are ready."),
+    video: isResourceProcessing(resource) ?t("The video is being generated. Playback will be available when it is ready.") : t("The teaching video is ready to play."),
+    animation: isResourceProcessing(resource) ?t("The animation is being generated. An interactive preview will be available when it is ready.") : t("The interactive teaching animation is ready."),
+    article: t("Further reading is ready to open."),
+    document: t("The learning document is ready to read."),
+    image: t("The educational image is ready to open at full size.")
   }
 
-  return fallback[type] || 'Open this resource to view its details.'
+  return fallback[type] || t("Open this resource to view its details.")
 }
 
 function embeddedFooterLabel(resource) {
-  if (resourceGenerationFailed(resource)) return 'Unavailable'
+  if (resourceGenerationFailed(resource)) return t("Unavailable")
   if (isResourceProcessing(resource)) return readableResourceStatus(resource?.mediaStatus || resource?.statusText)
   const reviewLabel = resourceReviewLabel(resource)
   if (reviewLabel) return reviewLabel
   if (resource?.duration) return resource.duration
   if (resource?.tag) return sanitizeDisplayText(resource.tag)
-  if (isVideoResource(resource) && resourceVideo(resource)) return 'Playable'
-  if (isAnimationResource(resource)) return 'Interactive'
-  return 'AI generate'
+  if (isVideoResource(resource) && resourceVideo(resource)) return t("Playable")
+  if (isAnimationResource(resource)) return t("Interactive")
+  return t("AI generate")
 }
 
 function embeddedStateLabel(resource) {
-  if (resourceGenerationFailed(resource)) return 'Unavailable'
+  if (resourceGenerationFailed(resource)) return t("Unavailable")
   if (isResourceProcessing(resource)) return readableResourceStatus(resource?.mediaStatus || resource?.statusText)
   const reviewLabel = resourceReviewLabel(resource)
   if (reviewLabel) return reviewLabel
-  if (isVideoResource(resource)) return resourceVideo(resource) ?'Video resources' : 'Waiting for preview'
-  if (isAnimationResource(resource)) return 'Dynamic demonstration'
-  if (resourceTypeOf(resource) === 'quiz') return 'Practice resources'
-  if (resourceTypeOf(resource) === 'code') return 'Sample code'
-  return 'Ready to view'
+  if (isVideoResource(resource)) return resourceVideo(resource) ?t("Video resources") : t("Waiting for preview")
+  if (isAnimationResource(resource)) return t("Dynamic demonstration")
+  if (resourceTypeOf(resource) === 'quiz') return t("Practice resources")
+  if (resourceTypeOf(resource) === 'code') return t("Sample code")
+  return t("Ready to view")
 }
 
 function embeddedCodePreview(resource) {
   const content = String(resource?.content || resource?.description || '').trim()
   if (!content) {
-    return 'def solve():\n    pass\n\n# Click to view the complete example'
+    return t('Code preview is not available yet. Open the resource to check its content.')
   }
 
   const cleaned = content
@@ -1665,7 +1668,7 @@ function embeddedCodePreview(resource) {
     .slice(0, 4)
     .join('\n')
 
-  return cleaned || 'def solve():\n    pass\n\n# Click to view the complete example'
+  return cleaned || t('Code preview is not available yet. Open the resource to check its content.')
 }
 
 function embeddedPlaceholderLineWidths(resource) {
@@ -1688,22 +1691,22 @@ function embeddedProgressWidth(resource) {
 
 function videoStatusLabel(resource) {
   const status = String(resource?.mediaStatus || '').toLowerCase()
-  if (status === 'completed' && resourceVideo(resource)) return 'Playable'
-  if (status === 'failed') return 'Unavailable'
-  if (status === 'processing' || status === 'pending') return 'Generating'
-  if (status === 'submitted') return 'Submitted'
-  return resourceVideo(resource) ?'Click to play' : 'Waiting for generation'
+  if (status === 'completed' && resourceVideo(resource)) return t("Playable")
+  if (status === 'failed') return t("Unavailable")
+  if (status === 'processing' || status === 'pending') return t("Generating")
+  if (status === 'submitted') return t("Submitted")
+  return resourceVideo(resource) ?t("Click to play") : t("Waiting for generation")
 }
 
 function previewStatusText(resource) {
-  if (!resource) return 'Resource preview is not available'
+  if (!resource) return t("Resource preview is not available")
   if (isVideoResource(resource)) {
-    return `The video is being generated. Current status: ${videoStatusLabel(resource)}`
+    return t("The video is being generated. Current status: {0}", [videoStatusLabel(resource)])
   }
   if (isAnimationResource(resource)) {
-    return isResourceProcessing(resource) ?`The animation is being generated. Current status: ${readableResourceStatus(resource?.mediaStatus || resource?.statusText)}` : 'The animation preview is not ready. Please try again later.'
+    return isResourceProcessing(resource) ?t("The animation is being generated. Current status: {0}", [readableResourceStatus(resource?.mediaStatus || resource?.statusText)]) : t("The animation preview is not ready. Please try again later.")
   }
-  return 'This resource currently has no preview content to display.'
+  return t("This resource currently has no preview content to display.")
 }
 
 function upsertMessageResource(targetMessage, resource) {
@@ -1998,7 +2001,7 @@ function pauseAttachmentUploads() {
     attachment.controller?.abort()
     attachment.controller = null
     attachment.status = 'error'
-    attachment.error = 'Upload paused when you left this page. Please upload the attachment again.'
+    attachment.error = t("Upload paused when you left this page. Please upload the attachment again.")
     attachment.errorAction = 'upload'
   })
 }
@@ -3274,10 +3277,12 @@ onBeforeUnmount(() => {
 }
 
 .chat-empty-guide {
+  flex: 0 0 auto;
   width: min(900px, 100%);
   min-height: 320px;
   margin: 0 auto;
   display: grid;
+  grid-auto-rows: max-content;
   place-items: center;
   align-content: center;
   gap: var(--space-sm);
@@ -3285,6 +3290,7 @@ onBeforeUnmount(() => {
 
 .chat-empty-guide :deep(.ui-state) {
   width: min(620px, 100%);
+  min-height: 0;
 }
 
 .chat-quick-suggestions {
@@ -3445,6 +3451,19 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
+  .chat-empty-guide :deep(.ui-state) {
+    padding: var(--space-md) var(--space-sm);
+  }
+
+  .chat-empty-guide :deep(.ui-state-visual) {
+    width: 88px;
+    height: 88px;
+  }
+
+  .chat-empty-guide :deep(.ui-state-visual .material-symbols-outlined) {
+    font-size: 42px;
+  }
+
   .chat-scroll,
   .composer-wrap {
     padding-left: var(--margin-mobile);

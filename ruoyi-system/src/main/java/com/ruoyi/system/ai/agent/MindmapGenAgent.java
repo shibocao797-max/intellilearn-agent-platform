@@ -42,7 +42,7 @@ public class MindmapGenAgent implements ResourceGenAgent {
     public String buildSystemPrompt(EducationState state) {
         return """
             You are an expert at structuring knowledge. Organize concepts as a PlantUML mind map.
-            Write all node labels in English.
+            Write node labels in Simplified Chinese unless the user explicitly requests another language. Preserve PlantUML syntax.
 
             **Follow this exact format without additional explanatory text:**
             @startmindmap

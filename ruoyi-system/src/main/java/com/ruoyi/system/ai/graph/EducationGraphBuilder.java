@@ -45,6 +45,7 @@ import com.ruoyi.system.ai.graph.EducationState;
 import com.ruoyi.system.ai.model.DispatchResult;
 import com.ruoyi.system.ai.model.GeneratedResource;
 import com.ruoyi.system.ai.service.ConversationService;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.tool.BehaviorTool;
 import com.ruoyi.system.ai.tool.ProfileTool;
 import com.ruoyi.system.ai.tool.ResourceTool;
@@ -227,10 +228,10 @@ public class EducationGraphBuilder {
                 }
                 catch (Exception e) {
                     log.error("  ✗ Agent [{}] Execution failed: {}", name, (Object)e.getMessage());
-                    agentStatuses.put(name, Map.of("status", "failed", "error", e.getMessage() != null ? e.getMessage() : "unknown"));
+                    agentStatuses.put(name, Map.of("status", "failed", "error", AiFailureMessages.AI_UNAVAILABLE));
                     ResourceGenAgent agent = this.agentRegistry.getAgent(name);
                     if (agent == null) break block12;
-                    Map<String, Object> failMap = this.toMap(GeneratedResource.failure((String)agent.agentName(), (String)agent.resourceType(), (String)agent.displayName(), (String)(e.getMessage() != null ? e.getMessage() : "Execution failed")));
+                    Map<String, Object> failMap = this.toMap(GeneratedResource.failure(agent.agentName(), agent.resourceType(), agent.displayName(), AiFailureMessages.AI_UNAVAILABLE));
                     failMap.put("generationStatus", "failed");
                     resourceResults.add(failMap);
                     agentMessages.add(this.agentMessage(s, agent.agentName(), "qualityReview", "RESOURCE_FAILED", agent.displayName() + " generation failed; submitted for quality-review tracking", this.payload("resourceRef", this.resourceRef(failMap), "error", failMap.get("error"))));
@@ -361,9 +362,9 @@ public class EducationGraphBuilder {
             catch (Exception e) {
                 this.resourceTool.markRejected(this.stringValue(original.get("persistedId")));
                 record.put("status", "failed");
-                record.put("error", e.getMessage() != null ? e.getMessage() : "unknown");
+                record.put("error", AiFailureMessages.AI_UNAVAILABLE);
                 correctionRecords.add(record);
-                Map<String, Object> failedMessage = this.agentMessage(s, agentName, "qualityReview", "REVISION_FAILED", agent.displayName() + " failed to revise the resource after processing the revision request", this.payload("revisionRequestId", revisionRequestId, "consumedMessageId", requestMessage.getOrDefault("messageId", ""), "status", "failed", "error", e.getMessage() != null ? e.getMessage() : "unknown", "resourceRef", this.resourceRef(original)));
+                Map<String, Object> failedMessage = this.agentMessage(s, agentName, "qualityReview", "REVISION_FAILED", agent.displayName() + " failed to revise the resource after processing the revision request", this.payload("revisionRequestId", revisionRequestId, "consumedMessageId", requestMessage.getOrDefault("messageId", ""), "status", "failed", "error", AiFailureMessages.AI_UNAVAILABLE, "resourceRef", this.resourceRef(original)));
                 messages.add(failedMessage);
                 if (callback != null) {
                     callback.onAgentMessage(failedMessage);
@@ -679,10 +680,10 @@ public class EducationGraphBuilder {
                         throw new CancellationException("agent execution cancelled");
                     }
                     log.error("  ✗ Agent [{}] Execution failed: {}", name, (Object)e.getMessage());
-                    agentStatuses.put(name, Map.of("status", "failed", "durationMs", System.currentTimeMillis() - start, "error", e.getMessage() != null ? e.getMessage() : "unknown"));
+                    agentStatuses.put(name, Map.of("status", "failed", "durationMs", System.currentTimeMillis() - start, "error", AiFailureMessages.AI_UNAVAILABLE));
                     ResourceGenAgent agent = this.agentRegistry.getAgent(name);
                     if (agent != null) {
-                        Map<String, Object> failMap = this.toMap(GeneratedResource.failure((String)agent.agentName(), (String)agent.resourceType(), (String)agent.displayName(), (String)(e.getMessage() != null ? e.getMessage() : "Execution failed")));
+                        Map<String, Object> failMap = this.toMap(GeneratedResource.failure(agent.agentName(), agent.resourceType(), agent.displayName(), AiFailureMessages.AI_UNAVAILABLE));
                         failMap.put("generationStatus", "failed");
                         resourceResults.add(failMap);
                         Map<String, Object> message = this.agentMessage(s, agent.agentName(), "qualityReview", "RESOURCE_FAILED", agent.displayName() + " generation failed; submitted for quality-review tracking", this.payload("resourceRef", this.resourceRef(failMap), "error", failMap.get("error")));
@@ -1022,7 +1023,7 @@ public class EducationGraphBuilder {
             - Activate videoGen for explicit mentions of actual videos, educational videos, short videos, MP4, text-to-video, or image-to-video.
             - Activate animationGen for mentions of animation, playable animation, visualization, process demonstrations, or storyboards.
             - For casual conversation or greetings only, select textReply alone.
-            - Write all generated prose in English.
+            - Write learner-facing prose in Simplified Chinese unless the user explicitly requests another language. Preserve JSON keys and enum values.
 
             ## Output format
             Output plain JSON without a Markdown code fence:
@@ -1045,7 +1046,7 @@ public class EducationGraphBuilder {
             ## Recent activity: %s
             ## Extractable dimensions: knowledgeLevel/cognitiveStyle/learningPace/weakPoints/interests/learningGoal/preferredResourceType
             ## Output JSON: {"dimensions":{"dimension":{"value":...,"confidence":0.8,"evidence":"..."}}}
-            Return {} when there are no new findings. Write generated prose in English.
+            Return {} when there are no new findings. Write extracted descriptions in Simplified Chinese unless the user explicitly requests another language. Preserve JSON keys and enum values.
             """, recentContext);
     }
 
@@ -1605,7 +1606,7 @@ public class EducationGraphBuilder {
             }
             catch (Exception e) {
                 log.error("Node execution error: {}", (Object)e.getMessage(), (Object)e);
-                return Map.of("error", e.getMessage());
+                return Map.of("error", AiFailureMessages.AI_UNAVAILABLE);
             }
         });
     }

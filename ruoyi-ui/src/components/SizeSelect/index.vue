@@ -12,14 +12,16 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 export default {
   data() {
     return {
       sizeOptions: [
-        { label: 'Default', value: 'default' },
-        { label: 'Medium', value: 'medium' },
-        { label: 'Small', value: 'small' },
-        { label: 'Mini', value: 'mini' }
+        { label: t('Default'), value: 'default' },
+        { label: t('Medium'), value: 'medium' },
+        { label: t('Small'), value: 'small' },
+        { label: t('Mini'), value: 'mini' }
       ]
     }
   },
@@ -34,7 +36,7 @@ export default {
       this.$store.dispatch('app/setSize', size)
       this.refreshView()
       this.$message({
-        message: 'Switch Size Success',
+        message: t('Switch Size Success'),
         type: 'success'
       })
     },

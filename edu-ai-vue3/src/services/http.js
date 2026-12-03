@@ -1,5 +1,7 @@
 import { getToken, removeToken } from '@/services/storage'
 import { sanitizeDisplayText } from '@/utils/format'
+import { t } from '@/locales/index'
+import { withRequestDeadline } from './requestDeadline'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/dev-api'
 
@@ -15,9 +17,9 @@ function buildUrl(path, params) {
 
 function normalizeError(payload, fallback) {
   if (payload && typeof payload === 'object') {
-    return sanitizeDisplayText(payload.msg || payload.message || fallback)
+    return sanitizeDisplayText(t(payload.msg || payload.message || fallback))
   }
-  return sanitizeDisplayText(fallback)
+  return sanitizeDisplayText(t(fallback))
 }
 
 function redirectToLogin() {
@@ -29,7 +31,20 @@ function redirectToLogin() {
   window.location.replace(loginUrl)
 }
 
-export async function request(path, options = {}) {
+async function ordinaryRequest(path, options, handler) {
+  try {
+    return await withRequestDeadline(options, signal => handler(path, { ...options, signal }))
+  } catch (error) {
+    if (error?.code === 'REQUEST_TIMEOUT') error.message = t('Request timed out. Please try again.')
+    throw error
+  }
+}
+
+export function request(path, options = {}) {
+  return ordinaryRequest(path, options, requestJson)
+}
+
+async function requestJson(path, options) {
   const method = options.method || 'GET'
   const headers = { ...(options.headers || {}) }
   const token = getToken()
@@ -62,24 +77,28 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, `Interface request failed: ${response.status}`))
+    throw new Error(normalizeError(payload, t('Interface request failed: {status}', { status: response.status })))
   }
 
   if (payload && typeof payload === 'object') {
     const code = payload.code ?? 200
     if (code === 401) {
       redirectToLogin()
-      throw new Error(sanitizeDisplayText(payload.msg || 'Login status has expired'))
+      throw new Error(sanitizeDisplayText(t(payload.msg || 'Login status has expired')))
     }
     if (code !== 200) {
-      throw new Error(payload.msg || 'The interface returns an exception')
+      throw new Error(normalizeError(payload, 'The interface returns an exception'))
     }
   }
 
   return payload
 }
 
-export async function requestText(path, options = {}) {
+export function requestText(path, options = {}) {
+  return ordinaryRequest(path, options, requestTextBody)
+}
+
+async function requestTextBody(path, options) {
   const headers = { ...(options.headers || {}) }
   const token = getToken()
   if (options.auth !== false && token) {
@@ -93,12 +112,16 @@ export async function requestText(path, options = {}) {
   const text = await response.text()
   if (!response.ok) {
     if (response.status === 401) redirectToLogin()
-    throw new Error(sanitizeDisplayText(text || `Interface request failed: ${response.status}`))
+    throw new Error(sanitizeDisplayText(t(text || t('Interface request failed: {status}', { status: response.status }))))
   }
   return text
 }
 
-export async function requestBlob(path, options = {}) {
+export function requestBlob(path, options = {}) {
+  return ordinaryRequest(path, options, requestBlobBody)
+}
+
+async function requestBlobBody(path, options) {
   const headers = { ...(options.headers || {}) }
   const token = getToken()
   if (options.auth !== false && token) {
@@ -115,7 +138,7 @@ export async function requestBlob(path, options = {}) {
       ? await response.json().catch(() => ({}))
       : await response.text()
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, `Interface request failed: ${response.status}`))
+    throw new Error(normalizeError(payload, t('Interface request failed: {status}', { status: response.status })))
   }
   return response.blob()
 }
@@ -134,9 +157,9 @@ export function streamRequest(path, data, handlers = {}) {
   }).then(async response => {
     if (!response.ok) {
       if (response.status === 401) redirectToLogin()
-      throw new Error(`SSE Request failed: ${response.status}`)
+      throw new Error(t('SSE Request failed: {status}', { status: response.status }))
     }
-    if (!response.body?.getReader) throw new Error('The current browser does not support streaming reading')
+    if (!response.body?.getReader) throw new Error(t('The current browser does not support streaming reading'))
     handlers.onAccepted?.()
 
     const reader = response.body.getReader()

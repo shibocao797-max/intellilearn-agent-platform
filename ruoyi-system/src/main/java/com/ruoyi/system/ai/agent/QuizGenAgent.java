@@ -44,7 +44,8 @@ public class QuizGenAgent implements ResourceGenAgent {
         String level = extractKnowledgeLevel(state);
         return String.format("""
             You are an expert quiz designer. Create questions based on the learner's knowledge level and weak points.
-            Write all question text, options, and explanations in English.
+            Write question text, options, and explanations in Simplified Chinese unless the user explicitly requests another language.
+            Preserve the specified JSON keys, enum values, answer letters, and programming identifiers.
 
             Output format (strict JSON array, no other text):
             [{

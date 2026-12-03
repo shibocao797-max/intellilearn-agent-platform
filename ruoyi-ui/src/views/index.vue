@@ -1,11 +1,11 @@
 <template>
   <div class="app-container home">
     <header class="home-header">
-      <div><h1>IntelliLearn</h1><p>Administration</p></div>
+      <div><h1>IntelliLearn</h1><p>{{ $t('Administration') }}</p></div>
       <el-tag type="info">v{{ version }}</el-tag>
     </header>
     <section class="home-section">
-      <h2>Workspace</h2>
+      <h2>{{ $t('Workspace') }}</h2>
       <div class="workspace-links">
         <router-link v-for="item in workspaceLinks" :key="item.path" :to="item.path">
           <i :class="item.icon" aria-hidden="true"></i><span>{{ item.label }}</span>
@@ -14,33 +14,35 @@
       </div>
     </section>
     <section class="home-section">
-      <h2>Platform</h2>
+      <h2>{{ $t('Platform') }}</h2>
       <dl>
-        <dt>Backend</dt><dd>Java 17, Spring Boot, Spring Security, MyBatis</dd>
-        <dt>AI orchestration</dt><dd>LangChain4j, LangGraph4j, OpenAI-compatible providers</dd>
-        <dt>Infrastructure</dt><dd>MySQL, Redis, local storage or MinIO</dd>
-        <dt>Interfaces</dt><dd>Vue 3 student workspace, Vue 2 administration</dd>
+        <dt>{{ $t('Backend') }}</dt><dd>{{ $t('Java 17, Spring Boot, Spring Security, MyBatis') }}</dd>
+        <dt>{{ $t('AI orchestration') }}</dt><dd>{{ $t('LangChain4j, LangGraph4j, OpenAI-compatible providers') }}</dd>
+        <dt>{{ $t('Infrastructure') }}</dt><dd>{{ $t('MySQL, Redis, local storage or MinIO') }}</dd>
+        <dt>{{ $t('Interfaces') }}</dt><dd>{{ $t('Vue 3 student workspace, Vue 2 administration') }}</dd>
       </dl>
     </section>
     <footer class="home-section home-footer">
-      <el-link href="https://github.com/shibocao797-max/intellilearn-agent-platform" target="_blank" rel="noopener noreferrer" icon="el-icon-link">Project repository</el-link>
-      <el-link href="https://github.com/shibocao797-max/intellilearn-agent-platform/blob/main/README.md" target="_blank" rel="noopener noreferrer" icon="el-icon-document">Documentation</el-link>
-      <el-link href="https://gitee.com/y_project/RuoYi-Vue/releases" target="_blank" rel="noopener noreferrer" icon="el-icon-time">Upstream release history</el-link>
+      <el-link href="https://github.com/shibocao797-max/intellilearn-agent-platform" target="_blank" rel="noopener noreferrer" icon="el-icon-link">{{ $t('Project repository') }}</el-link>
+      <el-link href="https://github.com/shibocao797-max/intellilearn-agent-platform/blob/main/README.md" target="_blank" rel="noopener noreferrer" icon="el-icon-document">{{ $t('Documentation') }}</el-link>
+      <el-link href="https://gitee.com/y_project/RuoYi-Vue/releases" target="_blank" rel="noopener noreferrer" icon="el-icon-time">{{ $t('Upstream release history') }}</el-link>
     </footer>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 export default {
   name: 'Index',
   data() {
     return {
       version: '3.9.2',
       workspaceLinks: [
-        { path: '/edu/chat', label: 'Learning conversations', icon: 'el-icon-chat-dot-round' },
-        { path: '/edu/resource', label: 'Learning resources', icon: 'el-icon-folder-opened' },
-        { path: '/edu/quiz', label: 'Question bank', icon: 'el-icon-notebook-2' },
-        { path: '/edu/profile', label: 'Learner profiles', icon: 'el-icon-user' }
+        { path: '/edu/chat', label: t('Learning conversations'), icon: 'el-icon-chat-dot-round' },
+        { path: '/edu/resource', label: t('Learning resources'), icon: 'el-icon-folder-opened' },
+        { path: '/edu/quiz', label: t('Question bank'), icon: 'el-icon-notebook-2' },
+        { path: '/edu/profile', label: t('Learner profiles'), icon: 'el-icon-user' }
       ]
     }
   }

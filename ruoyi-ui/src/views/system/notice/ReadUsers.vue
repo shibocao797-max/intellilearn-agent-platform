@@ -4,7 +4,7 @@
       <el-form-item prop="searchValue">
         <el-input
           v-model="queryParams.searchValue"
-          placeholder="Login name / Username"
+          :placeholder="$t('Login name / Username')"
           clearable
           prefix-icon="el-icon-search"
           style="width: 220px;"
@@ -13,22 +13,22 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
       <el-form-item style="float: right; margin-right: 0;">
         <span class="read-stat">
-          Total <strong>{{ total }}</strong> People have read
+          {{ $t('Total') }} <strong>{{ total }}</strong> {{ $t('People have read') }}
         </span>
       </el-form-item>
     </el-form>
     <el-table v-loading="loading" :data="userList" size="small" stripe height="340px">
-      <el-table-column type="index" label="No." width="55" align="center" />
-      <el-table-column label="Login name" prop="userName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="Username" prop="nickName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="Department" prop="deptName" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="Phone number" prop="phonenumber" align="center" width="120" />
-      <el-table-column label="Reading time" prop="readTime" align="center" width="160">
+      <el-table-column type="index" :label="$t('No.')" width="55" align="center" />
+      <el-table-column :label="$t('Login name')" prop="userName" align="center" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Username')" prop="nickName" align="center" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Department')" prop="deptName" align="center" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Phone number')" prop="phonenumber" align="center" width="120" />
+      <el-table-column :label="$t('Reading time')" prop="readTime" align="center" width="160">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.readTime) }}</span>
         </template>

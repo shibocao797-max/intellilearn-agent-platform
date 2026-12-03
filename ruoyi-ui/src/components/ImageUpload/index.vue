@@ -24,15 +24,15 @@
 
     <!-- Upload tips -->
     <div class="el-upload__tip" slot="tip" v-if="showTip && !disabled">
-      Upload requirements:
-      <template v-if="fileSize"> Maximum size: <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-      <template v-if="fileType"> Accepted formats: <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
-      files
+      {{ $t('Upload requirements:') }}
+      <template v-if="fileSize"> {{ $t('Maximum size:') }} <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
+      <template v-if="fileType"> {{ $t('Accepted formats:') }} <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+      {{ $t('files') }}
     </div>
 
     <el-dialog
       :visible.sync="dialogVisible"
-      title="Preview"
+      :title="$t('Preview')"
       width="800"
       append-to-body
     >
@@ -45,6 +45,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getToken } from "@/utils/auth"
 import { isExternal } from "@/utils/validate"
 import Sortable from 'sortablejs'
@@ -172,26 +174,26 @@ export default {
       }
 
       if (!isImg) {
-        this.$modal.msgError(`Unsupported image type. Upload a ${this.fileType.join("/")} image.`)
+        this.$modal.msgError(t('Unsupported image type. Upload a {formats} image.', { formats: this.fileType.join("/") }))
         return false
       }
       if (file.name.includes(',')) {
-        this.$modal.msgError('File names cannot contain commas.')
+        this.$modal.msgError(t('File names cannot contain commas.'))
         return false
       }
       if (this.fileSize) {
         const isLt = file.size / 1024 / 1024 < this.fileSize
         if (!isLt) {
-          this.$modal.msgError(`The size of the uploaded avatar image cannot exceed ${this.fileSize} MB!`)
+          this.$modal.msgError(t('Uploaded image size cannot exceed {size} MB.', { size: this.fileSize }))
           return false
         }
       }
-      this.$modal.loading("Uploading image...")
+      this.$modal.loading(t("Uploading image..."))
       this.number++
     },
     // Number of files exceeded
     handleExceed() {
-      this.$modal.msgError(`The number of uploaded files cannot exceed ${this.limit} !`)
+      this.$modal.msgError(t('The number of uploaded files cannot exceed {limit}.', { limit: this.limit }))
     },
     // Upload success callback
     handleUploadSuccess(res, file) {
@@ -216,7 +218,7 @@ export default {
     },
     // Upload failed
     handleUploadError() {
-      this.$modal.msgError("Image upload failed. Try again.")
+      this.$modal.msgError(t("Image upload failed. Try again."))
       this.$modal.closeLoading()
     },
     // Upload end processing

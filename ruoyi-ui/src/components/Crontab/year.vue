@@ -2,19 +2,19 @@
 	<el-form size="small">
 		<el-form-item>
 			<el-radio :label="1" v-model='radioValue'>
-				Leave blank (wildcards: , - * /)
+				{{ $t('Leave blank (wildcards: , - * /)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio :label="2" v-model='radioValue'>
-				Every year
+				{{ $t('Every year') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio :label="3" v-model='radioValue'>
-				Range from
+				{{ $t('Range from') }}
 				<el-input-number v-model='cycle01' :min='fullYear' :max="2098" /> -
 				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : fullYear + 1" :max="2099" />
 			</el-radio>
@@ -22,17 +22,17 @@
 
 		<el-form-item>
 			<el-radio :label="4" v-model='radioValue'>
-				Starting at
-				<el-input-number v-model='average01' :min='fullYear' :max="2098"/> , every
-				<el-input-number v-model='average02' :min="1" :max="2099 - average01 || fullYear" /> years
+				{{ $t('Starting at') }}
+				<el-input-number v-model='average01' :min='fullYear' :max="2098"/> {{ $t(', every') }}
+				<el-input-number v-model='average02' :min="1" :max="2099 - average01 || fullYear" /> {{ $t('years') }}
 			</el-radio>
 
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio :label="5" v-model='radioValue'>
-				Specific years
-				<el-select clearable v-model="checkboxList" placeholder="Multiple selections allowed" multiple>
+				{{ $t('Specific years') }}
+				<el-select clearable v-model="checkboxList" :placeholder="$t('Multiple selections allowed')" multiple>
 					<el-option v-for="item in 9" :key="item" :value="item - 1 + fullYear" :label="item -1 + fullYear" />
 				</el-select>
 			</el-radio>
@@ -41,6 +41,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 export default {
 	data() {
 		return {

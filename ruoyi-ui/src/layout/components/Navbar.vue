@@ -12,43 +12,43 @@
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
 
-        <el-tooltip content="Source code address" effect="dark" placement="bottom">
+        <el-tooltip :content="$t('Source code address')" effect="dark" placement="bottom">
           <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
         </el-tooltip>
 
-        <el-tooltip content="Document address" effect="dark" placement="bottom">
+        <el-tooltip :content="$t('Document address')" effect="dark" placement="bottom">
           <ruo-yi-doc id="ruoyi-doc" class="right-menu-item hover-effect" />
         </el-tooltip>
 
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
 
-        <el-tooltip content="layout size" effect="dark" placement="bottom">
+        <el-tooltip :content="$t('layout size')" effect="dark" placement="bottom">
           <size-select id="size-select" class="right-menu-item hover-effect" />
         </el-tooltip>
 
-        <el-tooltip content="Message notification" effect="dark" placement="bottom">
+        <el-tooltip :content="$t('Message notification')" effect="dark" placement="bottom">
           <header-notice id="header-notice" class="right-menu-item hover-effect" />
         </el-tooltip>
 
       </template>
 
-      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="hover">
+      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click" :tabindex="0">
         <div class="avatar-wrapper">
           <img :src="avatar" class="user-avatar">
           <span class="user-nickname"> {{ nickName }} </span>
         </div>
         <el-dropdown-menu slot="dropdown">
           <router-link to="/user/profile">
-            <el-dropdown-item>My account</el-dropdown-item>
+            <el-dropdown-item>{{ $t('My account') }}</el-dropdown-item>
           </router-link>
           <el-dropdown-item @click.native="setLayout" v-if="setting">
-            <span>Layout settings</span>
+            <span>{{ $t('Layout settings') }}</span>
           </el-dropdown-item>
           <el-dropdown-item @click.native="lockScreen">
-            <span>Lock screen</span>
+            <span>{{ $t('Lock screen') }}</span>
           </el-dropdown-item>
           <el-dropdown-item divided @click.native="logout">
-            <span>Log out</span>
+            <span>{{ $t('Log out') }}</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -57,6 +57,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import TopNav from './TopNav'
@@ -121,9 +123,9 @@ export default {
       })
     },
     logout() {
-      this.$confirm('Sign out of your account?', 'Tips', {
-        confirmButtonText: 'Confirm',
-        cancelButtonText: 'Cancel',
+      this.$confirm(t('Sign out of your account?'), t('Tips'), {
+        confirmButtonText: t('Confirm'),
+        cancelButtonText: t('Cancel'),
         type: 'warning'
       }).then(() => {
         this.$store.dispatch('LogOut').then(() => {

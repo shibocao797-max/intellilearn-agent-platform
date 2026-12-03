@@ -9,16 +9,16 @@
       </div>
       <div class="bullshit">
         <div class="bullshit__oops">
-          404 Error!
+          {{ $t('404 Error!') }}
         </div>
         <div class="bullshit__headline">
           {{ message }}
         </div>
         <div class="bullshit__info">
-          The page could not be found. Check the address or return to the dashboard.
+          {{ $t('The page could not be found. Check the address or return to the dashboard.') }}
         </div>
         <router-link to="/" class="bullshit__return-home">
-          Return to homepage
+          {{ $t('Return to homepage') }}
         </router-link>
       </div>
     </div>
@@ -26,12 +26,14 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 
 export default {
   name: 'Page404',
   computed: {
     message() {
-      return 'Page not found！'
+      return t('Page not found！')
     }
   }
 }

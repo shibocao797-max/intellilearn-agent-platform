@@ -2,30 +2,30 @@
 	<el-form size="small">
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="1">
-				Every hour (wildcards: , - * /)
+				{{ $t('Every hour (wildcards: , - * /)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="2">
-				Range from
+				{{ $t('Range from') }}
 				<el-input-number v-model='cycle01' :min="0" :max="22" /> -
-				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : 1" :max="23" />  hours
+				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : 1" :max="23" />  {{ $t('hours') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="3">
-				Starting at
-				<el-input-number v-model='average01' :min="0" :max="22" /> , every
-				<el-input-number v-model='average02' :min="1" :max="23 - average01 || 0" /> hours
+				{{ $t('Starting at') }}
+				<el-input-number v-model='average01' :min="0" :max="22" /> {{ $t(', every') }}
+				<el-input-number v-model='average02' :min="1" :max="23 - average01 || 0" /> {{ $t('hours') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="4">
-				Specific hours
-				<el-select clearable v-model="checkboxList" placeholder="Multiple selections allowed" multiple style="width:100%">
+				{{ $t('Specific hours') }}
+				<el-select clearable v-model="checkboxList" :placeholder="$t('Multiple selections allowed')" multiple style="width:100%">
 					<el-option v-for="item in 24" :key="item" :value="item-1">{{item-1}}</el-option>
 				</el-select>
 			</el-radio>

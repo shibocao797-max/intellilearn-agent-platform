@@ -1,7 +1,7 @@
 <!-- @author zhengjie -->
 <template>
   <div class="icon-body">
-    <el-input v-model="name" class="icon-search" clearable placeholder="Please enter the icon name" @clear="filterIcons" @input="filterIcons">
+    <el-input v-model="name" class="icon-search" clearable :placeholder="$t('Please enter the icon name')" @clear="filterIcons" @input="filterIcons">
       <i slot="suffix" class="el-icon-search el-input__icon" />
     </el-input>
     <div class="icon-list">

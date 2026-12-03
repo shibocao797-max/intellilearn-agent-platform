@@ -18,6 +18,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import axios from "axios"
 import Quill from "quill"
 import "quill/dist/quill.core.css"
@@ -86,7 +88,7 @@ export default {
             ["link", "image", "video"]                       // link、Pictures、Video
           ],
         },
-        placeholder: "Enter content",
+        placeholder: t("Enter content"),
         readOnly: this.readOnly,
       },
     }
@@ -163,14 +165,14 @@ export default {
       const isJPG = type.includes(file.type)
       // Check file format
       if (!isJPG) {
-        this.$message.error(`Image format error!`)
+        this.$message.error(t('Unsupported image format.'))
         return false
       }
       // Check file size
       if (this.fileSize) {
         const isLt = file.size / 1024 / 1024 < this.fileSize
         if (!isLt) {
-          this.$message.error(`Upload file size cannot exceed ${this.fileSize} MB!`)
+          this.$message.error(t('Upload file size cannot exceed {size} MB.', { size: this.fileSize }))
           return false
         }
       }
@@ -188,11 +190,11 @@ export default {
         // Adjust the cursor to the end
         quill.setSelection(length + 1)
       } else {
-        this.$message.error("Image insertion failed")
+        this.$message.error(t("Image insertion failed"))
       }
     },
     handleUploadError() {
-      this.$message.error("Image insertion failed")
+      this.$message.error(t("Image insertion failed"))
     },
     // Copy and paste image processing
     handlePasteCapture(e) {

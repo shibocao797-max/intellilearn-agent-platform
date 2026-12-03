@@ -2,7 +2,7 @@
 
 ## Scope and Language
 
-Use English for application UI, model instructions, source comments, README files, developer documentation, SQL seed content, issue and pull request text, commit messages, release notes, and GitHub project metadata. Do not translate stable identifiers, permission strings, API field names, or enum codes as part of a prose change. Preserve multilingual input and existing spreadsheet/data compatibility. Add a narrowly reviewed exact path and line entry to `scripts/ci/english-compatibility.json` for any required encoded compatibility literal; never encode UI prose to bypass the language check.
+Default application UI to Simplified Chinese using explicit locale lookups and the reviewed `edu-ai-vue3/src/locales/zh-CN.json` and `ruoyi-ui/src/locales/zh-CN.json` resources. Locale resources contain English source-message keys and actual Chinese string values. Keep model instructions, source comments, README files, developer documentation, SQL seed content, issue and pull request text, commit messages, release notes, and GitHub project metadata in English. Do not translate stable identifiers, permission strings, API field names, or enum codes as part of a prose change. Preserve multilingual input and existing spreadsheet/data compatibility. Add a narrowly reviewed exact path and line entry to `scripts/ci/english-compatibility.json` for any required encoded compatibility literal; never encode UI prose to bypass the language check. Locale resources still pass credential and private-file checks.
 
 ## Development Workflow
 
