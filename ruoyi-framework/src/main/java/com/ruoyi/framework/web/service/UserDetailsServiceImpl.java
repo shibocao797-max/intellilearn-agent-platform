@@ -45,7 +45,8 @@ public class UserDetailsServiceImpl implements UserDetailsService
         if (lookup == null) throw new ServiceException(MessageUtils.message("user.not.exists"));
         String userEpoch = sessionSecurity.captureUserEpoch(lookup.getUserId());
         SysUser user = userService.selectUserById(lookup.getUserId());
-        if (user != null && !username.equals(user.getUserName())) user = null;
+        SysUser revalidatedLookup = userService.selectUserByUserName(username);
+        if (user != null && (revalidatedLookup == null || !lookup.getUserId().equals(revalidatedLookup.getUserId()))) user = null;
         if (StringUtils.isNull(user))
         {
             log.info("Login user {} does not exist", username);
