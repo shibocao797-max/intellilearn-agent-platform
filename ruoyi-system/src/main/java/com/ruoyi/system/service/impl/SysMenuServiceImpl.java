@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.ruoyi.common.core.redis.SecurityMutationFence;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.UserConstants;
@@ -37,6 +38,8 @@ import com.ruoyi.system.service.ISysMenuService;
 @Service
 public class SysMenuServiceImpl implements ISysMenuService
 {
+    @Autowired
+    private SecurityMutationFence securityMutationFence;
     private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
 
     public static final String PREMISSION_STRING = "perms[\"{0}\"]";
@@ -309,7 +312,10 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int insertMenu(SysMenu menu)
     {
-        return menuMapper.insertMenu(menu);
+        try (var ignored = securityMutationFence.beginPolicyMutation())
+        {
+            return menuMapper.insertMenu(menu);
+        }
     }
 
     /**
@@ -321,7 +327,10 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int updateMenu(SysMenu menu)
     {
-        return menuMapper.updateMenu(menu);
+        try (var ignored = securityMutationFence.beginPolicyMutation())
+        {
+            return menuMapper.updateMenu(menu);
+        }
     }
 
     /**
@@ -359,7 +368,10 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int deleteMenuById(Long menuId)
     {
-        return menuMapper.deleteMenuById(menuId);
+        try (var ignored = securityMutationFence.beginPolicyMutation())
+        {
+            return menuMapper.deleteMenuById(menuId);
+        }
     }
 
     /**

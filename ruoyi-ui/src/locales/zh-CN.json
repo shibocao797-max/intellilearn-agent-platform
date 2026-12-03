@@ -217,6 +217,8 @@
   "Assign users": "分配用户",
   "Audio": "音频",
   "Authentication failed. Sign in to access this resource.": "身份验证失败，请登录后访问",
+  "Authentication security state changed; sign in again": "账号安全状态已变更，请重新登录",
+  "Password updated. Sign in again.": "密码已更新，请重新登录",
   "Author": "作者",
   "Authorization successful": "授权成功",
   "Automatic upload": "自动上传",

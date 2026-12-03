@@ -233,6 +233,7 @@
   "Available after objective answers are reviewed": "客观题评分后可查看",
   "Available agents": "可用智能体",
   "Available but not participating in this task": "当前可用，但未参与本次任务",
+  "Authentication security state changed; sign in again": "账号安全状态已变更，请重新登录",
   "Avatar has been updated.": "头像已更新。",
   "Avatar upload failed. Please try again later.": "头像上传失败，请稍后重试。",
   "Awaiting review": "等待批阅",

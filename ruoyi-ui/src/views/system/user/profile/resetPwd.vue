@@ -1,5 +1,5 @@
 <template>
-  <el-form ref="form" :model="user" :rules="formRules" label-width="80px">
+  <el-form ref="form" :model="user" :rules="formRules" :disabled="submitting" label-width="80px">
     <el-form-item :label="$t('Old password')" prop="oldPassword">
       <el-input v-model="user.oldPassword" :placeholder="$t('Please enter the old password')" type="password" show-password/>
     </el-form-item>
@@ -10,8 +10,8 @@
       <el-input v-model="user.confirmPassword" :placeholder="$t('Please confirm new password')" type="password" show-password/>
     </el-form-item>
     <el-form-item>
-      <el-button type="primary" size="mini" @click="submit">{{ $t('Save') }}</el-button>
-      <el-button type="danger" size="mini" @click="close">{{ $t('Close') }}</el-button>
+      <el-button type="primary" size="mini" :loading="submitting" @click="submit">{{ $t('Save') }}</el-button>
+      <el-button type="danger" size="mini" :disabled="submitting" @click="close">{{ $t('Close') }}</el-button>
     </el-form-item>
   </el-form>
 </template>
@@ -26,6 +26,7 @@ export default {
   mixins: [passwordRule],
   data() {
     return {
+      submitting: false,
       user: {
         oldPassword: undefined,
         newPassword: undefined,
@@ -55,14 +56,24 @@ export default {
     }
   },
   methods: {
-    submit() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          updateUserPwd(this.user.oldPassword, this.user.newPassword).then(() => {
-            this.$modal.msgSuccess(t("Updated successfully"))
-          })
-        }
-      })
+    async submit() {
+      if (this.submitting) return
+      this.submitting = true
+      try {
+        const valid = await this.$refs["form"].validate()
+        if (!valid) return
+        await updateUserPwd(this.user.oldPassword, this.user.newPassword)
+        this.user.oldPassword = undefined
+        this.user.newPassword = undefined
+        this.user.confirmPassword = undefined
+        await this.$store.dispatch('FedLogOut')
+        this.$modal.msgSuccess(t('Password updated. Sign in again.'))
+        await this.$router.replace('/login')
+      } catch (error) {
+        // Validation and the request layer present their own errors.
+      } finally {
+        this.submitting = false
+      }
     },
     close() {
       this.$tab.closePage()

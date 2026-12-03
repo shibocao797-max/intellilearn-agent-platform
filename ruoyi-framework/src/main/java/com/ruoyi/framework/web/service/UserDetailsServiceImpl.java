@@ -34,10 +34,18 @@ public class UserDetailsServiceImpl implements UserDetailsService
     @Autowired
     private SysPermissionService permissionService;
 
+    @Autowired
+    private SessionSecurityService sessionSecurity;
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException
     {
-        SysUser user = userService.selectUserByUserName(username);
+        String policyEpoch = sessionSecurity.capturePolicyEpoch();
+        SysUser lookup = userService.selectUserByUserName(username);
+        if (lookup == null) throw new ServiceException(MessageUtils.message("user.not.exists"));
+        String userEpoch = sessionSecurity.captureUserEpoch(lookup.getUserId());
+        SysUser user = userService.selectUserById(lookup.getUserId());
+        if (user != null && !username.equals(user.getUserName())) user = null;
         if (StringUtils.isNull(user))
         {
             log.info("Login user {} does not exist", username);
@@ -56,11 +64,19 @@ public class UserDetailsServiceImpl implements UserDetailsService
 
         passwordService.validate(user);
 
-        return createLoginUser(user);
+        return createLoginUser(user, userEpoch, policyEpoch);
     }
 
     public UserDetails createLoginUser(SysUser user)
     {
-        return new LoginUser(user.getUserId(), user.getDeptId(), user, permissionService.getMenuPermission(user));
+        return loadUserByUsername(user.getUserName());
+    }
+
+    private LoginUser createLoginUser(SysUser user, String userEpoch, String policyEpoch)
+    {
+        LoginUser login = new LoginUser(user.getUserId(), user.getDeptId(), user, permissionService.getMenuPermission(user));
+        login.setSecurityUserEpoch(userEpoch);
+        login.setSecurityPolicyEpoch(policyEpoch);
+        return login;
     }
 }

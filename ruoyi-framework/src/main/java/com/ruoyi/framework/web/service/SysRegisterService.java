@@ -2,8 +2,6 @@ package com.ruoyi.framework.web.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.util.ArrayList;
-import java.util.List;
 import com.ruoyi.common.constant.CacheConstants;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.UserConstants;
@@ -19,8 +17,6 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.manager.AsyncManager;
 import com.ruoyi.framework.manager.factory.AsyncFactory;
-import com.ruoyi.system.domain.SysUserRole;
-import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysUserService;
 
@@ -40,9 +36,6 @@ public class SysRegisterService
 
     @Autowired
     private RedisCache redisCache;
-
-    @Autowired
-    private SysUserRoleMapper userRoleMapper;
 
     /**
      * Register
@@ -111,16 +104,7 @@ public class SysRegisterService
     private void assignDefaultRole(Long userId)
     {
         // Default role ID: 2 = standard role (role_key='common')
-        Long[] roleIds = {2L};
-        List<SysUserRole> list = new ArrayList<>(roleIds.length);
-        for (Long roleId : roleIds)
-        {
-            SysUserRole ur = new SysUserRole();
-            ur.setUserId(userId);
-            ur.setRoleId(roleId);
-            list.add(ur);
-        }
-        userRoleMapper.batchUserRole(list);
+        userService.insertUserAuth(userId, new Long[] {2L});
     }
 
     /**

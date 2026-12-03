@@ -68,6 +68,9 @@ public interface SysUserMapper
      */
     public int updateUser(SysUser user);
 
+    /** Updates only the fields editable in a user's own profile. */
+    public int updateUserProfile(SysUser user);
+
     /**
      * Modify user avatar
      *

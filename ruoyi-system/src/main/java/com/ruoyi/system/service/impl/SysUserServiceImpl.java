@@ -17,6 +17,7 @@ import com.ruoyi.common.constant.UserType;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.core.redis.SecurityMutationFence;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanValidators;
@@ -45,6 +46,9 @@ public class SysUserServiceImpl implements ISysUserService
 
     @Autowired
     private SysUserMapper userMapper;
+
+    @Autowired
+    private SecurityMutationFence securityMutationFence;
 
     @Autowired
     private SysRoleMapper roleMapper;
@@ -297,16 +301,19 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int updateUser(SysUser user)
     {
-        Long userId = user.getUserId();
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        // New users and Role Management
-        insertUserRole(user);
-        // Delete the association between user and position
-        userPostMapper.deleteUserPostByUserId(userId);
-        // Add new users and position management
-        insertUserPost(user);
-        return userMapper.updateUser(user);
+        try (var ignored = securityMutationFence.beginUserMutation(user.getUserId()))
+        {
+            Long userId = user.getUserId();
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            // New users and Role Management
+            insertUserRole(user);
+            // Delete the association between user and position
+            userPostMapper.deleteUserPostByUserId(userId);
+            // Add new users and position management
+            insertUserPost(user);
+            return userMapper.updateUser(user);
+        }
     }
 
     /**
@@ -319,8 +326,11 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public void insertUserAuth(Long userId, Long[] roleIds)
     {
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        insertUserRole(userId, roleIds);
+        try (var ignored = securityMutationFence.beginUserMutation(userId))
+        {
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            insertUserRole(userId, roleIds);
+        }
     }
 
     /**
@@ -332,7 +342,10 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int updateUserStatus(SysUser user)
     {
-        return userMapper.updateUserStatus(user.getUserId(), user.getStatus());
+        try (var ignored = securityMutationFence.beginUserMutation(user.getUserId()))
+        {
+            return userMapper.updateUserStatus(user.getUserId(), user.getStatus());
+        }
     }
 
     /**
@@ -344,7 +357,7 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int updateUserProfile(SysUser user)
     {
-        return userMapper.updateUser(user);
+        return userMapper.updateUserProfile(user);
     }
 
     /**
@@ -382,7 +395,7 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int resetPwd(SysUser user)
     {
-        return userMapper.resetUserPwd(user.getUserId(), user.getPassword());
+        return resetUserPwd(user.getUserId(), user.getPassword());
     }
 
     /**
@@ -395,7 +408,10 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int resetUserPwd(Long userId, String password)
     {
-        return userMapper.resetUserPwd(userId, password);
+        try (var ignored = securityMutationFence.beginUserMutation(userId))
+        {
+            return userMapper.resetUserPwd(userId, password);
+        }
     }
 
     /**
@@ -439,18 +455,21 @@ public class SysUserServiceImpl implements ISysUserService
      */
     public void insertUserRole(Long userId, Long[] roleIds)
     {
-        if (StringUtils.isNotEmpty(roleIds))
+        try (var ignored = securityMutationFence.beginUserMutation(userId))
         {
-            // New users and Role Management
-            List<SysUserRole> list = new ArrayList<SysUserRole>(roleIds.length);
-            for (Long roleId : roleIds)
+            if (StringUtils.isNotEmpty(roleIds))
             {
-                SysUserRole ur = new SysUserRole();
-                ur.setUserId(userId);
-                ur.setRoleId(roleId);
-                list.add(ur);
+                // New users and Role Management
+                List<SysUserRole> list = new ArrayList<SysUserRole>(roleIds.length);
+                for (Long roleId : roleIds)
+                {
+                    SysUserRole ur = new SysUserRole();
+                    ur.setUserId(userId);
+                    ur.setRoleId(roleId);
+                    list.add(ur);
+                }
+                userRoleMapper.batchUserRole(list);
             }
-            userRoleMapper.batchUserRole(list);
         }
     }
 
@@ -464,11 +483,14 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int deleteUserById(Long userId)
     {
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        // Delete user and position tables
-        userPostMapper.deleteUserPostByUserId(userId);
-        return userMapper.deleteUserById(userId);
+        try (var ignored = securityMutationFence.beginUserMutation(userId))
+        {
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            // Delete user and position tables
+            userPostMapper.deleteUserPostByUserId(userId);
+            return userMapper.deleteUserById(userId);
+        }
     }
 
     /**
@@ -481,16 +503,19 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int deleteUserByIds(Long[] userIds)
     {
-        for (Long userId : userIds)
+        try (var ignored = securityMutationFence.beginUserMutation(userIds))
         {
-            checkUserAllowed(new SysUser(userId));
-            checkUserDataScope(userId);
+            for (Long userId : userIds)
+            {
+                checkUserAllowed(new SysUser(userId));
+                checkUserDataScope(userId);
+            }
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRole(userIds);
+            // Delete the association between user and position
+            userPostMapper.deleteUserPost(userIds);
+            return userMapper.deleteUserByIds(userIds);
         }
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRole(userIds);
-        // Delete the association between user and position
-        userPostMapper.deleteUserPost(userIds);
-        return userMapper.deleteUserByIds(userIds);
     }
 
     /**
@@ -503,6 +528,14 @@ public class SysUserServiceImpl implements ISysUserService
      */
     @Override
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName)
+    {
+        try (var ignored = securityMutationFence.beginPolicyMutation())
+        {
+            return importUsers(userList, isUpdateSupport, operName);
+        }
+    }
+
+    private String importUsers(List<SysUser> userList, Boolean isUpdateSupport, String operName)
     {
         if (StringUtils.isNull(userList) || userList.size() == 0)
         {
