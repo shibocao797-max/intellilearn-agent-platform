@@ -2,47 +2,47 @@
   <section class="page report-page">
     <div class="page-title-row">
       <div>
-        <span class="report-eyebrow">学习复盘</span>
-        <h2>学习报告</h2>
-        <p>基于已记录的互动、带时长行为用时和已评阅测验生成；不展示推测数据。</p>
+        <span class="report-eyebrow">Learning review</span>
+        <h2>Learning report</h2>
+        <p>Based on recorded interactions, logged study time, and reviewed quiz answers.</p>
       </div>
       <div class="report-actions">
         <label class="report-range">
-          <span>统计范围</span>
+          <span>Date range</span>
           <select v-model.number="rangeDays" class="control" :disabled="loading" @change="loadReport">
             <option v-for="option in rangeOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
         <button class="ghost-button" type="button" :disabled="loading" @click="loadReport">
           <span class="material-symbols-outlined" :class="{ spin: loading }">refresh</span>
-          刷新
+          Refresh
         </button>
         <button class="primary-button export-button" type="button" :disabled="loading || reportError || !detailLoaded" @click="downloadReport">
           <span class="material-symbols-outlined filled">download</span>
-          导出 HTML
+          Export HTML
         </button>
       </div>
     </div>
 
     <section v-if="!loading && !reportError" class="report-insight" aria-labelledby="report-insight-title">
       <div class="report-insight-copy">
-        <span class="report-eyebrow">本期结论</span>
+        <span class="report-eyebrow">This period at a glance</span>
         <div class="report-insight-heading">
           <h3 id="report-insight-title">{{ reportInsight.title }}</h3>
           <span v-if="profileSummary.status" class="status-pill" :class="profileStatusTone(profileSummary.status)">
-            画像{{ profileStatusLabel(profileSummary.status) }}
+            Profile: {{ profileStatusLabel(profileSummary.status) }}
           </span>
         </div>
         <p>{{ reportInsight.description }}</p>
       </div>
       <div class="report-insight-actions">
         <button class="primary-button" type="button" @click="runInsightAction">
-          <span class="material-symbols-outlined" aria-hidden="true">{{ reportInsight.route ? 'arrow_forward' : 'refresh' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ reportInsight.route ?'arrow_forward' : 'refresh' }}</span>
           {{ reportInsight.actionLabel }}
         </button>
         <button v-if="profileDetailAvailable" class="ghost-button" type="button" @click="router.push('/profile')">
           <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
-          查看学习画像
+          View learner profile
         </button>
       </div>
     </section>
@@ -54,9 +54,9 @@
     <UiState
       v-else-if="reportError"
       icon="error_outline"
-      title="学习报告暂时无法加载"
+      title="Learning report unavailable"
       :description="reportError"
-      action-label="重新加载"
+      action-label="Reload"
       action-icon="refresh"
       @action="loadReport"
     />
@@ -75,59 +75,59 @@
 
       <p class="report-data-note">
         <span class="material-symbols-outlined" aria-hidden="true">info</span>
-        学习画像：{{ profileStatusText }}；带时长行为用时只累计日志中已有的时长记录。
+        Learner profile: {{ profileStatusText }}. Study time includes only durations recorded in activity logs.
       </p>
       <p v-if="reportSourceWarnings.length" class="report-source-warning" role="status">
         <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-        部分报告数据暂时无法读取：{{ reportSourceWarnings.join('、') }}。页面不会将其显示为零或“暂无数据”。
+        Some report data is temporarily unavailable: {{ reportSourceWarnings.join(', ') }}. Missing values are shown as unavailable, rather than zero or an empty history.
       </p>
       <div class="report-layout">
         <div class="left-column">
           <section class="panel heatmap-panel">
             <header>
               <div>
-                <h3>每日学习行为</h3>
-                <p>{{ rangeLabel }}内的行为次数，不等同于掌握程度</p>
+                <h3>Daily learning activity</h3>
+                <p>Activity count for {{ rangeLabel }}, not a mastery score</p>
               </div>
-              <span class="panel-total">{{ behaviorAvailable ? `${activeDayCount} 天活跃 · ${summary.rangeActions || 0} 次` : '—' }}</span>
+              <span class="panel-total">{{ behaviorAvailable ?`${activeDayCount} active days · ${summary.rangeActions || 0} actions` : '—' }}</span>
             </header>
 
             <div v-if="!behaviorAvailable" class="report-source-unavailable">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>学习行为数据暂时无法读取，请刷新后重试。</p>
+              <p>Learning activity is temporarily unavailable. Refresh and try again.</p>
             </div>
             <div v-else-if="hasActivity" class="heatmap-scroll">
               <div class="heatmap-grid" :style="{ '--heatmap-columns': 7 }" role="grid" :aria-label="heatmapDescription">
                 <span v-for="day in weekdays" :key="day" class="weekday">{{ day }}</span>
-                <span v-for="(item, index) in paddedHeatmap" :key="`${item.date || 'blank'}-${index}`" class="heat-cell" :class="{ blank: !item.date }" :style="item.date ? { opacity: item.opacity } : undefined" :title="item.title" :aria-label="item.ariaLabel" :role="item.date ? 'gridcell' : undefined"></span>
+                <span v-for="(item, index) in paddedHeatmap" :key="`${item.date || 'blank'}-${index}`" class="heat-cell" :class="{ blank: !item.date }" :style="item.date ? { opacity: item.opacity } : undefined" :title="item.title" :aria-label="item.ariaLabel" :role="item.date ?'gridcell' : undefined"></span>
               </div>
               <div class="heatmap-meta">
-                <span>活跃 {{ activeDayCount }} 天</span>
-                <span>单日最高 {{ maxActionCount }} 次</span>
+                <span>{{ activeDayCount }} active days</span>
+                <span>Daily peak: {{ maxActionCount }} actions</span>
               </div>
             </div>
             <div v-else class="report-empty-block">
               <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-              <p>{{ rangeLabel }}内还没有学习行为。开始对话、查看资源或完成练习后，这里会显示真实活跃记录。</p>
+              <p>No learning activity in the {{ rangeLabel.toLowerCase() }}. Start a chat, view a resource, or complete a quiz to record activity.</p>
             </div>
 
-            <div v-if="hasActivity" class="heat-legend" aria-label="活跃度图例">
-              <span>0 次</span><i></i><i class="mid"></i><i class="high"></i><span>{{ maxActionCount }} 次</span>
+            <div v-if="hasActivity" class="heat-legend" aria-label="Activity legend">
+              <span>0 </span><i></i><i class="mid"></i><i class="high"></i><span>{{ maxActionCount }} </span>
             </div>
           </section>
 
           <section class="panel trend-panel">
             <header>
               <div>
-                <h3>客观题作答正确率趋势</h3>
-                <p>按单选、多选和填空题的已评阅作答记录统计。</p>
+                <h3>Objective question accuracy</h3>
+                <p>Based on reviewed single-choice, multiple-choice, and fill-in-the-blank answers.</p>
               </div>
               <span v-if="trendPoints.length" class="panel-total">{{ trendSummary }}</span>
             </header>
 
             <div v-if="!quizAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>测验数据暂时无法读取，请刷新后重试。</p>
+              <p>Quiz data is temporarily unavailable. Refresh and try again.</p>
             </div>
             <div v-else-if="trendPoints.length > 1" class="trend-chart-wrap">
               <div class="trend-chart-content">
@@ -138,7 +138,7 @@
                   <div class="trend-grid-lines" aria-hidden="true">
                     <span v-for="value in trendAxisLabels" :key="value" :style="{ top: `${100 - value}%` }"></span>
                   </div>
-                  <svg class="trend-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="`${rangeLabel}客观题作答正确率趋势`">
+                  <svg class="trend-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="`Objective question accuracy in the ${rangeLabel.toLowerCase()}`">
                     <path :d="trendAreaPath" fill="var(--secondary)" opacity="0.12" />
                     <path :d="trendLinePath" fill="none" stroke="var(--secondary)" stroke-width="2" vector-effect="non-scaling-stroke" />
                   </svg>
@@ -149,15 +149,15 @@
                 <span>{{ trendPoints[0].date }}</span>
                 <span>{{ trendPoints[trendPoints.length - 1].date }}</span>
               </div>
-              <p class="trend-note">每个点显示当日已评阅题数和正确率，数据不足时不补画趋势。</p>
+              <p class="trend-note">Each point shows that day's reviewed answers and accuracy. A trend requires data from more than one day.</p>
             </div>
             <div v-else-if="trendPoints.length" class="report-empty-block compact">
               <span class="single-trend-rate">{{ formatMetric(trendPoints[0].rate) }}%</span>
-              <p>目前仅有 1 个统计日，累计更多已评阅作答后才展示趋势。</p>
+              <p>Only one day of reviewed answers is available. A trend will appear as more days are recorded.</p>
             </div>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">query_stats</span>
-              <p>还没有可用于统计的已评阅客观题作答。</p>
+              <p>No reviewed objective answers yet.</p>
             </div>
           </section>
         </div>
@@ -166,22 +166,22 @@
           <section class="panel distribution-panel">
             <header>
               <div>
-                <h3>学习行为构成</h3>
-                <p>{{ rangeLabel }}内按行为次数统计，不代表掌握程度</p>
+                <h3>Activity breakdown</h3>
+                <p>Action counts for the {{ rangeLabel.toLowerCase() }}; these do not measure mastery.</p>
               </div>
             </header>
             <div v-if="!behaviorAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>学习行为数据暂时无法读取，请刷新后重试。</p>
+              <p>Learning activity is temporarily unavailable. Refresh and try again.</p>
             </div>
             <template v-else-if="actionDistribution.length">
               <div class="distribution-list">
                 <div v-for="item in actionDistribution" :key="item.name" class="distribution-item">
                   <div class="distribution-item-head">
                     <span><i :style="{ background: item.color }"></i>{{ item.name }}</span>
-                    <strong>{{ item.percent }}% · {{ item.count }} 次</strong>
+                    <strong>{{ item.percent }}% · {{ item.count }} actions</strong>
                   </div>
-                  <div class="distribution-track" role="img" :aria-label="`${item.name} ${item.percent}%，${item.count} 次`">
+                  <div class="distribution-track" role="img" :aria-label="`${item.name}: ${item.percent}%, ${item.count} actions`">
                     <span :style="{ width: `${item.percent}%`, background: item.color }"></span>
                   </div>
                 </div>
@@ -189,18 +189,18 @@
             </template>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">donut_small</span>
-              <p>暂无可统计的学习行为。</p>
+              <p>No learning activity recorded yet.</p>
             </div>
           </section>
 
           <section class="panel activity-panel">
             <header>
               <div>
-                <h3>近期活动</h3>
-                <p>最近记录的学习行为与提交结果</p>
+                <h3>Recent activities</h3>
+                <p>Recent learning actions and submitted answers</p>
               </div>
               <button v-if="recentActivities.length > activityDisplayLimit" type="button" @click="showAllActivities = !showAllActivities">
-                {{ showAllActivities ? '收起' : '查看全部' }}
+                {{ showAllActivities ?'Show less' : 'View all' }}
               </button>
             </header>
             <div v-if="visibleActivities.length" class="activity-list">
@@ -216,11 +216,11 @@
             </div>
             <div v-else-if="!recentActivityAvailable" class="report-source-unavailable compact">
               <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
-              <p>近期活动数据暂时无法完整读取，请刷新后重试。</p>
+              <p>Some recent activity is temporarily unavailable. Refresh and try again.</p>
             </div>
             <div v-else class="report-empty-block compact">
               <span class="material-symbols-outlined" aria-hidden="true">history</span>
-              <p>暂无近期活动。</p>
+              <p>No recent activity.</p>
             </div>
           </section>
         </aside>
@@ -238,11 +238,11 @@ import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import UiState from '@/components/UiState.vue'
 
 const rangeOptions = [
-  { value: 7, label: '近 7 天' },
-  { value: 30, label: '近 30 天' },
-  { value: 90, label: '近 90 天' }
+  { value: 7, label: 'Last 7 days' },
+  { value: 30, label: 'Last 30 days' },
+  { value: 90, label: 'Last 90 days' }
 ]
-const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const activityDisplayLimit = 8
 const trendAxisLabels = [100, 75, 50, 25, 0]
 
@@ -259,7 +259,7 @@ const profileDetailAvailable = ref(false)
 const profileLoadError = ref('')
 const router = useRouter()
 
-const rangeLabel = computed(() => rangeOptions.find(item => item.value === rangeDays.value)?.label || `近 ${rangeDays.value} 天`)
+const rangeLabel = computed(() => rangeOptions.find(item => item.value === rangeDays.value)?.label || `Last ${rangeDays.value} days`)
 const behaviorAvailable = computed(() => summary.value.behaviorAvailable === true)
 const quizAvailable = computed(() => summary.value.quizAvailable === true)
 const sourceErrors = computed(() => [...new Set([
@@ -268,8 +268,8 @@ const sourceErrors = computed(() => [...new Set([
 ])])
 const reportSourceWarnings = computed(() => [...new Set([
   ...sourceErrors.value,
-  ...(detailedLoadError.value ? ['近期活动'] : []),
-  ...(profileLoadError.value ? ['学习画像'] : [])
+  ...(detailedLoadError.value ? ['Recent activities'] : []),
+  ...(profileLoadError.value ? ['Learner profile'] : [])
 ])])
 const recentActivityAvailable = computed(() => detailLoaded.value && detailed.value.behaviorActivityAvailable !== false && detailed.value.quizActivityAvailable !== false)
 const profileOverview = computed(() => {
@@ -296,13 +296,13 @@ const profileSummary = computed(() => {
 })
 const profileStatusText = computed(() => {
   const item = profileSummary.value
-  if (!profileDetailAvailable.value) return '画像状态暂时无法读取'
-  if (!item.dimensionCount && !item.evidenceCount) return '尚未形成可追溯画像'
-  const parts = [`${item.dimensionCount} 项维度`]
-  if (item.verified) parts.push(`${item.verified} 项已验证`)
-  if (item.confirmed) parts.push(`${item.confirmed} 项已确认`)
-  if (item.pending) parts.push(`${item.pending} 项待确认`)
-  return parts.join('，')
+  if (!profileDetailAvailable.value) return 'Profile status is temporarily unavailable.'
+  if (!item.dimensionCount && !item.evidenceCount) return 'No profile evidence recorded yet'
+  const parts = [`${item.dimensionCount} dimensions`]
+  if (item.verified) parts.push(`${item.verified} verified`)
+  if (item.confirmed) parts.push(`${item.confirmed} confirmed`)
+  if (item.pending) parts.push(`${item.pending} awaiting confirmation`)
+  return parts.join(', ')
 })
 const reportInsight = computed(() => {
   const actions = Number(summary.value.rangeActions || 0)
@@ -312,72 +312,72 @@ const reportInsight = computed(() => {
 
   if (!behaviorAvailable.value && !quizAvailable.value) {
     return {
-      title: '报告数据暂时不可用',
-      description: '学习行为和测验数据都没有成功读取，请刷新后再查看本期复盘。',
-      actionLabel: '重新加载',
+      title: 'Report data is temporarily unavailable',
+      description: 'Learning activity and quiz data could not be loaded. Refresh to view this period.',
+      actionLabel: 'Reload',
       route: ''
     }
   }
   if (!behaviorAvailable.value) {
     return {
-      title: '学习行为数据暂时无法读取',
-      description: '测验数据已经读取，但本期行为次数和用时不可用；刷新成功前不会把缺失数据解释为零。',
-      actionLabel: '重新加载',
+      title: 'Learning activity is temporarily unavailable',
+      description: 'Quiz data is available, but activity counts and study time could not be loaded. Missing values remain unavailable until you refresh successfully.',
+      actionLabel: 'Reload',
       route: ''
     }
   }
   if (!quizAvailable.value) {
     return {
-      title: '测验数据暂时无法读取',
-      description: '学习行为数据已经读取，但本期已评阅作答不可用；刷新成功前不会把缺失数据解释为没有测验。',
-      actionLabel: '重新加载',
+      title: 'Quiz data is temporarily unavailable',
+      description: 'Learning activity is available, but reviewed answers could not be loaded. Missing data does not mean that no quizzes were completed.',
+      actionLabel: 'Reload',
       route: ''
     }
   }
   if (actions === 0 && assessed === 0) {
     return {
-      title: '本期还没有可复盘的学习记录',
-      description: '从一次 AI 对话、资源学习或主题练习开始，系统才会生成真实的学习证据。',
-      actionLabel: '开始学习',
+      title: 'No learning records for this period yet',
+      description: 'Start an AI chat, study a resource, or complete a quiz to build your learning history.',
+      actionLabel: 'Start learning',
       route: '/chat'
     }
   }
   if (assessed === 0) {
     return {
-      title: '已有学习记录，下一步完成一次测验',
-      description: `${rangeLabel.value}已记录 ${actions} 次学习行为，但还没有已评阅的客观题作答，暂时无法判断作答表现。`,
-      actionLabel: '去完成测验',
+      title: 'Learning activity recorded; try a quiz next',
+      description: `The ${rangeLabel.value.toLowerCase()} include ${actions} learning actions, but no reviewed objective answers yet. Quiz performance is not available.`,
+      actionLabel: 'Take a quiz',
       route: '/quiz'
     }
   }
   if (assessed < 5) {
     return {
-      title: '测验样本还不足以形成稳定结论',
-      description: `${rangeLabel.value}只有 ${assessed} 条已评阅客观题作答，当前正确率仅作记录；继续完成练习后再观察趋势。`,
-      actionLabel: '继续测验',
+      title: 'More quiz answers are needed for a reliable trend',
+      description: `Only ${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}. Treat the current accuracy as an early record and continue practicing.`,
+      actionLabel: 'Continue practicing',
       route: '/quiz'
     }
   }
   if (Number.isFinite(rate) && rate < 60) {
     return {
-      title: '本期客观题作答正确率偏低',
-      description: `${rangeLabel.value}有 ${assessed} 条已评阅客观题作答，正确率为 ${formatMetric(rate)}%；建议继续练习并结合错题定位需要巩固的内容。`,
-      actionLabel: '去做练习',
+      title: 'Objective question accuracy needs attention',
+      description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}, with ${formatMetric(rate)}% accuracy. Review incorrect answers to identify topics for further practice.`,
+      actionLabel: 'Practice now',
       route: '/quiz'
     }
   }
   if (pendingProfile > 0) {
     return {
-      title: '学习表现已有记录，还有画像结论待确认',
-      description: `${rangeLabel.value}已有 ${assessed} 条已评阅客观题作答；学习画像中有 ${pendingProfile} 项推断等待你确认。`,
-      actionLabel: '查看画像',
+      title: 'Your profile has insights awaiting confirmation',
+      description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}. Your profile has ${pendingProfile} insights awaiting your confirmation.`,
+      actionLabel: 'View profile',
       route: '/profile'
     }
   }
   return {
-    title: '本期学习记录可以继续积累',
-    description: `${rangeLabel.value}有 ${assessed} 条已评阅客观题作答，正确率 ${formatMetric(rate)}%；继续保持学习记录，趋势会更有参考价值。`,
-    actionLabel: '继续学习',
+    title: 'Keep building your learning history',
+    description: `${assessed} objective answers were reviewed in the ${rangeLabel.value.toLowerCase()}, with ${formatMetric(rate)}% accuracy. More learning records will make future trends more informative.`,
+    actionLabel: 'Continue learning',
     route: '/chat'
   }
 })
@@ -389,36 +389,36 @@ const statCards = computed(() => {
   const todayMinutes = Number(summary.value.todayMinutes || 0)
   return [
     {
-      label: '今日学习行为',
+      label: 'Learning actions today',
       value: behaviorAvailable.value ? todayActions : '—',
-      unit: behaviorAvailable.value ? '次' : '',
+      unit: behaviorAvailable.value ?'' : '',
       note: behaviorAvailable.value
-        ? (todayActions === 0 ? '今日还没有学习行为' : todayMinutes > 0 ? `含 ${todayMinutes} 分钟已记录用时` : '有行为记录，但暂未记录用时')
-        : '学习行为数据暂时无法读取',
+        ? (todayActions === 0 ?'No learning actions today' : todayMinutes > 0 ?`${todayMinutes} minutes logged` : 'Activity recorded without a logged duration')
+        : 'Learning activity is temporarily unavailable',
       icon: 'touch_app',
       color: 'var(--secondary)'
     },
     {
-      label: `${rangeLabel.value}带时长行为用时`,
+      label: `Logged study time · ${rangeLabel.value.toLowerCase()}`,
       value: behaviorAvailable.value ? formatMetric(summary.value.rangeStudyHours) : '—',
-      unit: behaviorAvailable.value ? '小时' : '',
-      note: behaviorAvailable.value ? `已记录 ${Number(summary.value.rangeActions || 0)} 次行为；仅累计带时长记录` : '学习行为数据暂时无法读取',
+      unit: behaviorAvailable.value ?' hours' : '',
+      note: behaviorAvailable.value ?`${Number(summary.value.rangeActions || 0)} actions; includes only logged durations` : 'Learning activity is temporarily unavailable',
       icon: 'timer',
       color: 'var(--primary)'
     },
     {
-      label: '客观题作答正确率',
-      value: quizAvailable.value ? (assessed ? percent(correctRate) : '暂无') : '—',
-      unit: quizAvailable.value && assessed ? '%' : '',
-      note: quizAvailable.value ? (assessed ? `已评阅 ${assessed} 条作答${pending ? ` · 待评 ${pending} 条` : ''}` : (pending ? `有 ${pending} 条作答待评阅` : '完成客观题后生成')) : '测验数据暂时无法读取',
+      label: 'Objective question accuracy',
+      value: quizAvailable.value ? (assessed ? percent(correctRate) : 'None yet') : '—',
+      unit: quizAvailable.value && assessed ?'%' : '',
+      note: quizAvailable.value ? (assessed ?`${assessed} reviewed answers${pending ?` · ${pending} awaiting review` : ''}` : (pending ?`${pending} answers awaiting review` : 'Available after objective answers are reviewed')) : 'Quiz data is temporarily unavailable',
       icon: 'quiz',
       color: 'var(--primary)'
     },
     {
-      label: '当前连续学习',
+      label: 'Current learning streak',
       value: behaviorAvailable.value ? Number(summary.value.consecutiveDays || 0) : '—',
-      unit: behaviorAvailable.value ? '天' : '',
-      note: behaviorAvailable.value ? '从今天起按连续有记录的日期计算' : '学习行为数据暂时无法读取',
+      unit: behaviorAvailable.value ?'days' : '',
+      note: behaviorAvailable.value ?'Consecutive days with recorded activity, including today' : 'Learning activity is temporarily unavailable',
       icon: 'local_fire_department',
       color: 'var(--success)'
     }
@@ -441,8 +441,8 @@ const paddedHeatmap = computed(() => {
     return {
       date: item.date,
       opacity: count ? Math.min(1, 0.24 + (count / peak) * 0.76) : 0.08,
-      title: `${item.date}：${count} 次学习行为，${formatMetric(minutes)} 分钟已记录用时`,
-      ariaLabel: `${item.date}，${count} 次学习行为，${formatMetric(minutes)} 分钟已记录用时`
+      title: `${item.date}: ${count} learning actions, ${formatMetric(minutes)} minutes logged`,
+      ariaLabel: `${item.date}, ${count} learning actions, ${formatMetric(minutes)} minutes logged`
     }
   })
   return [...blanks, ...items]
@@ -450,9 +450,9 @@ const paddedHeatmap = computed(() => {
 
 const heatmapDescription = computed(() => {
   const activeDays = dailyActivity.value.filter(item => Number(item.actionCount || 0) > 0)
-  if (!activeDays.length) return `${rangeLabel.value}内没有学习行为。`
+  if (!activeDays.length) return `No learning activity in the ${rangeLabel.value.toLowerCase()}.`
   const busiestDay = activeDays.reduce((current, item) => Number(item.actionCount || 0) > Number(current.actionCount || 0) ? item : current)
-  return `${rangeLabel.value}内共 ${Number(summary.value.rangeActions || 0)} 次学习行为，活跃 ${activeDays.length} 天；最活跃的是 ${busiestDay.date}，共 ${Number(busiestDay.actionCount || 0)} 次。`
+  return `${Number(summary.value.rangeActions || 0)} learning actions across ${activeDays.length} active days in the ${rangeLabel.value.toLowerCase()}. The busiest day was ${busiestDay.date}, with ${Number(busiestDay.actionCount || 0)} actions.`
 })
 
 const actionDistribution = computed(() => {
@@ -487,13 +487,13 @@ const trendPoints = computed(() => {
 
 const trendSummary = computed(() => {
   const total = trendPoints.value.reduce((sum, item) => sum + item.assessed, 0)
-  return `${trendPoints.value.length} 天 · ${total} 条作答`
+  return `${trendPoints.value.length} days · ${total} answers`
 })
 
 const trendLinePath = computed(() => createTrendPath(trendPoints.value))
 const trendAreaPath = computed(() => {
   const line = trendLinePath.value
-  return line ? `${line} L 100 100 L 0 100 Z` : ''
+  return line ?`${line} L 100 100 L 0 100 Z` : ''
 })
 
 const recentActivities = computed(() => {
@@ -514,15 +514,15 @@ const visibleActivities = computed(() => showAllActivities.value ? recentActivit
 
 function actionName(type) {
   const map = {
-    VIEW_RESOURCE: '查看资源',
-    CONVERSATION: 'AI 对话',
-    GENERATE_RESOURCE: '生成资源',
-    ANSWER_QUIZ: '题库练习',
-    START_QUIZ: '开始练习',
-    COMPLETE_NODE: '完成学习节点',
-    DELETE_RESOURCE: '资源管理'
+    VIEW_RESOURCE: 'View resources',
+    CONVERSATION: 'AI Chat',
+    GENERATE_RESOURCE: 'Generate resources',
+    ANSWER_QUIZ: 'Question bank practice',
+    START_QUIZ: 'Start practice',
+    COMPLETE_NODE: 'Complete learning node',
+    DELETE_RESOURCE: 'Resource management'
   }
-  return map[type] || type || '学习行为'
+  return map[type] || type || 'Learning activity'
 }
 
 function actionIcon(type) {
@@ -540,20 +540,20 @@ function actionIcon(type) {
 
 function actionText(item) {
   if (item.source === 'quiz') {
-    const score = item.score === undefined || item.score === null ? '已提交' : `得分 ${item.score}`
-    const result = item.isCorrect === true ? '答对' : item.isCorrect === false ? '答错' : ''
-    const question = item.questionId ? `题目 #${item.questionId}` : '客观题'
-    return `完成${question}${result ? ` · ${result}` : ''} · ${score}`
+    const score = item.score === undefined || item.score === null ?'Submitted' : `Score ${item.score}`
+    const result = item.isCorrect === true ?'Correct answer' : item.isCorrect === false ?'Wrong answer' : ''
+    const question = item.questionId ?`Question #${item.questionId}` : 'Objective questions'
+    return `Completed ${question}${result ?` · ${result}` : ''} · ${score}`
   }
   const subject = activitySubject(item)
-  return subject ? `${actionName(item.actionType || item.type)} · ${subject}` : actionName(item.actionType || item.type)
+  return subject ?`${actionName(item.actionType || item.type)} · ${subject}` : actionName(item.actionType || item.type)
 }
 
 function activitySubject(item) {
   const metadata = parseMetadata(item.metadataJson)
   const subject = metadata.title || metadata.resourceTitle || metadata.topic || metadata.name || metadata.subject
   if (subject) return String(subject)
-  if (item.targetId) return `${String(item.targetType || '').toLowerCase() === 'resource' ? '资源' : '对象'} #${item.targetId}`
+  if (item.targetId) return `${String(item.targetType || '').toLowerCase() === 'resource' ?'Resource' : 'Item'} #${item.targetId}`
   return ''
 }
 
@@ -576,7 +576,7 @@ function trendPointStyle(point) {
 }
 
 function trendPointTitle(point) {
-  return `${point.date}：${formatMetric(point.rate)}%，已评阅 ${point.assessed} 条作答，答对 ${point.correct} 条`
+  return `${point.date}: ${formatMetric(point.rate)}% accuracy, ${point.assessed} reviewed answers, ${point.correct} correct`
 }
 
 function trendPointX(points, point, index) {
@@ -592,14 +592,14 @@ function trendPointX(points, point, index) {
 
 function profileStatusLabel(status) {
   return {
-    INSUFFICIENT_EVIDENCE: '样本不足',
-    PENDING_CONFIRMATION: '待确认',
-    PARTIALLY_CONFIRMED: '部分确认',
-    CONFIRMED: '已确认',
-    REJECTED: '已拒绝',
-    VERIFIED: '已验证',
-    RECORDED: '已记录'
-  }[status] || '状态未知'
+    INSUFFICIENT_EVIDENCE: 'Insufficient samples',
+    PENDING_CONFIRMATION: 'To be confirmed',
+    PARTIALLY_CONFIRMED: 'Partial confirmation',
+    CONFIRMED: 'Confirmed',
+    REJECTED: 'Rejected',
+    VERIFIED: 'Verified',
+    RECORDED: 'Recorded'
+  }[status] || 'Status unknown'
 }
 
 function profileStatusTone(status) {
@@ -621,7 +621,7 @@ function createTrendPath(points) {
   return points.map((item, index) => {
     const x = trendPointX(points, item, index)
     const y = 100 - Math.max(0, Math.min(100, item.rate))
-    return `${index ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`
+    return `${index ?'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`
   }).join(' ')
 }
 
@@ -637,10 +637,10 @@ function escapeHtml(value) {
 
 function downloadReport() {
   const summaryRows = statCards.value.map(item => `<tr><th>${escapeHtml(item.label)}</th><td>${escapeHtml(item.value)} ${escapeHtml(item.unit)}</td><td>${escapeHtml(item.note)}</td></tr>`).join('')
-  const distributionRows = actionDistribution.value.map(item => `<li>${escapeHtml(item.name)}：${item.percent}%（${item.count} 次）</li>`).join('') || '<li>暂无可统计的学习行为</li>'
-  const trendRows = trendPoints.value.map(item => `<li>${escapeHtml(item.date)}：${formatMetric(item.rate)}%，已评阅 ${item.assessed} 条作答，答对 ${item.correct} 条</li>`).join('') || '<li>暂无已评阅客观题作答趋势</li>'
-  const activityRows = recentActivities.value.slice(0, 20).map(item => `<li>${escapeHtml(formatDate(item.time))} · ${escapeHtml(actionText(item))}</li>`).join('') || '<li>暂无近期活动</li>'
-  const documentHtml = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>学习报告</title><style>body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#0d1c2e;max-width:860px;margin:48px auto;padding:0 24px}h1{font-size:28px}h2{margin-top:32px;font-size:20px}table{width:100%;border-collapse:collapse}th,td{padding:12px;border:1px solid #dce3f2;text-align:left}th{width:30%;background:#f4f7ff}li{margin:6px 0}.meta{color:#5d6472}.insight{padding:16px;border-left:4px solid #1f4b7a;background:#f4f7ff}.warning{color:#9a6700}@media print{body{margin:0}}</style></head><body><h1>学习报告</h1><p class="meta">统计范围：${escapeHtml(rangeLabel.value)} · 导出时间：${escapeHtml(formatDate(new Date()))}</p><div class="insight"><strong>${escapeHtml(reportInsight.value.title)}</strong><p>${escapeHtml(reportInsight.value.description)}</p></div><h2>学习概览</h2><table>${summaryRows}</table><h2>学习画像</h2><p>${escapeHtml(profileStatusText.value)}</p><h2>学习行为构成</h2><ul>${distributionRows}</ul><h2>正确率趋势</h2><ul>${trendRows}</ul><h2>近期活动</h2><ul>${activityRows}</ul>${reportSourceWarnings.value.length ? `<p class="warning">部分数据源未读取：${escapeHtml(reportSourceWarnings.value.join('、'))}</p>` : ''}</body></html>`
+  const distributionRows = actionDistribution.value.map(item => `<li>${escapeHtml(item.name)}: ${item.percent}% (${item.count} actions)</li>`).join('') || '<li>No learning activity recorded yet</li>'
+  const trendRows = trendPoints.value.map(item => `<li>${escapeHtml(item.date)}: ${formatMetric(item.rate)}% accuracy, ${item.assessed} reviewed answers, ${item.correct} correct</li>`).join('') || '<li>No reviewed objective answer trends yet.</li>'
+  const activityRows = recentActivities.value.slice(0, 20).map(item => `<li>${escapeHtml(formatDate(item.time))} · ${escapeHtml(actionText(item))}</li>`).join('') || '<li>No recent activity</li>'
+  const documentHtml = `<!doctype html><html lang="en-US"><head><meta charset="utf-8"><title>Learning report</title><style>body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#0d1c2e;max-width:860px;margin:48px auto;padding:0 24px}h1{font-size:28px}h2{margin-top:32px;font-size:20px}table{width:100%;border-collapse:collapse}th,td{padding:12px;border:1px solid #dce3f2;text-align:left}th{width:30%;background:#f4f7ff}li{margin:6px 0}.meta{color:#5d6472}.insight{padding:16px;border-left:4px solid #1f4b7a;background:#f4f7ff}.warning{color:#9a6700}@media print{body{margin:0}}</style></head><body><h1>Learning report</h1><p class="meta">Date range: ${escapeHtml(rangeLabel.value)} · Exported: ${escapeHtml(formatDate(new Date()))}</p><div class="insight"><strong>${escapeHtml(reportInsight.value.title)}</strong><p>${escapeHtml(reportInsight.value.description)}</p></div><h2>Learning overview</h2><table>${summaryRows}</table><h2>Learner profile</h2><p>${escapeHtml(profileStatusText.value)}</p><h2>Activity breakdown</h2><ul>${distributionRows}</ul><h2>Accuracy trend</h2><ul>${trendRows}</ul><h2>Recent activities</h2><ul>${activityRows}</ul>${reportSourceWarnings.value.length ?`<p class="warning">Some data sources are unavailable: ${escapeHtml(reportSourceWarnings.value.join(', '))}</p>` : ''}</body></html>`
   const blob = new Blob([documentHtml], { type: 'text/html;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -681,24 +681,24 @@ async function loadReport() {
     profileDetailAvailable.value = Boolean(profilePayload)
     if (!detailPayload) {
       detailedLoadError.value = detailResult.status === 'rejected'
-        ? detailResult.reason?.message || '近期活动数据暂时无法读取。'
-        : '近期活动数据返回不完整，请刷新后重试。'
+        ? detailResult.reason?.message || 'Recent activity is temporarily unavailable.'
+        : 'Recent activity data is incomplete. Refresh and try again.'
     }
     if (!profilePayload) {
       profileLoadError.value = profileResult.status === 'rejected'
-        ? profileResult.reason?.message || '学习画像数据暂时无法读取。'
-        : '学习画像数据返回不完整，请刷新后重试。'
+        ? profileResult.reason?.message || 'Learner profile data is temporarily unavailable.'
+        : 'Profile data is incomplete. Refresh and try again.'
     }
     const serverRangeDays = Number(summary.value.rangeDays)
     if (rangeOptions.some(item => item.value === serverRangeDays)) {
       rangeDays.value = serverRangeDays
     }
   } catch (error) {
-    console.warn('学习报告加载失败', error)
+    console.warn('Learning report failed to load', error)
     summary.value = {}
     detailed.value = {}
     profileDetail.value = {}
-    reportError.value = error?.message || '请检查网络后重新加载。'
+    reportError.value = error?.message || 'Please check the network and reload.'
   } finally {
     loading.value = false
   }
@@ -741,7 +741,7 @@ function profileDetailPayloadOf(response) {
 function firstLoadError(summaryResult, detailResult) {
   const rejected = [summaryResult, detailResult].find(result => result.status === 'rejected')
   if (rejected?.reason?.message) return rejected.reason.message
-  return '服务返回的学习报告数据不完整，请稍后重新加载。'
+  return 'Report data is incomplete. Please reload and try again.'
 }
 
 onMounted(loadReport)

@@ -43,7 +43,7 @@ const user = {
   },
 
   actions: {
-    // 登录
+    // Login
     Login({ commit }, userInfo) {
       const username = userInfo.username.trim()
       const password = userInfo.password
@@ -61,7 +61,7 @@ const user = {
       })
     },
 
-    // 获取用户信息
+    // Get user information
     GetInfo({ commit, state }) {
       return new Promise((resolve, reject) => {
         getInfo().then(res => {
@@ -70,7 +70,7 @@ const user = {
           if (!isHttp(avatar)) {
             avatar = (isEmpty(avatar)) ? defAva : process.env.VUE_APP_BASE_API + avatar
           }
-          if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
+          if (res.roles && res.roles.length > 0) { // Verification returned roles is a non-empty array
             commit('SET_ROLES', res.roles)
             commit('SET_PERMISSIONS', res.permissions)
           } else {
@@ -81,15 +81,15 @@ const user = {
           commit('SET_NICK_NAME', user.nickName)
           commit('SET_AVATAR', avatar)
           cache.session.set('pwrChrtype', res.pwdChrtype)
-          /* 初始密码提示 */
+          /* Initial password prompt */
           if(res.isDefaultModifyPwd) {
-            MessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
+            MessageBox.confirm('You are using the initial password. Change it to secure your account.',  'Account security', {  confirmButtonText: 'Confirm',  cancelButtonText: 'Cancel',  type: 'warning' }).then(() => {
               router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
             }).catch(() => {})
           }
-          /* 过期密码提示 */
+          /* Expired password reminder */
           if(!res.isDefaultModifyPwd && res.isPasswordExpired) {
-            MessageBox.confirm('您的密码已过期，请尽快修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
+            MessageBox.confirm('Your password has expired. Change it to continue securely.',  'Account security', {  confirmButtonText: 'Confirm',  cancelButtonText: 'Cancel',  type: 'warning' }).then(() => {
               router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
             }).catch(() => {})
           }
@@ -100,7 +100,7 @@ const user = {
       })
     },
 
-    // 退出系统
+    // Exit the system
     LogOut({ commit, state }) {
       return new Promise((resolve, reject) => {
         logout(state.token).then(() => {
@@ -115,7 +115,7 @@ const user = {
       })
     },
 
-    // 前端 登出
+    // Front end Log out
     FedLogOut({ commit }) {
       return new Promise(resolve => {
         commit('SET_TOKEN', '')

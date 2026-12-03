@@ -4,57 +4,57 @@ import java.util.List;
 import com.ruoyi.system.domain.SysNotice;
 
 /**
- * 通知公告表 数据层
- * 
+ * Announcement table Data layer
+ *
  * @author ruoyi
  */
 public interface SysNoticeMapper
 {
     /**
-     * 查询公告信息
-     * 
-     * @param noticeId 公告ID
-     * @return 公告信息
+     * Query announcement information
+     *
+     * @param noticeId Announcement ID
+     * @return Announcement information
      */
     public SysNotice selectNoticeById(Long noticeId);
 
     /**
-     * 查询公告列表
-     * 
-     * @param notice 公告信息
-     * @return 公告集合
+     * Query announcement list
+     *
+     * @param notice Announcement information
+     * @return Announcement collection
      */
     public List<SysNotice> selectNoticeList(SysNotice notice);
 
     /**
-     * 新增公告
-     * 
-     * @param notice 公告信息
-     * @return 结果
+     * New announcement
+     *
+     * @param notice Announcement information
+     * @return Results
      */
     public int insertNotice(SysNotice notice);
 
     /**
-     * 修改公告
-     * 
-     * @param notice 公告信息
-     * @return 结果
+     * Modification announcement
+     *
+     * @param notice Announcement information
+     * @return Results
      */
     public int updateNotice(SysNotice notice);
 
     /**
-     * 批量删除公告
-     * 
-     * @param noticeId 公告ID
-     * @return 结果
+     * Batch deletion announcements
+     *
+     * @param noticeId Announcement ID
+     * @return Results
      */
     public int deleteNoticeById(Long noticeId);
 
     /**
-     * 批量删除公告信息
-     * 
-     * @param noticeIds 需要删除的公告ID
-     * @return 结果
+     * Batch deletion of announcement information
+     *
+     * @param noticeIds Announcements that need to be deleted ID
+     * @return Results
      */
     public int deleteNoticeByIds(Long[] noticeIds);
 }

@@ -16,8 +16,8 @@ import com.ruoyi.system.mapper.SysConfigMapper;
 import com.ruoyi.system.service.ISysConfigService;
 
 /**
- * 参数配置 服务层实现
- * 
+ * Parameter configuration Service layer implementation
+ *
  * @author ruoyi
  */
 @Service
@@ -30,7 +30,7 @@ public class SysConfigServiceImpl implements ISysConfigService
     private RedisCache redisCache;
 
     /**
-     * 项目启动时，初始化参数到缓存
+     * items When the project starts, Initialize parameters to cache
      */
     @PostConstruct
     public void init()
@@ -39,10 +39,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 查询参数配置信息
-     * 
-     * @param configId 参数配置ID
-     * @return 参数配置信息
+     * Query parameter configuration information
+     *
+     * @param configId Parameter configuration ID
+     * @return Parameter configuration information
      */
     @Override
     public SysConfig selectConfigById(Long configId)
@@ -53,10 +53,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 根据键名查询参数配置信息
-     * 
-     * @param configKey 参数key
-     * @return 参数键值
+     * Query parameter configuration information based on key name
+     *
+     * @param configKey Parameters key
+     * @return Parameter key value
      */
     @Override
     public String selectConfigByKey(String configKey)
@@ -78,9 +78,9 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 获取验证码开关
-     * 
-     * @return true开启，false关闭
+     * Get verification code switch
+     *
+     * @return true Turn on, false Close
      */
     @Override
     public boolean selectCaptchaEnabled()
@@ -94,10 +94,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 查询参数配置列表
-     * 
-     * @param config 参数配置信息
-     * @return 参数配置集合
+     * Query parameter configuration list
+     *
+     * @param config Parameter configuration information
+     * @return Parameter configuration collection
      */
     @Override
     public List<SysConfig> selectConfigList(SysConfig config)
@@ -106,10 +106,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 新增参数配置
-     * 
-     * @param config 参数配置信息
-     * @return 结果
+     * New parameter configuration
+     *
+     * @param config Parameter configuration information
+     * @return Results
      */
     @Override
     public int insertConfig(SysConfig config)
@@ -123,10 +123,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 修改参数配置
-     * 
-     * @param config 参数配置信息
-     * @return 结果
+     * Modify parameter configuration
+     *
+     * @param config Parameter configuration information
+     * @return Results
      */
     @Override
     public int updateConfig(SysConfig config)
@@ -146,9 +146,9 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 批量删除参数信息
-     * 
-     * @param configIds 需要删除的参数ID
+     * Delete parameter information in batches
+     *
+     * @param configIds Parameters that need to be deleted ID
      */
     @Override
     public void deleteConfigByIds(Long[] configIds)
@@ -158,7 +158,7 @@ public class SysConfigServiceImpl implements ISysConfigService
             SysConfig config = selectConfigById(configId);
             if (StringUtils.equals(UserConstants.YES, config.getConfigType()))
             {
-                throw new ServiceException(String.format("内置参数【%1$s】不能删除 ", config.getConfigKey()));
+                throw new ServiceException(String.format("Built-in parameter [%1$s] cannot be deleted", config.getConfigKey()));
             }
             configMapper.deleteConfigById(configId);
             redisCache.deleteObject(getCacheKey(config.getConfigKey()));
@@ -166,7 +166,7 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 加载参数缓存数据
+     * Load parameter cache data
      */
     @Override
     public void loadingConfigCache()
@@ -179,7 +179,7 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 清空参数缓存数据
+     * Clear parameter cache data
      */
     @Override
     public void clearConfigCache()
@@ -189,7 +189,7 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 重置参数缓存数据
+     * Reset parameter cache data
      */
     @Override
     public void resetConfigCache()
@@ -199,10 +199,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 校验参数键名是否唯一
-     * 
-     * @param config 参数配置信息
-     * @return 结果
+     * Verify whether the parameter key name is unique
+     *
+     * @param config Parameter configuration information
+     * @return Results
      */
     @Override
     public boolean checkConfigKeyUnique(SysConfig config)
@@ -217,10 +217,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     }
 
     /**
-     * 设置cache key
-     * 
-     * @param configKey 参数键
-     * @return 缓存键key
+     * Settings cache key
+     *
+     * @param configKey Parameter key
+     * @return cache key key
      */
     private String getCacheKey(String configKey)
     {

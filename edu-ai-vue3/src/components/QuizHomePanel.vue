@@ -1,6 +1,6 @@
 <template>
   <section class="quiz-home" aria-labelledby="quiz-home-title">
-    <h2 id="quiz-home-title" class="sr-only">测验首页</h2>
+    <h2 id="quiz-home-title" class="sr-only">Quiz Home Page</h2>
 
     <div v-if="loading" class="home-loading" aria-busy="true" aria-live="polite">
       <span class="home-skeleton primary-skeleton"></span>
@@ -11,24 +11,24 @@
     </div>
 
     <div v-else class="home-layout">
-      <article v-if="activeSession" class="home-primary-card continue-session" aria-label="继续未完成练习">
+      <article v-if="activeSession" class="home-primary-card continue-session" aria-label="Continue unfinished exercises">
         <div class="primary-content">
           <span class="action-icon material-symbols-outlined" aria-hidden="true">resume</span>
           <div>
-            <p class="action-label">继续上次练习</p>
-            <h3>继续完成这轮题目</h3>
-            <ul class="session-facts" aria-label="本轮练习状态">
+            <p class="action-label">Resume your last session</p>
+            <h3>Pick up where you left off</h3>
+            <ul class="session-facts" aria-label="Practice status of this round">
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
-                来源：{{ sourceLabel(activeSession.source) }}
+                Source: {{ sourceLabel(activeSession.source) }}
               </li>
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>
-                当前第 {{ sessionPosition }} 题
+                Current question: {{ sessionPosition }}
               </li>
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-                已提交 {{ submittedCount }} / {{ totalCount }} 题
+                Submitted {{ submittedCount }} / {{ totalCount }} questions
               </li>
               <li v-if="startedText">
                 <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
@@ -39,11 +39,11 @@
         </div>
         <div class="home-primary-actions">
           <button class="primary-button home-primary" type="button" @click="$emit('resume')">
-            继续练习
+            Resume practice
             <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
           <button class="ghost-button home-primary" type="button" @click="$emit('new-round', { source: 'BANK' })">
-            开始新一轮
+            Start new practice
             <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           </button>
         </div>
@@ -53,22 +53,22 @@
         <div class="primary-content">
           <span class="action-icon material-symbols-outlined" aria-hidden="true">play_circle</span>
           <div>
-            <p class="action-label">快速开始</p>
-            <h3>开始一轮 10 题练习</h3>
-            <p class="card-description">从当前题库创建一轮练习。作答过程会保存，完成后可以回顾需要巩固的题目。</p>
-            <ul class="quick-start-facts" aria-label="本轮练习安排">
-              <li><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>本轮 10 题</li>
-              <li><span class="material-symbols-outlined" aria-hidden="true">save</span>作答自动保存</li>
-              <li><span class="material-symbols-outlined" aria-hidden="true">flag</span>可标记稍后处理</li>
+            <p class="action-label">Quick start</p>
+            <h3>Start a 10-question session</h3>
+            <p class="card-description">Practice questions from the bank, then review your results.</p>
+            <ul class="quick-start-facts" aria-label="Practice arrangement for this round">
+              <li><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>10 questions</li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">save</span>Answers automatically saved</li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">flag</span>Flag questions for later</li>
             </ul>
-            <p v-if="bankTotal > 0" class="primary-stat"><strong>{{ bankTotal }}</strong> 题当前可练习</p>
-            <p v-else-if="bankTotal === 0" class="inline-state">当前题库暂无可练习题</p>
-            <p v-else-if="summary.bankError" class="inline-state error-state">题库数量暂时无法加载</p>
-            <p v-else class="inline-state">题库数量暂时不可用</p>
+            <p v-if="bankTotal > 0" class="primary-stat"><strong>{{ bankTotal }}</strong> questions available</p>
+            <p v-else-if="bankTotal === 0" class="inline-state">No questions available yet.</p>
+            <p v-else-if="summary.bankError" class="inline-state error-state">Question count unavailable.</p>
+            <p v-else class="inline-state">Question count unavailable</p>
           </div>
         </div>
         <button class="primary-button home-primary" type="button" :disabled="starting || bankTotal === 0 || Boolean(error)" @click="$emit('quick-start')">
-          {{ starting ? '正在创建' : '开始练习' }}
+          {{ starting ?'Creating' : 'Start practice' }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </article>
@@ -78,17 +78,17 @@
           <div class="secondary-heading">
             <span class="quiet-icon material-symbols-outlined" aria-hidden="true">library_books</span>
             <div>
-              <p class="action-label">自行选题</p>
-              <h3>从题库开始</h3>
+              <p class="action-label">Choose your own topic</p>
+              <h3>Start from the question bank</h3>
             </div>
           </div>
-          <p class="secondary-copy">按知识点、难度和题型筛选，再把想练的题加入本轮。</p>
-          <p v-if="bankTotal > 0" class="secondary-stat"><strong>{{ bankTotal }}</strong><span>题可练习</span></p>
-          <p v-else-if="bankTotal === 0" class="inline-state">当前题库暂无可练习题</p>
-          <p v-else-if="summary.bankError" class="inline-state error-state">题库数量暂时无法加载</p>
-          <p v-else class="inline-state">题库数量暂时不可用</p>
+          <p class="secondary-copy">Filter by topic, difficulty, and question type.</p>
+          <p v-if="bankTotal > 0" class="secondary-stat"><strong>{{ bankTotal }}</strong><span>questions available</span></p>
+          <p v-else-if="bankTotal === 0" class="inline-state">No questions available yet.</p>
+          <p v-else-if="summary.bankError" class="inline-state error-state">Question count unavailable.</p>
+          <p v-else class="inline-state">Question count unavailable</p>
           <button class="text-action" type="button" @click="$emit('open-bank')">
-            浏览题库 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            Browse question bank <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
         </article>
 
@@ -96,42 +96,42 @@
           <div class="secondary-heading">
             <span class="quiet-icon material-symbols-outlined" aria-hidden="true">history_edu</span>
             <div>
-              <p class="action-label">巩固复习</p>
-              <h3>回顾错题</h3>
+              <p class="action-label">Review mistakes</p>
+              <h3>Review incorrect answers</h3>
             </div>
           </div>
-          <p class="secondary-copy">只显示最近一次作答仍需要巩固的题目，重新作答会更新掌握状态。</p>
-          <p v-if="wrongTotal > 0" class="secondary-stat"><strong>{{ wrongTotal }}</strong><span>题待巩固</span></p>
-          <p v-else-if="wrongTotal === 0" class="inline-state">暂时没有待巩固的错题</p>
-          <p v-else-if="summary.wrongError" class="inline-state error-state">错题数量暂时无法加载</p>
-          <p v-else class="inline-state">错题数量暂时不可用</p>
+          <p class="secondary-copy">Revisit recent incorrect answers and update your progress.</p>
+          <p v-if="wrongTotal > 0" class="secondary-stat"><strong>{{ wrongTotal }}</strong><span>questions to review</span></p>
+          <p v-else-if="wrongTotal === 0" class="inline-state">No questions to review.</p>
+          <p v-else-if="summary.wrongError" class="inline-state error-state">Review count unavailable.</p>
+          <p v-else class="inline-state">Review count unavailable</p>
           <button class="text-action" type="button" @click="$emit('open-wrong')">
-            查看错题 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            View mistakes <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
         </article>
       </div>
 
       <section class="learning-summary" aria-labelledby="learning-summary-title">
         <div class="summary-intro">
-          <p class="action-label">累计练习</p>
-          <h3 id="learning-summary-title">{{ hasStudyRecord ? '来自已提交记录的学习概览' : '暂无学习记录' }}</h3>
-          <p v-if="hasStudyRecord">正确率仅统计已经自动判分的客观题。</p>
-          <p v-else-if="summary.statsError" class="error-state">累计数据暂时无法加载</p>
-          <p v-else>完成第一题后，会在这里显示可回顾的练习数据。</p>
+          <p class="action-label">Practice history</p>
+          <h3 id="learning-summary-title">{{ hasStudyRecord ?'Learning overview' : 'No practice history yet' }}</h3>
+          <p v-if="hasStudyRecord">The accuracy rate only counts objective questions that have been automatically scored.</p>
+          <p v-else-if="summary.statsError" class="error-state">Practice statistics could not be loaded.</p>
+          <p v-else>Your results will appear after your first submitted answer.</p>
         </div>
 
-        <div class="summary-metrics" aria-label="累计练习数据">
+        <div class="summary-metrics" aria-label="Accumulated practice data">
           <div class="summary-metric">
-            <span>客观题已答</span>
-            <strong>{{ statsAvailable ? objectiveAnsweredCount : '--' }}</strong><small v-if="statsAvailable">题</small>
+            <span>Objective questions answered</span>
+            <strong>{{ statsAvailable ? objectiveAnsweredCount : '--' }}</strong><small v-if="statsAvailable">questions</small>
           </div>
           <div class="summary-metric">
-            <span>客观题正确率</span>
-            <strong>{{ statsAvailable && objectiveAnsweredCount > 0 && objectiveCorrectRate !== null ? `${objectiveCorrectRate}%` : '--' }}</strong>
+            <span>Objective accuracy</span>
+            <strong>{{ statsAvailable && objectiveAnsweredCount > 0 && objectiveCorrectRate !== null ?`${objectiveCorrectRate}%` : '--' }}</strong>
           </div>
           <div class="summary-metric">
-            <span>待评阅</span>
-            <strong>{{ statsAvailable ? pendingReviewCount : '--' }}</strong><small v-if="statsAvailable">题</small>
+            <span>Awaiting review</span>
+            <strong>{{ statsAvailable ? pendingReviewCount : '--' }}</strong><small v-if="statsAvailable">questions</small>
           </div>
         </div>
       </section>
@@ -140,7 +140,7 @@
     <p v-if="error" class="panel-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
       {{ error }}
-      <button type="button" @click="$emit('retry')">重试</button>
+      <button type="button" @click="$emit('retry')">Retry</button>
     </p>
   </section>
 </template>
@@ -196,7 +196,7 @@ function validRate(value) {
 }
 
 function sourceLabel(value) {
-  return ({ BANK: '题库选题', WRONG: '错题复习', AI_CHAT: '对话题组' })[String(value || '').toUpperCase()] || '本轮练习'
+  return ({ BANK: 'Question bank', WRONG: 'Mistake review', AI_CHAT: 'AI chat' })[String(value || '').toUpperCase()] || 'Practice session'
 }
 
 function startedAtLabel(value, now) {
@@ -204,12 +204,12 @@ function startedAtLabel(value, now) {
   const time = new Date(value).getTime()
   if (!Number.isFinite(time)) return ''
   const minutes = Math.max(0, Math.floor((now - time) / 60000))
-  if (minutes < 1) return '刚刚开始'
-  if (minutes < 60) return `开始于 ${minutes} 分钟前`
+  if (minutes < 1) return 'Just started'
+  if (minutes < 60) return `Started ${minutes} minute${minutes === 1 ? '' : 's'} ago`
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `开始于 ${hours} 小时前`
+  if (hours < 24) return `Started ${hours} hour${hours === 1 ? '' : 's'} ago`
   const days = Math.floor(hours / 24)
-  return `开始于 ${days} 天前`
+  return `Started ${days} day${days === 1 ? '' : 's'} ago`
 }
 </script>
 

@@ -7,10 +7,10 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 学习行为日志表 learning_behavior_log 实体
+ * Learning behavior log table learning_behavior_log Entity
  *
- * 记录用户的每一次学习行为（查看资源、提交答题、完成节点等），
- * 为学习报告、行为分析、学习效果评估提供数据基础。
+ * Record every learning behavior of users (View resources, Submit answer, Complete nodes, etc.),
+ * for study report, Behavior analysis, Provide data for learning-outcome assessment.
  *
  * @author edu-agent
  */
@@ -30,17 +30,17 @@ public class LearningBehaviorLog extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
-    // ---- 构造器 ----
+    // ---- Constructor ----
     public LearningBehaviorLog() {}
 
     /**
-     * 快捷构造 — 最常用的行为记录场景
+     * Quick construction — Most commonly used Behavior record Scenario
      *
-     * @param userId      用户 ID
-     * @param actionType  行为类型（VIEW_RESOURCE / ANSWER_QUIZ / COMPLETE_NODE / CONVERSATION 等）
-     * @param targetType  目标类型（resource / quiz / path_node / agent）
-     * @param targetId    目标 ID
-     * @param sessionId   会话 ID（可为 null）
+     * @param userId User ID
+     * @param actionType Action type (VIEW_RESOURCE / ANSWER_QUIZ / COMPLETE_NODE / CONVERSATION etc.)
+     * @param targetType Target type (resource / quiz / path_node / agent)
+     * @param targetId Objective ID
+     * @param sessionId Session ID(nullable)
      */
     public LearningBehaviorLog(Long userId, String actionType, String targetType,
                                Long targetId, String sessionId) {

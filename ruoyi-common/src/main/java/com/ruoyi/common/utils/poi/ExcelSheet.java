@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 多 Sheet 导出时的数据信息
+ * Data information when exporting multiple Sheet
  *
- * 使用示例：
+ * Usage example:
  * <pre>
  *   List<ExcelSheet<?>> sheets = new ArrayList<>();
- *   sheets.add(new ExcelSheet<>("参数数据", configList, Config.class, "参数信息"));
- *   sheets.add(new ExcelSheet<>("岗位数据", postList, Post.class, "岗位信息"));
+ *   sheets.add(new ExcelSheet<>(" parameter data ", configList, Config.class, " parameter information "));
+ *   sheets.add(new ExcelSheet<>(" Position data ", postList, Post.class, " Position information "));
  *   return ExcelUtil.exportMultiSheet(sheets);
  * </pre>
  * 
@@ -18,16 +18,16 @@ import java.util.List;
  */
 public class ExcelSheet<T>
 {
-    /** Sheet 名称 */
+    /** Sheet name */
     private String sheetName;
 
-    /** 导出数据集合 */
+    /** Export data collection */
     private List<T> list;
 
-    /** 数据对应的实体 Class */
+    /** The entity corresponding to the data is Class */
     private Class<T> clazz;
 
-    /** Sheet 顶部大标题（可为空） */
+    /** Sheet Top title (can be empty) */
     private String title;
 
     public ExcelSheet(String sheetName, List<T> list, Class<T> clazz)

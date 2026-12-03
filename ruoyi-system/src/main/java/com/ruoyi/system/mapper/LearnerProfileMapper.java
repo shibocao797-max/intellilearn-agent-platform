@@ -3,48 +3,48 @@ package com.ruoyi.system.mapper;
 import com.ruoyi.system.domain.LearnerProfile;
 
 /**
- * 学习者画像表 Mapper 接口
+ * Data access for learner profiles.
  *
- * 支持：按用户ID查询、插入、全量覆盖更新、存在性检查。
+ * Supports lookup by user ID, insertion, full-profile replacement, and existence checks.
  *
  * @author edu-agent
  */
 public interface LearnerProfileMapper
 {
     /**
-     * 根据用户 ID 查询画像（user_id 有唯一索引，至多一条）
+     * Find the user's unique profile.
      *
-     * @param userId 用户ID
-     * @return 画像实体，不存在则返回 null
+     * @param userId User ID
+     * @return Profile entity, or null if none exists
      */
     public LearnerProfile selectProfileByUserId(Long userId);
 
     /**
-     * 插入新画像（首次建立画像时调用）
+     * Insert a new profile (Called when first creating the profile)
      *
-     * @param profile 画像实体
-     * @return 插入行数
+     * @param profile Profile entity
+     * @return Number of rows inserted
      */
     public int insertProfile(LearnerProfile profile);
 
     /**
-     * 全量覆盖更新画像（每次画像抽取后调用）
+     * Replace the full profile (Called after each profile extraction)
      *
-     * @param profile 画像实体（含新的 profileJson / version / dimensionCount）
-     * @return 更新行数
+     * @param profile Profile entity (Contains new profileJson / version / dimensionCount)
+     * @return Number of updated rows
      */
     public int updateProfile(LearnerProfile profile);
 
     /**
-     * 判断指定用户是否已有画像记录
+     * Check whether the user has a profile.
      *
-     * @param userId 用户ID
-     * @return true=已存在
+     * @param userId User ID
+     * @return true when a profile exists
      */
     public boolean existsByUserId(Long userId);
 
     /**
-     * 查询画像历史版本列表（最近20条，供"学习时间机器"使用）
+     * Load the twenty most recent historical profile versions for the learning timeline.
      */
     public java.util.List<LearnerProfile> selectHistoryByUserId(Long userId);
 }

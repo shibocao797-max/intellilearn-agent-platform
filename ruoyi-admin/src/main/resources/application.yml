@@ -1,127 +1,127 @@
-# 项目相关配置
+# Project related configuration
 ruoyi:
-  # 名称
-  name: 智学协同教育智能体平台
-  # 版本
+  # Name
+  name: IntelliLearn
+  # version
   version: 3.9.2
-  # 版权年份
+  # Copyright year
   copyrightYear: 2026
-  # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
+  # File path example (Windows configures D:/ruoyi/uploadPath, Linux configures /home/ruoyi/uploadPath)
   profile: D:/ruoyi/uploadPath
-  # 获取ip地址开关
+  # Enable IP address lookup
   addressEnabled: false
-  # 验证码类型 math 数字计算 char 字符验证
+  # CAPTCHA type: math for arithmetic; char for text
   captchaType: math
 
-# 开发环境配置
+# Development environment configuration
 server:
-  # 服务器的HTTP端口，默认为8080
+  # HTTP port of the server, the default is 8080
   port: 8080
   servlet:
-    # 应用的访问路径
+    # Application access path
     context-path: /
   tomcat:
-    # tomcat的URI编码
+    # URI encoding of tomcat
     uri-encoding: UTF-8
-    # 连接数满后的排队数，默认为100
+    # Queue capacity when all connections are in use; default is 100
     accept-count: 1000
     threads:
-      # tomcat最大线程数，默认为200
+      # tomcat maximum number of threads, default is 200
       max: 800
-      # Tomcat启动初始化的线程数，默认值10
+      # Minimum spare Tomcat threads; default is 10
       min-spare: 100
 
-# 日志配置
+# Log configuration
 logging:
   level:
     com.ruoyi: info
     org.springframework: warn
 
-# 用户配置
+# User configuration
 user:
   password:
-    # 密码最大错误次数
+    # Maximum number of incorrect passwords
     maxRetryCount: 5
-    # 密码锁定时间（默认10分钟）
+    # Password lock time (default 10 minutes)
     lockTime: 10
 
-# Spring配置
+# Spring configuration
 spring:
   config:
     import:
       - optional:file:./config/local-secrets.yml
       - optional:file:../config/local-secrets.yml
       - optional:file:../../config/local-secrets.yml
-  # 资源信息
+  # Resource information
   messages:
-    # 国际化资源文件路径
+    # Internationalized resource file path
     basename: i18n/messages
   profiles:
     active: druid
-  # 文件上传
+  # File upload
   servlet:
     multipart:
-      # 与通用文件上传工具的单文件上限保持一致
+      # Matches the upload utility's per-file limit
       max-file-size: 50MB
-      # 限制单次多文件请求总量
+      # Limit the total number of multiple file requests at a time
       max-request-size: 200MB
   jackson:
     time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss
-  # 服务模块
+  # service module
   devtools:
     restart:
-      # 热部署开关
+      # hot deployment switch
       enabled: ${SPRING_DEVTOOLS_ENABLED:false}
   data:
-    # redis 配置
+    # redis configuration
     redis:
-      # 地址
+      # address
       host: localhost
-      # 端口，默认为6379
+      # Port, default is 6379
       port: 6379
-      # 数据库索引
+      # database index
       database: 0
-      # 密码
+      # Password
       password: ${REDIS_PASSWORD:}
-      # 连接超时时间
+      # Connection timeout
       timeout: 10s
       lettuce:
         pool:
-          # 连接池中的最小空闲连接
+          # Minimum idle connections in the connection pool
           min-idle: 0
-          # 连接池中的最大空闲连接
+          # Maximum idle connections in the connection pool
           max-idle: 8
-          # 连接池的最大数据库连接数
+          # Maximum number of database connections for the connection pool
           max-active: 8
-          # #连接池最大阻塞等待时间（使用负值表示没有限制）
+          # Maximum connection pool wait time; negative means unlimited
           max-wait: -1ms
 
-# token配置
+# token configuration
 token:
-  # 令牌自定义标识
+  # Token custom identification
   header: Authorization
-  # 令牌密钥
-  secret: ${TOKEN_SECRET:?Set TOKEN_SECRET before starting the application}
-  # 令牌有效期（默认30分钟）
+  # Token key
+  secret: ${TOKEN_SECRET:}
+  # Token validity period (default 30 minutes)
   expireTime: 30
 
-# MyBatis配置
+# MyBatis configuration
 mybatis:
-  # 搜索指定包别名
+  # Search for a specified package alias
   typeAliasesPackage: com.ruoyi.**.domain
-  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  # Configure mapper scanning to find all mapper.xml mapping files
   mapperLocations: classpath*:mapper/**/*Mapper.xml
-  # 加载全局的配置文件
+  # Load global configuration file
   configLocation: classpath:mybatis/mybatis-config.xml
 
-# PageHelper分页插件
+# PageHelper paging plug-in
 pagehelper:
   helperDialect: mysql
   supportMethodsArguments: true
   params: count=countSql
 
-# Springdoc配置
+# Springdoc configuration
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -131,51 +131,51 @@ springdoc:
     tags-sorter: alpha
   group-configs:
     - group: 'default'
-      display-name: '教育智能体 API'
+      display-name: 'Education agent API'
       paths-to-match: '/**'
       packages-to-scan: com.ruoyi.web.controller
 
-# 防盗链配置
+# Anti-hotlink configuration
 referer:
-  # 防盗链开关
+  # Enable hotlink protection
   enabled: false
-  # 允许的域名列表
+  # List of allowed domain names
   allowed-domains: localhost,127.0.0.1,ruoyi.vip,www.ruoyi.vip
 
-# 防止XSS攻击
+# Prevent XSS attack
 xss:
-  # 过滤开关
+  # filter switch
   enabled: true
-  # 排除链接（多个用逗号分隔）
+  # Exclude links (separate multiple with commas)
   excludes: /system/notice
-  # 匹配链接
+  # matching link
   urlPatterns: /system/*,/monitor/*,/tool/*
 
 security:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:80,http://localhost:8080,http://localhost:5173}
 
-# ========== 文件存储配置 ==========
+# ========== File storage configuration ==========
 file-storage:
-  # 存储类型: local（本地磁盘，默认）/ minio（MinIO对象存储）
+  # Storage type : local (local disk, default) / minio (MinIO object storage)
   type: ${FILE_STORAGE_TYPE:local}
-  # MinIO 配置（仅 type=minio 时生效）
+  # MinIO configuration (valid only for type=minio)
   minio:
-    # MinIO 服务地址（API端口，非Console端口）
+    # MinIO service address (API port, non-Console port)
     endpoint: ${MINIO_ENDPOINT:http://localhost:19000}
-    # 访问密钥
+    # access key
     access-key: ${MINIO_ACCESS_KEY:}
-    # 秘密密钥
+    # secret key
     secret-key: ${MINIO_SECRET_KEY:}
-    # 存储桶名称（启动时自动创建）
+    # Bucket name (automatically created on startup)
     bucket: ${MINIO_BUCKET:edu-agent}
-    # 为兼容浏览器直接预览 AI 生成媒体，仅开放此对象前缀；用户附件始终保持私有
+    # Only expose this prefix for browser previews of AI-generated media; user attachments remain private
     public-read-prefix: ${MINIO_PUBLIC_READ_PREFIX:ai-generated}
 
-# ========== LangChain4j 配置（多智能体系统 LLM 调用层） ==========
+# ========== LangChain4j configuration (multi-agent system LLM call layer) ==========
 langchain4j:
   open-ai:
-    # 主模型 — 复杂生成（文档、代码、画像抽取）
+    # Main model - complex generation (documents, code, learner profile extraction)
     chat-model:
       base-url: ${AGNES_TEXT_BASE_URL:https://apihub.agnes-ai.com/v1}
       api-key: ${AGNES_TEXT_API_KEY:}
@@ -185,7 +185,7 @@ langchain4j:
       timeout: 600s
       log-requests: true
       log-responses: false
-    # 流式模型 — SSE 流式输出（辅导答疑）
+    # Streaming model - SSE streaming output (tutorial and Q&A)
     streaming-chat-model:
       base-url: ${AGNES_TEXT_STREAM_BASE_URL:${AGNES_TEXT_BASE_URL:https://apihub.agnes-ai.com/v1}}
       api-key: ${AGNES_TEXT_STREAM_API_KEY:${AGNES_TEXT_API_KEY:}}
@@ -194,7 +194,7 @@ langchain4j:
       temperature: 0.7
       timeout: 300s
 
-# ========== Agnes 多模态媒体生成配置 ==========
+# ========== Agnes Multimodal media generation configuration ==========
 media:
   agnes:
     image:
@@ -208,35 +208,35 @@ media:
       model-name: ${AGNES_VIDEO_MODEL_NAME:agnes-video-v2.0}
       create-endpoint: /v1/videos
       query-endpoint: /agnesapi
-      create-inline-poll: false       # 创建视频任务后不阻塞主流程，状态查询接口负责轮询
+      create-inline-poll: false       # After creating a video task, the main process is not blocked, and the status query interface is responsible for polling.
       poll-attempts: ${AGNES_VIDEO_POLL_ATTEMPTS:6}
       poll-interval-ms: ${AGNES_VIDEO_POLL_INTERVAL_MS:5000}
 
-# ========== LangGraph4j 配置（多智能体编排层） ==========
+# ========== LangGraph4j Configuration (multi-agent orchestration layer) ==========
 langgraph4j:
   checkpoint:
     type: mysql
     mysql:
-      datasource: default   # 复用 RuoYi 已有的 Druid 数据源
+      datasource: default   # Reuse the existing Druid data source of RuoYi
   studio:
-    enabled: false           # 生产环境关闭，开发调试时可设为 true
+    enabled: false           # Disabled in production; enable for development and debugging
     port: 9090
 
-# ========== edu-agent 业务配置 ==========
+# ========== edu-agent Business configuration ==========
 edu:
   ai:
     profile:
-      update-interval-messages: 5   # 每N轮对话触发一次画像更新
-      context-window-messages: 10   # 画像抽取使用的历史轮数
+      update-interval-messages: 5   # Update the learner profile every N dialogue turns
+      context-window-messages: 10   # Historical dialogue turns used for profile extraction
     resource:
-      quality-threshold: 0.7        # 质量阈值（低于此分触发重新生成）
-      max-retries: 3                # 最大重试次数
+      quality-threshold: 0.7        # Quality threshold (below which a regeneration is triggered)
+      max-retries: 3                # Maximum number of retries
     review:
-      timeout-seconds: 12           # 质量审核单资源/多资源统一短超时，超时走规则兜底
-      parallelism: 3                # 质量审核并发数
+      timeout-seconds: 12           # Shared timeout for single- and multi-resource reviews; fall back to rules on timeout
+      parallelism: 3                # Number of concurrent quality audits
     rag:
-      vector-enabled: true           # 本地 embedding 向量检索，失败自动降级关键词召回
-      vector-candidate-limit: 80     # 向量索引候选知识片段数量，控制首次检索耗时
-      vector-min-score: 0.18         # 低相似度片段过滤阈值
+      vector-enabled: true           # Local vector retrieval with automatic keyword fallback on failure
+      vector-candidate-limit: 80     # The number of candidate knowledge fragments in the vector index controls the time taken for the first retrieval.
+      vector-min-score: 0.18         # Low similarity segment filtering threshold
     parallelism:
-      resource-generation: 4        # 资源生成并行度
+      resource-generation: 4        # Resource generation parallelism

@@ -16,7 +16,7 @@ import com.ruoyi.quartz.domain.SysJobLog;
 import com.ruoyi.quartz.service.ISysJobLogService;
 
 /**
- * 抽象quartz调用
+ * Abstract quartz call
  *
  * @author ruoyi
  */
@@ -25,7 +25,7 @@ public abstract class AbstractQuartzJob implements Job
     private static final Logger log = LoggerFactory.getLogger(AbstractQuartzJob.class);
 
     /**
-     * 线程本地变量
+     * Thread local variables
      */
     private static ThreadLocal<Date> threadLocal = new ThreadLocal<>();
 
@@ -45,16 +45,16 @@ public abstract class AbstractQuartzJob implements Job
         }
         catch (Exception e)
         {
-            log.error("任务执行异常  - ：", e);
+            log.error("Task execution failed: ", e);
             after(context, sysJob, e);
         }
     }
 
     /**
-     * 执行前
+     * before execution
      *
-     * @param context 工作执行上下文对象
-     * @param sysJob 系统计划任务
+     * @param context Work execution context object
+     * @param sysJob System scheduled tasks
      */
     protected void before(JobExecutionContext context, SysJob sysJob)
     {
@@ -62,10 +62,10 @@ public abstract class AbstractQuartzJob implements Job
     }
 
     /**
-     * 执行后
+     * after execution
      *
-     * @param context 工作执行上下文对象
-     * @param sysJob 系统计划任务
+     * @param context Work execution context object
+     * @param sysJob System scheduled tasks
      */
     protected void after(JobExecutionContext context, SysJob sysJob, Exception e)
     {
@@ -79,7 +79,7 @@ public abstract class AbstractQuartzJob implements Job
         sysJobLog.setStartTime(startTime);
         sysJobLog.setEndTime(new Date());
         long runMs = sysJobLog.getEndTime().getTime() - sysJobLog.getStartTime().getTime();
-        sysJobLog.setJobMessage(sysJobLog.getJobName() + " 总共耗时：" + runMs + "毫秒");
+        sysJobLog.setJobMessage(sysJobLog.getJobName() + " Total duration: " + runMs + " ms");
         if (e != null)
         {
             sysJobLog.setStatus(Constants.FAIL);
@@ -91,16 +91,16 @@ public abstract class AbstractQuartzJob implements Job
             sysJobLog.setStatus(Constants.SUCCESS);
         }
 
-        // 写入数据库当中
+        // Write to database
         SpringUtils.getBean(ISysJobLogService.class).addJobLog(sysJobLog);
     }
 
     /**
-     * 执行方法，由子类重载
+     * Execution method, overloaded by subclasses
      *
-     * @param context 工作执行上下文对象
-     * @param sysJob 系统计划任务
-     * @throws Exception 执行过程中的异常
+     * @param context Work execution context object
+     * @param sysJob System scheduled tasks
+     * @throws Exception Exceptions during execution
      */
     protected abstract void doExecute(JobExecutionContext context, SysJob sysJob) throws Exception;
 }

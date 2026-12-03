@@ -13,7 +13,7 @@ import com.ruoyi.common.utils.http.HttpHelper;
 import com.ruoyi.common.constant.Constants;
 
 /**
- * 构建可重复读取inputStream的request
+ * Build request that can reproducibly read inputStream
  * 
  * @author ruoyi
  */

@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * LangGraph4j 配置 — CheckpointSaver 和 Studio 设置
+ * LangGraph4j configuration: CheckpointSaver and Studio settings.
  *
  * @author edu-agent
  */
@@ -26,12 +26,12 @@ public class LangGraph4jConfig {
     private int studioPort;
 
     /**
-     * 目前使用内存 CheckpointSaver（后期可切换为 MySQL）。
-     * MemorySaver 适合开发调试，生产环境切换为 MySQLSaver。
+     * Currently uses an in-memory CheckpointSaver; can later switch to MySQL.
+     * MemorySaver is suitable for development; switch to MySQLSaver in production.
      */
     @Bean
     public org.bsc.langgraph4j.checkpoint.MemorySaver checkpointSaver() {
-        log.info("初始化 MemorySaver（开发模式），checkpoint.type={}", checkpointType);
+        log.info("Initializing MemorySaver (development mode), checkpoint.type={}", checkpointType);
         return new org.bsc.langgraph4j.checkpoint.MemorySaver();
     }
 }

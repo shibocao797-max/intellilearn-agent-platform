@@ -23,18 +23,18 @@ DROP TABLE IF EXISTS `sys_attachment`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `sys_attachment` (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '附件ID',
-  `file_name` varchar(200) NOT NULL COMMENT '原始文件名',
-  `file_path` varchar(500) NOT NULL COMMENT '存储路径/URL',
-  `file_size` bigint DEFAULT '0' COMMENT '文件大小(字节)',
-  `mime_type` varchar(100) DEFAULT '' COMMENT 'MIME类型',
-  `extension` varchar(20) DEFAULT '' COMMENT '文件扩展名',
-  `entity_type` varchar(50) DEFAULT '' COMMENT '关联实体类型',
-  `entity_id` bigint DEFAULT '0' COMMENT '关联实体ID',
-  `create_by` varchar(64) DEFAULT '' COMMENT '上传人',
-  `create_time` datetime DEFAULT NULL COMMENT '上传时间',
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'Attachment ID',
+  `file_name` varchar(200) NOT NULL COMMENT 'Original filename',
+  `file_path` varchar(500) NOT NULL COMMENT 'Storage path or URL',
+  `file_size` bigint DEFAULT '0' COMMENT 'File size (bytes)',
+  `mime_type` varchar(100) DEFAULT '' COMMENT 'MIME type',
+  `extension` varchar(20) DEFAULT '' COMMENT 'File extension',
+  `entity_type` varchar(50) DEFAULT '' COMMENT 'Associated entity type',
+  `entity_id` bigint DEFAULT '0' COMMENT 'Associated entity ID',
+  `create_by` varchar(64) DEFAULT '' COMMENT 'Uploaded by',
+  `create_time` datetime DEFAULT NULL COMMENT 'Uploaded at',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文件管理表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='File attachments';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

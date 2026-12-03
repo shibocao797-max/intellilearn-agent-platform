@@ -10,7 +10,7 @@ import com.ruoyi.common.core.domain.entity.SysMenu;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * Treeselect树结构实体类
+ * Treeselect tree structure entity class
  * 
  * @author ruoyi
  */
@@ -18,16 +18,16 @@ public class TreeSelect implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    /** 节点ID */
+    /** Node ID */
     private Long id;
 
-    /** 节点名称 */
+    /** Node name */
     private String label;
 
-    /** 节点禁用 */
+    /** Node disabled */
     private boolean disabled = false;
 
-    /** 子节点 */
+    /** child node */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<TreeSelect> children;
 

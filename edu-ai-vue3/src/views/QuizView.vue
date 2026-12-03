@@ -3,12 +3,12 @@
     <div class="quiz-module-shell" :inert="dialogMode ? true : null">
       <header v-if="!isPractice" class="module-header" :class="{ 'home-header': view === 'home' }">
         <div>
-          <p class="module-kicker">学习练习</p>
-          <h1>测验</h1>
-          <p>选题、作答和复盘都在这里完成。</p>
+          <p class="module-kicker">Learning exercises</p>
+          <h1>Quiz</h1>
+          <p>Practice a topic and review your results.</p>
         </div>
-        <nav class="module-tabs" aria-label="测验功能">
-          <button v-for="tab in tabs" :key="tab.view" class="module-tab" :class="{ active: view === tab.view }" type="button" :aria-current="view === tab.view ? 'page' : undefined" @click="navigate(tab.view)">
+        <nav class="module-tabs" aria-label="Practice views">
+          <button v-for="tab in tabs" :key="tab.view" class="module-tab" :class="{ active: view === tab.view }" type="button" :aria-current="view === tab.view ?'page' : undefined" @click="navigate(tab.view)">
             <span class="material-symbols-outlined" aria-hidden="true">{{ tab.icon }}</span>{{ tab.label }}
           </button>
         </nav>
@@ -106,11 +106,11 @@
 
       <section v-else-if="view === 'practice'" class="module-state" aria-live="polite">
         <span class="material-symbols-outlined" aria-hidden="true">error</span>
-        <h1>{{ sessionError ? '无法恢复这轮练习' : '正在恢复练习' }}</h1>
-        <p>{{ sessionError || '正在读取已保存的题目和作答状态。' }}</p>
+        <h1>{{ sessionError ?'Unable to resume this session' : 'Resuming practice' }}</h1>
+        <p>{{ sessionError || 'Reading saved questions and answer status.' }}</p>
         <div v-if="sessionError" class="state-actions">
-          <button class="primary-button state-button" type="button" @click="retrySession">重新加载</button>
-          <button class="ghost-button state-button" type="button" @click="navigate('home')">返回测验</button>
+          <button class="primary-button state-button" type="button" @click="retrySession">Reload</button>
+          <button class="ghost-button state-button" type="button" @click="navigate('home')">Return to quiz</button>
         </div>
       </section>
 
@@ -138,41 +138,41 @@
       <section class="quiz-dialog" role="dialog" aria-modal="true" :aria-labelledby="dialogTitleId">
         <template v-if="dialogMode === 'leave'">
           <span class="dialog-icon material-symbols-outlined" aria-hidden="true">save</span>
-          <h2 id="leave-dialog-title">离开当前练习？</h2>
-          <p>已输入的草稿会保存到这轮练习。之后可从测验首页继续。</p>
+          <h2 id="leave-dialog-title">Leave the current exercise?</h2>
+          <p>Your draft answers will be saved. You can resume this session from the quiz page.</p>
           <div class="dialog-actions stacked">
             <button ref="dialogPrimary" class="primary-button dialog-button" type="button" :disabled="finishingSession" @click="saveAndLeave">
-              {{ finishingSession ? '正在保存' : '保存并离开' }}
+              {{ finishingSession ?'Saving' : 'Save and exit' }}
             </button>
-            <button class="ghost-button dialog-button" type="button" :disabled="finishingSession" @click="abandonSession">放弃本轮</button>
-            <button class="text-dialog-button" type="button" @click="closeDialog">继续答题</button>
+            <button class="ghost-button dialog-button" type="button" :disabled="finishingSession" @click="abandonSession">Abandon session</button>
+            <button class="text-dialog-button" type="button" @click="closeDialog">Keep practicing</button>
           </div>
         </template>
         <template v-else-if="dialogMode === 'finish'">
           <span class="dialog-icon material-symbols-outlined" aria-hidden="true">flag</span>
-          <h2 id="finish-dialog-title">结束本轮练习？</h2>
-          <p>未提交的题目不会被计为完成。结束后可查看本轮结果并决定是否订正错题。</p>
+          <h2 id="finish-dialog-title">End this practice session?</h2>
+          <p>Unsubmitted answers will not count as completed. You can review your results after ending this session.</p>
           <p v-if="practiceNavigationError" class="dialog-error" role="alert">{{ practiceNavigationError }}</p>
           <div class="dialog-actions">
-            <button class="ghost-button dialog-button" type="button" :disabled="finishingSession" @click="closeDialog">继续答题</button>
-            <button ref="dialogPrimary" class="primary-button dialog-button" type="button" :disabled="finishingSession" @click="finishSession">{{ finishingSession ? '正在结束' : '结束并查看结果' }}</button>
+            <button class="ghost-button dialog-button" type="button" :disabled="finishingSession" @click="closeDialog">Keep practicing</button>
+            <button ref="dialogPrimary" class="primary-button dialog-button" type="button" :disabled="finishingSession" @click="finishSession">{{ finishingSession ?'Ending' : 'End and view results' }}</button>
           </div>
         </template>
         <template v-else>
           <span class="dialog-icon material-symbols-outlined" aria-hidden="true">restart_alt</span>
           <h2 id="replace-dialog-title">{{ replacementDialogTitle }}</h2>
           <p>{{ replacementDialogDescription }}</p>
-          <dl class="replace-session-facts" aria-label="当前练习状态">
-            <div><dt>当前进度</dt><dd>{{ replacementSubmittedCount }} / {{ replacementTotalCount }} 题已提交</dd></div>
-            <div><dt>新一轮</dt><dd>{{ pendingSessionRequest?.questionIds?.length || 0 }} 题</dd></div>
+          <dl class="replace-session-facts" aria-label="Current practice status">
+            <div><dt>Current progress</dt><dd>{{ replacementSubmittedCount }} / {{ replacementTotalCount }} questions submitted</dd></div>
+            <div><dt>New session</dt><dd>{{ pendingSessionRequest?.questionIds?.length || 0 }} questions</dd></div>
           </dl>
           <p v-if="replacementError" class="dialog-error" role="alert">{{ replacementError }}</p>
           <div class="dialog-actions stacked">
             <button ref="dialogPrimary" class="primary-button dialog-button" type="button" :disabled="creatingSession" @click="replaceActiveSession">
-              {{ creatingSession ? '正在创建新一轮' : replacementPrimaryLabel }}
+              {{ creatingSession ?'Creating a new round' : replacementPrimaryLabel }}
             </button>
-            <button v-if="activeSession?.id" class="ghost-button dialog-button" type="button" :disabled="creatingSession" @click="resumeFromReplacement">继续当前练习</button>
-            <button class="text-dialog-button" type="button" :disabled="creatingSession" @click="cancelSessionReplacement">取消</button>
+            <button v-if="activeSession?.id" class="ghost-button dialog-button" type="button" :disabled="creatingSession" @click="resumeFromReplacement">Continue the current exercise</button>
+            <button class="text-dialog-button" type="button" :disabled="creatingSession" @click="cancelSessionReplacement">Cancel</button>
           </div>
         </template>
       </section>
@@ -194,9 +194,9 @@ import { dataOf } from '@/utils/format'
 const route = useRoute()
 const router = useRouter()
 const tabs = [
-  { view: 'home', label: '开始练习', icon: 'play_circle' },
-  { view: 'bank', label: '题库', icon: 'library_books' },
-  { view: 'wrong', label: '错题复习', icon: 'history_edu' }
+  { view: 'home', label: 'Start practice', icon: 'play_circle' },
+  { view: 'bank', label: 'Question bank', icon: 'library_books' },
+  { view: 'wrong', label: 'Review mistakes', icon: 'history_edu' }
 ]
 const validViews = new Set(['home', 'bank', 'wrong', 'practice', 'result'])
 const activeSession = ref(null)
@@ -233,21 +233,21 @@ let legacySessionRequest = ''
 const view = computed(() => {
   const requested = String(route.query.view || '')
   if (validViews.has(requested)) return requested
-  return route.query.session ? 'practice' : 'home'
+  return route.query.session ?'practice' : 'home'
 })
 const isPractice = computed(() => view.value === 'practice')
 const canCreatePractice = computed(() => activeSessionState.value === 'ready')
 const practicePanelError = computed(() => practiceError.value || practiceNavigationError.value)
-const dialogTitleId = computed(() => dialogMode.value === 'leave' ? 'leave-dialog-title' : dialogMode.value === 'finish' ? 'finish-dialog-title' : 'replace-dialog-title')
+const dialogTitleId = computed(() => dialogMode.value === 'leave' ?'leave-dialog-title' : dialogMode.value === 'finish' ?'finish-dialog-title' : 'replace-dialog-title')
 const replacementSession = computed(() => pendingSessionRequest.value?.activeSessionSnapshot || activeSession.value)
 const replacementTotalCount = computed(() => sessionTotal(replacementSession.value))
 const replacementSubmittedCount = computed(() => sessionSubmitted(replacementSession.value))
 const replacementIsComplete = computed(() => replacementTotalCount.value > 0 && replacementSubmittedCount.value >= replacementTotalCount.value)
-const replacementDialogTitle = computed(() => replacementIsComplete.value ? '当前练习已答完，开始新一轮？' : '结束当前练习并开始新一轮？')
+const replacementDialogTitle = computed(() => replacementIsComplete.value ?'All questions answered. Start a new session?' : 'End this session and start a new one?')
 const replacementDialogDescription = computed(() => replacementIsComplete.value
-  ? '当前练习会先保存为已完成记录，再创建全新的练习。旧答案不会被覆盖。'
-  : '当前练习会保存为已结束记录；已提交答案继续保留，未提交题目不会计入完成。')
-const replacementPrimaryLabel = computed(() => replacementIsComplete.value ? '完成当前并开始新一轮' : '结束当前并开始新一轮')
+  ?'This session will be saved as completed before a new one starts. Your answers will be retained.'
+  : 'This session will be saved as ended. Submitted answers will be retained; unsubmitted questions will not count as completed.')
+const replacementPrimaryLabel = computed(() => replacementIsComplete.value ?'Complete and start a new session' : 'End and start a new session')
 
 watch(() => route.fullPath, () => syncRoute(), { immediate: true })
 watch(dialogMode, async mode => {
@@ -266,7 +266,7 @@ async function syncRoute() {
       try {
         await createSession(legacyIds, 'AI_CHAT')
       } catch (error) {
-        homeError.value = messageOf(error, '无法从这组题目创建练习，请稍后重试。')
+        homeError.value = messageOf(error, 'Unable to start practice with these questions. Please try again.')
         await router.replace({ name: 'quiz', query: { view: 'home', setupError: homeError.value } })
       }
     }
@@ -311,19 +311,19 @@ async function loadHome(loadId = routeLoadId) {
   if (loadId !== routeLoadId) return
 
   if (activeResult.status === 'rejected' || activeSessionState.value === 'error') {
-    if (!homeError.value) homeError.value = activeSessionError.value || messageOf(activeResult.reason, '无法读取未完成练习，请稍后重试。')
+    if (!homeError.value) homeError.value = activeSessionError.value || messageOf(activeResult.reason, 'Unable to load your unfinished session. Please try again.')
   }
 
   if (bankResult.status === 'fulfilled') {
     homeSummary.bankTotal = validTotal(dataOf(bankResult.value, {})?.total)
   } else {
-    homeSummary.bankError = messageOf(bankResult.reason, '题库数量暂时无法加载。')
+    homeSummary.bankError = messageOf(bankResult.reason, 'Question count unavailable.')
   }
 
   if (wrongResult.status === 'fulfilled') {
     homeSummary.wrongTotal = validTotal(dataOf(wrongResult.value, {})?.total)
   } else {
-    homeSummary.wrongError = messageOf(wrongResult.reason, '错题数量暂时无法加载。')
+    homeSummary.wrongError = messageOf(wrongResult.reason, 'Review count unavailable.')
   }
 
   if (statsResult.status === 'fulfilled') {
@@ -332,7 +332,7 @@ async function loadHome(loadId = routeLoadId) {
     homeSummary.objectiveCorrectRate = validRate(stats.objectiveCorrectRate)
     homeSummary.pendingReviewCount = validTotal(stats.pendingReviewCount)
   } else {
-    homeSummary.statsError = messageOf(statsResult.reason, '累计练习数据暂时无法加载。')
+    homeSummary.statsError = messageOf(statsResult.reason, 'Practice statistics are unavailable. Please try again.')
   }
 
   homeLoading.value = false
@@ -351,7 +351,7 @@ async function refreshActiveSession(loadId = routeLoadId) {
   } catch (error) {
     if (loadId !== routeLoadId) return null
     activeSessionState.value = 'error'
-    activeSessionError.value = messageOf(error, '无法确认是否存在未完成练习，请重试。')
+    activeSessionError.value = messageOf(error, 'Unable to check for an unfinished session. Please try again.')
     return null
   }
 }
@@ -383,7 +383,7 @@ async function loadBank() {
   } catch (error) {
     bank.rows = []
     bank.total = 0
-    bank.error = messageOf(error, '题库加载失败，请检查网络后重试。')
+    bank.error = messageOf(error, 'Unable to load the question bank. Check your connection and try again.')
   } finally {
     bank.loading = false
   }
@@ -399,7 +399,7 @@ async function loadWrong() {
   } catch (error) {
     wrong.rows = []
     wrong.total = 0
-    wrong.error = messageOf(error, '错题列表加载失败，请检查网络后重试。')
+    wrong.error = messageOf(error, 'Unable to load questions for review. Check your connection and try again.')
   } finally {
     wrong.loading = false
   }
@@ -408,23 +408,23 @@ async function loadWrong() {
 async function loadSession(sessionId, loadId = routeLoadId) {
   if (!sessionId) {
     session.value = null
-    sessionError.value = '缺少练习会话标识，无法恢复本轮练习。'
+    sessionError.value = 'The session ID is missing. This practice session cannot be resumed.'
     return
   }
   sessionError.value = ''
   try {
     const current = normalizeSession(dataOf(await eduApi.quizSession(sessionId), null))
     if (loadId !== routeLoadId) return
-    if (!current?.id) throw new Error('练习会话不存在或已不可用。')
+    if (!current?.id) throw new Error('Practice session does not exist or is no longer available.')
     if (current.status === 'COMPLETED') {
       await router.replace({ name: 'quiz', query: { view: 'result', session: current.id } })
       return
     }
     if (current.status === 'ABANDONED') {
-      await router.replace({ name: 'quiz', query: { view: 'home', setupError: '这轮练习已经结束，历史答案不会被重新打开。' } })
+      await router.replace({ name: 'quiz', query: { view: 'home', setupError: 'This session has ended. Previous answers cannot be reopened.' } })
       return
     }
-    if (current.status !== 'IN_PROGRESS') throw new Error('这轮练习当前不可继续。')
+    if (current.status !== 'IN_PROGRESS') throw new Error('Practice session cannot be continued at this time.')
     session.value = current
     practiceNavigationError.value = ''
     if (current.status === 'IN_PROGRESS') {
@@ -435,7 +435,7 @@ async function loadSession(sessionId, loadId = routeLoadId) {
   } catch (error) {
     if (loadId !== routeLoadId) return
     session.value = null
-    sessionError.value = messageOf(error, '无法恢复这轮练习，请返回测验重新选择题目。')
+    sessionError.value = messageOf(error, 'Unable to resume this session. Return to the quiz page and select questions again.')
   }
 }
 
@@ -445,7 +445,7 @@ function retrySession() {
 
 async function loadResult(sessionId, loadId = routeLoadId) {
   if (!sessionId) {
-    resultError.value = '缺少练习会话标识，无法查看结果。'
+    resultError.value = 'The session ID is missing. Results cannot be displayed.'
     return
   }
   resultLoading.value = true
@@ -458,7 +458,7 @@ async function loadResult(sessionId, loadId = routeLoadId) {
     session.value = payload
   } catch (error) {
     if (loadId !== routeLoadId) return
-    resultError.value = messageOf(error, '本轮结果加载失败，请稍后重试。')
+    resultError.value = messageOf(error, 'Unable to load the results for this session. Please try again.')
   } finally {
     if (loadId === routeLoadId) resultLoading.value = false
   }
@@ -488,10 +488,10 @@ async function quickStart() {
   homeError.value = ''
   try {
     const ids = await pickQuickPracticeIds()
-    if (!ids.length) throw new Error('当前题库没有可开始练习的题目。')
+    if (!ids.length) throw new Error('There are no questions in the current question bank to start practicing.')
     await createSession(ids, 'BANK', true, 'quick')
   } catch (error) {
-    homeError.value = messageOf(error, '无法创建练习，请稍后重试。')
+    homeError.value = messageOf(error, 'Unable to start practice. Please try again.')
   } finally {
     creatingSession.value = false
   }
@@ -531,7 +531,7 @@ async function startBankPractice(ids = bankSelection.value) {
     const created = await createSession(questionIds, 'BANK', true, 'bank')
     if (created) bankSelection.value = []
   } catch (error) {
-    bank.error = messageOf(error, '无法创建这轮练习，请稍后重试。')
+    bank.error = messageOf(error, 'Unable to start practice. Please try again.')
   } finally {
     creatingSession.value = false
   }
@@ -550,7 +550,7 @@ async function startWrongPractice(ids = wrongSelection.value) {
     const created = await createSession(questionIds, 'WRONG', true, 'wrong')
     if (created) wrongSelection.value = []
   } catch (error) {
-    wrong.error = messageOf(error, '无法创建错题复习，请稍后重试。')
+    wrong.error = messageOf(error, 'Unable to start a review session. Please try again.')
   } finally {
     creatingSession.value = false
   }
@@ -567,7 +567,7 @@ async function startResultWrongPractice(ids) {
   try {
     await createSession(ids, 'WRONG', true, 'result-wrong')
   } catch (error) {
-    resultError.value = messageOf(error, '无法创建错题复习，请稍后重试。')
+    resultError.value = messageOf(error, 'Unable to start a review session. Please try again.')
   } finally {
     creatingSession.value = false
   }
@@ -585,7 +585,7 @@ async function createSession(questionIds, source, skipLoading = false, origin = 
   if (!skipLoading) creatingSession.value = true
   try {
     const normalizedIds = [...new Set((questionIds || []).map(value => String(value)).filter(Boolean))]
-    if (!normalizedIds.length) throw new Error('至少选择一道题后才能开始练习。')
+    if (!normalizedIds.length) throw new Error('Select at least one question before you can start practicing.')
     const existingSession = await refreshActiveSession()
     if (existingSession?.id) {
       pendingSessionRequest.value = {
@@ -600,7 +600,7 @@ async function createSession(questionIds, source, skipLoading = false, origin = 
       return null
     }
     if (activeSessionState.value !== 'ready') {
-      throw new Error(activeSessionError.value || '无法确认是否存在未完成练习，请重试。')
+      throw new Error(activeSessionError.value || 'Unable to check for an unfinished session. Please try again.')
     }
     return await createFreshSession(normalizedIds, source, origin)
   } finally {
@@ -610,7 +610,7 @@ async function createSession(questionIds, source, skipLoading = false, origin = 
 
 async function createFreshSession(questionIds, source, origin = '') {
   const created = normalizeSession(dataOf(await eduApi.createQuizSession({ questionIds, source }), null))
-  if (!created?.id) throw new Error('练习会话创建失败。')
+  if (!created?.id) throw new Error('Practice session creation failed.')
   session.value = created
   activeSession.value = created
   activeSessionState.value = 'ready'
@@ -640,7 +640,7 @@ async function replaceActiveSession() {
     replacementError.value = ''
     return created
   } catch (error) {
-    replacementError.value = messageOf(error, '无法结束当前练习并创建新一轮，请重试。')
+    replacementError.value = messageOf(error, 'Unable to end this session and start a new one. Please try again.')
   } finally {
     creatingSession.value = false
   }
@@ -688,7 +688,7 @@ async function savePracticeItem(payload) {
     applyItemResponse(id, returned, { draftAnswer: payload.draftAnswer, flagged: payload.flagged, currentPosition: payload.currentPosition })
     return true
   }).catch(error => {
-    practiceError.value = messageOf(error, '草稿保存失败，请检查网络后重试。')
+    practiceError.value = messageOf(error, 'Unable to save your draft. Check your connection and try again.')
     return false
   }).finally(() => pendingItemSaves.delete(saveRequest))
   pendingItemSaves.add(saveRequest)
@@ -705,7 +705,7 @@ async function updateSessionPosition(payload) {
     const returned = dataOf(await eduApi.updateQuizSessionItem(session.value.id, id, { currentPosition: payload.currentPosition }), null)
     applyItemResponse(id, returned, { currentPosition: payload.currentPosition })
   } catch (error) {
-    practiceError.value = messageOf(error, '当前位置保存失败，请稍后重试。')
+    practiceError.value = messageOf(error, 'Unable to save your place in this session. Please try again.')
   }
 }
 
@@ -731,7 +731,7 @@ async function submitPracticeItem(payload) {
       pendingReview: Boolean(response.pendingReview)
     })
   } catch (error) {
-    practiceError.value = messageOf(error, '答案提交失败，请检查网络后重试。')
+    practiceError.value = messageOf(error, 'Unable to submit your answer. Check your connection and try again.')
   } finally {
     markBusy(id, false)
   }
@@ -745,9 +745,9 @@ async function loadAiExplanation(item) {
   try {
     const currentFeedback = feedbackByQuestion.value[id] || {}
     const payload = dataOf(await eduApi.aiExplain({ questionId: id, userExplanation: item.submittedAnswer || item.draftAnswer || '', sessionId: session.value.id }), {}) || {}
-    feedbackByQuestion.value = { ...feedbackByQuestion.value, [id]: { ...currentFeedback, explanation: payload.explanation || '暂时未能生成进一步讲解。' } }
+    feedbackByQuestion.value = { ...feedbackByQuestion.value, [id]: { ...currentFeedback, explanation: payload.explanation || 'No further explanation can be generated at the moment.' } }
   } catch (error) {
-    practiceError.value = messageOf(error, '讲解生成失败，请稍后重试。')
+    practiceError.value = messageOf(error, 'Unable to generate an explanation. Please try again.')
   } finally {
     markBusy(id, false)
   }
@@ -772,7 +772,7 @@ async function saveAndLeave() {
   practiceNavigationError.value = ''
   practicePanel.value?.flushDraft?.()
   if (!await waitForPendingItemSaves()) {
-    practiceNavigationError.value = practiceError.value || '草稿尚未保存，暂时不能离开。'
+    practiceNavigationError.value = practiceError.value || 'Your draft has not been saved. Save it before leaving.'
     dialogMode.value = ''
     finishingSession.value = false
     return
@@ -793,7 +793,7 @@ async function abandonSession() {
     closeDialog()
     await router.push({ name: 'quiz', query: { view: 'home' } })
   } catch (error) {
-    practiceError.value = messageOf(error, '无法放弃本轮练习，请稍后重试。')
+    practiceError.value = messageOf(error, 'Unable to abandon this session. Please try again.')
     closeDialog()
   } finally {
     finishingSession.value = false
@@ -808,7 +808,7 @@ async function finishSession() {
   const id = session.value.id
   try {
     if (!await waitForPendingItemSaves()) {
-      practiceNavigationError.value = practiceError.value || '草稿尚未保存，暂时不能结束本轮。'
+      practiceNavigationError.value = practiceError.value || 'Your draft has not been saved. Save it before ending this session.'
       return
     }
     await eduApi.finishQuizSession(id, { abandon: false })
@@ -816,7 +816,7 @@ async function finishSession() {
     closeDialog()
     await router.push({ name: 'quiz', query: { view: 'result', session: id } })
   } catch (error) {
-    practiceError.value = messageOf(error, '无法结束本轮练习，请稍后重试。')
+    practiceError.value = messageOf(error, 'Unable to end this session. Please try again.')
     closeDialog()
   } finally {
     finishingSession.value = false
@@ -860,7 +860,7 @@ function guardPracticeNavigation(event) {
 
   event.preventDefault()
   event.stopImmediatePropagation()
-  practiceNavigationError.value = `请先提交第 ${currentPracticePosition()} 题，再继续下一题。`
+  practiceNavigationError.value = `Submit question ${currentPracticePosition()} before continuing.`
 }
 
 function canNavigateToPracticePosition(targetPosition) {

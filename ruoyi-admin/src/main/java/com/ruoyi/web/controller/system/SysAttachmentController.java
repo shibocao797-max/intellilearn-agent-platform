@@ -17,7 +17,7 @@ import com.ruoyi.system.domain.SysAttachment;
 import com.ruoyi.system.service.ISysAttachmentService;
 
 /**
- * 附件管理
+ * Attachment management
  *
  * @author edu-agent
  */
@@ -29,7 +29,7 @@ public class SysAttachmentController extends BaseController
     private ISysAttachmentService attachmentService;
 
     /**
-     * 获取附件列表
+     * Get attachment list
      */
     @PreAuthorize("@ss.hasPermi('system:attachment:list')")
     @GetMapping("/list")
@@ -41,7 +41,7 @@ public class SysAttachmentController extends BaseController
     }
 
     /**
-     * 获取附件详情
+     * Get attachment details
      */
     @PreAuthorize("@ss.hasPermi('system:attachment:list')")
     @GetMapping("/{id}")
@@ -51,10 +51,10 @@ public class SysAttachmentController extends BaseController
     }
 
     /**
-     * 删除附件（同时删除物理文件）
+     * Delete attachments (also delete physical files)
      */
     @PreAuthorize("@ss.hasPermi('system:attachment:list')")
-    @Log(title = "附件管理", businessType = BusinessType.DELETE)
+    @Log(title = "Attachments", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
     {

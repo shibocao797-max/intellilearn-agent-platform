@@ -7,10 +7,10 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 学习者画像表 learner_profile 实体
+ * Learner profile entity for the learner_profile table.
  *
- * 存储动态学习画像，包含 ≥6 个维度的 profile_json。
- * user_id 有唯一索引，首次插入 / 后续全量覆盖更新。
+ * Stores dynamic learner profiles with at least six dimensions in profile_json.
+ * user_id is unique; the first write inserts a profile and subsequent writes replace it.
  *
  * @author edu-agent
  */
@@ -18,30 +18,30 @@ public class LearnerProfile extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /** Primary key ID */
     private Long id;
 
-    /** 用户ID（关联 sys_user，唯一） */
+    /** User ID (Association sys_user, only) */
     private Long userId;
 
-    /** 完整画像JSON（≥6维度） */
+    /** complete Profile JSON (≥6 Dimensions) */
     private String profileJson;
 
-    /** 画像版本号（每次更新+1） */
+    /** Profile version (Every update +1) */
     private Integer version;
 
-    /** 已抽取维度数量（目标≥6） */
+    /** Number of extracted profile dimensions (target: at least six) */
     private Integer dimensionCount;
 
-    /** 最近一次画像抽取时间 */
+    /** Last profile extraction time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date lastExtractAt;
 
-    /** 创建时间 */
+    /** Creation time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
-    /** 更新时间 */
+    /** Update time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 

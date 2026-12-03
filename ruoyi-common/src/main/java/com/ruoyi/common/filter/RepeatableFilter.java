@@ -12,7 +12,7 @@ import org.springframework.http.MediaType;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * Repeatable 过滤器
+ * Repeatable filter
  * 
  * @author ruoyi
  */

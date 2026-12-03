@@ -47,7 +47,7 @@ export default {
   },
   data() {
     return {
-      unmatchArray: [], // 记录未匹配的项
+      unmatchArray: [], // Log unmatched items
     }
   },
   computed: {
@@ -58,17 +58,17 @@ export default {
     },
     unmatch() {
       this.unmatchArray = []
-      // 没有value不显示
+      // None value Do not display
       if (this.value === null || typeof this.value === 'undefined' || this.value === '' || this.options.length === 0) return false
-      // 传入值为数组
-      let unmatch = false // 添加一个标志来判断是否有未匹配项
+      // The incoming value is an array
+      let unmatch = false // Add a flag to determine if there are unmatched items
       this.values.forEach(item => {
         if (!this.options.some(v => v.value == item)) {
           this.unmatchArray.push(item)
-          unmatch = true // 如果有未匹配项，将标志设置为true
+          unmatch = true // If there are no matches，sets the flag to true
         }
       })
-      return unmatch // 返回标志的值
+      return unmatch // Returns the value of the flag
     },
   },
   methods: {

@@ -6,168 +6,168 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.system.domain.SysUserRole;
 
 /**
- * 角色业务层
- * 
+ * Role Business layer
+ *
  * @author ruoyi
  */
 public interface ISysRoleService
 {
     /**
-     * 根据条件分页查询角色数据
-     * 
-     * @param role 角色信息
-     * @return 角色数据集合信息
+     * Paging query based on conditions Role data
+     *
+     * @param role Role Information
+     * @return Role Data collection information
      */
     public List<SysRole> selectRoleList(SysRole role);
 
     /**
-     * 根据用户ID查询角色列表
-     * 
-     * @param userId 用户ID
-     * @return 角色列表
+     * by user ID Query Role list
+     *
+     * @param userId User ID
+     * @return Role list
      */
     public List<SysRole> selectRolesByUserId(Long userId);
 
     /**
-     * 根据用户ID查询角色权限
-     * 
-     * @param userId 用户ID
-     * @return 权限列表
+     * by user ID Query Role Permissions
+     *
+     * @param userId User ID
+     * @return Permission list
      */
     public Set<String> selectRolePermissionByUserId(Long userId);
 
     /**
-     * 查询所有角色
-     * 
-     * @return 角色列表
+     * Query all Role
+     *
+     * @return Role list
      */
     public List<SysRole> selectRoleAll();
 
     /**
-     * 根据用户ID获取角色选择框列表
-     * 
-     * @param userId 用户ID
-     * @return 选中角色ID列表
+     * by user ID Get Role Select box list
+     *
+     * @param userId User ID
+     * @return selected RoleID list
      */
     public List<Long> selectRoleListByUserId(Long userId);
 
     /**
-     * 通过角色ID查询角色
-     * 
-     * @param roleId 角色ID
-     * @return 角色对象信息
+     * through RoleID Query Role
+     *
+     * @param roleId RoleID
+     * @return Role Object information
      */
     public SysRole selectRoleById(Long roleId);
 
     /**
-     * 校验角色名称是否唯一
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Verification Role Is the name unique?
+     *
+     * @param role Role Information
+     * @return Results
      */
     public boolean checkRoleNameUnique(SysRole role);
 
     /**
-     * 校验角色权限是否唯一
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Verification Role Is the permission unique?
+     *
+     * @param role Role Information
+     * @return Results
      */
     public boolean checkRoleKeyUnique(SysRole role);
 
     /**
-     * 校验角色是否允许操作
-     * 
-     * @param role 角色信息
+     * Verification Role Whether to allow the operation
+     *
+     * @param role Role Information
      */
     public void checkRoleAllowed(SysRole role);
 
     /**
-     * 校验角色是否有数据权限
-     * 
-     * @param roleIds 角色id
+     * Verification Role Whether there is data permission
+     *
+     * @param roleIds Roleid
      */
     public void checkRoleDataScope(Long... roleIds);
 
     /**
-     * 通过角色ID查询角色使用数量
-     * 
-     * @param roleId 角色ID
-     * @return 结果
+     * through RoleID Query Role Quantity used
+     *
+     * @param roleId RoleID
+     * @return Results
      */
     public int countUserRoleByRoleId(Long roleId);
 
     /**
-     * 新增保存角色信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Add new save Role Information
+     *
+     * @param role Role Information
+     * @return Results
      */
     public int insertRole(SysRole role);
 
     /**
-     * 修改保存角色信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify and save Role Information
+     *
+     * @param role Role Information
+     * @return Results
      */
     public int updateRole(SysRole role);
 
     /**
-     * 修改角色状态
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify Role Status
+     *
+     * @param role Role Information
+     * @return Results
      */
     public int updateRoleStatus(SysRole role);
 
     /**
-     * 修改数据权限信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify data permission information
+     *
+     * @param role Role Information
+     * @return Results
      */
     public int authDataScope(SysRole role);
 
     /**
-     * 通过角色ID删除角色
-     * 
-     * @param roleId 角色ID
-     * @return 结果
+     * through RoleID Delete Role
+     *
+     * @param roleId RoleID
+     * @return Results
      */
     public int deleteRoleById(Long roleId);
 
     /**
-     * 批量删除角色信息
-     * 
-     * @param roleIds 需要删除的角色ID
-     * @return 结果
+     * Batch delete Role Information
+     *
+     * @param roleIds Need to be deleted RoleID
+     * @return Results
      */
     public int deleteRoleByIds(Long[] roleIds);
 
     /**
-     * 取消授权用户角色
-     * 
-     * @param userRole 用户和角色关联信息
-     * @return 结果
+     * Unauthorize user Role
+     *
+     * @param userRole Users and Role Related information
+     * @return Results
      */
     public int deleteAuthUser(SysUserRole userRole);
 
     /**
-     * 批量取消授权用户角色
-     * 
-     * @param roleId 角色ID
-     * @param userIds 需要取消授权的用户数据ID
-     * @return 结果
+     * Unauthorize users in batches Role
+     *
+     * @param roleId RoleID
+     * @param userIds User data requiring deauthorization ID
+     * @return Results
      */
     public int deleteAuthUsers(Long roleId, Long[] userIds);
 
     /**
-     * 批量选择授权用户角色
-     * 
-     * @param roleId 角色ID
-     * @param userIds 需要删除的用户数据ID
-     * @return 结果
+     * Select authorized users in batches Role
+     *
+     * @param roleId RoleID
+     * @param userIds User data that needs to be deleted ID
+     * @return Results
      */
     public int insertAuthUsers(Long roleId, Long[] userIds);
 }

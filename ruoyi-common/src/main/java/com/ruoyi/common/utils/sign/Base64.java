@@ -1,7 +1,7 @@
 package com.ruoyi.common.utils.sign;
 
 /**
- * Base64工具类
+ * Base64 tools
  * 
  * @author ruoyi
  */

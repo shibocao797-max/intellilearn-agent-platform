@@ -1,7 +1,7 @@
 <template>
-  <el-drawer title="${functionName}详情" v-model="visible" direction="rtl" size="60%" append-to-body :before-close="handleClose" class="detail-drawer">
+  <el-drawer title="${functionName} details" v-model="visible" direction="rtl" size="60%" append-to-body :before-close="handleClose" class="detail-drawer">
     <div v-loading="loading" class="drawer-content">
-      <h4 class="section-header">基本信息</h4>
+      <h4 class="section-header">Basic information</h4>
 #set($i = 0)
 #foreach($column in $columns)
 #if(!$column.pk && $column.list)
@@ -69,7 +69,7 @@ const open = async (#if($pkColumn.javaType == "Long" || $pkColumn.javaType == "I
     const res = await get${BusinessName}(${pkColumn.javaField})
     Object.assign(info, res.data ?? {})
   } catch (error) {
-    console.error('获取${functionName}信息失败:', error)
+    console.error('Failed to retrieve ${functionName} information:', error)
   } finally {
     loading.value = false
   }

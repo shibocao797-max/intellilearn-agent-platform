@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Duration;
 
 /**
- * LangChain4j 配置 — 创建 ChatModel 和 StreamingChatModel Bean
+ * LangChain4j configuration: creates ChatModel and StreamingChatModel beans.
  */
 @Configuration
 public class LangChain4jConfig {

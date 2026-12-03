@@ -1,8 +1,8 @@
 {
   "name": "ruoyi",
   "version": "3.9.2",
-  "description": "智学协同教育智能体平台管理端",
-  "author": "若依",
+  "description": "IntelliLearn Agent Platform administration frontend",
+  "author": "RuoYi",
   "license": "MIT",
   "scripts": {
     "dev": "vue-cli-service serve",

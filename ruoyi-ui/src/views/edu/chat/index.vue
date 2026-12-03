@@ -1,10 +1,10 @@
 <template>
   <div class="app-container edu-chat">
-    <!-- 左侧会话列表 -->
+    <!-- Session list on the left -->
     <div class="chat-sidebar">
       <div class="sidebar-header">
         <el-button type="primary" icon="el-icon-plus" size="small" @click="handleNewSession">
-          新建对话
+          New conversation
         </el-button>
       </div>
       <div class="session-list">
@@ -14,9 +14,9 @@
           :class="['session-item', { active: currentSessionId === item.sessionId }]"
           @click="switchSession(item.sessionId)"
         >
-          <div class="session-title">{{ item.title || '新对话' }}</div>
+          <div class="session-title">{{ item.title || 'New dialogue' }}</div>
           <div class="session-meta">
-            <span>{{ item.messageCount }} 条消息</span>
+            <span>{{ item.messageCount }} messages</span>
             <el-button
               type="text"
               icon="el-icon-delete"
@@ -25,50 +25,50 @@
             />
           </div>
         </div>
-        <div v-if="sessions.length === 0" class="empty-tip">暂无会话</div>
+        <div v-if="sessions.length === 0" class="empty-tip">No sessions yet</div>
       </div>
     </div>
 
-    <!-- 右侧对话区域 -->
+    <!-- Right dialogue area -->
     <div class="chat-main">
-      <!-- 消息列表 -->
+      <!-- Message list -->
       <div ref="messageList" class="message-list">
-        <!-- 欢迎页 -->
+        <!-- Welcome page -->
         <div v-if="messages.length === 0" class="welcome">
           <div class="welcome-icon">🎓</div>
-          <h2>教育 AI 智能助手</h2>
-          <p>我是你的专属学习助手，由多个 AI 智能体协同工作，为你生成个性化学习资源。</p>
+          <h2>Education AI Intelligent Assistant</h2>
+          <p>Your study assistant coordinates specialist agents to create personalized learning resources.</p>
           <div class="agent-tags">
             <el-tag v-for="agent in agentList" :key="agent.name" :type="agent.type" size="small">
               {{ agent.icon }} {{ agent.name }}
             </el-tag>
           </div>
           <div class="quick-actions">
-            <el-button size="small" @click="sendQuick('帮我讲解一下数据结构中的二叉树')">讲解二叉树</el-button>
-            <el-button size="small" @click="sendQuick('生成一套关于SQL的练习题')">SQL练习题</el-button>
-            <el-button size="small" @click="sendQuick('画一个机器学习的思维导图')">机器学习思维导图</el-button>
-            <el-button size="small" @click="sendQuick('写一个Python冒泡排序的代码案例')">Python排序代码</el-button>
+            <el-button size="small" @click="sendQuick('Help me explain the binary tree in the data structure')">Explain binary trees</el-button>
+            <el-button size="small" @click="sendQuick('Generate a set of SQL Exercises')">SQL Practice questions</el-button>
+            <el-button size="small" @click="sendQuick('Draw a mind map of machine learning')">Machine learning mind map</el-button>
+            <el-button size="small" @click="sendQuick('Write a Python Bubble sort code example')">Python Sorting code</el-button>
           </div>
         </div>
 
-        <!-- 消息列表 -->
+        <!-- Message list -->
         <div v-for="(msg, index) in messages" :key="index" :class="['message-item', msg.role]">
           <div class="message-avatar">
             <span v-if="msg.role === 'user'">👤</span>
             <span v-else>🤖</span>
           </div>
           <div class="message-content">
-            <!-- 用户消息 -->
+            <!-- User messages -->
             <div v-if="msg.role === 'user'" class="message-text">{{ msg.content }}</div>
 
-            <!-- AI 回复 -->
+            <!-- AI Reply -->
             <template v-else>
-              <!-- 智能体协作过程 -->
+              <!-- Agent collaboration process -->
               <div v-if="msg.agentProgress && msg.agentProgress.length > 0" class="agent-workflow">
                 <div class="workflow-header">
                   <i class="el-icon-connection"></i>
-                  <span>多智能体协作完成</span>
-                  <el-tag size="mini" type="success">共调用 {{ msg.agentProgress.length }} 个智能体</el-tag>
+                  <span>Multi-agent collaboration completed</span>
+                  <el-tag size="mini" type="success">Total calls {{ msg.agentProgress.length }} agents</el-tag>
                 </div>
                 <div class="workflow-steps">
                   <div
@@ -87,14 +87,14 @@
                 </div>
               </div>
 
-              <!-- 文本回复 -->
+              <!-- Text reply -->
               <div v-if="msg.content" class="message-text markdown-body" v-html="renderMarkdown(msg.content)"></div>
 
-              <!-- 资源卡片 -->
+              <!-- Resource card -->
               <div v-if="msg.resources && msg.resources.length > 0" class="resource-section">
                 <div class="resource-title">
                   <i class="el-icon-folder-opened"></i>
-                  <span>生成的学习资源</span>
+                  <span>Generated learning resources</span>
                 </div>
                 <div class="resource-cards">
                   <div
@@ -111,7 +111,7 @@
                           {{ getResourceTypeName(res.resourceType) }}
                         </el-tag>
                         <span v-if="res.quality" class="quality">
-                          <i class="el-icon-circle-check"></i> 质量 {{ (res.quality * 100).toFixed(0) }}%
+                          <i class="el-icon-circle-check"></i> Quality {{ (res.quality * 100).toFixed(0) }}%
                         </span>
                       </div>
                     </div>
@@ -125,28 +125,28 @@
           </div>
         </div>
 
-        <!-- 流式输出中 -->
+        <!-- Streaming output -->
         <div v-if="isStreaming" class="message-item assistant streaming">
           <div class="message-avatar">
             <span>🤖</span>
           </div>
           <div class="message-content">
-            <!-- 智能体工作状态 -->
+            <!-- Agent working status -->
             <div class="agent-workflow working">
               <div class="workflow-header">
                 <i class="el-icon-loading"></i>
-                <span>智能体正在工作...</span>
+                <span>The agent is working...</span>
               </div>
 
-              <!-- 意图分析 -->
+              <!-- Intent analysis -->
               <div v-if="streamingPhase === 'INTENT_ANALYZING'" class="workflow-phase">
                 <div class="phase-icon analyzing">
                   <i class="el-icon-search"></i>
                 </div>
-                <div class="phase-text">正在分析你的问题...</div>
+                <div class="phase-text">is analyzing your problem...</div>
               </div>
 
-              <!-- 选中的智能体 -->
+              <!-- Selected agent -->
               <div v-if="streamingAgents.length > 0" class="workflow-steps">
                 <div
                   v-for="(agent, ai) in streamingAgents"
@@ -160,24 +160,24 @@
                   </div>
                   <div class="step-info">
                     <span class="step-name">{{ agent.displayName }}</span>
-                    <span v-if="agent.status === 'running'" class="step-status">执行中...</span>
-                    <span v-else-if="agent.status === 'completed'" class="step-status success">已完成</span>
+                    <span v-if="agent.status === 'running'" class="step-status">Running...</span>
+                    <span v-else-if="agent.status === 'completed'" class="step-status success">Completed</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 流式文本 -->
+            <!-- Streaming text -->
             <div v-if="streamingText" class="message-text streaming-text markdown-body">
               <div v-html="renderMarkdown(streamingText)"></div>
               <span class="cursor">|</span>
             </div>
 
-            <!-- 已生成的资源 -->
+            <!-- Generated resources -->
             <div v-if="streamingResources.length > 0" class="resource-section">
               <div class="resource-title">
                 <i class="el-icon-folder-opened"></i>
-                <span>已生成 {{ streamingResources.length }} 个资源</span>
+                <span>generated {{ streamingResources.length }} resources</span>
               </div>
               <div class="resource-cards">
                 <div
@@ -202,14 +202,14 @@
         </div>
       </div>
 
-      <!-- 输入区域 -->
+      <!-- Input area -->
       <div class="input-area">
         <div class="input-wrapper">
           <el-input
             v-model="inputMessage"
             type="textarea"
             :rows="2"
-            :placeholder="isStreaming ? '智能体正在工作中，请稍候...' : '输入你的学习问题，AI 将为你生成个性化资源...'"
+            :placeholder="isStreaming ? 'The agent is working...' : 'Ask a learning question...'"
             resize="none"
             :disabled="isStreaming"
             @keydown.enter.native.exact="handleSend"
@@ -223,7 +223,7 @@
             :disabled="isStreaming"
             @click="toggleRecording"
           >
-            {{ isRecording ? '结束录音' : '语音输入' }}
+            {{ isRecording ? 'Stop recording' : 'Voice input' }}
           </el-button>
           <el-button
             class="send-btn"
@@ -233,7 +233,7 @@
             :disabled="!inputMessage.trim() && !isStreaming"
             @click="handleSend"
           >
-            {{ isStreaming ? '处理中' : '发送' }}
+            {{ isStreaming ? 'Processing' : 'Send' }}
           </el-button>
         </div>
         <div
@@ -246,10 +246,10 @@
       </div>
     </div>
 
-    <!-- 资源详情弹窗 -->
+    <!-- Resource details pop-up window -->
     <el-dialog :title="resourceDialogTitle" :visible.sync="resourceDialogVisible" width="80%" top="5vh" @closed="releaseAnimationFrame">
       <div class="resource-detail" v-loading="resourceDialogLoading">
-        <!-- 动画资源用 iframe 沙箱播放，避免直接 v-html 注入完整 HTML -->
+        <!-- For animation resources iframe Sandbox playback，Avoid direct v-html Inject complete HTML -->
         <div v-if="resourceDialogType === 'animation'" class="detail-animation">
           <iframe
             v-if="animationFrameUrl"
@@ -257,17 +257,17 @@
             sandbox="allow-scripts"
             frameborder="0"
           ></iframe>
-          <el-empty v-else description="动画资源暂无可播放内容" />
+          <el-empty v-else description="Animation resources currently have no content to play." />
         </div>
-        <!-- 思维导图图片 -->
+        <!-- Mind map pictures -->
         <div v-else-if="resourceDialogType === 'mindmap' && isMindmapImageTag(resourceDialogTag)" class="detail-image">
-          <img :src="resourceDialogImageSrc || resourceDialogContent" alt="思维导图" style="max-width: 100%;" />
+          <img :src="resourceDialogImageSrc || resourceDialogContent" alt="Mind map" style="max-width: 100%;" />
         </div>
-        <!-- 代码类型 -->
+        <!-- Code type -->
         <div v-else-if="resourceDialogType === 'code'" class="detail-code">
           <pre><code>{{ resourceDialogContent }}</code></pre>
         </div>
-        <!-- 其他类型 -->
+        <!-- Other types -->
         <div v-else class="detail-content" v-html="renderMarkdown(resourceDialogContent)"></div>
       </div>
     </el-dialog>
@@ -279,11 +279,11 @@ import { getSessions, newSession, deleteSession, getConversation, chatStream, tr
 import { fetchAnimationHtml, getResourceDetail } from '@/api/edu/resource'
 import { sanitizeHtml } from '@/utils/sanitize'
 
-// 使用 require 导入 marked（兼容 webpack 4）
+// Use require Import marked（Compatible webpack 4）
 const markedLib = require('marked')
 const markedParser = markedLib.marked || markedLib.parse || markedLib
 
-// 配置 marked
+// Configuration marked
 const setMarkedOptions = markedParser.setOptions || markedLib.setOptions
 if (setMarkedOptions) setMarkedOptions.call(markedParser, {
   breaks: true,
@@ -322,11 +322,11 @@ export default {
       resourceDialogLoading: false,
       animationFrameUrl: '',
       agentList: [
-        { name: '文本回复', type: '', icon: '💬' },
-        { name: '文档生成', type: 'success', icon: '📄' },
-        { name: '题库生成', type: 'warning', icon: '📝' },
-        { name: '思维导图', type: 'danger', icon: '🧠' },
-        { name: '代码案例', type: 'info', icon: '💻' }
+        { name: 'Text reply', type: '', icon: '💬' },
+        { name: 'Document generation', type: 'success', icon: '📄' },
+        { name: 'Quiz generation', type: 'warning', icon: '📝' },
+        { name: 'Mind map', type: 'danger', icon: '🧠' },
+        { name: 'Code examples', type: 'info', icon: '💻' }
       ]
     }
   },
@@ -355,15 +355,15 @@ export default {
     async startRecording() {
       this.speechChunks = []
       this.isSpeechConnecting = true
-      this.speechStatusText = '正在准备麦克风...'
+      this.speechStatusText = 'Preparing microphone...'
       try {
         await this.openMicrophone()
         this.isRecording = true
-        this.speechStatusText = '正在录音，点击“结束录音”完成输入'
+        this.speechStatusText = 'Recording. Select Stop recording to finish.'
       } catch (err) {
         this.cleanupAudio()
         this.speechStatusText = ''
-        this.$message.error(err.message || '启动语音输入失败')
+        this.$message.error(err.message || 'Failed to start voice input')
       } finally {
         this.isSpeechConnecting = false
       }
@@ -405,7 +405,7 @@ export default {
       }
       if (recordedChunks.length) {
         this.isSpeechConnecting = true
-        this.speechStatusText = '录音已结束，正在识别语音...'
+        this.speechStatusText = 'Recording stopped. Transcribing...'
         const samples = this.mergePcmChunks(recordedChunks)
         const audioData = this.encodeWavBase64(samples, 16000)
         return transcribeSpeech({ audioData, mimeType: 'audio/wav' })
@@ -413,15 +413,15 @@ export default {
             const text = (((res || {}).data || {}).text || '').trim()
             if (text) {
               this.inputMessage = this.inputMessage ? `${this.inputMessage} ${text}` : text
-              this.speechStatusText = '语音已转成文字，可直接发送'
+              this.speechStatusText = 'Transcription ready to send'
             } else {
               this.speechStatusText = ''
-              this.$message.warning('未识别到有效语音内容')
+              this.$message.warning('No valid voice content was recognized')
             }
           })
           .catch(err => {
             this.speechStatusText = ''
-            this.$message.error((err && err.message) || '语音识别失败，请重试')
+            this.$message.error((err && err.message) || 'Speech recognition failed. Try again.')
           })
           .finally(() => {
             this.isSpeechConnecting = false
@@ -484,17 +484,17 @@ export default {
       }
       return pcmBuffer
     },
-    // 加载会话列表
+    // Load session list
     async loadSessions() {
       try {
         const res = await getSessions()
         this.sessions = res.data || []
       } catch (e) {
-        console.error('加载会话列表失败', e)
+        console.error('Failed to load session list', e)
       }
     },
 
-    // 新建会话
+    // New session
     async handleNewSession() {
       try {
         const res = await newSession()
@@ -502,11 +502,11 @@ export default {
         this.messages = []
         await this.loadSessions()
       } catch (e) {
-        this.$message.error('新建会话失败')
+        this.$message.error('Failed to create new session')
       }
     },
 
-    // 切换会话
+    // Switch session
     async switchSession(sessionId) {
       this.currentSessionId = sessionId
       try {
@@ -526,36 +526,36 @@ export default {
         })
         this.scrollToBottom()
       } catch (e) {
-        console.error('加载对话历史失败', e)
+        console.error('Failed to load conversation history', e)
       }
     },
 
-    // 删除会话
+    // Delete session
     async handleDeleteSession(sessionId) {
       try {
-        await this.$confirm('确认删除该会话？', '提示', { type: 'warning' })
+        await this.$confirm('Delete this conversation?', 'Tips', { type: 'warning' })
         await deleteSession(sessionId)
         if (this.currentSessionId === sessionId) {
           this.currentSessionId = ''
           this.messages = []
         }
         await this.loadSessions()
-        this.$message.success('删除成功')
+        this.$message.success('Deleted successfully')
       } catch (e) {
         if (e !== 'cancel') {
-          this.$message.error('删除失败')
+          this.$message.error('Delete failed')
         }
       }
     },
 
-    // 发送快捷消息
+    // Send quick message
     sendQuick(text) {
       if (this.isStreaming) return
       this.inputMessage = text
       this.handleSend()
     },
 
-    // 发送消息
+    // Send message
     async handleSend(e) {
       if (e) e.preventDefault()
       if (this.isRecording || this.isSpeechConnecting) {
@@ -564,21 +564,21 @@ export default {
       const message = this.inputMessage.trim()
       if (!message || this.isStreaming) return
 
-      // 如果没有会话，先创建
+      // If there is no session，Create first
       if (!this.currentSessionId) {
         await this.handleNewSession()
       }
 
-      // 添加用户消息
+      // Add user message
       this.messages.push({ role: 'user', content: message })
       this.inputMessage = ''
       this.scrollToBottom()
 
-      // 开始 SSE 流式请求
+      // Start SSE Streaming requests
       this.startSSE(message)
     },
 
-    // 启动 SSE 流式请求
+    // Start SSE Streaming requests
     startSSE(message) {
       this.isStreaming = true
       this.streamingText = ''
@@ -593,8 +593,8 @@ export default {
         onEvent: this.processSSEEvent,
         onDone: this.finishStreaming,
         onError: err => {
-          console.error('SSE 请求错误', err)
-          this.$message.error('AI 流式连接异常')
+          console.error('SSE Request error', err)
+          this.$message.error('AI Streaming connection exception')
           this.finishStreaming()
         }
       })
@@ -602,7 +602,7 @@ export default {
       this._sseController = stream
     },
 
-    // 处理单个 SSE 事件
+    // Processing a single SSE event
     processSSEEvent(eventName, data) {
       switch (eventName) {
         case 'token':
@@ -622,7 +622,7 @@ export default {
           try {
             const intentData = JSON.parse(data)
             this.streamingPhase = 'INTENT_DONE'
-            console.log('意图识别:', intentData)
+            console.log('Intent recognition:', intentData)
           } catch (e) {}
           break
 
@@ -714,16 +714,16 @@ export default {
           break
 
         case 'error':
-          this.$message.error(data || 'AI 处理失败')
+          this.$message.error(data || 'AI Processing failed')
           this.finishStreaming()
           break
       }
     },
 
-    // 完成流式输出
+    // Complete streaming output
     finishStreaming() {
       if (this.streamingText || this.streamingResources.length > 0) {
-        // 标记所有 agent 为完成
+        // mark all agent to complete
         this.streamingAgents.forEach(a => {
           if (a.status === 'running') a.status = 'completed'
         })
@@ -744,7 +744,7 @@ export default {
       this.scrollToBottom()
     },
 
-    // 关闭 SSE
+    // Close SSE
     closeSSE() {
       if (this._sseController) {
         this._sseController.abort()
@@ -752,13 +752,13 @@ export default {
       }
     },
 
-    // 打开资源详情
+    // Open resource details
     async openResource(res) {
       const rawId = res.persistedId || res.resourceId || res.id
       if (!rawId) return
 
       const id = String(rawId).split(':').pop()
-      this.resourceDialogTitle = res.displayName || res.title || '资源详情'
+      this.resourceDialogTitle = res.displayName || res.title || 'Resource details'
       this.resourceDialogContent = ''
       this.resourceDialogImageSrc = ''
       this.resourceDialogType = res.resourceType || res.type || ''
@@ -771,7 +771,7 @@ export default {
         const detail = await getResourceDetail(id)
         const data = detail.data || {}
         this.resourceDialogType = data.type || this.resourceDialogType
-        this.resourceDialogContent = data.content || '暂无内容'
+        this.resourceDialogContent = data.content || 'No content yet'
         this.resourceDialogImageSrc = data.sourceUrl || data.coverUrl || ''
         this.resourceDialogTag = data.tag || ''
 
@@ -780,9 +780,9 @@ export default {
           this.animationFrameUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         }
       } catch (e) {
-        this.resourceDialogContent = '加载失败'
+        this.resourceDialogContent = 'Loading failed'
         this.resourceDialogImageSrc = ''
-        this.$message.error('加载资源详情失败')
+        this.$message.error('Failed to load resource details')
       } finally {
         this.resourceDialogLoading = false
       }
@@ -795,14 +795,14 @@ export default {
       }
     },
 
-    // 渲染 Markdown
+    // Rendering Markdown
     renderMarkdown(text) {
       if (!text) return ''
       try {
         const html = typeof markedParser === 'function' ? markedParser(text) : String(text)
         return sanitizeHtml(html)
       } catch (e) {
-        console.error('Markdown 渲染失败:', e)
+        console.error('Markdown Rendering failed:', e)
         return sanitizeHtml(String(text).replace(/\n/g, '<br>'))
       }
     },
@@ -811,7 +811,7 @@ export default {
       return typeof tag === 'string' && tag.split(',').includes('png_base64')
     },
 
-    // 滚动到底部
+    // Scroll to bottom
     scrollToBottom() {
       this.$nextTick(() => {
         const el = this.$refs.messageList
@@ -821,13 +821,13 @@ export default {
       })
     },
 
-    // 格式化时长
+    // Format duration
     formatDuration(ms) {
       if (ms < 1000) return ms + 'ms'
       return (ms / 1000).toFixed(1) + 's'
     },
 
-    // 获取步骤图标
+    // Get the step icon
     getStepIcon(status) {
       switch (status) {
         case 'running': return 'el-icon-loading'
@@ -837,21 +837,21 @@ export default {
       }
     },
 
-    // 获取 Agent 显示名
+    // Get the agent display name
     getAgentDisplayName(name) {
       const nameMap = {
-        textReply: '文本回复 Agent',
-        docGen: '文档生成 Agent',
-        quizGen: '题库生成 Agent',
-        mindmapGen: '思维导图 Agent',
-        codeGen: '代码案例 Agent',
-        animationGen: '教学动画 Agent',
-        videoGen: '视频生成 Agent'
+        textReply: 'Text reply Agent',
+        docGen: 'Document generation Agent',
+        quizGen: 'Quiz generation Agent',
+        mindmapGen: 'Mind map Agent',
+        codeGen: 'Code examples Agent',
+        animationGen: 'Learning animation Agent',
+        videoGen: 'Video generation Agent'
       }
       return nameMap[name] || name
     },
 
-    // 获取资源图标
+    // Get the resource icon
     getResourceIcon(type) {
       const iconMap = {
         document: '📄',
@@ -864,20 +864,20 @@ export default {
       return iconMap[type] || '📦'
     },
 
-    // 获取资源类型名称
+    // Get resource type name
     getResourceTypeName(type) {
       const typeMap = {
-        document: '学习文档',
-        quiz: '练习题库',
-        mindmap: '思维导图',
-        code: '代码案例',
-        animation: '教学动画',
-        video: '教学视频'
+        document: 'Learning document',
+        quiz: 'Practice question bank',
+        mindmap: 'Mind map',
+        code: 'Code examples',
+        animation: 'Learning animation',
+        video: 'Teaching video'
       }
       return typeMap[type] || type
     },
 
-    // 获取资源标签类型
+    // Get resource tag type
     getResourceTagType(type) {
       const typeMap = {
         document: '',
@@ -901,7 +901,7 @@ export default {
   background: #f0f2f5;
 }
 
-// 左侧会话列表
+// Session list on the left
 .chat-sidebar {
   width: 280px;
   background: #fff;
@@ -961,7 +961,7 @@ export default {
   }
 }
 
-// 右侧对话区域
+// Right dialogue area
 .chat-main {
   flex: 1;
   display: flex;
@@ -975,7 +975,7 @@ export default {
   padding: 24px;
 }
 
-// 欢迎页
+// Welcome page
 .welcome {
   text-align: center;
   padding: 80px 20px;
@@ -1013,7 +1013,7 @@ export default {
   }
 }
 
-// 消息项
+// Message item
 .message-item {
   display: flex;
   margin-bottom: 24px;
@@ -1062,7 +1062,7 @@ export default {
   font-size: 15px;
 }
 
-// Markdown 渲染样式
+// Markdown Rendering style
 .markdown-body {
   h1, h2, h3, h4, h5, h6 {
     margin-top: 16px;
@@ -1163,7 +1163,7 @@ export default {
   }
 }
 
-// 智能体工作流
+// Agent workflow
 .agent-workflow {
   background: #fafafa;
   border: 1px solid #e8e8e8;
@@ -1286,7 +1286,7 @@ export default {
   }
 }
 
-// 流式文本光标
+// Streaming text cursor
 .streaming-text {
   position: relative;
 
@@ -1298,7 +1298,7 @@ export default {
   }
 }
 
-// 资源区域
+// Resource area
 .resource-section {
   margin-top: 16px;
 
@@ -1382,7 +1382,7 @@ export default {
   }
 }
 
-// 输入区域
+// Input area
 .input-area {
   padding: 20px 24px;
   border-top: 1px solid #e8e8e8;
@@ -1481,7 +1481,7 @@ export default {
   }
 }
 
-// 资源详情弹窗
+// Resource details pop-up window
 .resource-detail {
   max-height: 60vh;
   overflow-y: auto;
@@ -1531,7 +1531,7 @@ export default {
   }
 }
 
-// 动画
+// Animation
 @keyframes pulse {
   0% { opacity: 1; }
   50% { opacity: 0.5; }

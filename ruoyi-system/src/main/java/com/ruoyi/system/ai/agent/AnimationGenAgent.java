@@ -8,9 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
- * 教学动画 Agent — 生成可转 HTML/Manim/Remotion 的动画脚本和分镜。
+ * Educational animation agent: generates scripts and storyboards for HTML/Manim/Remotion.
  *
  * @author edu-agent
  */
@@ -27,53 +28,56 @@ public class AnimationGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "animationGen"; }
     @Override public String resourceType() { return "animation"; }
-    @Override public String displayName() { return "教学动画"; }
-    @Override public String agentRole() { return "把抽象知识点转成教学动画脚本、分镜和可播放HTML方案"; }
-    @Override public String[] capabilities() { return new String[]{"动画脚本", "分镜设计", "交互说明", "多模态资源"}; }
+    @Override public String displayName() { return "Educational animation"; }
+    @Override public String agentRole() { return "Turn abstract concepts into animation scripts, storyboards, and playable HTML implementations"; }
+    @Override public String[] capabilities() { return new String[]{"Animation script", "Storyboard design", "Interaction notes", "Multimodal resources"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "ResourceTool"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
-        String message = state.userMessage();
-        String profile = state.profileJson();
-        return (message != null && (message.contains("动画") || message.contains("视频") || message.contains("可视化")))
-                || (profile != null && (profile.contains("视觉") || profile.contains("visual")));
+        String message = state.userMessage() == null ? "" : state.userMessage().toLowerCase(Locale.ROOT);
+        String profile = state.profileJson() == null ? "" : state.profileJson().toLowerCase(Locale.ROOT);
+        return message.contains("animation") || message.contains("\u52a8\u753b")
+                || message.contains("video") || message.contains("\u89c6\u9891")
+                || message.contains("visualization") || message.contains("\u53ef\u89c6\u5316")
+                || profile.contains("visual") || profile.contains("\u89c6\u89c9");
     }
 
     @Override
     public String buildSystemPrompt(EducationState state) {
         return String.format("""
-            你是教学动画导演和前端动画工程师。请把抽象知识点设计成可落地的教学动画资源。
+            You are an educational animation director and frontend animation engineer. Turn abstract concepts into implementable educational animations.
+            Write all generated prose in English.
 
-            ## 学生画像
+            ## Student profile
             %s
 
-            ## 输出格式
-            使用 Markdown，必须包含：
-            ### 动画目标
-            ### 分镜脚本
-            用表格输出：镜头编号、画面元素、旁白、动画动作、教学意图、预计秒数。
-            ### 关键状态
-            提取 4-6 个动画步骤，每步包含标题、解释、需要高亮的对象。
-            ### Manim/Remotion 实现提示
-            ### 交互点
-            ### 易错点提示
+            ## Output format
+            Use Markdown and include:
+            ### Animation objectives
+            ### Storyboard
+            Provide a table with shot number, visual elements, narration, animation actions, teaching purpose, and estimated seconds.
+            ### Key states
+            Extract 4-6 animation steps, each with a title, explanation, and objects to highlight.
+            ### Manim/Remotion Implementation notes
+            ### Interaction points
+            ### Common pitfalls
 
-            要求：
-            - 不调用真实视频大模型，先产出可展示的动画分镜。
-            - 每个镜头都要服务一个知识点，不做无关装饰。
-            - 适合课堂演示和学生自学回放。
+            Requirements：
+            - Do not call a video generation model; first produce a presentable animation storyboard.
+            - Every shot must teach a concept; omit unrelated decoration.
+            - Suitable for classroom demonstrations and self-study playback.
             """, state.profileJson());
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
-        return String.format("请为「%s」生成教学动画脚本和可播放实现方案。", extractTopic(state));
+        return String.format("Create an educational animation script and playable implementation plan for %s.", extractTopic(state));
     }
 
     @Override
     public String generate(EducationState state) {
-        log.info("AnimationGenAgent 开始生成动画脚本...");
+        log.info("AnimationGenAgent Starting animation script generation...");
         String storyboard = chatModel.chat(List.of(
                 dev.langchain4j.data.message.SystemMessage.from(buildSystemPrompt(state)),
                 dev.langchain4j.data.message.UserMessage.from(buildUserPrompt(state))
@@ -84,24 +88,25 @@ public class AnimationGenAgent implements ResourceGenAgent {
     @Override
     public String persist(EducationState state, String result) {
         Long resourceId = resourceTool.saveResource(
-                extractTopic(state) + " - 可播放教学动画",
+                extractTopic(state) + " - Playable educational animation",
                 result,
                 "animation",
-                "教学动画,animation,html_animation,storyboard",
+                "Educational animation,animation,html_animation,storyboard",
                 state.userId());
-        log.info("AnimationGenAgent 已持久化: id={}, userId={}", resourceId, state.userId());
+        log.info("AnimationGenAgent Persisted: id={}, userId={}", resourceId, state.userId());
         return "animation:" + resourceId;
     }
 
     @Override
     public double validate(String result) {
         if (result == null || result.isBlank()) return 0.0;
+        String normalized = result.toLowerCase(Locale.ROOT);
         double score = 0.2;
         if (result.length() >= 1200) score += 0.15;
         if (result.contains("<!doctype html") || result.contains("<canvas")) score += 0.3;
         if (result.contains("data-step") || result.contains("nextStep")) score += 0.2;
-        if (result.contains("storyboard") || result.contains("分镜")) score += 0.15;
-        if (result.contains("易错") || result.contains("checkpoint")) score += 0.1;
+        if (normalized.contains("storyboard") || normalized.contains("\u5206\u955c")) score += 0.15;
+        if (normalized.contains("pitfall") || normalized.contains("\u6613\u9519") || normalized.contains("checkpoint")) score += 0.1;
         return Math.min(1.0, score);
     }
 
@@ -110,11 +115,11 @@ public class AnimationGenAgent implements ResourceGenAgent {
         String safeStoryboard = escapeHtml(storyboard);
         return """
             <!doctype html>
-            <html lang="zh-CN">
+            <html lang="en">
             <head>
               <meta charset="UTF-8" />
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <title>%s - 可播放教学动画</title>
+              <title>%s - Playable educational animation</title>
               <style>
                 :root { color-scheme: light; --ink:#1f2937; --muted:#64748b; --line:#d8dee9; --accent:#2563eb; --ok:#0f766e; --warn:#b45309; }
                 * { box-sizing: border-box; }
@@ -147,11 +152,11 @@ public class AnimationGenAgent implements ResourceGenAgent {
                     <h1>%s</h1>
                     <span class="badge">HTML Animation</span>
                   </div>
-                  <canvas id="board" width="960" height="540" aria-label="教学动画画布"></canvas>
+                  <canvas id="board" width="960" height="540" aria-label="Educational animation canvas"></canvas>
                   <div class="controls">
-                    <button id="prevBtn">上一步</button>
-                    <button id="playBtn" class="primary">播放</button>
-                    <button id="nextBtn">下一步</button>
+                    <button id="prevBtn">Previous</button>
+                    <button id="playBtn" class="primary">Play</button>
+                    <button id="nextBtn">Next step</button>
                     <span id="progress"></span>
                   </div>
                   <div class="stepText">
@@ -160,20 +165,20 @@ public class AnimationGenAgent implements ResourceGenAgent {
                   </div>
                 </section>
                 <aside>
-                  <h2>分镜与讲解</h2>
+                  <h2>Storyboard and explanation</h2>
                   <div id="timeline" class="timeline"></div>
-                  <h2>原始分镜脚本</h2>
+                  <h2>Original storyboard</h2>
                   <pre id="storyboard">%s</pre>
                 </aside>
               </main>
               <script>
                 const topic = "%s";
                 const steps = [
-                  { title: "问题进入", body: "从学习问题出发，先定位主题、前置知识和容易卡住的位置。", color: "#2563eb" },
-                  { title: "概念拆解", body: "把主题拆成核心概念、关系和操作步骤，降低一次性理解负担。", color: "#0f766e" },
-                  { title: "动态过程", body: "按时间顺序展示状态变化，让抽象机制变成可观察的过程。", color: "#7c3aed" },
-                  { title: "易错提醒", body: "高亮常见错误点，并提示应该怎样检查和修正。", color: "#b45309" },
-                  { title: "掌握检查", body: "通过复述、练习或小案例确认是否真正掌握。", color: "#dc2626" }
+                  { title: "The question", body: "Start with the learning question and identify the topic, prerequisites, and likely difficulties.", color: "#2563eb" },
+                  { title: "Concept breakdown", body: "Break the topic into core concepts, relationships, and steps to reduce cognitive load.", color: "#0f766e" },
+                  { title: "Dynamic process", body: "Show state changes chronologically to make abstract mechanisms observable.", color: "#7c3aed" },
+                  { title: "Pitfall reminder", body: "Highlight common errors and explain how to check and correct them.", color: "#b45309" },
+                  { title: "Mastery check", body: "Check understanding through recall, exercises, or small examples.", color: "#dc2626" }
                 ];
                 let index = 0;
                 let timer = null;
@@ -217,7 +222,7 @@ public class AnimationGenAgent implements ResourceGenAgent {
                   }
                   titleEl.textContent = step.title;
                   bodyEl.textContent = step.body;
-                  progressEl.textContent = `步骤 ${index + 1} / ${steps.length}`;
+                  progressEl.textContent = `Step ${index + 1} / ${steps.length}`;
                   renderTimeline();
                 }
                 function roundRect(x, y, w, h, r) {
@@ -244,13 +249,13 @@ public class AnimationGenAgent implements ResourceGenAgent {
                 function prevStep() { index = (index + steps.length - 1) %% steps.length; draw(); }
                 function play() {
                   if (timer) { stop(); return; }
-                  document.getElementById("playBtn").textContent = "暂停";
+                  document.getElementById("playBtn").textContent = "Pause";
                   timer = setInterval(nextStep, 1800);
                 }
                 function stop() {
                   if (timer) clearInterval(timer);
                   timer = null;
-                  document.getElementById("playBtn").textContent = "播放";
+                  document.getElementById("playBtn").textContent = "Play";
                 }
                 document.getElementById("nextBtn").onclick = () => { stop(); nextStep(); };
                 document.getElementById("prevBtn").onclick = () => { stop(); prevStep(); };
@@ -258,7 +263,7 @@ public class AnimationGenAgent implements ResourceGenAgent {
                 draw();
               </script>
               <!-- storyboard: %s -->
-              <!-- checkpoint: 易错点需要在播放到对应步骤时暂停复述。 -->
+              <!-- checkpoint: Pause at the relevant step to recall common pitfalls. -->
             </body>
             </html>
             """.formatted(topic, topic, safeStoryboard, jsString(extractTopic(state)), safeStoryboard);

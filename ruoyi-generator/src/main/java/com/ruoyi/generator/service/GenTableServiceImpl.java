@@ -39,7 +39,7 @@ import com.ruoyi.generator.util.VelocityInitializer;
 import com.ruoyi.generator.util.VelocityUtils;
 
 /**
- * 业务 服务层实现
+ * Business service layer implementation
  * 
  * @author ruoyi
  */
@@ -55,10 +55,10 @@ public class GenTableServiceImpl implements IGenTableService
     private GenTableColumnMapper genTableColumnMapper;
 
     /**
-     * 查询业务信息
+     * Query business information
      * 
-     * @param id 业务ID
-     * @return 业务信息
+     * @param id Business ID
+     * @return business information
      */
     @Override
     public GenTable selectGenTableById(Long id)
@@ -69,10 +69,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 查询业务列表
+     * Query business list
      * 
-     * @param genTable 业务信息
-     * @return 业务集合
+     * @param genTable business information
+     * @return business collection
      */
     @Override
     public List<GenTable> selectGenTableList(GenTable genTable)
@@ -81,10 +81,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 查询据库列表
+     * Query database list
      * 
-     * @param genTable 业务信息
-     * @return 数据库表集合
+     * @param genTable business information
+     * @return Database table collection
      */
     @Override
     public List<GenTable> selectDbTableList(GenTable genTable)
@@ -93,10 +93,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 查询据库列表
+     * Query database list
      * 
-     * @param tableNames 表名称组
-     * @return 数据库表集合
+     * @param tableNames table name group
+     * @return Database table collection
      */
     @Override
     public List<GenTable> selectDbTableListByNames(String[] tableNames)
@@ -105,9 +105,9 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 查询所有表信息
+     * Query all table information
      * 
-     * @return 表信息集合
+     * @return table information collection
      */
     @Override
     public List<GenTable> selectGenTableAll()
@@ -116,10 +116,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 修改业务
+     * Modify business
      * 
-     * @param genTable 业务信息
-     * @return 结果
+     * @param genTable business information
+     * @return result
      */
     @Override
     @Transactional
@@ -138,10 +138,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 删除业务对象
+     * Delete business object
      * 
-     * @param tableIds 需要删除的数据ID
-     * @return 结果
+     * @param tableIds Data to be deleted ID
+     * @return result
      */
     @Override
     @Transactional
@@ -152,10 +152,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 创建表
+     * Create table
      *
-     * @param sql 创建表语句
-     * @return 结果
+     * @param sql Create table statement
+     * @return result
      */
     @Override
     public boolean createTable(String sql)
@@ -164,9 +164,9 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 导入表结构
+     * Import table structure
      * 
-     * @param tableList 导入表列表
+     * @param tableList Import table list
      */
     @Override
     @Transactional
@@ -182,7 +182,7 @@ public class GenTableServiceImpl implements IGenTableService
                 int row = genTableMapper.insertGenTable(table);
                 if (row > 0)
                 {
-                    // 保存列信息
+                    // Save column information
                     List<GenTableColumn> genTableColumns = genTableColumnMapper.selectDbTableColumnsByName(tableName);
                     for (GenTableColumn column : genTableColumns)
                     {
@@ -194,35 +194,35 @@ public class GenTableServiceImpl implements IGenTableService
         }
         catch (Exception e)
         {
-            throw new ServiceException("导入失败：" + e.getMessage());
+            throw new ServiceException("Import failed: " + e.getMessage());
         }
     }
 
     /**
-     * 预览代码
+     * Preview code
      * 
-     * @param tableId 表编号
-     * @return 预览数据列表
+     * @param tableId table number
+     * @return Preview data list
      */
     @Override
     public Map<String, String> previewCode(Long tableId)
     {
         Map<String, String> dataMap = new LinkedHashMap<>();
-        // 查询表信息
+        // Query table information
         GenTable table = genTableMapper.selectGenTableById(tableId);
-        // 设置主子表信息
+        // Set master and child table information
         setSubTable(table);
-        // 设置主键列信息
+        // Set primary key column information
         setPkColumn(table);
         VelocityInitializer.initVelocity();
 
         VelocityContext context = VelocityUtils.prepareContext(table);
 
-        // 获取模板列表
+        // Get template list
         List<String> templates = VelocityUtils.getTemplateList(table);
         for (String template : templates)
         {
-            // 渲染模板
+            // render template
             StringWriter sw = new StringWriter();
             Template tpl = Velocity.getTemplate(template, Constants.UTF8);
             tpl.merge(context, sw);
@@ -232,10 +232,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 生成代码（下载方式）
+     * Generate code (download method)
      * 
-     * @param tableName 表名称
-     * @return 数据
+     * @param tableName table name
+     * @return data
      */
     @Override
     public byte[] downloadCode(String tableName)
@@ -244,31 +244,31 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 生成代码（自定义路径）
+     * Generate code (custom path)
      * 
-     * @param tableName 表名称
+     * @param tableName table name
      */
     @Override
     public void generatorCode(String tableName)
     {
-        // 查询表信息
+        // Query table information
         GenTable table = genTableMapper.selectGenTableByName(tableName);
-        // 设置主子表信息
+        // Set master and child table information
         setSubTable(table);
-        // 设置主键列信息
+        // Set primary key column information
         setPkColumn(table);
 
         VelocityInitializer.initVelocity();
 
         VelocityContext context = VelocityUtils.prepareContext(table);
 
-        // 获取模板列表
+        // Get template list
         List<String> templates = VelocityUtils.getTemplateList(table);
         for (String template : templates)
         {
             if (!StringUtils.containsAny(template, "sql.vm", "api.js.vm", "api.ts.vm", "type.ts.vm", "index.ts.vm", "index.vue.vm", "index-tree.vue.vm", "view.vue.vm"))
             {
-                // 渲染模板
+                // render template
                 StringWriter sw = new StringWriter();
                 Template tpl = Velocity.getTemplate(template, Constants.UTF8);
                 tpl.merge(context, sw);
@@ -279,16 +279,16 @@ public class GenTableServiceImpl implements IGenTableService
                 }
                 catch (IOException e)
                 {
-                    throw new ServiceException("渲染模板失败，表名：" + table.getTableName());
+                    throw new ServiceException("Failed to render template for table: " + table.getTableName());
                 }
             }
         }
     }
 
     /**
-     * 同步数据库
+     * Sync database
      * 
-     * @param tableName 表名称
+     * @param tableName table name
      */
     @Override
     @Transactional
@@ -301,7 +301,7 @@ public class GenTableServiceImpl implements IGenTableService
         List<GenTableColumn> dbTableColumns = genTableColumnMapper.selectDbTableColumnsByName(tableName);
         if (StringUtils.isEmpty(dbTableColumns))
         {
-            throw new ServiceException("同步数据失败，原表结构不存在");
+            throw new ServiceException("Synchronization failed: original table schema does not exist");
         }
         List<String> dbTableColumnNames = dbTableColumns.stream().map(GenTableColumn::getColumnName).collect(Collectors.toList());
 
@@ -313,7 +313,7 @@ public class GenTableServiceImpl implements IGenTableService
                 column.setColumnId(prevColumn.getColumnId());
                 if (column.isList())
                 {
-                    // 如果是列表，继续保留查询方式/字典类型选项
+                    // If it is a list, continue to retain the query mode / dictionary type option
                     column.setDictType(prevColumn.getDictType());
                     column.setQueryType(prevColumn.getQueryType());
                 }
@@ -321,7 +321,7 @@ public class GenTableServiceImpl implements IGenTableService
                         && (column.isInsert() || column.isEdit())
                         && ((column.isUsableColumn()) || (!column.isSuperColumn())))
                 {
-                    // 如果是(新增/修改&非主键/非忽略及父属性)，继续保留必填/显示类型选项
+                    // If ( adds /, modifies & non-primary key / non-ignored and parent attribute ), continue to retain the required / display type option
                     column.setIsRequired(prevColumn.getIsRequired());
                     column.setHtmlType(prevColumn.getHtmlType());
                 }
@@ -341,10 +341,10 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 批量生成代码（下载方式）
+     * Generate codes in batches (download method)
      * 
-     * @param tableNames 表数组
-     * @return 数据
+     * @param tableNames table array
+     * @return data
      */
     @Override
     public byte[] downloadCode(String[] tableNames)
@@ -365,31 +365,31 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 查询表信息并生成代码
+     * Query table information and generate code
      */
     private void generatorCode(String tableName, ZipOutputStream zip, Map<String, StringBuffer> typeFiles)
     {
-        // 查询表信息
+        // Query table information
         GenTable table = genTableMapper.selectGenTableByName(tableName);
-        // 设置主子表信息
+        // Set master and child table information
         setSubTable(table);
-        // 设置主键列信息
+        // Set primary key column information
         setPkColumn(table);
 
         VelocityInitializer.initVelocity();
 
         VelocityContext context = VelocityUtils.prepareContext(table);
 
-        // 获取模板列表
+        // Get template list
         List<String> templates = VelocityUtils.getTemplateList(table);
         for (String template : templates)
         {
-            // 渲染模板
+            // render template
             StringWriter sw = new StringWriter();
             Template tpl = Velocity.getTemplate(template, Constants.UTF8);
             tpl.merge(context, sw);
             String fileName = VelocityUtils.getFileName(template, table);
-            // index-bak.ts 模版，追加内容
+            // index-bak.ts template, additional content
             if (fileName.contains("index-bak.ts"))
             {
                 if (!typeFiles.containsKey(fileName))
@@ -403,18 +403,18 @@ public class GenTableServiceImpl implements IGenTableService
             }
             else
             {
-                // 其他文件正常添加
+                // Other files are added normally
                 writeToZip(zip, fileName, sw.toString());
             }
         }
     }
 
     /**
-     * 将字符串内容写入ZIP输出流
+     * Write the string content to the ZIP output stream
      * 
-     * @param zip ZIP输出流
-     * @param fileName ZIP条目名称（即文件名）
-     * @param content 要写入的内容
+     * @param zip ZIP output stream
+     * @param fileName ZIP entry name (i.e. file name)
+     * @param content What to write
      */
     private void writeToZip(ZipOutputStream zip, String fileName, String content)
     {
@@ -427,14 +427,14 @@ public class GenTableServiceImpl implements IGenTableService
         }
         catch (IOException e)
         {
-            log.error("写入ZIP文件失败，文件名: " + fileName, e);
+            log.error("Failed to write ZIP entry: " + fileName, e);
         }
     }
 
     /**
-     * 修改保存参数校验
+     * Modify and save parameter verification
      * 
-     * @param genTable 业务信息
+     * @param genTable business information
      */
     @Override
     public void validateEdit(GenTable genTable)
@@ -445,34 +445,34 @@ public class GenTableServiceImpl implements IGenTableService
             JSONObject paramsObj = JSON.parseObject(options);
             if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_CODE)))
             {
-                throw new ServiceException("树编码字段不能为空");
+                throw new ServiceException("Tree ID field is required");
             }
             else if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_PARENT_CODE)))
             {
-                throw new ServiceException("树父编码字段不能为空");
+                throw new ServiceException("Tree parent ID field is required");
             }
             else if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_NAME)))
             {
-                throw new ServiceException("树名称字段不能为空");
+                throw new ServiceException("Tree name field is required");
             }
         }
         else if (GenConstants.TPL_SUB.equals(genTable.getTplCategory()))
         {
             if (StringUtils.isEmpty(genTable.getSubTableName()))
             {
-                throw new ServiceException("关联子表的表名不能为空");
+                throw new ServiceException("Associated child table name is required");
             }
             else if (StringUtils.isEmpty(genTable.getSubTableFkName()))
             {
-                throw new ServiceException("子表关联的外键名不能为空");
+                throw new ServiceException("Child table foreign key name is required");
             }
         }
     }
 
     /**
-     * 设置主键列信息
+     * Set primary key column information
      * 
-     * @param table 业务表信息
+     * @param table Business table information
      */
     public void setPkColumn(GenTable table)
     {
@@ -506,9 +506,9 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 设置主子表信息
+     * Set master and child table information
      * 
-     * @param table 业务表信息
+     * @param table Business table information
      */
     public void setSubTable(GenTable table)
     {
@@ -520,9 +520,9 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 设置代码生成其他选项值
+     * Set code generation additional option values
      * 
-     * @param genTable 设置后的生成对象
+     * @param genTable The generated object after setting
      */
     public void setTableFromOptions(GenTable genTable)
     {
@@ -546,11 +546,11 @@ public class GenTableServiceImpl implements IGenTableService
     }
 
     /**
-     * 获取代码生成地址
+     * Get code generation address
      * 
-     * @param table 业务表信息
-     * @param template 模板文件路径
-     * @return 生成地址
+     * @param table Business table information
+     * @param template Template file path
+     * @return Generate address
      */
     public static String getGenPath(GenTable table, String template)
     {

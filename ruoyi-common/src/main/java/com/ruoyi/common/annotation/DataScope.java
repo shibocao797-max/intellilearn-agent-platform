@@ -7,7 +7,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 数据权限过滤注解
+ * Data permission filtering annotations
  * 
  * @author ruoyi
  */
@@ -17,27 +17,27 @@ import java.lang.annotation.Target;
 public @interface DataScope
 {
     /**
-     * 用户表的别名
+     * User table alias
      */
     public String userAlias() default "";
 
     /**
-     * 部门表的别名
+     * Alias for department table
      */
     public String deptAlias() default "";
 
     /**
-     * 用户字段名
+     * User field name
      */
     public String userField() default "user_id";
 
     /**
-     * 部门字段名
+     * Department field name
      */
     public String deptField() default "dept_id";
 
     /**
-     * 权限字符（用于多个角色匹配符合要求的权限）默认根据权限注解@ss获取，多个权限用逗号分隔开来
+     * Permission identifiers used to match the required permissions across multiple roles. Defaults to the @ss permission annotation. Separate multiple permissions with commas.
      */
     public String permission() default "";
 }

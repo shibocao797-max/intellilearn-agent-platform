@@ -5,25 +5,25 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
- * 公告已读记录表 sys_notice_read
+ * Announcement read-receipt table sys_notice_read
  *
  * @author ruoyi
  */
 public class SysNoticeRead
 {
-    /** 主键 */
+    /** Primary key */
     private Long readId;
 
-    /** 公告ID */
+    /** Announcement ID */
     private Long noticeId;
 
-    /** 用户ID */
+    /** User ID */
     private Long userId;
 
-    /** 阅读时间 */
+    /** reading time */
     private Date readTime;
 
-    /** 当前用户隐藏时间 */
+    /** Current user hiding time */
     private Date deletedTime;
 
     public Long getReadId()

@@ -29,15 +29,15 @@ public class AgentOrchestrationService {
     private TaskExecutor taskExecutor;
 
     /**
-     * 保留已编译图，供只读场景复用。
-     * 实际执行统一走 executeWithProgress，避免同步接口和 SSE 链路分叉。
+     * Retain the compiled graph for read-only reuse.
+     * Route all execution through executeWithProgress to keep synchronous and SSE paths aligned.
      */
     private CompiledGraph<EducationState> compiledGraph;
 
     @PostConstruct
     public void init() {
         this.compiledGraph = graphBuilder.build();
-        log.info("AgentOrchestrationService 初始化完成，图已编译");
+        log.info("AgentOrchestrationService Initialized; graph compiled");
     }
 
     public EducationState execute(Long userId, String message, String sessionId) {
@@ -49,17 +49,17 @@ public class AgentOrchestrationService {
             EducationState finalState = graphBuilder.executeWithProgress(
                     userId, message, sessionId, attachmentContext, SilentProgressCallback.INSTANCE);
             if (finalState == null) {
-                throw new RuntimeException("图执行未返回最终状态");
+                throw new RuntimeException("Graph execution returned no final state");
             }
-            log.info("图执行完成: intent={}, resources={}",
+            log.info("Graph execution completed: intent={}, resources={}",
                     finalState.intent(),
                     finalState.value(EducationState.GENERATED_RESOURCES)
                             .map(r -> ((List<?>) r).size())
                             .orElse(0));
             return finalState;
         } catch (Exception e) {
-            log.error("图执行异常: {}", e.getMessage(), e);
-            throw new RuntimeException("AI 处理失败: " + e.getMessage(), e);
+            log.error("Graph execution error: {}", e.getMessage(), e);
+            throw new RuntimeException("AI Processing failed: " + e.getMessage(), e);
         }
     }
 

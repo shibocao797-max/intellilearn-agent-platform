@@ -1,40 +1,40 @@
 package com.ruoyi.system.ai.model;
 
 /**
- * 资源生成结果 — ResourceGenerate SubGraph 输出的单个资源条目
+ * Generated resource: a single resource returned by ResourceGenerate SubGraph.
  *
  * @author edu-agent
  */
 public class GeneratedResource {
 
-    /** Agent 名称 */
+    /** Agent name */
     private String agentName;
 
-    /** 资源类型（对应 edu_resource.type） */
+    /** Resource type corresponding to edu_resource.type */
     private String resourceType;
 
-    /** 显示名 */
+    /** Display name */
     private String displayName;
 
-    /** 持久化后的 ID 或 URL */
+    /** Persisted ID or URL */
     private String persistedId;
 
-    /** 生成质量分 0.0-1.0 */
+    /** Generation quality score from 0.0 to 1.0 */
     private double quality;
 
-    /** 生成耗时（毫秒） */
+    /** Generation duration in milliseconds */
     private long durationMs;
 
-    /** 生成的原始内容（文档/题目/代码等） */
+    /** Raw generated content (documents/questions/code) */
     private String content;
 
-    /** 是否生成成功 */
+    /** Whether generation succeeded */
     private boolean success;
 
-    /** 错误信息（失败时） */
+    /** Error information on failure */
     private String error;
 
-    // === 静态工厂 ===
+    // === Static factories ===
 
     public static GeneratedResource success(String agentName, String resourceType,
                                               String displayName, String persistedId,

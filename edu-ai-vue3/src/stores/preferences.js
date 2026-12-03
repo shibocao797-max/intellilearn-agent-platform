@@ -5,12 +5,12 @@ import { getToken, setAuthProfile } from '@/services/storage'
 const CACHE_KEY_PREFIX = 'eduai-account-profile-cache-v1'
 const LEGACY_KEY_PREFIX = 'eduai-learning-preferences-v1'
 const DEFAULT_MENU_ITEMS = [
-  { key: 'chat', label: '聊天', note: '核心学习入口，始终显示', icon: 'chat', enabled: true, required: true },
-  { key: 'agent-dispatch', label: 'Agent 协作中心', note: '查看本轮学习协作与执行状态', icon: 'account_tree', enabled: true, required: false },
-  { key: 'profile', label: '个人资料', note: '查看学习画像与个人资料', icon: 'person', enabled: true, required: false },
-  { key: 'resources', label: '资源', note: '浏览已生成的学习资源', icon: 'article', enabled: true, required: false },
-  { key: 'quiz', label: '测验', note: '进入练习与知识检验', icon: 'quiz', enabled: true, required: false },
-  { key: 'report', label: '报告', note: '回顾阶段学习结果', icon: 'analytics', enabled: true, required: false }
+  { key: 'chat', label: 'Chat', note: 'Core learning entrance, always shown', icon: 'chat', enabled: true, required: true },
+  { key: 'agent-dispatch', label: 'Agent workspace', note: 'Check the learning collaboration and execution status of this round', icon: 'account_tree', enabled: true, required: false },
+  { key: 'profile', label: 'Profile', note: 'View learner profile and personal information', icon: 'person', enabled: true, required: false },
+  { key: 'resources', label: 'Resources', note: 'Browse generated learning resources', icon: 'article', enabled: true, required: false },
+  { key: 'quiz', label: 'Quiz', note: 'Enter exercises and knowledge tests', icon: 'quiz', enabled: true, required: false },
+  { key: 'report', label: 'Report', note: 'Review stage learning results', icon: 'analytics', enabled: true, required: false }
 ]
 
 const state = reactive(createDefaultState())
@@ -73,7 +73,7 @@ async function initialize(userId) {
       if (isCurrentContext(resolvedUserId, requestContext)) {
         applyData(readCache(resolvedUserId) || readLegacyPreferences(resolvedUserId) || {})
         state.syncStatus = 'error'
-        state.syncError = error?.message || '账户资料加载失败'
+        state.syncError = error?.message || 'Failed to load account information'
       }
       return false
     })
@@ -233,7 +233,7 @@ async function persistCurrentData(userId, requestContext, options = {}) {
   } catch (error) {
     if (!isCurrentContext(userId, requestContext)) return false
     state.syncStatus = 'error'
-    state.syncError = error?.message || (migration ? '旧数据迁移失败' : '账户资料保存失败')
+    state.syncError = error?.message || (migration ?'Old data migration failed' : 'Failed to save account information')
     if (previous && version === mutationVersion) {
       applyData(previous)
       persistCache(userId)

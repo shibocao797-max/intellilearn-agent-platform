@@ -60,7 +60,7 @@ public class ProfilePracticeVerificationService
                 ? scores.entrySet().iterator().next() : null;
         if (best != null && best.getValue().sampleCount < MIN_TOPIC_SAMPLE_COUNT) best = null;
         if (best == null) {
-            log.debug("练习画像验证跳过: userId={}, sessionId={}, 练习必须只有一个知识点且至少 {} 道客观题",
+            log.debug("Practice profile verification skipped: userId={}, sessionId={}; practice must cover exactly one topic and contain at least {} objective questions",
                     userId, sessionId, MIN_TOPIC_SAMPLE_COUNT);
             return;
         }

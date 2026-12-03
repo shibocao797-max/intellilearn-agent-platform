@@ -15,7 +15,7 @@ import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.ServiceException;
 
 /**
- * 安全服务工具类
+ * Security service tools
  * 
  * @author ruoyi
  */
@@ -23,7 +23,7 @@ public class SecurityUtils
 {
 
     /**
-     * 用户ID
+     * User ID
      **/
     public static Long getUserId()
     {
@@ -33,12 +33,12 @@ public class SecurityUtils
         }
         catch (Exception e)
         {
-            throw new ServiceException("获取用户ID异常", HttpStatus.UNAUTHORIZED);
+            throw new ServiceException("Failed to retrieve user ID", HttpStatus.UNAUTHORIZED);
         }
     }
 
     /**
-     * 获取部门ID
+     * Get department ID
      **/
     public static Long getDeptId()
     {
@@ -48,12 +48,12 @@ public class SecurityUtils
         }
         catch (Exception e)
         {
-            throw new ServiceException("获取部门ID异常", HttpStatus.UNAUTHORIZED);
+            throw new ServiceException("Failed to retrieve department ID", HttpStatus.UNAUTHORIZED);
         }
     }
 
     /**
-     * 获取用户账户
+     * Get user account
      **/
     public static String getUsername()
     {
@@ -63,12 +63,12 @@ public class SecurityUtils
         }
         catch (Exception e)
         {
-            throw new ServiceException("获取用户账户异常", HttpStatus.UNAUTHORIZED);
+            throw new ServiceException("Failed to retrieve user account", HttpStatus.UNAUTHORIZED);
         }
     }
 
     /**
-     * 获取用户
+     * Get user
      **/
     public static LoginUser getLoginUser()
     {
@@ -78,12 +78,12 @@ public class SecurityUtils
         }
         catch (Exception e)
         {
-            throw new ServiceException("获取用户信息异常", HttpStatus.UNAUTHORIZED);
+            throw new ServiceException("Failed to retrieve user information", HttpStatus.UNAUTHORIZED);
         }
     }
 
     /**
-     * 获取Authentication
+     * Get Authentication
      */
     public static Authentication getAuthentication()
     {
@@ -91,10 +91,10 @@ public class SecurityUtils
     }
 
     /**
-     * 生成BCryptPasswordEncoder密码
+     * Generate BCryptPasswordEncoder password
      *
-     * @param password 密码
-     * @return 加密字符串
+     * @param password Password
+     * @return encrypted string
      */
     public static String encryptPassword(String password)
     {
@@ -103,11 +103,11 @@ public class SecurityUtils
     }
 
     /**
-     * 判断密码是否相同
+     * Determine whether the password is the same
      *
-     * @param rawPassword 真实密码
-     * @param encodedPassword 加密后字符
-     * @return 结果
+     * @param rawPassword real password
+     * @param encodedPassword Encoded password
+     * @return result
      */
     public static boolean matchesPassword(String rawPassword, String encodedPassword)
     {
@@ -116,9 +116,9 @@ public class SecurityUtils
     }
 
     /**
-     * 是否为管理员（基于userType判断，userId==1作为兜底）
+     * Whether it is an administrator (based on userType, userId==1 is used as a guarantee)
      *
-     * @return 结果
+     * @return result
      */
     public static boolean isAdmin()
     {
@@ -127,10 +127,10 @@ public class SecurityUtils
     }
 
     /**
-     * 是否为管理员
+     * Is it an administrator?
      * 
-     * @param userId 用户ID
-     * @return 结果
+     * @param userId User ID
+     * @return result
      */
     public static boolean isAdmin(Long userId)
     {
@@ -138,10 +138,10 @@ public class SecurityUtils
     }
 
     /**
-     * 验证用户是否具备某权限
+     * Verify whether the user has certain permissions
      * 
-     * @param permission 权限字符串
-     * @return 用户是否具备某权限
+     * @param permission permission string
+     * @return Whether the user has certain permissions
      */
     public static boolean hasPermi(String permission)
     {
@@ -149,11 +149,11 @@ public class SecurityUtils
     }
 
     /**
-     * 判断是否包含权限
+     * Determine whether permissions are included
      * 
-     * @param authorities 权限列表
-     * @param permission 权限字符串
-     * @return 用户是否具备某权限
+     * @param authorities Permission list
+     * @param permission permission string
+     * @return Whether the user has certain permissions
      */
     public static boolean hasPermi(Collection<String> authorities, String permission)
     {
@@ -162,10 +162,10 @@ public class SecurityUtils
     }
 
     /**
-     * 验证用户是否拥有某个角色
+     * Verify that a user has a role
      * 
-     * @param role 角色标识
-     * @return 用户是否具备某角色
+     * @param role Role ID
+     * @return Whether the user has a certain role
      */
     public static boolean hasRole(String role)
     {
@@ -175,11 +175,11 @@ public class SecurityUtils
     }
 
     /**
-     * 判断是否包含角色
+     * Determine whether a role is included
      * 
-     * @param roles 角色列表
-     * @param role 角色
-     * @return 用户是否具备某角色权限
+     * @param roles role list
+     * @param role role
+     * @return Whether the user has certain role permissions
      */
     public static boolean hasRole(Collection<String> roles, String role)
     {

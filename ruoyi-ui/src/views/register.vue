@@ -3,7 +3,7 @@
     <el-form ref="registerForm" :model="registerForm" :rules="registerRules" class="register-form">
       <h3 class="title">{{title}}</h3>
       <el-form-item prop="username">
-        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="账号">
+        <el-input v-model="registerForm.username" type="text" auto-complete="off" placeholder="Account">
           <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
@@ -12,7 +12,7 @@
           v-model="registerForm.password"
           type="password"
           auto-complete="off"
-          placeholder="密码"
+          placeholder="Password"
           @keyup.enter.native="handleRegister"
         >
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
@@ -23,7 +23,7 @@
           v-model="registerForm.confirmPassword"
           type="password"
           auto-complete="off"
-          placeholder="确认密码"
+          placeholder="Confirm password"
           @keyup.enter.native="handleRegister"
         >
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
@@ -33,7 +33,7 @@
         <el-input
           v-model="registerForm.code"
           auto-complete="off"
-          placeholder="验证码"
+          placeholder="Verification code"
           style="width: 63%"
           @keyup.enter.native="handleRegister"
         >
@@ -51,15 +51,15 @@
           style="width:100%;"
           @click.native.prevent="handleRegister"
         >
-          <span v-if="!loading">注 册</span>
-          <span v-else>注 册 中...</span>
+          <span v-if="!loading">Note Volume</span>
+          <span v-else>Note Volume in...</span>
         </el-button>
         <div style="float: right;">
-          <router-link class="link-type" :to="'/login'">使用已有账户登录</router-link>
+          <router-link class="link-type" :to="'/login'">Sign in with an existing account</router-link>
         </div>
       </el-form-item>
     </el-form>
-    <!--  底部  -->
+    <!--  Bottom  -->
     <div class="el-register-footer">
       <span>{{ footerContent }}</span>
     </div>
@@ -93,22 +93,22 @@ export default {
     registerRules() {
       return {
         username: [
-          { required: true, trigger: "blur", message: "请输入您的账号" },
-          { min: 2, max: 20, message: '用户账号长度必须介于 2 和 20 之间', trigger: 'blur' }
+          { required: true, trigger: "blur", message: "Enter your username" },
+          { min: 2, max: 20, message: 'User account length must be between 2 and 20  between', trigger: 'blur' }
         ],
         confirmPassword: [
-          { required: true, message: "请再次输入您的密码", trigger: "blur" },
+          { required: true, message: "Please enter your password again", trigger: "blur" },
           {
             validator: (rule, value, callback) => {
               if (this.registerForm.password !== value) {
-                callback(new Error("两次输入的密码不一致"))
+                callback(new Error("The passwords entered twice are inconsistent."))
               } else {
                 callback()
               }
             }, trigger: "blur"
           }
         ],
-        code: [{ required: true, trigger: "change", message: "请输入验证码" }]
+        code: [{ required: true, trigger: "change", message: "Please enter the verification code" }]
       }
     }
   },
@@ -131,7 +131,7 @@ export default {
           this.loading = true
           register(this.registerForm).then(() => {
             const username = this.registerForm.username
-            this.$alert("<font color='red'>恭喜你，您的账号 " + username + " 注册成功！</font>", '系统提示', {
+            this.$alert("<font color='red'>Account " + username + " was created successfully.</font>", 'Notice', {
               dangerouslyUseHTMLString: true,
               type: 'success'
             }).then(() => {

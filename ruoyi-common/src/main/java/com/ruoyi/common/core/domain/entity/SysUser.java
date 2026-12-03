@@ -17,7 +17,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.xss.Xss;
 
 /**
- * 用户对象 sys_user
+ * User object sys_user
  * 
  * @author ruoyi
  */
@@ -25,79 +25,79 @@ public class SysUser extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 用户ID */
-    @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
+    /** User ID */
+    @Excel(name = "User ID", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "User number")
     private Long userId;
 
-    /** 部门ID */
-    @Excel(name = "部门编号", type = Type.IMPORT)
+    /** Department ID */
+    @Excel(importNames = {"\u90e8\u95e8\u7f16\u53f7"}, name = "Department ID", type = Type.IMPORT)
     private Long deptId;
 
-    /** 用户账号 */
-    @Excel(name = "登录名称")
+    /** User account */
+    @Excel(importNames = {"\u767b\u5f55\u540d\u79f0"}, name = "Login name")
     private String userName;
 
-    /** 用户昵称 */
-    @Excel(name = "用户名称")
+    /** User nickname */
+    @Excel(importNames = {"\u7528\u6237\u540d\u79f0"}, name = "User name")
     private String nickName;
 
-    /** 用户邮箱 */
-    @Excel(name = "用户邮箱")
+    /** User email */
+    @Excel(importNames = {"\u7528\u6237\u90ae\u7bb1"}, name = "User email")
     private String email;
 
-    /** 手机号码 */
-    @Excel(name = "手机号码", cellType = ColumnType.TEXT)
+    /** Mobile phone number */
+    @Excel(importNames = {"\u624b\u673a\u53f7\u7801"}, name = "Phone number", cellType = ColumnType.TEXT)
     private String phonenumber;
 
-    /** 用户性别 */
-    @Excel(name = "用户性别", readConverterExp = "0=男,1=女,2=未知")
+    /** User gender */
+    @Excel(importNames = {"\u7528\u6237\u6027\u522b"}, importConverterExp = "0=\u7537,1=\u5973,2=\u672a\u77e5", name = "Gender", readConverterExp = "0=Male,1=Female,2=Unknown")
     private String sex;
 
-    /** 用户头像 */
+    /** User avatar */
     private String avatar;
 
-    /** 密码 */
+    /** Password */
     private String password;
 
-    /** 账号状态（0正常 1停用） */
-    @Excel(name = "账号状态", readConverterExp = "0=正常,1=停用")
+    /** Account status (0 normal, 1 disabled) */
+    @Excel(importNames = {"\u8d26\u53f7\u72b6\u6001"}, importConverterExp = "0=\u6b63\u5e38,1=\u505c\u7528", name = "Account status", readConverterExp = "0=Active,1=Disabled")
     private String status;
 
-    /** 删除标志（0代表存在 2代表删除） */
+    /** Deletion flag (0 represents existence, 2 represents deletion) */
     private String delFlag;
 
-    /** 最后登录IP */
-    @Excel(name = "最后登录IP", type = Type.EXPORT)
+    /** Last login IP */
+    @Excel(name = "Last login IP", type = Type.EXPORT)
     private String loginIp;
 
-    /** 最后登录时间 */
+    /** Last login time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
+    @Excel(name = "Last login time", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     private Date loginDate;
 
-    /** 密码最后更新时间 */
+    /** Password last updated time */
     private Date pwdUpdateDate;
 
-    /** 用户类型（00系统管理员 01普通用户） */
+    /** User type (00 system administrator 01 ordinary user) */
     private String userType;
 
-    /** 部门对象 */
+    /** Department object */
     @Excels({
-        @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
-        @Excel(name = "部门负责人", targetAttr = "leader", type = Type.EXPORT)
+        @Excel(name = "Department name", targetAttr = "deptName", type = Type.EXPORT),
+        @Excel(name = "Department owner", targetAttr = "leader", type = Type.EXPORT)
     })
     private SysDept dept;
 
-    /** 角色对象 */
+    /** role object */
     private List<SysRole> roles;
 
-    /** 角色组 */
+    /** role group */
     private Long[] roleIds;
 
-    /** 岗位组 */
+    /** job group */
     private Long[] postIds;
 
-    /** 角色ID */
+    /** Role ID */
     private Long roleId;
 
     public SysUser()
@@ -135,8 +135,8 @@ public class SysUser extends BaseEntity
         this.deptId = deptId;
     }
 
-    @Xss(message = "用户昵称不能包含脚本字符")
-    @Size(min = 0, max = 30, message = "用户昵称长度不能超过30个字符")
+    @Xss(message = "User nickname must not contain script characters")
+    @Size(min = 0, max = 30, message = "User nickname must not exceed 30 characters")
     public String getNickName()
     {
         return nickName;
@@ -147,9 +147,9 @@ public class SysUser extends BaseEntity
         this.nickName = nickName;
     }
 
-    @Xss(message = "用户账号不能包含脚本字符")
-    @NotBlank(message = "用户账号不能为空")
-    @Size(min = 0, max = 30, message = "用户账号长度不能超过30个字符")
+    @Xss(message = "User account must not contain script characters")
+    @NotBlank(message = "User account is required")
+    @Size(min = 0, max = 30, message = "User account must not exceed 30 characters")
     public String getUserName()
     {
         return userName;
@@ -160,8 +160,8 @@ public class SysUser extends BaseEntity
         this.userName = userName;
     }
 
-    @Email(message = "邮箱格式不正确")
-    @Size(min = 0, max = 50, message = "邮箱长度不能超过50个字符")
+    @Email(message = "Invalid email address")
+    @Size(min = 0, max = 50, message = "Email address must not exceed 50 characters")
     public String getEmail()
     {
         return email;
@@ -172,7 +172,7 @@ public class SysUser extends BaseEntity
         this.email = email;
     }
 
-    @Size(min = 0, max = 11, message = "手机号码长度不能超过11个字符")
+    @Size(min = 0, max = 11, message = "Phone number must not exceed 11 characters")
     public String getPhonenumber()
     {
         return phonenumber;

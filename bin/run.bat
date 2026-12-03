@@ -1,6 +1,6 @@
 @echo off
 echo.
-echo [信息] 使用Jar命令运行Web工程。
+echo [INFO] Start the web application from the JAR file.
 echo.
 
 cd %~dp0

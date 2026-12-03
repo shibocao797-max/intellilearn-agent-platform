@@ -26,7 +26,7 @@ import io.minio.RemoveObjectArgs;
 import io.minio.SetBucketPolicyArgs;
 
 /**
- * MinIO 对象存储实现 —— 文件存储到 MinIO，返回可直接访问的 HTTP URL
+ * MinIO object storage implementation - store files to MinIO and return directly accessible HTTP URL
  *
  * @author edu-agent
  */
@@ -34,20 +34,20 @@ public class MinioFileStorageServiceImpl implements FileStorageService
 {
     private static final Logger log = LoggerFactory.getLogger(MinioFileStorageServiceImpl.class);
 
-    /** MinIO 客户端 */
+    /** MinIO client */
     private final MinioClient minioClient;
 
-    /** 存储桶名称 */
+    /** bucket name */
     private final String bucket;
 
-    /** MinIO 服务端点（用于构造返回 URL） */
+    /** MinIO service endpoint (used to construct return URL) */
     private final String endpoint;
 
-    /** 允许匿名读取的对象前缀，仅用于兼容 AI 生成媒体的浏览器预览 */
+    /** Object prefix that allows anonymous reading, only for browser previews compatible with AI generated media */
     private final String publicReadPrefix;
 
     /**
-     * 构造 MinIO 存储服务，初始化客户端并确保存储桶存在
+     * Construct the MinIO storage service, initialize the client and ensure that the bucket exists
      */
     public MinioFileStorageServiceImpl(String endpoint, String accessKey, String secretKey, String bucket,
                                        String publicReadPrefix)
@@ -60,12 +60,12 @@ public class MinioFileStorageServiceImpl implements FileStorageService
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
-        // 启动时检查并创建存储桶
+        // Check and create bucket on startup
         ensureBucket();
     }
 
     /**
-     * 确保存储桶存在，不存在则创建
+     * Make sure the bucket exists, create it if it does not exist
      */
     private void ensureBucket()
     {
@@ -75,21 +75,21 @@ public class MinioFileStorageServiceImpl implements FileStorageService
             if (!exists)
             {
                 minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
-                log.info("MinIO 存储桶 [{}] 创建成功", bucket);
+                log.info("MinIO bucket [{}] created", bucket);
             }
             else
             {
-                log.info("MinIO 存储桶 [{}] 已存在", bucket);
+                log.info("MinIO bucket [{}] already exists", bucket);
             }
-            // 仅开放 AI 生成媒体前缀，聊天附件不得通过匿名 URL 读取。
-            // 其余对象默认保持私有，避免把整个用户资源桶暴露到公网。
+            // Only the AI generated media prefix is open, chat attachments must not be read through the anonymous URL.
+            // The remaining objects are kept private by default to avoid exposing the entire user resource bucket to the public network.
             minioClient.setBucketPolicy(
                 SetBucketPolicyArgs.builder().bucket(bucket)
                     .config(buildBucketPolicy(bucket, publicReadPrefix)).build());
         }
         catch (Exception e)
         {
-            log.error("MinIO 存储桶初始化失败: {}", e.getMessage(), e);
+            log.error("Failed to initialize MinIO bucket: {}", e.getMessage(), e);
         }
     }
 
@@ -102,30 +102,30 @@ public class MinioFileStorageServiceImpl implements FileStorageService
     @Override
     public String upload(String baseDir, MultipartFile file, String[] allowedExtension, boolean useCustomNaming) throws Exception
     {
-        // 校验文件扩展名（复用现有校验逻辑）
+        // Verify file extension (reuse existing verification logic)
         FileUploadUtils.assertAllowed(file, allowedExtension);
 
-        // 生成文件名（复用现有命名策略）
+        // Generate file names (reuse existing naming strategy)
         String fileName = useCustomNaming ? uuidFilename(file) : extractFilename(file);
 
-        // 剥离本地 profile 前缀（如 D:/ruoyi/uploadPath），得到干净的 MinIO 对象前缀
-        // 本地 baseDir 为 D:/ruoyi/uploadPath/avatar，MinIO 只需要 avatar
+        // Strip the local profile prefix (such as D:/ruoyi/uploadPath) and get the clean MinIO object prefix
+        // Local baseDir is D:/ruoyi/uploadPath/avatar, MinIO only needs avatar
         String profile = com.ruoyi.common.config.RuoYiConfig.getProfile();
         String cleanBaseDir = baseDir;
         if (profile != null && !profile.isEmpty() && baseDir.startsWith(profile))
         {
             cleanBaseDir = baseDir.substring(profile.length());
-            // 去掉开头的 / 或 \
+            // Remove the / or \ at the beginning
             while (cleanBaseDir.startsWith("/") || cleanBaseDir.startsWith("\\"))
             {
                 cleanBaseDir = cleanBaseDir.substring(1);
             }
         }
 
-        // MinIO 中的对象路径：cleanBaseDir/日期/文件名
+        // Object path in MinIO: cleanBaseDir/ date / file name
         String objectName = cleanBaseDir + "/" + fileName;
 
-        // 上传到 MinIO
+        // Upload to MinIO
         minioClient.putObject(PutObjectArgs.builder()
                 .bucket(bucket)
                 .object(objectName)
@@ -133,7 +133,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
                 .stream(file.getInputStream(), file.getSize(), -1)
                 .build());
 
-        // 返回完整 HTTP URL
+        // Return to complete HTTP URL
         return endpoint + "/" + bucket + "/" + objectName;
     }
 
@@ -170,7 +170,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
     {
         if (content == null || content.length == 0)
         {
-            throw new IllegalArgumentException("上传内容不能为空");
+            throw new IllegalArgumentException("Upload content is required");
         }
         String cleanBaseDir = normalizePath(baseDir, "ai-generated");
         String cleanFileName = normalizePath(fileName, IdUtils.fastSimpleUUID() + extensionOf(contentType));
@@ -202,7 +202,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
         }
         catch (Exception e)
         {
-            log.error("MinIO 删除文件失败: {}", e.getMessage(), e);
+            log.error("Failed to delete MinIO file: {}", e.getMessage(), e);
             return false;
         }
     }
@@ -228,17 +228,17 @@ public class MinioFileStorageServiceImpl implements FileStorageService
     }
 
     /**
-     * 从完整 MinIO URL 中解析对象路径
-     * URL 格式：http://endpoint/bucket/baseDir/date/filename.jpg
-     * → 解析出：baseDir/date/filename.jpg
+     * Parse object path from complete MinIO URL
+     * URL Format: http://endpoint/bucket/baseDir/date/filename.jpg
+     * → Parsed out: baseDir/date/filename.jpg
      */
     private String parseObjectName(String filePath)
     {
-        // 去除 endpoint 前缀（如果有）
+        // Remove endpoint prefix if present
         String path = filePath;
         if (path.startsWith("http"))
         {
-            // 找到 /bucket/ 之后的部分
+            // Find the part after /bucket/
             String bucketPrefix = "/" + bucket + "/";
             int idx = path.indexOf(bucketPrefix);
             if (idx >= 0)
@@ -247,7 +247,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
             }
             else
             {
-                // fallback：尝试从 URL 路径中提取
+                // fallback: Try to extract from URL path
                 try
                 {
                     java.net.URL url = new java.net.URL(path);
@@ -263,7 +263,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
                 }
                 catch (Exception e)
                 {
-                    log.warn("无法解析 MinIO URL: {}", filePath);
+                    log.warn("Cannot parse MinIO URL: {}", filePath);
                 }
             }
         }
@@ -271,12 +271,12 @@ public class MinioFileStorageServiceImpl implements FileStorageService
         {
             path = path.substring(1);
         }
-        // URL 解码（处理中文等特殊字符）
+        // URL decoding (processing special characters such as Chinese)
         return URLDecoder.decode(path, StandardCharsets.UTF_8);
     }
 
     /**
-     * 生成文件名：日期目录 + 原文件名 + 序列 + 后缀（复用 FileUploadUtils 逻辑）
+     * Generate file name: date directory + original file name + sequence + suffix (reuse FileUploadUtils logic)
      */
     private String extractFilename(MultipartFile file)
     {
@@ -286,7 +286,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
     }
 
     /**
-     * 生成 UUID 文件名（复用 FileUploadUtils 逻辑）
+     * Generate UUID file name (reuse FileUploadUtils logic)
      */
     private String uuidFilename(MultipartFile file)
     {
@@ -308,7 +308,7 @@ public class MinioFileStorageServiceImpl implements FileStorageService
         }
         if (path.contains(".."))
         {
-            throw new IllegalArgumentException("非法文件路径: " + value);
+            throw new IllegalArgumentException("Invalid file path: " + value);
         }
         return path.isBlank() ? fallback : path;
     }

@@ -14,7 +14,7 @@ import com.ruoyi.common.enums.DesensitizedType;
 import com.ruoyi.common.utils.SecurityUtils;
 
 /**
- * 数据脱敏序列化过滤
+ * Data desensitization serialization filtering
  *
  * @author ruoyi
  */
@@ -59,14 +59,14 @@ public class SensitiveJsonSerializer extends StdSerializer<String>
     }
 
     /**
-     * 是否需要脱敏处理
+     * Is desensitization treatment required?
      */
     private boolean desensitization()
     {
         try
         {
             LoginUser securityUser = SecurityUtils.getLoginUser();
-            // 管理员不脱敏
+            // Administrators are not desensitized
             return !securityUser.getUser().isAdmin();
         }
         catch (Exception e)

@@ -3,7 +3,7 @@ package com.ruoyi.common.exception.user;
 import com.ruoyi.common.exception.base.BaseException;
 
 /**
- * 用户信息异常类
+ * User information exception class
  * 
  * @author ruoyi
  */

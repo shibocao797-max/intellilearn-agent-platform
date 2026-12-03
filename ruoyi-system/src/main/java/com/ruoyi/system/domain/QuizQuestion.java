@@ -7,10 +7,10 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 题库表 quiz_question 实体
+ * question bank table quiz_question Entity
  *
- * 存储 AI 生成和手动录入的练习题，支持选择题/填空题/简答题/代码题。
- * 题目通过 knowledge_points JSON 字段关联知识点。
+ * Storage AI Generated and manually entered Exercises, Support multiple choice questions / Fill in the blanks / Short answer questions /code question.
+ * Question passed knowledge_points JSON Field association knowledge points.
  *
  * @author edu-agent
  */
@@ -18,47 +18,47 @@ public class QuizQuestion extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /** Primary key ID */
     private Long id;
 
-    /** 题型: single_choice / multi_choice / fill_blank / short_answer / code */
+    /** Question type: single_choice / multi_choice / fill_blank / short_answer / code */
     private String questionType;
 
-    /** 题干文本 */
+    /** Question text */
     private String stem;
 
-    /** 选项JSON（选择题用，如 ["A. xxx", "B. xxx"]） */
+    /** Options JSON (For multiple choice questions, such as ["A. xxx", "B. xxx"]) */
     private String options;
 
-    /** 正确答案 */
+    /** Correct answer */
     private String answer;
 
-    /** 答案解析 */
+    /** Answer explanation */
     private String explanation;
 
-    /** 难度: easy / medium / hard */
+    /** Difficulty: easy / medium / hard */
     private String difficulty;
 
-    /** 关联知识点 JSON 数组 */
+    /** Related knowledge points JSON array */
     private String knowledgePoints;
 
-    /** 来源: AI_GENERATED / MANUAL / IMPORTED */
+    /** Source: AI_GENERATED / MANUAL / IMPORTED */
     private String source;
 
-    /** 历史正确率（动态更新） */
+    /** Historical accuracy (Dynamic updates) */
     private java.math.BigDecimal correctRate;
 
-    /** 状态: 0=启用 1=停用 */
+    /** Status: 0= Enabled 1= Disabled */
     private String status;
 
-    /** 创建者（默认 "AI"） */
+    /** Creator (Default "AI") */
     private String createBy;
 
-    /** 创建时间 */
+    /** Creation time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 
-    /** 更新时间 */
+    /** Update time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 

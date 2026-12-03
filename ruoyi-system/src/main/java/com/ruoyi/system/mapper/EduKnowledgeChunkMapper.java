@@ -6,43 +6,43 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 教育知识库切片 数据层
+ * Educational knowledge chunk Data layer
  *
  * @author edu-agent
  */
 public interface EduKnowledgeChunkMapper
 {
     /**
-     * 查询知识切片列表
+     * Query knowledge chunks
      *
-     * @param chunk 查询条件
-     * @return 知识切片集合
+     * @param chunk Query conditions
+     * @return Knowledge chunks
      */
     public List<EduKnowledgeChunk> selectKnowledgeChunkList(EduKnowledgeChunk chunk);
 
     /**
-     * 按关键词召回知识切片
+     * Retrieve knowledge chunks by keyword
      *
-     * @param keywords 关键词
-     * @param limit 召回数量
-     * @return 知识切片集合
+     * @param keywords Keywords
+     * @param limit Retrieval count
+     * @return Knowledge chunks
      */
     public List<EduKnowledgeChunk> searchKnowledgeChunks(@Param("keywords") List<String> keywords,
                                                          @Param("limit") Integer limit);
 
     /**
-     * 查询启用的知识切片，用于本地向量相似度重排。
+     * Query enabled knowledge slices, for local vectors Similarity Rearrange.
      *
-     * @param limit 最大候选数量
-     * @return 知识切片集合
+     * @param limit Maximum number of candidates
+     * @return Knowledge chunks
      */
     public List<EduKnowledgeChunk> selectEnabledKnowledgeChunks(@Param("limit") Integer limit);
 
     /**
-     * 新增知识切片
+     * Insert a knowledge chunk
      *
-     * @param chunk 知识切片
-     * @return 结果
+     * @param chunk Knowledge chunk
+     * @return Results
      */
     public int insertKnowledgeChunk(EduKnowledgeChunk chunk);
 }

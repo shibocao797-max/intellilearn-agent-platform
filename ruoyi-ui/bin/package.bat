@@ -1,6 +1,6 @@
 @echo off
 echo.
-echo [信息] 安装Web工程，生成node_modules文件。
+echo [INFO] Install web dependencies in the node_modules directory.
 echo.
 
 %~d0

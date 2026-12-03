@@ -5,14 +5,14 @@ import java.io.StringWriter;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 /**
- * 错误信息处理类。
+ * Error message handling class.
  *
  * @author ruoyi
  */
 public class ExceptionUtil
 {
     /**
-     * 获取exception的详细错误信息。
+     * Get the detailed error information of exception.
      */
     public static String getExceptionMessage(Throwable e)
     {

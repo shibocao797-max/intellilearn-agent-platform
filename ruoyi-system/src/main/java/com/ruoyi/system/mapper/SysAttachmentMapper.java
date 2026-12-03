@@ -4,14 +4,14 @@ import java.util.List;
 import com.ruoyi.system.domain.SysAttachment;
 
 /**
- * 附件管理 数据层
+ * Attachment management Data layer
  *
  * @author edu-agent
  */
 public interface SysAttachmentMapper
 {
     /**
-     * 查询附件信息
+     * Query attachment information
      */
     public SysAttachment selectAttachmentById(Long id);
 
@@ -21,17 +21,17 @@ public interface SysAttachmentMapper
     public SysAttachment selectAttachmentByPathAndOwner(String filePath, String createBy);
 
     /**
-     * 查询附件列表
+     * Query attachment list
      */
     public List<SysAttachment> selectAttachmentList(SysAttachment attachment);
 
     /**
-     * 新增附件
+     * Add new attachment
      */
     public int insertAttachment(SysAttachment attachment);
 
     /**
-     * 批量删除附件
+     * Delete attachments in batches
      */
     public int deleteAttachmentByIds(Long[] ids);
 

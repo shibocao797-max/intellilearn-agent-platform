@@ -12,24 +12,24 @@
     <artifactId>ruoyi-generator</artifactId>
 
     <description>
-        generator代码生成
+        Code generation
     </description>
 
     <dependencies>
 
-        <!-- velocity代码生成使用模板 -->
+        <!-- velocity code generation using templates -->
         <dependency>
             <groupId>org.apache.velocity</groupId>
             <artifactId>velocity-engine-core</artifactId>
         </dependency>
 
-        <!-- 通用工具-->
+        <!-- general tools-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
         </dependency>
 
-        <!-- 阿里数据库连接池 -->
+        <!-- Alibaba database connection pool -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-4-starter</artifactId>

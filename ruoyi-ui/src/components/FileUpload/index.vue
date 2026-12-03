@@ -16,25 +16,25 @@
       ref="fileUpload"
       v-if="!disabled"
     >
-      <!-- 上传按钮 -->
-      <el-button size="mini" type="primary">选取文件</el-button>
-      <!-- 上传提示 -->
+      <!-- Upload button -->
+      <el-button size="mini" type="primary">Select file</el-button>
+      <!-- Upload tips -->
       <div class="el-upload__tip" slot="tip" v-if="showTip">
-        请上传
-        <template v-if="fileSize"> 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-        <template v-if="fileType"> 格式为 <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
-        的文件
+        Upload requirements:
+        <template v-if="fileSize"> Maximum size: <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
+        <template v-if="fileType"> Accepted formats: <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+        files
       </div>
     </el-upload>
 
-    <!-- 文件列表 -->
+    <!-- File list -->
     <transition-group ref="uploadFileList" class="upload-file-list el-upload-list el-upload-list--text" name="el-fade-in-linear" tag="ul">
       <li :key="file.url" class="el-upload-list__item ele-upload-list__item-content" v-for="(file, index) in fileList">
         <el-link :href="`${baseUrl}${file.url}`" :underline="false" target="_blank">
           <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
         </el-link>
         <div class="ele-upload-list__item-content-action">
-          <el-link :underline="false" @click="handleDelete(index)" type="danger" v-if="!disabled">删除</el-link>
+          <el-link :underline="false" @click="handleDelete(index)" type="danger" v-if="!disabled">Delete</el-link>
         </div>
       </li>
     </transition-group>
@@ -48,43 +48,43 @@ import Sortable from 'sortablejs'
 export default {
   name: "FileUpload",
   props: {
-    // 值
+    // value
     value: [String, Object, Array],
-    // 上传接口地址
+    // Upload interface address
     action: {
       type: String,
       default: "/common/upload"
     },
-    // 上传携带的参数
+    // Upload the parameters carried
     data: {
       type: Object
     },
-    // 数量限制
+    // Quantity limit
     limit: {
       type: Number,
       default: 5
     },
-    // 大小限制(MB)
+    // Size limit(MB)
     fileSize: {
       type: Number,
       default: 5
     },
-    // 文件类型, 例如['png', 'jpg', 'jpeg']
+    // File Type, e.g.['png', 'jpg', 'jpeg']
     fileType: {
       type: Array,
       default: () => ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "pdf"]
     },
-    // 是否显示提示
+    // Whether to display prompts
     isShowTip: {
       type: Boolean,
       default: true
     },
-    // 禁用组件（仅查看文件）
+    // Disable components（View files only）
     disabled: {
       type: Boolean,
       default: false
     },
-    // 拖动排序
+    // Drag sort
     drag: {
       type: Boolean,
       default: true
@@ -95,7 +95,7 @@ export default {
       number: 0,
       uploadList: [],
       baseUrl: process.env.VUE_APP_BASE_API,
-      uploadFileUrl: process.env.VUE_APP_BASE_API + this.action, // 上传文件服务器地址
+      uploadFileUrl: process.env.VUE_APP_BASE_API + this.action, // Upload file server address
       headers: {
         Authorization: "Bearer " + getToken(),
       },
@@ -122,9 +122,9 @@ export default {
       handler(val) {
         if (val) {
           let temp = 1
-          // 首先将值转为数组
+          // First convert the value into an array
           const list = Array.isArray(val) ? val : this.value.split(',')
-          // 然后将数组转为对象数组
+          // Then convert the array into an object array
           this.fileList = list.map(item => {
             if (typeof item === "string") {
               item = { name: item, url: item }
@@ -142,51 +142,51 @@ export default {
     }
   },
   computed: {
-    // 是否显示提示
+    // Whether to display prompts
     showTip() {
       return this.isShowTip && (this.fileType || this.fileSize)
     },
   },
   methods: {
-    // 上传前校检格式和大小
+    // Check format and size before uploading
     handleBeforeUpload(file) {
-      // 校检文件类型
+      // Check file type
       if (this.fileType) {
         const fileName = file.name.split('.')
         const fileExt = fileName[fileName.length - 1]
         const isTypeOk = this.fileType.indexOf(fileExt) >= 0
         if (!isTypeOk) {
-          this.$modal.msgError(`文件格式不正确，请上传${this.fileType.join("/")}格式文件!`)
+          this.$modal.msgError(`Unsupported file type. Upload a ${this.fileType.join("/")} file.`)
           return false
         }
       }
-      // 校检文件名是否包含特殊字符
+      // Check whether the file name contains special characters
       if (file.name.includes(',')) {
-        this.$modal.msgError('文件名不正确，不能包含英文逗号!')
+        this.$modal.msgError('File names cannot contain commas.')
         return false
       }
-      // 校检文件大小
+      // Check file size
       if (this.fileSize) {
         const isLt = file.size / 1024 / 1024 < this.fileSize
         if (!isLt) {
-          this.$modal.msgError(`上传文件大小不能超过 ${this.fileSize} MB!`)
+          this.$modal.msgError(`Upload file size cannot exceed ${this.fileSize} MB!`)
           return false
         }
       }
-      this.$modal.loading("正在上传文件，请稍候...")
+      this.$modal.loading("Uploading file...")
       this.number++
       return true
     },
-    // 文件个数超出
+    // Number of files exceeded
     handleExceed() {
-      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
+      this.$modal.msgError(`The number of uploaded files cannot exceed ${this.limit} !`)
     },
-    // 上传失败
+    // Upload failed
     handleUploadError(err) {
-      this.$modal.msgError("上传文件失败，请重试")
+      this.$modal.msgError("File upload failed. Try again.")
       this.$modal.closeLoading()
     },
-    // 上传成功回调
+    // Upload success callback
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
         this.uploadList.push({ name: res.fileName, url: res.fileName })
@@ -199,12 +199,12 @@ export default {
         this.uploadedSuccessfully()
       }
     },
-    // 删除文件
+    // Delete files
     handleDelete(index) {
       this.fileList.splice(index, 1)
       this.$emit("input", this.listToString(this.fileList))
     },
-    // 上传结束处理
+    // Upload end processing
     uploadedSuccessfully() {
       if (this.number > 0 && this.uploadList.length === this.number) {
         this.fileList = this.fileList.concat(this.uploadList)
@@ -214,16 +214,16 @@ export default {
         this.$modal.closeLoading()
       }
     },
-    // 获取文件名称
+    // Get file name
     getFileName(name) {
-      // 如果是url那么取最后的名字 如果不是直接返回
+      // If yes url Then take the last name If not return directly
       if (name.lastIndexOf("/") > -1) {
         return name.slice(name.lastIndexOf("/") + 1)
       } else {
         return name
       }
     },
-    // 对象转成指定字符串分隔
+    // The object is converted into specified string delimiters
     listToString(list, separator) {
       let strs = ""
       separator = separator || ","

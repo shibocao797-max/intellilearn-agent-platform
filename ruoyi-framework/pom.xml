@@ -12,30 +12,36 @@
     <artifactId>ruoyi-framework</artifactId>
 
     <description>
-        framework框架核心
+        Framework core
     </description>
 
     <dependencies>
 
-        <!-- SpringBoot Web容器 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- SpringBoot Web container -->
          <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- SpringBoot 拦截器 -->
+        <!-- SpringBoot interceptor -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
-        <!-- 阿里数据库连接池 -->
+        <!-- Alibaba database connection pool -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>druid-spring-boot-4-starter</artifactId>
         </dependency>
 
-        <!-- 验证码 -->
+        <!-- Verification code -->
         <dependency>
             <groupId>pro.fessional</groupId>
             <artifactId>kaptcha</artifactId>
@@ -47,13 +53,13 @@
             </exclusions>
         </dependency>
 
-        <!-- 获取系统信息 -->
+        <!-- Get system information -->
         <dependency>
             <groupId>com.github.oshi</groupId>
             <artifactId>oshi-core</artifactId>
         </dependency>
 
-        <!-- 系统模块-->
+        <!-- system module-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-system</artifactId>

@@ -13,9 +13,9 @@
       </el-menu-item>
     </template>
 
-    <!-- 顶部菜单超出数量折叠 -->
+    <!-- Top menu collapsed beyond quantity -->
     <el-submenu :style="{'--theme': theme}" index="more" :key="visibleNumber" v-if="topMenus.length > visibleNumber">
-      <template slot="title">更多菜单</template>
+      <template slot="title">More menus</template>
       <template v-for="(item, index) in topMenus">
         <el-menu-item
           :index="item.path"
@@ -35,15 +35,15 @@
 import { constantRoutes } from "@/router"
 import { isHttp } from "@/utils/validate"
 
-// 隐藏侧边栏路由
+// Hide sidebar routing
 const hideList = ['/index', '/user/profile']
 
 export default {
   data() {
     return {
-      // 顶部栏初始数
+      // Top bar initial number
       visibleNumber: 5,
-      // 当前激活菜单的 index
+      // The currently active menu index
       currentIndex: undefined
     }
   },
@@ -51,12 +51,12 @@ export default {
     theme() {
       return this.$store.state.settings.theme
     },
-    // 顶部显示菜单
+    // Top display menu
     topMenus() {
       let topMenus = []
       this.routers.map((menu) => {
         if (menu.hidden !== true) {
-          // 兼容顶部栏一级菜单内部跳转
+          // Compatible with top bar first-level menu internal jump
           if (menu.path === '/' && menu.children) {
             topMenus.push(menu.children[0])
           } else {
@@ -66,11 +66,11 @@ export default {
       })
       return topMenus
     },
-    // 所有的路由信息
+    // All routing information
     routers() {
       return this.$store.state.permission.topbarRouters
     },
-    // 设置子路由
+    // Set up subroutes
     childrenMenus() {
       var childrenMenus = []
       this.routers.map((router) => {
@@ -90,7 +90,7 @@ export default {
       })
       return constantRoutes.concat(childrenMenus)
     },
-    // 默认激活的菜单
+    // Default activated menu
     activeMenu() {
       const path = this.$route.path
       let activePath = path
@@ -118,20 +118,20 @@ export default {
     this.setVisibleNumber()
   },
   methods: {
-    // 根据宽度计算设置显示栏数
+    // Set the number of displayed columns based on width calculations
     setVisibleNumber() {
       const width = document.body.getBoundingClientRect().width / 3
       this.visibleNumber = parseInt(width / 85)
     },
-    // 菜单选择事件
+    // Menu selection event
     handleSelect(key, keyPath) {
       this.currentIndex = key
       const route = this.routers.find(item => item.path === key)
       if (isHttp(key)) {
-        // http(s):// 路径新窗口打开
+        // http(s):// Path new window opens
         window.open(key, "_blank")
       } else if (!route || !route.children) {
-        // 没有子路由路径内部打开
+        // No subrouting path internally opened
         const routeMenu = this.childrenMenus.find(item => item.path === key)
         if (routeMenu && routeMenu.query) {
           let query = JSON.parse(routeMenu.query)
@@ -141,12 +141,12 @@ export default {
         }
         this.$store.dispatch('app/toggleSideBarHide', true)
       } else {
-        // 显示左侧联动菜单
+        // Display the left linkage menu
         this.activeRoutes(key)
         this.$store.dispatch('app/toggleSideBarHide', false)
       }
     },
-    // 当前激活的路由
+    // Currently activated route
     activeRoutes(key) {
       var routes = []
       if (this.childrenMenus && this.childrenMenus.length > 0) {

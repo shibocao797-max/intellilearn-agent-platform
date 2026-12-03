@@ -5,137 +5,137 @@ import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysMenu;
 
 /**
- * 菜单表 数据层
+ * Menu table Data layer
  *
  * @author ruoyi
  */
 public interface SysMenuMapper
 {
     /**
-     * 查询系统菜单列表
+     * Query system menu list
      *
-     * @param menu 菜单信息
-     * @return 菜单列表
+     * @param menu Menu information
+     * @return Menu list
      */
     public List<SysMenu> selectMenuList(SysMenu menu);
 
     /**
-     * 根据用户所有权限
+     * Based on all user permissions
      *
-     * @return 权限列表
+     * @return Permission list
      */
     public List<String> selectMenuPerms();
 
     /**
-     * 根据用户查询系统菜单列表
+     * Query system menu list based on user
      *
-     * @param menu 菜单信息
-     * @return 菜单列表
+     * @param menu Menu information
+     * @return Menu list
      */
     public List<SysMenu> selectMenuListByUserId(SysMenu menu);
 
     /**
-     * 根据角色ID查询权限
-     * 
-     * @param roleId 角色ID
-     * @return 权限列表
+     * According to RoleID Query permissions
+     *
+     * @param roleId RoleID
+     * @return Permission list
      */
     public List<String> selectMenuPermsByRoleId(Long roleId);
 
     /**
-     * 根据用户ID查询权限
+     * by user ID Query permissions
      *
-     * @param userId 用户ID
-     * @return 权限列表
+     * @param userId User ID
+     * @return Permission list
      */
     public List<String> selectMenuPermsByUserId(Long userId);
 
     /**
-     * 根据用户ID查询菜单
+     * by user ID Query menu
      *
-     * @return 菜单列表
+     * @return Menu list
      */
     public List<SysMenu> selectMenuTreeAll();
 
     /**
-     * 根据用户ID查询菜单
+     * by user ID Query menu
      *
-     * @param userId 用户ID
-     * @return 菜单列表
+     * @param userId User ID
+     * @return Menu list
      */
     public List<SysMenu> selectMenuTreeByUserId(Long userId);
 
     /**
-     * 根据角色ID查询菜单树信息
-     * 
-     * @param roleId 角色ID
-     * @param menuCheckStrictly 菜单树选择项是否关联显示
-     * @return 选中菜单列表
+     * According to RoleID Query menu tree information
+     *
+     * @param roleId RoleID
+     * @param menuCheckStrictly Whether the menu tree selection items are displayed in association
+     * @return Select menu list
      */
     public List<Long> selectMenuListByRoleId(@Param("roleId") Long roleId, @Param("menuCheckStrictly") boolean menuCheckStrictly);
 
     /**
-     * 根据菜单ID查询信息
+     * According to the menu ID Query information
      *
-     * @param menuId 菜单ID
-     * @return 菜单信息
+     * @param menuId Menu ID
+     * @return Menu information
      */
     public SysMenu selectMenuById(Long menuId);
 
     /**
-     * 是否存在菜单子节点
+     * Whether there are menu sub-nodes
      *
-     * @param menuId 菜单ID
-     * @return 结果
+     * @param menuId Menu ID
+     * @return Results
      */
     public int hasChildByMenuId(Long menuId);
 
     /**
-     * 新增菜单信息
+     * Added menu information
      *
-     * @param menu 菜单信息
-     * @return 结果
+     * @param menu Menu information
+     * @return Results
      */
     public int insertMenu(SysMenu menu);
 
     /**
-     * 修改菜单信息
+     * Modify menu information
      *
-     * @param menu 菜单信息
-     * @return 结果
+     * @param menu Menu information
+     * @return Results
      */
     public int updateMenu(SysMenu menu);
 
     /**
-     * 保存菜单排序
-     * 
-     * @param menu 菜单信息
+     * Save menu sorting
+     *
+     * @param menu Menu information
      */
     public void updateMenuSort(SysMenu menu);
 
     /**
-     * 删除菜单管理信息
+     * Delete menu management information
      *
-     * @param menuId 菜单ID
-     * @return 结果
+     * @param menuId Menu ID
+     * @return Results
      */
     public int deleteMenuById(Long menuId);
 
     /**
-     * 校验菜单名称是否唯一
+     * Verify whether the menu name is unique
      *
-     * @param menuName 菜单名称
-     * @param parentId 父菜单ID
-     * @return 结果
+     * @param menuName Menu name
+     * @param parentId Parent menu ID
+     * @return Results
      */
     public SysMenu checkMenuNameUnique(@Param("menuName") String menuName, @Param("parentId") Long parentId);
 
     /**
-     * 根据路由路径或名称查询菜单信息（用于唯一性校验）
+     * Query menu information based on routing path or name (Used for uniqueness verification)
      *
-     * @param path 路由地址
-     * @param routeName 路由名称
-     * @return 匹配的菜单列表
+     * @param path routing address
+     * @param routeName Route name
+     * @return Matching menu list
      */
     public List<SysMenu> selectMenusByPathOrRouteName(@Param("path") String path, @Param("routeName") String routeName);
 }

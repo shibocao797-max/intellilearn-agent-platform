@@ -1,7 +1,7 @@
 package com.ruoyi.common.utils.file;
 
 /**
- * 媒体类型工具类
+ * Media type tools
  * 
  * @author ruoyi
  */
@@ -27,13 +27,13 @@ public class MimeTypeUtils
     public static final String[] VIDEO_EXTENSION = { "mp4", "avi", "rmvb", "mov", "mkv", "webm", "flv", "m4v" };
 
     public static final String[] DEFAULT_ALLOWED_EXTENSION = {
-            // 图片
+            // pictures
             "bmp", "gif", "jpg", "jpeg", "png", "webp", "ico", "tiff",
             // word excel powerpoint
             "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt",
-            // 压缩文件
+            // compressed file
             "rar", "zip", "gz", "bz2",
-            // 视频格式
+            // video format
             "mp4", "avi", "rmvb", "mov", "mkv", "webm", "flv", "m4v",
             // pdf
             "pdf" };

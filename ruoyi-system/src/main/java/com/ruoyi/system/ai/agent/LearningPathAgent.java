@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 学习路径 Agent — 基于画像、问题、资源和审核结果生成个性化学习路径。
+ * Learning path agent: generates a personalized path from profiles, questions, resources, and review results.
  *
  * @author edu-agent
  */
@@ -35,9 +35,9 @@ public class LearningPathAgent implements EduAgent {
     private boolean llmPathEnabled;
 
     @Override public String agentName() { return "learningPath"; }
-    @Override public String displayName() { return "学习路径Agent"; }
-    @Override public String agentRole() { return "把资源组织为阶段化学习路径，给出目标、时长、练习和掌握标准"; }
-    @Override public String[] capabilities() { return new String[]{"LLM路径规划", "资源编排", "掌握标准", "个性化推荐"}; }
+    @Override public String displayName() { return "Learning Path Agent"; }
+    @Override public String agentRole() { return "Organize resources into a staged learning path with objectives, durations, practice, and mastery criteria"; }
+    @Override public String[] capabilities() { return new String[]{"LLM path planning", "Resource orchestration", "Mastery criteria", "Personalized recommendations"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "EducationState", "ResourceTool"}; }
 
     public Map<String, Object> plan(EducationState state,
@@ -51,7 +51,7 @@ public class LearningPathAgent implements EduAgent {
             try {
                 path = planByLlm(state, ordered, reviews);
             } catch (Exception e) {
-                log.warn("LearningPathAgent LLM路径规划失败，使用规则兜底: {}", e.getMessage());
+                log.warn("LearningPathAgent LLM path planning failed; using rule-based fallback: {}", e.getMessage());
             }
         }
         if (path == null) {
@@ -61,10 +61,10 @@ public class LearningPathAgent implements EduAgent {
         String content = renderPathContent(path);
         try {
             Long id = resourceTool.saveResource(
-                    extractTopic(state) + " - 个性化学习路径",
+                    extractTopic(state) + " - Personalized learning path",
                     content,
                     "article",
-                    "学习路径,learning_path",
+                    "Learning path,learning_path",
                     state.userId());
             path.put("persistedId", "learning_path:" + id);
         } catch (Exception e) {
@@ -76,32 +76,32 @@ public class LearningPathAgent implements EduAgent {
 
     private String renderPathContent(Map<String, Object> path) {
         StringBuilder content = new StringBuilder();
-        appendField(content, "主题", path.get("topic"));
-        appendField(content, "学习目标", path.get("goal"));
-        appendField(content, "画像依据", path.get("profileBasis"));
-        appendField(content, "预计时长", path.get("totalEstimatedTime"));
+        appendField(content, "Topic", path.get("topic"));
+        appendField(content, "Learning objectives", path.get("goal"));
+        appendField(content, "Profile evidence", path.get("profileBasis"));
+        appendField(content, "Estimated duration", path.get("totalEstimatedTime"));
 
         Object stagesValue = path.get("stages");
         if (stagesValue instanceof List<?> stages && !stages.isEmpty()) {
-            content.append("\n学习阶段：\n");
+            content.append("\nLearning stages:\n");
             int index = 1;
             for (Object value : stages) {
                 if (!(value instanceof Map<?, ?> stage)) continue;
                 Object order = stage.get("order");
                 Object name = stage.get("stageName");
                 content.append(order == null ? index : order).append(". ")
-                        .append(name == null ? "学习阶段" + index : name).append('\n');
-                appendField(content, "目标", stage.get("objective"));
-                appendField(content, "练习", stage.get("practice"));
-                appendField(content, "掌握标准", stage.get("masteryCriteria"));
-                appendField(content, "推荐理由", stage.get("recommendReason"));
+                        .append(name == null ? "Learning stage " + index : name).append('\n');
+                appendField(content, "Objective", stage.get("objective"));
+                appendField(content, "practice", stage.get("practice"));
+                appendField(content, "Mastery criteria", stage.get("masteryCriteria"));
+                appendField(content, "Recommendation reason", stage.get("recommendReason"));
                 index++;
             }
         }
 
         Object rubric = path.get("masteryRubric");
         if (rubric instanceof List<?> items && !items.isEmpty()) {
-            content.append("\n掌握标准：");
+            content.append("\nMastery criteria：");
             content.append(items.stream().map(String::valueOf).filter(item -> !item.isBlank()).reduce((left, right) -> left + "；" + right).orElse(""));
             content.append('\n');
         }
@@ -146,30 +146,31 @@ public class LearningPathAgent implements EduAgent {
 
     private String buildLlmSystemPrompt() {
         return """
-            你是教育多智能体系统中的 LearningPathAgent，负责根据学生画像、审核后的资源和质量反馈动态规划学习路径。
-            不要按固定模板机械排序。必须根据资源质量、画像、薄弱点、认知风格、学习目标和资源可用性决定阶段数量和顺序。
+            You are LearningPathAgent in an educational multi-agent system. Dynamically plan a learning path using the student profile, reviewed resources, and quality feedback.
+            Write all generated prose in English. Preserve the specified JSON keys and identifiers.
+            Do not mechanically apply a fixed template. Determine the number and order of stages from resource quality, profile, weak points, cognitive style, goals, and resource availability.
 
-            只输出 JSON 对象，不要 Markdown。字段固定：
+            Output only a JSON object, without Markdown. Use these fixed fields:
             {
-              "topic": "学习主题",
-              "goal": "个性化学习目标",
-              "profileBasis": "用到的画像依据",
-              "totalEstimatedTime": "总预计时间",
-              "planningRationale": "路径设计理由",
+              "topic": "Learning topic",
+              "goal": "Personalized learning goal",
+              "profileBasis": "Profile evidence used",
+              "totalEstimatedTime": "Total estimated time",
+              "planningRationale": "Path design rationale",
               "stages": [{
                 "order": 1,
-                "stageName": "阶段名称",
-                "objective": "阶段目标",
+                "stageName": "Stage name",
+                "objective": "Stage objective",
                 "resourceRef": {"agentName":"...","resourceType":"...","displayName":"...","persistedId":"...","quality":0.8},
-                "estimatedTime": "预计时间",
-                "practice": "阶段练习或行动",
-                "masteryCriteria": "掌握标准",
-                "recommendReason": "为什么这个学生此时学这个"
+                "estimatedTime": "Estimated time",
+                "practice": "Stage practice or action",
+                "masteryCriteria": "Mastery criteria",
+                "recommendReason": "Why this student should study this now"
               }],
-              "masteryRubric": ["总掌握标准"],
+              "masteryRubric": ["Overall mastery criteria"],
               "reviewDependency": {"reviewedCount":0,"passedCount":0,"usedOnlyPassedResources":true}
             }
-            资源引用只能使用输入资源中的 persistedId，不允许编造。
+            Reference resources only by persistedId values in the input; do not invent references.
             """;
     }
 
@@ -182,7 +183,7 @@ public class LearningPathAgent implements EduAgent {
         input.put("profile", state.profileJson());
         input.put("resources", AgentJsonSupport.compactResources(ordered, 1200));
         input.put("reviews", reviews == null ? List.of() : reviews);
-        return "请生成动态个性化学习路径，严格输出 JSON：\n"
+        return "Generate a dynamic personalized learning path, outputting strict JSON：\n"
                 + com.alibaba.fastjson2.JSON.toJSONString(input);
     }
 
@@ -219,13 +220,13 @@ public class LearningPathAgent implements EduAgent {
         for (Map<String, Object> stage : stages) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("order", numberAsInt(stage.get("order"), index));
-            item.put("stageName", firstNonBlank(stringValue(stage.get("stageName")), "学习阶段" + index));
-            item.put("objective", firstNonBlank(stringValue(stage.get("objective")), "完成「" + extractTopic(state) + "」相关学习"));
+            item.put("stageName", firstNonBlank(stringValue(stage.get("stageName")), "Learning stage " + index));
+            item.put("objective", firstNonBlank(stringValue(stage.get("objective")), "Complete learning about " + extractTopic(state) + "."));
             item.put("resourceRef", normalizeResourceRef(stage.get("resourceRef"), ordered, resourceById, index - 1));
-            item.put("estimatedTime", firstNonBlank(stringValue(stage.get("estimatedTime")), "15-20分钟"));
-            item.put("practice", firstNonBlank(stringValue(stage.get("practice")), "完成资源后的自我复述"));
-            item.put("masteryCriteria", firstNonBlank(stringValue(stage.get("masteryCriteria")), "能用自己的话解释并回答一个追问"));
-            item.put("recommendReason", firstNonBlank(stringValue(stage.get("recommendReason")), "根据画像、资源质量和学习顺序推荐"));
+            item.put("estimatedTime", firstNonBlank(stringValue(stage.get("estimatedTime")), "15-20 minutes"));
+            item.put("practice", firstNonBlank(stringValue(stage.get("practice")), "Recall the material in your own words after completing the resource"));
+            item.put("masteryCriteria", firstNonBlank(stringValue(stage.get("masteryCriteria")), "Explain in your own words and answer a follow-up question"));
+            item.put("recommendReason", firstNonBlank(stringValue(stage.get("recommendReason")), "Recommended based on the profile, resource quality, and learning sequence"));
             result.add(item);
             index++;
         }
@@ -247,15 +248,15 @@ public class LearningPathAgent implements EduAgent {
         if (index >= 0 && index < ordered.size()) {
             return resourceRef(ordered.get(index));
         }
-        return Map.of("agentName", "textReply", "resourceType", "text", "displayName", "文本答疑");
+        return Map.of("agentName", "textReply", "resourceType", "text", "displayName", "Text Q&A");
     }
 
     private List<String> defaultMasteryRubric() {
         return List.of(
-                "能用自己的话解释核心概念",
-                "能完成至少 80% 的练习题并说清错因",
-                "能把知识点迁移到一个小案例或真实任务",
-                "能根据思维导图复述知识结构");
+                "Explain core concepts in your own words",
+                "Complete at least 80% of the exercises and explain the causes of mistakes",
+                "Apply the concepts to a small example or a real task",
+                "Recall the knowledge structure using the mind map");
     }
 
     private List<Map<String, Object>> filterUsable(List<Map<String, Object>> resources,
@@ -309,13 +310,13 @@ public class LearningPathAgent implements EduAgent {
         if (stages.isEmpty()) {
             Map<String, Object> fallback = new LinkedHashMap<>();
             fallback.put("order", 1);
-            fallback.put("stageName", "诊断与答疑");
-            fallback.put("objective", "先澄清当前问题，再补充资源");
-            fallback.put("resourceRef", Map.of("agentName", "textReply", "resourceType", "text", "displayName", "文本答疑"));
-            fallback.put("estimatedTime", "10-15分钟");
-            fallback.put("practice", "复述本轮回答中的 3 个关键点");
-            fallback.put("masteryCriteria", "能提出一个更具体的后续学习问题");
-            fallback.put("recommendReason", "当前可用资源不足，先采用对话式学习");
+            fallback.put("stageName", "Diagnosis and Q&A");
+            fallback.put("objective", "Clarify the current question before adding resources");
+            fallback.put("resourceRef", Map.of("agentName", "textReply", "resourceType", "text", "displayName", "Text Q&A"));
+            fallback.put("estimatedTime", "10-15 minutes");
+            fallback.put("practice", "Recall three key points from this response");
+            fallback.put("masteryCriteria", "Ask a more specific follow-up learning question");
+            fallback.put("recommendReason", "Available resources are insufficient; start with conversational learning");
             stages.add(fallback);
         }
         return stages;
@@ -345,94 +346,94 @@ public class LearningPathAgent implements EduAgent {
 
     private String stageName(String type, int index) {
         return switch (type) {
-            case "document" -> "概念建立";
-            case "mindmap" -> "结构梳理";
-            case "animation" -> "动态理解";
-            case "code" -> "实操迁移";
-            case "quiz" -> "诊断练习";
-            case "reading" -> "拓展深化";
-            default -> "学习阶段" + index;
+            case "document" -> "Building concepts";
+            case "mindmap" -> "Structuring knowledge";
+            case "animation" -> "Dynamic understanding";
+            case "code" -> "Practical application";
+            case "quiz" -> "Diagnostic practice";
+            case "reading" -> "Further study";
+            default -> "Learning stage " + index;
         };
     }
 
     private String objective(String type, String topic) {
         return switch (type) {
-            case "document" -> "系统理解「" + topic + "」的核心概念和常见误区";
-            case "mindmap" -> "建立「" + topic + "」的知识结构和概念关系";
-            case "animation" -> "通过动态过程理解抽象机制";
-            case "code" -> "把知识点落到可运行案例和实践任务";
-            case "quiz" -> "用练习题暴露薄弱点并完成纠错";
-            case "reading" -> "补充权威资料和进阶视角";
-            default -> "完成对应资源学习";
+            case "document" -> "Systematically understand " + topic + ": core concepts and common misconceptions";
+            case "mindmap" -> "Build an understanding of " + topic + ": knowledge structure and conceptual relationships";
+            case "animation" -> "Understand abstract mechanisms through dynamic processes";
+            case "code" -> "Apply concepts to runnable examples and practical tasks";
+            case "quiz" -> "Use exercises to identify weak points and correct mistakes";
+            case "reading" -> "Add authoritative sources and advanced perspectives";
+            default -> "Complete the corresponding learning resource";
         };
     }
 
     private String estimatedTime(String type) {
         return switch (type) {
-            case "document" -> "20-30分钟";
-            case "mindmap" -> "10-15分钟";
-            case "animation" -> "8-12分钟";
-            case "code" -> "30-45分钟";
-            case "quiz" -> "20-25分钟";
-            case "reading" -> "30-60分钟";
-            default -> "15-20分钟";
+            case "document" -> "20-30 minutes";
+            case "mindmap" -> "10-15 minutes";
+            case "animation" -> "8-12 minutes";
+            case "code" -> "30-45 minutes";
+            case "quiz" -> "20-25 minutes";
+            case "reading" -> "30-60 minutes";
+            default -> "15-20 minutes";
         };
     }
 
     private String practice(String type) {
         return switch (type) {
-            case "document" -> "整理 5 条关键笔记，并写出 1 个例子";
-            case "mindmap" -> "遮住导图后手绘一次知识结构";
-            case "animation" -> "暂停动画，解释每个镜头对应的知识点";
-            case "code" -> "改动 1 个参数或场景，观察输出变化";
-            case "quiz" -> "完成题目并把错题原因归入薄弱点";
-            case "reading" -> "按阅读顺序摘录 3 条新观点";
-            default -> "完成资源后的自我复述";
+            case "document" -> "Write five key notes and one example";
+            case "mindmap" -> "Hide the mind map and draw the knowledge structure from memory";
+            case "animation" -> "Pause the animation and explain the concept illustrated by each shot";
+            case "code" -> "Change one parameter or scenario and observe the output";
+            case "quiz" -> "Complete the questions and add the causes of mistakes to the weak points";
+            case "reading" -> "Record three new insights in reading order";
+            default -> "Recall the material in your own words after completing the resource";
         };
     }
 
     private String masteryCriteria(String type) {
         return switch (type) {
-            case "quiz" -> "正确率达到 80% 以上，且能解释错题原因";
-            case "code" -> "能独立复现代码，并说明关键设计取舍";
-            case "mindmap" -> "能不看资料复述一级和二级结构";
-            case "animation" -> "能把动态过程转写成步骤说明";
-            default -> "能用自己的话解释并回答一个追问";
+            case "quiz" -> "Achieve at least 80% accuracy and explain the causes of mistakes";
+            case "code" -> "Reproduce the code independently and explain key design trade-offs";
+            case "mindmap" -> "Recall the first- and second-level structure without reference material";
+            case "animation" -> "Describe the dynamic process as a sequence of steps";
+            default -> "Explain in your own words and answer a follow-up question";
         };
     }
 
     private String recommendReason(String profileJson, String type) {
-        if (profileJson != null && (profileJson.contains("视觉") || profileJson.contains("visual"))
+        if (profileJson != null && (profileJson.toLowerCase(java.util.Locale.ROOT).contains("visual") || profileJson.contains("\u89c6\u89c9"))
                 && ("mindmap".equals(type) || "animation".equals(type))) {
-            return "匹配视觉型认知偏好";
+            return "Matches a visual cognitive preference";
         }
         if (profileJson != null && profileJson.contains("weakPoints") && "quiz".equals(type)) {
-            return "用于针对薄弱点进行练习诊断";
+            return "Use for practice-based diagnosis of weak points";
         }
         if ("reading".equals(type)) {
-            return "用于补充权威资料和迁移阅读";
+            return "Use for authoritative sources and related reading";
         }
-        return "按先理解、再结构化、再实践、再检测的学习顺序推荐";
+        return "Recommended sequence: understand, structure, practice, then assess";
     }
 
     private String inferGoal(EducationState state) {
         String profile = state.profileJson();
         if (profile != null && profile.contains("learningGoal")) {
-            return "围绕画像中的学习目标，解决当前问题：" + state.userMessage();
+            return "Address the current question in line with the profile's learning goal: " + state.userMessage();
         }
-        return "掌握当前问题相关知识，并形成可练习、可复盘的学习闭环";
+        return "Master the relevant knowledge through a learning cycle of practice and review";
     }
 
     private String profileBasis(String profileJson) {
         if (profileJson == null || profileJson.isBlank() || "{}".equals(profileJson)) {
-            return "暂无稳定画像，使用通用学习顺序";
+            return "No stable profile is available; use a general learning sequence";
         }
         List<String> basis = new ArrayList<>();
-        if (profileJson.contains("knowledgeLevel")) basis.add("知识水平");
-        if (profileJson.contains("cognitiveStyle")) basis.add("认知风格");
-        if (profileJson.contains("weakPoints")) basis.add("薄弱点");
-        if (profileJson.contains("preferredResourceType")) basis.add("资源偏好");
-        return basis.isEmpty() ? "画像字段较少，使用当前问题推断" : String.join("、", basis);
+        if (profileJson.contains("knowledgeLevel")) basis.add("Knowledge level");
+        if (profileJson.contains("cognitiveStyle")) basis.add("Cognitive style");
+        if (profileJson.contains("weakPoints")) basis.add("Weak points");
+        if (profileJson.contains("preferredResourceType")) basis.add("Resource preference");
+        return basis.isEmpty() ? "Few profile fields are available; infer from the current question" : String.join(", ", basis);
     }
 
     private String estimateTotalTime(List<Map<String, Object>> ordered) {
@@ -450,7 +451,7 @@ public class LearningPathAgent implements EduAgent {
             };
         }
         if (minutes == 0) minutes = 15;
-        return minutes + "分钟";
+        return minutes + " minutes";
     }
 
     private Map<String, Object> summarizeReview(List<Map<String, Object>> reviews) {

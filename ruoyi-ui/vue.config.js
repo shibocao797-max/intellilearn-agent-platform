@@ -7,28 +7,28 @@ function resolve(dir) {
 
 const CompressionPlugin = require('compression-webpack-plugin')
 
-const name = process.env.VUE_APP_TITLE || '智学协同教育智能体平台管理端' // 网页标题
+const name = process.env.VUE_APP_TITLE || 'IntelliLearn Administration' // Page title
 
-const baseUrl = process.env.VUE_APP_DEV_API || 'http://localhost:18081' // 后端接口
+const baseUrl = process.env.VUE_APP_DEV_API || 'http://localhost:18081' // Backend interface
 
-const port = process.env.port || process.env.npm_config_port || 80 // 端口
+const port = process.env.port || process.env.npm_config_port || 80 // port
 
-// vue.config.js 配置说明
-//官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
-// 这里只列一部分，具体配置参考文档
+// vue.config.js Configuration instructions
+//Official vue.config.js Reference documentation https://cli.vuejs.org/zh/config/#css-loaderoptions
+// Here are only some of them，Specific configuration reference document
 module.exports = {
-  // 部署生产环境和开发环境下的URL。
-  // 默认情况下，Vue CLI 会假设你的应用是被部署在一个域名的根路径上
-  // 例如 https://www.ruoyi.vip/。如果应用被部署在一个子路径上，你就需要用这个选项指定这个子路径。例如，如果你的应用被部署在 https://www.ruoyi.vip/admin/，则设置 baseUrl 为 /admin/。
+  // Deployment in production environment and development environment URL。
+  // By default，Vue CLI will assume that your application is deployed at the root of a domain name
+  // e.g. https://www.ruoyi.vip/。If the application is deployed on a sub-path，You need to specify this subpath with this option。e.g.，If your application is deployed on https://www.ruoyi.vip/admin/，then set baseUrl for /admin/。
   publicPath: process.env.NODE_ENV === "production" ? "/" : "/",
-  // 在npm run build 或 yarn build 时 ，生成文件的目录名称（要和baseUrl的生产环境路径一致）（默认dist）
+  // in npm run build or yarn build hours ，Directory name of the generated file（To reconcile The production environment path of baseUrl is consistent）（Default dist）
   outputDir: 'dist',
-  // 用于放置生成的静态资源 (js、css、img、fonts) 的；（项目打包之后，静态资源会放在这个文件夹下）
+  // Output directory for generated JavaScript, stylesheets, images, and fonts.
   assetsDir: 'static',
-  // 如果你不需要生产环境的 source map，可以将其设置为 false 以加速生产环境构建。
+  // If you dont need a production environment source map，This can be set to false to speed up production environment construction。
   productionSourceMap: false,
   transpileDependencies: ['quill'],
-  // webpack-dev-server 相关配置
+  // webpack-dev-server Related configuration
   devServer: {
     host: '0.0.0.0',
     port: port,
@@ -65,14 +65,14 @@ module.exports = {
       }
     },
     plugins: [
-      // http://doc.ruoyi.vip/ruoyi-vue/other/faq.html#使用gzip解压缩静态文件
+      // http://doc.ruoyi.vip/ruoyi-vue/other/faq.html#Use gzip Decompress static files
       new CompressionPlugin({
-        cache: false,                                  // 不启用文件缓存
-        test: /\.(js|css|html|jpe?g|png|gif|svg)?$/i,  // 压缩文件格式
-        filename: '[path][base].gz[query]',            // 压缩后的文件名
-        algorithm: 'gzip',                             // 使用gzip压缩
-        minRatio: 0.8,                                 // 压缩比例，小于 80% 的文件不会被压缩
-        deleteOriginalAssets: false                    // 压缩后删除原文件
+        cache: false,                                  // Disable file caching
+        test: /\.(js|css|html|jpe?g|png|gif|svg)?$/i,  // Compressed file format
+        filename: '[path][base].gz[query]',            // Compressed file name
+        algorithm: 'gzip',                             // Use gzip Compression
+        minRatio: 0.8,                                 // Compression ratio，less than 80% files will not be compressed
+        deleteOriginalAssets: false                    // Delete original files after compression
       })
     ],
   },

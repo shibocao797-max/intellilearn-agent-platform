@@ -1,19 +1,19 @@
 package com.ruoyi.common.enums;
 
 /**
- * 数据源
+ * data source
  * 
  * @author ruoyi
  */
 public enum DataSourceType
 {
     /**
-     * 主库
+     * Primary database
      */
     MASTER,
 
     /**
-     * 从库
+     * Replica database
      */
     SLAVE
 }

@@ -3,8 +3,6 @@ package com.ruoyi.system.ai.service;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.system.domain.ConversationHistory;
 import com.ruoyi.system.domain.ConversationSession;
 import com.ruoyi.system.mapper.ConversationHistoryMapper;
@@ -25,18 +23,59 @@ public final class ConversationServiceTransactionTest
 
         List<TransactionSynchronization> rollbackSynchronizations = saveInsideTransaction(
             service, "rollback-message");
-        require(redis.writes == 0, "Redis was written before transaction completion");
+        require(redis.atomicWrites == 0, "Redis was written before transaction completion");
         complete(rollbackSynchronizations, false);
-        require(redis.writes == 0, "rolled-back transaction left a Redis message");
+        require(redis.atomicWrites == 0, "rolled-back transaction left a Redis message");
 
         List<TransactionSynchronization> commitSynchronizations = saveInsideTransaction(
             service, "commit-message");
-        require(redis.writes == 0, "Redis was written before commit");
+        require(redis.atomicWrites == 0, "Redis was written before commit");
         complete(commitSynchronizations, true);
-        require(redis.writes == 1, "committed transaction did not update Redis");
+        require(redis.atomicWrites == 1, "committed transaction did not update Redis");
 
         service.saveMessage(7L, "session-1", "user", "immediate-message", null);
-        require(redis.writes == 2, "non-transactional save did not update Redis immediately");
+        require(redis.atomicWrites == 2, "non-transactional save did not update Redis immediately");
+
+        TransactionSynchronizationManager.setActualTransactionActive(true);
+        try
+        {
+            service.saveMessage(7L, "session-1", "user", "unsynchronized-message", null);
+            require(redis.atomicWrites == 2, "unsynchronized transaction wrote Redis before commit");
+        }
+        finally
+        {
+            TransactionSynchronizationManager.setActualTransactionActive(false);
+        }
+
+        List<TransactionSynchronization> deleteRollback = deleteInsideTransaction(service);
+        require(redis.deletedKeys.isEmpty(), "Redis was evicted before delete transaction completion");
+        complete(deleteRollback, false);
+        require(redis.deletedKeys.isEmpty(), "rolled-back delete evicted Redis history");
+
+        List<TransactionSynchronization> deleteCommit = deleteInsideTransaction(service);
+        require(redis.deletedKeys.isEmpty(), "Redis was evicted before delete transaction commit");
+        complete(deleteCommit, true);
+        require(redis.deletedKeys.equals(List.of("chat:7:session-1", "chat:v2:7:session-1")),
+            "committed delete must evict both legacy and versioned cache keys");
+
+        redis.unavailable = true;
+        service.deleteSession(7L, "session-1");
+    }
+
+    private static List<TransactionSynchronization> deleteInsideTransaction(ConversationService service)
+    {
+        TransactionSynchronizationManager.initSynchronization();
+        TransactionSynchronizationManager.setActualTransactionActive(true);
+        try
+        {
+            service.deleteSession(7L, "session-1");
+            return TransactionSynchronizationManager.getSynchronizations();
+        }
+        finally
+        {
+            TransactionSynchronizationManager.clearSynchronization();
+            TransactionSynchronizationManager.setActualTransactionActive(false);
+        }
     }
 
     private static List<TransactionSynchronization> saveInsideTransaction(
@@ -82,30 +121,13 @@ public final class ConversationServiceTransactionTest
         }
     }
 
-    private static final class RecordingRedisCache extends RedisCache
-    {
-        private int writes;
-        private String value;
-
-        @SuppressWarnings("unchecked")
-        @Override
-        public <T> T getCacheObject(String key)
-        {
-            return (T) value;
-        }
-
-        @Override
-        public <T> void setCacheObject(String key, T value, Integer timeout, TimeUnit timeUnit)
-        {
-            writes++;
-            this.value = String.valueOf(value);
-        }
-    }
+    private static final class RecordingRedisCache extends ConversationServiceCacheTest.RecordingRedis {}
 
     private static final class RecordingHistoryMapper implements ConversationHistoryMapper
     {
-        @Override public int insertHistory(ConversationHistory history) { return 1; }
+        @Override public int insertHistory(ConversationHistory history) { history.setId(1L); return 1; }
         @Override public List<ConversationHistory> selectBySession(Long userId, String sessionId) { return List.of(); }
+        @Override public List<ConversationHistory> selectRecentBySession(Long userId, String sessionId, int limit) { return List.of(); }
         @Override public int existsByUserAndSession(Long userId, String sessionId) { return 0; }
         @Override public List<Map<String, Object>> selectSessionsByUser(Long userId) { return List.of(); }
         @Override public List<ConversationHistory> selectRecentByUser(Long userId, int limit) { return List.of(); }

@@ -309,7 +309,7 @@ public class EduQuizPracticeServiceImpl implements IEduQuizPracticeService
             try {
                 profilePracticeVerificationService.verifyCompletedSession(userId, sessionId);
             } catch (Exception e) {
-                log.error("练习画像验证失败: userId={}, sessionId={}, error={}",
+                log.error("Practice profile verification failed: userId={}, sessionId={}, error={}",
                         userId, sessionId, e.getMessage(), e);
             }
         };
@@ -438,7 +438,7 @@ public class EduQuizPracticeServiceImpl implements IEduQuizPracticeService
         if (item.getQuestionSnapshotJson() != null && !item.getQuestionSnapshotJson().isBlank())
         {
             try { return JSON.parseObject(item.getQuestionSnapshotJson(), QuizQuestion.class); }
-            catch (Exception e) { log.warn("练习题快照解析失败，回退当前题目: itemId={}", item.getId()); }
+            catch (Exception e) { log.warn("Exercise snapshot parsing failed; falling back to the current question: itemId={}", item.getId()); }
         }
         return item.getQuestionId() == null ? null : quizQuestionMapper.selectQuestionById(item.getQuestionId());
     }

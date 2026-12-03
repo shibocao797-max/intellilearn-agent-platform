@@ -1,5 +1,5 @@
 /**
- * 路径匹配器
+ * Path matcher
  * @param {string} pattern
  * @param {string} path
  * @returns {Boolean}
@@ -16,7 +16,7 @@ export function isPathMatch(pattern, path) {
 }
 
 /**
- * 判断value字符串是否为空 
+ * Check whether a value is an empty string.
  * @param {string} value
  * @returns {Boolean}
  */
@@ -28,7 +28,7 @@ export function isEmpty(value) {
 }
 
 /**
- * 判断url是否是http或https 
+ * Check whether a URL uses HTTP or HTTPS.
  * @param {string} url
  * @returns {Boolean}
  */
@@ -37,7 +37,7 @@ export function isHttp(url) {
 }
 
 /**
- * 判断path是否为外链
+ * Judgment path Whether it is an external link
  * @param {string} path
  * @returns {Boolean}
  */

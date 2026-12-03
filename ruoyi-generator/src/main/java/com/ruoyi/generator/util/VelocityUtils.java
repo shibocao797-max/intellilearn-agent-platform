@@ -14,31 +14,31 @@ import com.ruoyi.generator.domain.GenTable;
 import com.ruoyi.generator.domain.GenTableColumn;
 
 /**
- * 模板处理工具类
+ * Template processing tools
  * 
  * @author ruoyi
  */
 public class VelocityUtils
 {
-    /** 项目空间路径 */
+    /** Project space path */
     private static final String PROJECT_PATH = "main/java";
 
-    /** mybatis空间路径 */
+    /** mybatis space path */
     private static final String MYBATIS_PATH = "main/resources/mapper";
 
-    /** 默认上级菜单，系统工具 */
+    /** Default upper-level menu, system tools */
     private static final String DEFAULT_PARENT_MENU_ID = "3";
 
-    /** Vue3 Element Plus 模版 */
+    /** Vue3 Element Plus template */
     private static final String ELEMENT_PLUS = "element-plus";
 
-    /** Vue3 Element Plus TypeScript 模版 */
+    /** Vue3 Element Plus TypeScript template */
     private static final String ELEMENT_PLUS_TYPESSRIPT = "element-plus-typescript";
 
     /**
-     * 设置模板变量信息
+     * Set template variable information
      *
-     * @return 模板列表
+     * @return Template list
      */
     public static VelocityContext prepareContext(GenTable genTable)
     {
@@ -51,7 +51,7 @@ public class VelocityUtils
         VelocityContext velocityContext = new VelocityContext();
         velocityContext.put("tplCategory", genTable.getTplCategory());
         velocityContext.put("tableName", genTable.getTableName());
-        velocityContext.put("functionName", StringUtils.isNotEmpty(functionName) ? functionName : "【请填写功能名称】");
+        velocityContext.put("functionName", StringUtils.isNotEmpty(functionName) ? functionName : "[Enter feature name]");
         velocityContext.put("ClassName", genTable.getClassName());
         velocityContext.put("className", StringUtils.uncapitalize(genTable.getClassName()));
         velocityContext.put("moduleName", genTable.getModuleName());
@@ -137,10 +137,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取模板信息
-     * @param tplCategory 生成的模板
-     * @param tplWebType 前端类型
-     * @return 模板列表
+     * Get template information
+     * @param tplCategory generated template
+     * @param tplWebType Frontend type
+     * @return Template list
      */
     public static List<String> getTemplateList(GenTable table)
     {
@@ -194,19 +194,19 @@ public class VelocityUtils
     }
 
     /**
-     * 获取文件名
+     * Get file name
      */
     public static String getFileName(String template, GenTable genTable)
     {
-        // 文件名称
+        // File name
         String fileName = "";
-        // 包路径
+        // package path
         String packageName = genTable.getPackageName();
-        // 模块名
+        // module name
         String moduleName = genTable.getModuleName();
-        // 大写类名
+        // Uppercase class name
         String className = genTable.getClassName();
-        // 业务名称
+        // Business name
         String businessName = genTable.getBusinessName();
 
         String javaPath = PROJECT_PATH + "/" + StringUtils.replace(packageName, ".", "/");
@@ -277,10 +277,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取包前缀
+     * Get package prefix
      *
-     * @param packageName 包名称
-     * @return 包前缀名称
+     * @param packageName package name
+     * @return Package prefix name
      */
     public static String getPackagePrefix(String packageName)
     {
@@ -289,10 +289,10 @@ public class VelocityUtils
     }
 
     /**
-     * 根据列类型获取导入包
+     * Get import package based on column type
      * 
-     * @param genTable 业务表对象
-     * @return 返回需要导入的包列表
+     * @param genTable business table object
+     * @return Returns the list of packages that need to be imported
      */
     public static HashSet<String> getImportList(GenTable genTable)
     {
@@ -319,10 +319,10 @@ public class VelocityUtils
     }
 
     /**
-     * 根据列类型获取字典组
+     * Get dictionary group based on column type
      * 
-     * @param genTable 业务表对象
-     * @return 返回字典组
+     * @param genTable business table object
+     * @return Return dictionary group
      */
     public static String getDicts(GenTable genTable)
     {
@@ -338,10 +338,10 @@ public class VelocityUtils
     }
 
     /**
-     * 添加字典列表
+     * Add dictionary list
      * 
-     * @param dicts 字典列表
-     * @param columns 列集合
+     * @param dicts dictionary list
+     * @param columns Column set
      */
     public static void addDicts(Set<String> dicts, List<GenTableColumn> columns)
     {
@@ -357,11 +357,11 @@ public class VelocityUtils
     }
 
     /**
-     * 获取权限前缀
+     * Get permission prefix
      *
-     * @param moduleName 模块名称
-     * @param businessName 业务名称
-     * @return 返回权限前缀
+     * @param moduleName module name
+     * @param businessName Business name
+     * @return Return permission prefix
      */
     public static String getPermissionPrefix(String moduleName, String businessName)
     {
@@ -369,10 +369,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取上级菜单ID字段
+     * Get the upper-level menu ID field
      *
-     * @param paramsObj 生成其他选项
-     * @return 上级菜单ID字段
+     * @param paramsObj Generate additional options
+     * @return Upper level menu ID field
      */
     public static String getParentMenuId(JSONObject paramsObj)
     {
@@ -385,10 +385,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取树编码
+     * Get tree encoding
      *
-     * @param paramsObj 生成其他选项
-     * @return 树编码
+     * @param paramsObj Generate additional options
+     * @return tree encoding
      */
     public static String getTreecode(JSONObject paramsObj)
     {
@@ -400,10 +400,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取树父编码
+     * Get tree parent encoding
      *
-     * @param paramsObj 生成其他选项
-     * @return 树父编码
+     * @param paramsObj Generate additional options
+     * @return tree parent encoding
      */
     public static String getTreeParentCode(JSONObject paramsObj)
     {
@@ -415,10 +415,10 @@ public class VelocityUtils
     }
 
     /**
-     * 扩展功能/生成详情页
+     * Extended function / generates details page
      * 
-     * @param paramsObj 生成其他选项
-     * @return 是否生成详细页
+     * @param paramsObj Generate additional options
+     * @return Whether to generate a detailed page
      */
     public static boolean genView(JSONObject paramsObj)
     {
@@ -430,10 +430,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取树名称
+     * Get tree name
      *
-     * @param paramsObj 生成其他选项
-     * @return 树名称
+     * @param paramsObj Generate additional options
+     * @return tree name
      */
     public static String getTreeName(JSONObject paramsObj)
     {
@@ -445,10 +445,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取需要在哪一列上面显示展开按钮
+     * Get the column on which the expand button needs to be displayed
      *
-     * @param genTable 业务表对象
-     * @return 展开按钮列序号
+     * @param genTable business table object
+     * @return Expand button column number
      */
     public static int getExpandColumn(GenTable genTable)
     {
@@ -472,10 +472,10 @@ public class VelocityUtils
     }
 
     /**
-     * 获取表单 el-col span
+     * Get form el-col span
      * 
-     * @param formColNum 表单布局方式（1单列 2双列 3三列）
-     * @return span 数值字符串
+     * @param formColNum Form layout method (1 single column 2 double column 3 three columns)
+     * @return span numeric string
      */
     public static String getColSpan(int formColNum)
     {

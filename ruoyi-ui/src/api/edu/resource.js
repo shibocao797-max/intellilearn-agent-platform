@@ -2,7 +2,7 @@ import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
 
 /**
- * 获取用户资源列表
+ * Get user resource list
  */
 export function getResourceList(params) {
   return request({
@@ -13,7 +13,7 @@ export function getResourceList(params) {
 }
 
 /**
- * 获取资源详情
+ * Get resource details
  */
 export function getResourceDetail(id) {
   return request({
@@ -41,7 +41,7 @@ export function fetchAnimationHtml(id) {
   }).then(async response => {
     const text = await response.text()
     if (!response.ok) {
-      throw new Error(text || `动画资源加载失败: ${response.status}`)
+      throw new Error(text || `Animation resource loading failed: ${response.status}`)
     }
     return text
   })

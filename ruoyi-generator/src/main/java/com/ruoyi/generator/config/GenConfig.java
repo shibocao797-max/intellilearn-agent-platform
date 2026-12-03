@@ -6,7 +6,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
 
 /**
- * 读取代码生成相关配置
+ * Read code generation related configurations
  * 
  * @author ruoyi
  */
@@ -15,19 +15,19 @@ import org.springframework.stereotype.Component;
 @PropertySource(value = { "classpath:generator.yml" })
 public class GenConfig
 {
-    /** 作者 */
+    /** Author */
     public static String author;
 
-    /** 生成包路径 */
+    /** Generate package path */
     public static String packageName;
 
-    /** 自动去除表前缀 */
+    /** Automatically remove table prefix */
     public static boolean autoRemovePre;
 
-    /** 表前缀 */
+    /** table prefix */
     public static String tablePrefix;
 
-    /** 是否允许生成文件覆盖到本地（自定义路径） */
+    /** Whether to allow generated files to be overwritten locally (custom path) */
     public static boolean allowOverwrite;
 
     public static String getAuthor()

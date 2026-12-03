@@ -38,8 +38,8 @@ public final class UserFacingTextSanitizer {
     private static final String OUTPUT_DOMAIN = "platform-outputs.agnes-ai.space";
     private static final String CORRUPTED_VIDEO_PATH = "/videos/\u5A92\u4F53\u670D\u52A1-v2.0/";
     private static final String VIDEO_PATH = "/videos/agnes-video-v2.0/";
-    private static final String MODEL_REPLACEMENT = "AI 助手";
-    private static final String MEDIA_REPLACEMENT = "媒体服务";
+    private static final String MODEL_REPLACEMENT = "AI assistant";
+    private static final String MEDIA_REPLACEMENT = "Media service";
 
     private UserFacingTextSanitizer() {
     }

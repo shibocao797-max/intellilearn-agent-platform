@@ -1,38 +1,38 @@
 <template>
   <section class="page users-page">
     <div class="admin-breadcrumbs">
-      <span>管理</span>
+      <span>Management</span>
       <span class="material-symbols-outlined">chevron_right</span>
-      <span>系统</span>
+      <span>System</span>
       <span class="material-symbols-outlined">chevron_right</span>
-      <strong>用户管理</strong>
+      <strong>User management</strong>
     </div>
-    <h2 class="page-heading">用户列表</h2>
+    <h2 class="page-heading">User list</h2>
 
     <section class="panel filter-panel">
       <div class="filter-grid">
         <label class="field">
-          <span>用户名 / 账号</span>
-          <input v-model.trim="query.userName" class="control" placeholder="输入用户名" />
+          <span>Username</span>
+          <input v-model.trim="query.userName" class="control" placeholder="Enter username" />
         </label>
         <label class="field">
-          <span>手机号码</span>
-          <input v-model.trim="query.phonenumber" class="control" placeholder="输入手机号" />
+          <span>Phone number</span>
+          <input v-model.trim="query.phonenumber" class="control" placeholder="Enter mobile phone number" />
         </label>
         <label class="field">
-          <span>状态</span>
+          <span>Status</span>
           <select v-model="query.status" class="control">
-            <option value="">全部状态</option>
-            <option value="0">正常</option>
-            <option value="1">停用</option>
+            <option value="">All statuses</option>
+            <option value="0">Active</option>
+            <option value="1">Disabled</option>
           </select>
         </label>
         <div class="filter-actions">
           <button class="primary-button query-button" type="button" @click="search">
             <span class="material-symbols-outlined">search</span>
-            查询
+            Search
           </button>
-          <button class="ghost-button" type="button" @click="reset">重置</button>
+          <button class="ghost-button" type="button" @click="reset">Reset</button>
         </div>
       </div>
     </section>
@@ -41,16 +41,16 @@
       <div>
         <button class="primary-button toolbar-button" type="button" @click="newUser">
           <span class="material-symbols-outlined">add</span>
-          新增用户
+          Add user
         </button>
         <button class="danger-button" type="button" :disabled="!selectedRows.length" @click="deleteSelected">
           <span class="material-symbols-outlined">delete</span>
-          批量删除
+          Delete selected
         </button>
       </div>
       <div>
-        <button class="ghost-button" type="button"><span class="material-symbols-outlined">upload</span>导入</button>
-        <button class="ghost-button" type="button"><span class="material-symbols-outlined">download</span>导出</button>
+        <button class="ghost-button" type="button"><span class="material-symbols-outlined">upload</span>Import</button>
+        <button class="ghost-button" type="button"><span class="material-symbols-outlined">download</span>Export</button>
       </div>
     </div>
 
@@ -63,19 +63,19 @@
           <thead>
             <tr>
               <th><input type="checkbox" :checked="allChecked" @change="toggleAll" /></th>
-              <th>用户 ID</th>
-              <th>账号</th>
-              <th>昵称</th>
-              <th>部门</th>
-              <th>状态</th>
-              <th>创建时间</th>
-              <th class="right">操作</th>
+              <th>User ID</th>
+              <th>Account</th>
+              <th>Nickname</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Created at</th>
+              <th class="right">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="user in users" :key="user.userId" :class="{ active: selected?.userId === user.userId }" @click="openUser(user)">
               <td><input type="checkbox" :checked="selectedRows.includes(user.userId)" @click.stop @change="toggleRow(user.userId)" /></td>
-              <td><code>用户-{{ user.userId }}</code></td>
+              <td><code>User-{{ user.userId }}</code></td>
               <td><strong class="account">{{ user.userName }}</strong></td>
               <td>
                 <div class="user-cell">
@@ -83,7 +83,7 @@
                   {{ user.nickName || user.userName }}
                 </div>
               </td>
-              <td>{{ user.dept?.deptName || user.deptName || '未分配' }}</td>
+              <td>{{ user.dept?.deptName || user.deptName || 'Unassigned' }}</td>
               <td>
                 <button class="toggle" :class="{ on: user.status === '0' }" type="button" @click.stop="changeStatus(user)">
                   <span></span>
@@ -91,19 +91,19 @@
               </td>
               <td>{{ formatDate(user.createTime) }}</td>
               <td class="right">
-                <button class="row-action" type="button" title="编辑" @click.stop="openUser(user)"><span class="material-symbols-outlined">edit</span></button>
-                <button class="row-action danger" type="button" title="删除" @click.stop="deleteUser(user)"><span class="material-symbols-outlined">delete</span></button>
+                <button class="row-action" type="button" title="Edit" @click.stop="openUser(user)"><span class="material-symbols-outlined">edit</span></button>
+                <button class="row-action danger" type="button" title="Delete" @click.stop="deleteUser(user)"><span class="material-symbols-outlined">delete</span></button>
               </td>
             </tr>
             <tr v-if="!users.length">
               <td colspan="8">
-                <UiState compact icon="group_off" title="暂无用户数据" description="当前筛选条件下没有用户记录。" />
+                <UiState compact icon="group_off" title="No user data yet" description="There are no user records under the current filter conditions." />
               </td>
             </tr>
           </tbody>
         </table>
         <footer class="table-footer">
-          <span>显示第 {{ users.length ? 1 : 0 }} 到 {{ users.length }} 条，共 {{ total }} 条</span>
+          <span>{{ users.length }} users on this page · {{ total }} total</span>
           <div class="pager-mini">
             <button type="button" :disabled="query.pageNum <= 1" @click="turnPage(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
             <strong>{{ query.pageNum }}</strong>
@@ -115,38 +115,38 @@
       <aside class="user-drawer" :class="{ empty: !selected }">
         <template v-if="selected">
           <header>
-            <h3>用户详情</h3>
+            <h3>User details</h3>
             <button class="icon-button" type="button" @click="selected = null"><span class="material-symbols-outlined">close</span></button>
           </header>
           <div class="drawer-body">
             <div class="drawer-profile">
               <span class="drawer-avatar">{{ initials(editForm.nickName || editForm.userName) }}</span>
               <h4>{{ editForm.nickName || editForm.userName }}</h4>
-              <p>@{{ editForm.userName }} | 用户-{{ editForm.userId || '新建' }}</p>
+              <p>@{{ editForm.userName }} | User-{{ editForm.userId || 'New' }}</p>
             </div>
 
             <div class="drawer-section">
-              <h5>基本信息</h5>
+              <h5>Basic information</h5>
               <label class="field">
-                <span>账号</span>
+                <span>Account</span>
                 <input v-model.trim="editForm.userName" class="control" />
               </label>
               <label class="field">
-                <span>昵称</span>
+                <span>Nickname</span>
                 <input v-model.trim="editForm.nickName" class="control" />
               </label>
               <label class="field">
-                <span>邮箱</span>
+                <span>Email</span>
                 <input v-model.trim="editForm.email" class="control" />
               </label>
               <label class="field">
-                <span>手机</span>
+                <span>Mobile phone</span>
                 <input v-model.trim="editForm.phonenumber" class="control" />
               </label>
             </div>
 
             <div class="drawer-section">
-              <h5>分配角色</h5>
+              <h5>Assign roles</h5>
               <div class="role-pills">
                 <label v-for="role in roles" :key="role.roleId" :class="{ checked: editForm.roleIds?.includes(role.roleId) }">
                   <input v-model="editForm.roleIds" :value="role.roleId" type="checkbox" />
@@ -154,15 +154,15 @@
                   {{ role.roleName }}
                 </label>
               </div>
-              <p>角色定义了对系统管理和 AI 功能的访问权限。</p>
+              <p>Roles determine access to administration and AI features.</p>
             </div>
           </div>
           <footer>
-            <button class="ghost-button" type="button" @click="selected = null">取消</button>
-            <button class="primary-button save-button" type="button" :disabled="saving" @click="saveUser">保存更改</button>
+            <button class="ghost-button" type="button" @click="selected = null">Cancel</button>
+            <button class="primary-button save-button" type="button" :disabled="saving" @click="saveUser">Save changes</button>
           </footer>
         </template>
-        <UiState v-else compact icon="manage_accounts" title="选择用户" description="点击左侧用户行查看详情和角色配置。" />
+        <UiState v-else compact icon="manage_accounts" title="Select user" description="Click the user row on the left to view details and role configuration." />
       </aside>
     </div>
   </section>
@@ -213,7 +213,7 @@ function fillForm(data) {
     nickName: data.nickName || '',
     email: data.email || '',
     phonenumber: data.phonenumber || '',
-    status: data.status ?? '0',
+    status: data.status ??'0',
     roleIds: data.roleIds || data.roles?.map(role => role.roleId) || []
   })
 }
@@ -226,7 +226,7 @@ async function loadUsers() {
     total.value = Number(res.total || users.value.length)
     if (!selected.value && users.value.length) openUser(users.value[0])
   } catch (e) {
-    console.warn('用户列表加载失败', e)
+    console.warn('User list loading failed', e)
     users.value = []
     total.value = 0
   } finally {
@@ -236,7 +236,7 @@ async function loadUsers() {
 
 async function loadRoles() {
   const res = await systemApi.roles({ pageNum: 1, pageSize: 100 }).catch(e => {
-    console.warn('角色列表加载失败', e)
+    console.warn('Role list failed to load', e)
     return null
   })
   roles.value = rowsOf(res)
@@ -265,41 +265,41 @@ async function saveUser() {
     await systemApi.updateUser({ ...editForm })
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || '保存失败')
+    window.alert(e.message || 'Save failed')
   } finally {
     saving.value = false
   }
 }
 
 async function changeStatus(user) {
-  const next = user.status === '0' ? '1' : '0'
+  const next = user.status === '0' ?'1' : '0'
   try {
     await systemApi.changeUserStatus({ userId: user.userId, status: next })
     user.status = next
   } catch (e) {
-    window.alert(e.message || '状态修改失败')
+    window.alert(e.message || 'Failed to update status')
   }
 }
 
 async function deleteUser(user) {
-  if (!window.confirm(`确认删除用户 ${user.userName}？`)) return
+  if (!window.confirm(`Delete user ${user.userName}?`)) return
   try {
     await systemApi.deleteUser(user.userId)
     if (selected.value?.userId === user.userId) selected.value = null
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || '删除失败')
+    window.alert(e.message || 'Delete failed')
   }
 }
 
 async function deleteSelected() {
-  if (!selectedRows.value.length || !window.confirm(`确认删除选中的 ${selectedRows.value.length} 个用户？`)) return
+  if (!selectedRows.value.length || !window.confirm(`Delete ${selectedRows.value.length} selected users?`)) return
   try {
     await systemApi.deleteUser(selectedRows.value.join(','))
     selectedRows.value = []
     await loadUsers()
   } catch (e) {
-    window.alert(e.message || '批量删除失败')
+    window.alert(e.message || 'Batch deletion failed')
   }
 }
 

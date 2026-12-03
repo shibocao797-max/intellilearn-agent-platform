@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询操作日志列表
+// Query operation log list
 export function list(query) {
   return request({
     url: '/monitor/operlog/list',
@@ -9,7 +9,7 @@ export function list(query) {
   })
 }
 
-// 删除操作日志
+// Delete operation log
 export function delOperlog(operId) {
   return request({
     url: '/monitor/operlog/' + operId,
@@ -17,7 +17,7 @@ export function delOperlog(operId) {
   })
 }
 
-// 清空操作日志
+// Clear operation log
 export function cleanOperlog() {
   return request({
     url: '/monitor/operlog/clean',

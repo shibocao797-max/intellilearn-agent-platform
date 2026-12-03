@@ -19,7 +19,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.security.context.PermissionContextHolder;
 
 /**
- * 数据过滤处理
+ * Data filtering
  *
  * @author ruoyi
  */
@@ -28,7 +28,7 @@ import com.ruoyi.framework.security.context.PermissionContextHolder;
 public class DataScopeAspect
 {
     /**
-     * 数据权限过滤关键字
+     * Data permission filter keywords
      */
     public static final String DATA_SCOPE = "dataScope";
 
@@ -41,12 +41,12 @@ public class DataScopeAspect
 
     protected void handleDataScope(final JoinPoint joinPoint, DataScope controllerDataScope)
     {
-        // 获取当前的用户
+        // Get the current user
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (StringUtils.isNotNull(loginUser))
         {
             SysUser currentUser = loginUser.getUser();
-            // 如果是超级管理员，则不过滤数据
+            // If you are a super administrator, the data will not be filtered
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
@@ -56,13 +56,13 @@ public class DataScopeAspect
     }
 
     /**
-     * 数据范围过滤
+     * Data range filtering
      *
-     * @param joinPoint 切点
-     * @param user 用户
-     * @param deptAlias 部门别名
-     * @param userAlias 用户别名
-     * @param permission 权限字符
+     * @param joinPoint cut point
+     * @param user User
+     * @param deptAlias Department alias
+     * @param userAlias User alias
+     * @param permission permission identifiers
      */
     public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String userAlias, String deptAlias, String userField, String deptField, String permission)
     {
@@ -97,7 +97,7 @@ public class DataScopeAspect
             {
                 if (scopeCustomIds.size() > 1)
                 {
-                    // 多个自定数据权限使用in查询，避免多次拼接。
+                    // Use in to query multiple custom data permissions to avoid multiple splicing.
                     sqlString.append(StringUtils.format(" OR {}.{} IN ( SELECT dept_id FROM sys_role_dept WHERE role_id in ({}) ) ", deptAlias, deptField, String.join(",", scopeCustomIds)));
                 }
                 else
@@ -121,14 +121,14 @@ public class DataScopeAspect
                 }
                 else
                 {
-                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
+                    // The data permission is only for the person and does not have an alias of userAlias and does not query any data.
                     sqlString.append(StringUtils.format(" OR {}.{} = 0 ", deptAlias, deptField));
                 }
             }
             conditions.add(dataScope);
         }
 
-        // 角色都不包含传递过来的权限字符，这个时候sqlString也会为空，所以要限制一下,不查询任何数据
+        // No role matches the requested permissions; restrict the empty scope so it cannot expose all data.
         if (StringUtils.isEmpty(conditions))
         {
             sqlString.append(StringUtils.format(" OR {}.{} = 0 ", deptAlias, deptField));
@@ -146,7 +146,7 @@ public class DataScopeAspect
     }
 
     /**
-     * 拼接权限sql前先清空params.dataScope参数防止注入
+     * Before splicing permission sql, clear the params.dataScope parameter to prevent injection.
      */
     private void clearDataScope(final JoinPoint joinPoint)
     {

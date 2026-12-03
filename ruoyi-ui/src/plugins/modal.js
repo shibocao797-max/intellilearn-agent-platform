@@ -3,71 +3,71 @@ import { Message, MessageBox, Notification, Loading } from 'element-ui'
 let loadingInstance
 
 export default {
-  // 消息提示
+  // Message prompt
   msg(content) {
     Message.info(content)
   },
-  // 错误消息
+  // Error message
   msgError(content) {
     Message.error(content)
   },
-  // 成功消息
+  // Success message
   msgSuccess(content) {
     Message.success(content)
   },
-  // 警告消息
+  // Warning message
   msgWarning(content) {
     Message.warning(content)
   },
-  // 弹出提示
+  // Pop-up prompt
   alert(content) {
-    MessageBox.alert(content, "系统提示")
+    MessageBox.alert(content, "Notice")
   },
-  // 错误提示
+  // Error message
   alertError(content) {
-    MessageBox.alert(content, "系统提示", { type: 'error' })
+    MessageBox.alert(content, "Notice", { type: 'error' })
   },
-  // 成功提示
+  // Success prompt
   alertSuccess(content) {
-    MessageBox.alert(content, "系统提示", { type: 'success' })
+    MessageBox.alert(content, "Notice", { type: 'success' })
   },
-  // 警告提示
+  // Warning prompt
   alertWarning(content) {
-    MessageBox.alert(content, "系统提示", { type: 'warning' })
+    MessageBox.alert(content, "Notice", { type: 'warning' })
   },
-  // 通知提示
+  // Notification prompt
   notify(content) {
     Notification.info(content)
   },
-  // 错误通知
+  // Error notification
   notifyError(content) {
     Notification.error(content)
   },
-  // 成功通知
+  // Success notification
   notifySuccess(content) {
     Notification.success(content)
   },
-  // 警告通知
+  // Warning notification
   notifyWarning(content) {
     Notification.warning(content)
   },
-  // 确认窗体
+  // Confirmation form
   confirm(content) {
-    return MessageBox.confirm(content, "系统提示", {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    return MessageBox.confirm(content, "Notice", {
+      confirmButtonText: 'Confirm',
+      cancelButtonText: 'Cancel',
       type: "warning",
     })
   },
-  // 提交内容
+  // Submission content
   prompt(content) {
-    return MessageBox.prompt(content, "系统提示", {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    return MessageBox.prompt(content, "Notice", {
+      confirmButtonText: 'Confirm',
+      cancelButtonText: 'Cancel',
       type: "warning",
     })
   },
-  // 打开遮罩层
+  // Open mask layer
   loading(content) {
     loadingInstance = Loading.service({
       lock: true,
@@ -76,7 +76,7 @@ export default {
       background: "rgba(0, 0, 0, 0.7)",
     })
   },
-  // 关闭遮罩层
+  // Turn off the mask layer
   closeLoading() {
     loadingInstance.close()
   }

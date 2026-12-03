@@ -1,7 +1,7 @@
 package com.ruoyi.common.exception.user;
 
 /**
- * 黑名单IP异常类
+ * Blacklist IP exception class
  * 
  * @author ruoyi
  */

@@ -65,6 +65,17 @@ tmp_*.docx
 
 # Local secrets
 .env
+.env.*
+!.env.example
+!edu-ai-vue3/.env.development
+!edu-ai-vue3/.env.production
+!ruoyi-ui/.env.development
+!ruoyi-ui/.env.production
+!ruoyi-ui/.env.staging
+**/.env.*.local
+**/.env.local
+__pycache__/
+*.pyc
 config/local-secrets.yml
 ruoyi-admin/config/local-secrets.yml
 

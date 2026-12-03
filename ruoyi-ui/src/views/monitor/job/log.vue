@@ -1,19 +1,19 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="任务名称" prop="jobName">
+      <el-form-item label="Task name" prop="jobName">
         <el-input
           v-model="queryParams.jobName"
-          placeholder="请输入任务名称"
+          placeholder="Please enter the task name"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="任务组名" prop="jobGroup">
+      <el-form-item label="Task group name" prop="jobGroup">
         <el-select
           v-model="queryParams.jobGroup"
-          placeholder="请选择任务组名"
+          placeholder="Please select a task group name"
           clearable
           style="width: 240px"
         >
@@ -25,10 +25,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="执行状态" prop="status">
+      <el-form-item label="Execution status" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="请选择执行状态"
+          placeholder="Please select execution status"
           clearable
           style="width: 240px"
         >
@@ -40,20 +40,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="执行时间">
+      <el-form-item label="Execution time">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Start date"
+          end-placeholder="End date"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
 
@@ -67,7 +67,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:job:remove']"
-        >删除</el-button>
+        >Delete</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -77,7 +77,7 @@
           size="mini"
           @click="handleClean"
           v-hasPermi="['monitor:job:remove']"
-        >清空</el-button>
+        >Clear</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -87,7 +87,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:job:export']"
-        >导出</el-button>
+        >Export</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -96,33 +96,33 @@
           icon="el-icon-close"
           size="mini"
           @click="handleClose"
-        >关闭</el-button>
+        >Close</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="日志编号" width="80" align="center" prop="jobLogId" />
-      <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />
-      <el-table-column label="任务组名" align="center" prop="jobGroup" :show-overflow-tooltip="true">
+      <el-table-column label="Log number" width="80" align="center" prop="jobLogId" />
+      <el-table-column label="Task name" align="center" prop="jobName" :show-overflow-tooltip="true" />
+      <el-table-column label="Task group name" align="center" prop="jobGroup" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_job_group" :value="scope.row.jobGroup"/>
         </template>
       </el-table-column>
-      <el-table-column label="调用目标字符串" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-      <el-table-column label="日志信息" align="center" prop="jobMessage" :show-overflow-tooltip="true" />
-      <el-table-column label="执行状态" align="center" prop="status">
+      <el-table-column label="Call target string" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
+      <el-table-column label="Log information" align="center" prop="jobMessage" :show-overflow-tooltip="true" />
+      <el-table-column label="Execution status" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="执行时间" align="center" prop="createTime" width="180">
+      <el-table-column label="Execution time" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -130,7 +130,7 @@
             icon="el-icon-view"
             @click="handleView(scope.row)"
             v-hasPermi="['monitor:job:query']"
-          >详细</el-button>
+          >Details</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -158,25 +158,25 @@ export default {
   dicts: ['sys_common_status', 'sys_job_group'],
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 选中数组
+      // Selected IDs
       ids: [],
-      // 非多个禁用
+      // Disable when no rows are selected
       multiple: true,
-      // 显示搜索条件
+      // Show search filters
       showSearch: true,
-      // 总条数
+      // Total rows
       total: 0,
-      // 调度日志表格数据
+      // Scheduling log table data
       jobLogList: [],
-      // 是否显示弹出层
+      // Dialog visibility
       open: false,
-      // 日期范围
+      // Date range
       dateRange: [],
-      // 表单参数
+      // Form values
       form: {},
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -199,7 +199,7 @@ export default {
     }
   },
   methods: {
-    /** 查询调度日志列表 */
+    /** Query scheduling log list */
     getList() {
       this.loading = true
       listJobLog(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
@@ -209,52 +209,52 @@ export default {
         }
       )
     },
-    // 返回按钮
+    // Back button
     handleClose() {
       const obj = { path: "/monitor/job" }
       this.$tab.closeOpenPage(obj)
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.dateRange = []
       this.resetForm("queryForm")
       this.handleQuery()
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.jobLogId)
       this.multiple = !selection.length
     },
-    /** 详细按钮操作 */
+    /** Detailed button operations */
     handleView(row) {
       this.open = true
       this.form = row
     },
-    /** 删除按钮操作 */
+    /** Delete action */
     handleDelete(row) {
       const jobLogIds = this.ids
-      this.$modal.confirm('是否确认删除调度日志编号为"' + jobLogIds + '"的数据项？').then(function() {
+      this.$modal.confirm('Delete job logs with IDs "' + jobLogIds + '"?').then(function() {
         return delJobLog(jobLogIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("删除成功")
+        this.$modal.msgSuccess("Deleted successfully")
       }).catch(() => {})
     },
-    /** 清空按钮操作 */
+    /** Clear button operation */
     handleClean() {
-      this.$modal.confirm('是否确认清空所有调度日志数据项？').then(function() {
+      this.$modal.confirm('Clear all job logs?').then(function() {
         return cleanJobLog()
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("清空成功")
+        this.$modal.msgSuccess("Cleared successfully")
       }).catch(() => {})
     },
-    /** 导出按钮操作 */
+    /** Export action */
     handleExport() {
       this.download('/monitor/jobLog/export', {
         ...this.queryParams

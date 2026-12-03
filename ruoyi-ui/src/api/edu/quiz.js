@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
 /**
- * 获取题目列表
+ * Get the question list
  */
 export function getQuizList(params) {
   return request({
@@ -12,7 +12,7 @@ export function getQuizList(params) {
 }
 
 /**
- * 获取题目详情
+ * Get question details
  */
 export function getQuizDetail(id) {
   return request({
@@ -22,7 +22,7 @@ export function getQuizDetail(id) {
 }
 
 /**
- * 提交答案
+ * Submit answer
  */
 export function submitAnswer(data) {
   return request({
@@ -33,7 +33,7 @@ export function submitAnswer(data) {
 }
 
 /**
- * 获取答题记录
+ * Get answer records
  */
 export function getQuizRecords(params) {
   return request({
@@ -44,7 +44,7 @@ export function getQuizRecords(params) {
 }
 
 /**
- * 获取答题统计
+ * Get answer statistics
  */
 export function getQuizStats() {
   return request({
@@ -54,7 +54,7 @@ export function getQuizStats() {
 }
 
 /**
- * AI 引导式讲解
+ * AI Guided explanation
  */
 export function aiExplain(data) {
   return request({

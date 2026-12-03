@@ -8,7 +8,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 答题记录表 quiz_record 实体
+ * Quiz answer record table quiz_record Entity
  *
  * @author edu-agent
  */

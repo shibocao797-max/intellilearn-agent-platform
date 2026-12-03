@@ -2,7 +2,7 @@ import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
 
 /**
- * 普通对话接口
+ * Common conversation interface
  */
 export function chat(data) {
   return request({
@@ -13,7 +13,7 @@ export function chat(data) {
 }
 
 /**
- * 获取用户会话列表
+ * Get user session list
  */
 export function getSessions() {
   return request({
@@ -23,7 +23,7 @@ export function getSessions() {
 }
 
 /**
- * 新建会话
+ * New session
  */
 export function newSession() {
   return request({
@@ -33,7 +33,7 @@ export function newSession() {
 }
 
 /**
- * 删除会话
+ * Delete session
  */
 export function deleteSession(sessionId) {
   return request({
@@ -43,7 +43,7 @@ export function deleteSession(sessionId) {
 }
 
 /**
- * 获取会话历史
+ * Get session history
  */
 export function getConversation(sessionId) {
   return request({

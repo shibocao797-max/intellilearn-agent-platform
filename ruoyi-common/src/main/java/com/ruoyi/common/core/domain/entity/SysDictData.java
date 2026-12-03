@@ -10,7 +10,7 @@ import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 字典数据表 sys_dict_data
+ * Dictionary data table sys_dict_data
  * 
  * @author ruoyi
  */
@@ -18,38 +18,38 @@ public class SysDictData extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 字典编码 */
-    @Excel(name = "字典编码", cellType = ColumnType.NUMERIC)
+    /** dictionary encoding */
+    @Excel(importNames = {"\u5b57\u5178\u7f16\u7801"}, name = "Dictionary ID", cellType = ColumnType.NUMERIC)
     private Long dictCode;
 
-    /** 字典排序 */
-    @Excel(name = "字典排序", cellType = ColumnType.NUMERIC)
+    /** Dictionary sort */
+    @Excel(importNames = {"\u5b57\u5178\u6392\u5e8f"}, name = "Dictionary order", cellType = ColumnType.NUMERIC)
     private Long dictSort;
 
-    /** 字典标签 */
-    @Excel(name = "字典标签")
+    /** dictionary tag */
+    @Excel(importNames = {"\u5b57\u5178\u6807\u7b7e"}, name = "Dictionary label")
     private String dictLabel;
 
-    /** 字典键值 */
-    @Excel(name = "字典键值")
+    /** Dictionary key */
+    @Excel(importNames = {"\u5b57\u5178\u952e\u503c"}, name = "Dictionary value")
     private String dictValue;
 
-    /** 字典类型 */
-    @Excel(name = "字典类型")
+    /** dictionary type */
+    @Excel(importNames = {"\u5b57\u5178\u7c7b\u578b"}, name = "Dictionary types")
     private String dictType;
 
-    /** 样式属性（其他样式扩展） */
+    /** Style properties (other style extensions) */
     private String cssClass;
 
-    /** 表格字典样式 */
+    /** table dictionary style */
     private String listClass;
 
-    /** 是否默认（Y是 N否） */
-    @Excel(name = "是否默认", readConverterExp = "Y=是,N=否")
+    /** Is it the default (Y is yes, N is no) */
+    @Excel(importNames = {"\u662f\u5426\u9ed8\u8ba4"}, importConverterExp = "Y=\u662f,N=\u5426", name = "Default entry", readConverterExp = "Y=Yes,N=No")
     private String isDefault;
 
-    /** 状态（0正常 1停用） */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
+    /** Status (0 normal 1 disabled) */
+    @Excel(importNames = {"\u72b6\u6001"}, importConverterExp = "0=\u6b63\u5e38,1=\u505c\u7528", name = "Status", readConverterExp = "0=Active,1=Disabled")
     private String status;
 
     public Long getDictCode()
@@ -72,8 +72,8 @@ public class SysDictData extends BaseEntity
         this.dictSort = dictSort;
     }
 
-    @NotBlank(message = "字典标签不能为空")
-    @Size(min = 0, max = 100, message = "字典标签长度不能超过100个字符")
+    @NotBlank(message = "Dictionary label is required")
+    @Size(min = 0, max = 100, message = "Dictionary label must not exceed 100 characters")
     public String getDictLabel()
     {
         return dictLabel;
@@ -84,8 +84,8 @@ public class SysDictData extends BaseEntity
         this.dictLabel = dictLabel;
     }
 
-    @NotBlank(message = "字典键值不能为空")
-    @Size(min = 0, max = 100, message = "字典键值长度不能超过100个字符")
+    @NotBlank(message = "Dictionary value is required")
+    @Size(min = 0, max = 100, message = "Dictionary value must not exceed 100 characters")
     public String getDictValue()
     {
         return dictValue;
@@ -96,8 +96,8 @@ public class SysDictData extends BaseEntity
         this.dictValue = dictValue;
     }
 
-    @NotBlank(message = "字典类型不能为空")
-    @Size(min = 0, max = 100, message = "字典类型长度不能超过100个字符")
+    @NotBlank(message = "Dictionary type is required")
+    @Size(min = 0, max = 100, message = "Dictionary type must not exceed 100 characters")
     public String getDictType()
     {
         return dictType;
@@ -108,7 +108,7 @@ public class SysDictData extends BaseEntity
         this.dictType = dictType;
     }
 
-    @Size(min = 0, max = 100, message = "样式属性长度不能超过100个字符")
+    @Size(min = 0, max = 100, message = "Style must not exceed 100 characters")
     public String getCssClass()
     {
         return cssClass;

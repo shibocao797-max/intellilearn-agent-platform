@@ -4,45 +4,45 @@ import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.system.domain.SysUserOnline;
 
 /**
- * 在线用户 服务层
- * 
+ * Online users Service layer
+ *
  * @author ruoyi
  */
 public interface ISysUserOnlineService
 {
     /**
-     * 通过登录地址查询信息
-     * 
-     * @param ipaddr 登录地址
-     * @param user 用户信息
-     * @return 在线用户信息
+     * Query information by login address
+     *
+     * @param ipaddr Login address
+     * @param user User information
+     * @return Online user information
      */
     public SysUserOnline selectOnlineByIpaddr(String ipaddr, LoginUser user);
 
     /**
-     * 通过用户名称查询信息
-     * 
-     * @param userName 用户名称
-     * @param user 用户信息
-     * @return 在线用户信息
+     * Query information by user name
+     *
+     * @param userName Username
+     * @param user User information
+     * @return Online user information
      */
     public SysUserOnline selectOnlineByUserName(String userName, LoginUser user);
 
     /**
-     * 通过登录地址/用户名称查询信息
-     * 
-     * @param ipaddr 登录地址
-     * @param userName 用户名称
-     * @param user 用户信息
-     * @return 在线用户信息
+     * By login address / User name query information
+     *
+     * @param ipaddr Login address
+     * @param userName Username
+     * @param user User information
+     * @return Online user information
      */
     public SysUserOnline selectOnlineByInfo(String ipaddr, String userName, LoginUser user);
 
     /**
-     * 设置在线用户信息
-     * 
-     * @param user 用户信息
-     * @return 在线用户
+     * Set online user information
+     *
+     * @param user User information
+     * @return Online users
      */
     public SysUserOnline loginUserToUserOnline(LoginUser user);
 }

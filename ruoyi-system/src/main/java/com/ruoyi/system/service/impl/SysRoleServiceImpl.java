@@ -25,8 +25,8 @@ import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.system.service.ISysRoleService;
 
 /**
- * 角色 业务层处理
- * 
+ * Role Business service implementation
+ *
  * @author ruoyi
  */
 @Service
@@ -45,10 +45,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     private SysRoleDeptMapper roleDeptMapper;
 
     /**
-     * 根据条件分页查询角色数据
-     * 
-     * @param role 角色信息
-     * @return 角色数据集合信息
+     * Paging query based on conditions Role data
+     *
+     * @param role Role Information
+     * @return Role Data collection information
      */
     @Override
     @DataScope(deptAlias = "d")
@@ -58,10 +58,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 根据用户ID查询角色
-     * 
-     * @param userId 用户ID
-     * @return 角色列表
+     * by user ID Query Role
+     *
+     * @param userId User ID
+     * @return Role list
      */
     @Override
     public List<SysRole> selectRolesByUserId(Long userId)
@@ -83,10 +83,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 根据用户ID查询权限
-     * 
-     * @param userId 用户ID
-     * @return 权限列表
+     * by user ID Query permissions
+     *
+     * @param userId User ID
+     * @return Permission list
      */
     @Override
     public Set<String> selectRolePermissionByUserId(Long userId)
@@ -104,9 +104,9 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 查询所有角色
-     * 
-     * @return 角色列表
+     * Query all Role
+     *
+     * @return Role list
      */
     @Override
     public List<SysRole> selectRoleAll()
@@ -115,10 +115,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 根据用户ID获取角色选择框列表
-     * 
-     * @param userId 用户ID
-     * @return 选中角色ID列表
+     * by user ID Get Role Select box list
+     *
+     * @param userId User ID
+     * @return selected RoleID list
      */
     @Override
     public List<Long> selectRoleListByUserId(Long userId)
@@ -127,10 +127,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 通过角色ID查询角色
-     * 
-     * @param roleId 角色ID
-     * @return 角色对象信息
+     * through RoleID Query Role
+     *
+     * @param roleId RoleID
+     * @return Role Object information
      */
     @Override
     public SysRole selectRoleById(Long roleId)
@@ -139,10 +139,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 校验角色名称是否唯一
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Verification Role Is the name unique?
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     public boolean checkRoleNameUnique(SysRole role)
@@ -157,10 +157,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 校验角色权限是否唯一
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Verification Role Is the permission unique?
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     public boolean checkRoleKeyUnique(SysRole role)
@@ -175,23 +175,23 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 校验角色是否允许操作
-     * 
-     * @param role 角色信息
+     * Verification Role Whether to allow the operation
+     *
+     * @param role Role Information
      */
     @Override
     public void checkRoleAllowed(SysRole role)
     {
         if (StringUtils.isNotNull(role.getRoleId()) && role.isAdmin())
         {
-            throw new ServiceException("不允许操作超级管理员角色");
+            throw new ServiceException("Modifying the super-administrator role is not allowed");
         }
     }
 
     /**
-     * 校验角色是否有数据权限
-     * 
-     * @param roleIds 角色id
+     * Verification Role Whether there is data permission
+     *
+     * @param roleIds Roleid
      */
     @Override
     public void checkRoleDataScope(Long... roleIds)
@@ -205,17 +205,17 @@ public class SysRoleServiceImpl implements ISysRoleService
                 List<SysRole> roles = SpringUtils.getAopProxy(this).selectRoleList(role);
                 if (StringUtils.isEmpty(roles))
                 {
-                    throw new ServiceException("没有权限访问角色数据！");
+                    throw new ServiceException("You do not have permission to access role data");
                 }
             }
         }
     }
 
     /**
-     * 通过角色ID查询角色使用数量
-     * 
-     * @param roleId 角色ID
-     * @return 结果
+     * through RoleID Query Role Quantity used
+     *
+     * @param roleId RoleID
+     * @return Results
      */
     @Override
     public int countUserRoleByRoleId(Long roleId)
@@ -224,42 +224,42 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 新增保存角色信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Add new save Role Information
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     @Transactional
     public int insertRole(SysRole role)
     {
-        // 新增角色信息
+        // New Role Information
         roleMapper.insertRole(role);
         return insertRoleMenu(role);
     }
 
     /**
-     * 修改保存角色信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify and save Role Information
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     @Transactional
     public int updateRole(SysRole role)
     {
-        // 修改角色信息
+        // Modify Role Information
         roleMapper.updateRole(role);
-        // 删除角色与菜单关联
+        // Delete Role associated with menu
         roleMenuMapper.deleteRoleMenuByRoleId(role.getRoleId());
         return insertRoleMenu(role);
     }
 
     /**
-     * 修改角色状态
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify Role Status
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     public int updateRoleStatus(SysRole role)
@@ -268,32 +268,32 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 修改数据权限信息
-     * 
-     * @param role 角色信息
-     * @return 结果
+     * Modify data permission information
+     *
+     * @param role Role Information
+     * @return Results
      */
     @Override
     @Transactional
     public int authDataScope(SysRole role)
     {
-        // 修改角色信息
+        // Modify Role Information
         roleMapper.updateRole(role);
-        // 删除角色与部门关联
+        // Delete Role Associated with department
         roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
-        // 新增角色和部门信息（数据权限）
+        // New Role and department information (Data permissions)
         return insertRoleDept(role);
     }
 
     /**
-     * 新增角色菜单信息
-     * 
-     * @param role 角色对象
+     * New Role Menu information
+     *
+     * @param role Role object
      */
     public int insertRoleMenu(SysRole role)
     {
         int rows = 1;
-        // 新增用户与角色管理
+        // New users and Role Management
         List<SysRoleMenu> list = new ArrayList<SysRoleMenu>();
         for (Long menuId : role.getMenuIds())
         {
@@ -310,14 +310,14 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 新增角色部门信息(数据权限)
+     * New Role Department information (Data permissions)
      *
-     * @param role 角色对象
+     * @param role Role object
      */
     public int insertRoleDept(SysRole role)
     {
         int rows = 1;
-        // 新增角色与部门（数据权限）管理
+        // New Role with the department (Data permissions) Management
         List<SysRoleDept> list = new ArrayList<SysRoleDept>();
         for (Long deptId : role.getDeptIds())
         {
@@ -334,27 +334,27 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 通过角色ID删除角色
-     * 
-     * @param roleId 角色ID
-     * @return 结果
+     * through RoleID Delete Role
+     *
+     * @param roleId RoleID
+     * @return Results
      */
     @Override
     @Transactional
     public int deleteRoleById(Long roleId)
     {
-        // 删除角色与菜单关联
+        // Delete Role associated with menu
         roleMenuMapper.deleteRoleMenuByRoleId(roleId);
-        // 删除角色与部门关联
+        // Delete Role Associated with department
         roleDeptMapper.deleteRoleDeptByRoleId(roleId);
         return roleMapper.deleteRoleById(roleId);
     }
 
     /**
-     * 批量删除角色信息
-     * 
-     * @param roleIds 需要删除的角色ID
-     * @return 结果
+     * Batch delete Role Information
+     *
+     * @param roleIds Need to be deleted RoleID
+     * @return Results
      */
     @Override
     @Transactional
@@ -367,21 +367,21 @@ public class SysRoleServiceImpl implements ISysRoleService
             SysRole role = selectRoleById(roleId);
             if (countUserRoleByRoleId(roleId) > 0)
             {
-                throw new ServiceException(String.format("%1$s已分配,不能删除", role.getRoleName()));
+                throw new ServiceException(String.format("%1$s is assigned and cannot be deleted", role.getRoleName()));
             }
         }
-        // 删除角色与菜单关联
+        // Delete Role associated with menu
         roleMenuMapper.deleteRoleMenu(roleIds);
-        // 删除角色与部门关联
+        // Delete Role Associated with department
         roleDeptMapper.deleteRoleDept(roleIds);
         return roleMapper.deleteRoleByIds(roleIds);
     }
 
     /**
-     * 取消授权用户角色
-     * 
-     * @param userRole 用户和角色关联信息
-     * @return 结果
+     * Unauthorize user Role
+     *
+     * @param userRole Users and Role Related information
+     * @return Results
      */
     @Override
     public int deleteAuthUser(SysUserRole userRole)
@@ -390,11 +390,11 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 批量取消授权用户角色
-     * 
-     * @param roleId 角色ID
-     * @param userIds 需要取消授权的用户数据ID
-     * @return 结果
+     * Unauthorize users in batches Role
+     *
+     * @param roleId RoleID
+     * @param userIds User data requiring deauthorization ID
+     * @return Results
      */
     @Override
     public int deleteAuthUsers(Long roleId, Long[] userIds)
@@ -403,16 +403,16 @@ public class SysRoleServiceImpl implements ISysRoleService
     }
 
     /**
-     * 批量选择授权用户角色
-     * 
-     * @param roleId 角色ID
-     * @param userIds 需要授权的用户数据ID
-     * @return 结果
+     * Select authorized users in batches Role
+     *
+     * @param roleId RoleID
+     * @param userIds User data requiring authorization ID
+     * @return Results
      */
     @Override
     public int insertAuthUsers(Long roleId, Long[] userIds)
     {
-        // 新增用户与角色管理
+        // New users and Role Management
         List<SysUserRole> list = new ArrayList<SysUserRole>();
         for (Long userId : userIds)
         {

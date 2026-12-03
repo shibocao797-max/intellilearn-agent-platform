@@ -11,7 +11,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.security.context.PermissionContextHolder;
 
 /**
- * RuoYi首创 自定义权限实现，ss取自SpringSecurity首字母
+ * RuoYi is the first implementation of custom permissions, ss is taken from the initials of SpringSecurity
  * 
  * @author ruoyi
  */
@@ -19,10 +19,10 @@ import com.ruoyi.framework.security.context.PermissionContextHolder;
 public class PermissionService
 {
     /**
-     * 验证用户是否具备某权限
+     * Verify whether the user has certain permissions
      * 
-     * @param permission 权限字符串
-     * @return 用户是否具备某权限
+     * @param permission permission string
+     * @return Whether the user has certain permissions
      */
     public boolean hasPermi(String permission)
     {
@@ -40,10 +40,10 @@ public class PermissionService
     }
 
     /**
-     * 验证用户是否不具备某权限，与 hasPermi逻辑相反
+     * Verify whether the user does not have certain permissions, which is the opposite logic of hasPermi
      *
-     * @param permission 权限字符串
-     * @return 用户是否不具备某权限
+     * @param permission permission string
+     * @return Whether the user does not have a certain permission
      */
     public boolean lacksPermi(String permission)
     {
@@ -51,10 +51,10 @@ public class PermissionService
     }
 
     /**
-     * 验证用户是否具有以下任意一个权限
+     * Verify that the user has any of the following permissions
      *
-     * @param permissions 以 PERMISSION_DELIMITER 为分隔符的权限列表
-     * @return 用户是否具有以下任意一个权限
+     * @param permissions Permission list separated by PERMISSION_DELIMITER
+     * @return Does the user have any of the following permissions?
      */
     public boolean hasAnyPermi(String permissions)
     {
@@ -80,10 +80,10 @@ public class PermissionService
     }
 
     /**
-     * 判断用户是否拥有某个角色
+     * Determine whether the user has a certain role
      * 
-     * @param role 角色字符串
-     * @return 用户是否具备某角色
+     * @param role role string
+     * @return Whether the user has a certain role
      */
     public boolean hasRole(String role)
     {
@@ -108,10 +108,10 @@ public class PermissionService
     }
 
     /**
-     * 验证用户是否不具备某角色，与 isRole逻辑相反。
+     * Verify whether the user does not have a certain role, which is the opposite logic of isRole.
      *
-     * @param role 角色名称
-     * @return 用户是否不具备某角色
+     * @param role Role name
+     * @return Whether the user does not have a certain role
      */
     public boolean lacksRole(String role)
     {
@@ -119,10 +119,10 @@ public class PermissionService
     }
 
     /**
-     * 验证用户是否具有以下任意一个角色
+     * Verify that the user has any of the following roles
      *
-     * @param roles 以 ROLE_DELIMITER 为分隔符的角色列表
-     * @return 用户是否具有以下任意一个角色
+     * @param roles Role list separated by ROLE_DELIMITER
+     * @return Does the user have any of the following roles?
      */
     public boolean hasAnyRoles(String roles)
     {
@@ -146,11 +146,11 @@ public class PermissionService
     }
 
     /**
-     * 判断是否包含权限
+     * Determine whether permissions are included
      * 
-     * @param permissions 权限列表
-     * @param permission 权限字符串
-     * @return 用户是否具备某权限
+     * @param permissions Permission list
+     * @param permission permission string
+     * @return Whether the user has certain permissions
      */
     private boolean hasPermissions(Set<String> permissions, String permission)
     {

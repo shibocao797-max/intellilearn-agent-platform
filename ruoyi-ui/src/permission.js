@@ -35,13 +35,13 @@ router.beforeEach((to, from, next) => {
     } else {
       if (store.getters.roles.length === 0) {
         isRelogin.show = true
-        // 判断当前用户是否已拉取完user_info信息
+        // Determine whether the current user has finished pulling user_info Information
         store.dispatch('GetInfo').then(() => {
           isRelogin.show = false
           store.dispatch('GenerateRoutes').then(accessRoutes => {
-            // 根据roles权限生成可访问的路由表
-            router.addRoutes(accessRoutes) // 动态添加可访问路由表
-            next({ ...to, replace: true }) // hack方法 确保addRoutes已完成
+            // According to roles Permission to generate accessible routing tables
+            router.addRoutes(accessRoutes) // Dynamically add accessible routing tables
+            next({ ...to, replace: true }) // hack Method Make sure addRoutes Completed
           })
         }).catch(err => {
           store.dispatch('LogOut').then(() => {
@@ -54,12 +54,12 @@ router.beforeEach((to, from, next) => {
       }
     }
   } else {
-    // 没有token
+    // None token
     if (isWhiteList(to.path)) {
-      // 在免登录白名单，直接进入
+      // In the login-free whitelist，Enter directly
       next()
     } else {
-      next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // 否则全部重定向到登录页
+      next(`/login?redirect=${encodeURIComponent(to.fullPath)}`) // Otherwise redirect all to the login page
       NProgress.done()
     }
   }

@@ -1,8 +1,8 @@
 /**
- * @classdesc 字典数据
- * @property {String} label 标签
- * @property {*} value 标签
- * @property {Object} raw 原始数据
+ * @classdesc Dictionary data
+ * @property {String} label tag
+ * @property {*} value tag
+ * @property {Object} raw Original data
  */
 export default class DictData {
   constructor(label, value, raw) {

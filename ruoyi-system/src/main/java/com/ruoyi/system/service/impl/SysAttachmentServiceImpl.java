@@ -9,7 +9,7 @@ import com.ruoyi.system.mapper.SysAttachmentMapper;
 import com.ruoyi.system.service.ISysAttachmentService;
 
 /**
- * 附件管理 服务实现 —— 删除数据库记录时同步删除物理文件
+ * Attachment management Service implementation —— Delete physical files simultaneously when deleting database records
  *
  * @author edu-agent
  */
@@ -43,7 +43,7 @@ public class SysAttachmentServiceImpl implements ISysAttachmentService
     @Override
     public int deleteAttachmentByIds(Long[] ids)
     {
-        // 先查询文件路径，删除物理文件
+        // First query the file path, Delete physical files
         for (Long id : ids)
         {
             SysAttachment attachment = attachmentMapper.selectAttachmentById(id);
@@ -52,7 +52,7 @@ public class SysAttachmentServiceImpl implements ISysAttachmentService
                 fileStorageService.delete(attachment.getFilePath());
             }
         }
-        // 再删除数据库记录
+        // Then delete database records
         return attachmentMapper.deleteAttachmentByIds(ids);
     }
 }

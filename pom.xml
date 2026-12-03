@@ -10,7 +10,7 @@
 
     <name>IntelliLearn Agent Platform</name>
     <url>https://github.com/shibocao797-max/intellilearn-agent-platform</url>
-    <description>智学协同教育智能体平台</description>
+    <description>IntelliLearn multi-agent education platform</description>
     
     <properties>
         <ruoyi.version>3.9.2</ruoyi.version>
@@ -31,17 +31,17 @@
         <jwt.version>0.9.1</jwt.version>
         <jaxb-api.version>2.3.1</jaxb-api.version>
         <springdoc.version>3.0.2</springdoc.version>
-        <!-- LangGraph4j + LangChain4j AI 框架版本 -->
+        <!-- LangGraph4j and LangChain4j versions -->
         <langgraph4j.version>1.8.17</langgraph4j.version>
         <langchain4j.version>1.15.1</langchain4j.version>
         <langchain4j.embedding.version>1.15.1-beta25</langchain4j.embedding.version>
     </properties>
 
-    <!-- 依赖声明 -->
+    <!-- Dependency management -->
     <dependencyManagement>
         <dependencies>
 
-            <!-- SpringBoot的依赖配置-->
+            <!-- Spring Boot dependency configuration-->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -50,21 +50,21 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- 阿里数据库连接池 -->
+            <!-- Druid database connection pool -->
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>druid-spring-boot-4-starter</artifactId>
                 <version>${druid.version}</version>
             </dependency>
 
-            <!-- 解析客户端操作系统、浏览器等 -->
+            <!-- Parse client operating system and browser information -->
             <dependency>
                 <groupId>nl.basjes.parse.useragent</groupId>
                 <artifactId>yauaa</artifactId>
                 <version>${yauaa.version}</version>
             </dependency>
 
-            <!-- pagehelper 分页插件 -->
+            <!-- PageHelper pagination plugin -->
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
@@ -83,7 +83,7 @@
                 <version>${jaxb-api.version}</version>
             </dependency>
 
-            <!-- 获取系统信息 -->
+            <!-- System information -->
             <dependency>
                 <groupId>com.github.oshi</groupId>
                 <artifactId>oshi-core</artifactId>
@@ -97,99 +97,99 @@
                 <version>${springdoc.version}</version>
             </dependency>
 
-            <!-- io常用工具类 -->
+            <!-- Common IO utilities -->
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
                 <version>${commons.io.version}</version>
             </dependency>
 
-            <!-- excel工具 -->
+            <!-- Excel utilities -->
             <dependency>
                 <groupId>org.apache.poi</groupId>
                 <artifactId>poi-ooxml</artifactId>
                 <version>${poi.version}</version>
             </dependency>
 
-            <!-- velocity代码生成使用模板 -->
+            <!-- Velocity code generation templates -->
             <dependency>
                 <groupId>org.apache.velocity</groupId>
                 <artifactId>velocity-engine-core</artifactId>
                 <version>${velocity.version}</version>
             </dependency>
 
-            <!-- 阿里JSON解析器 -->
+            <!-- Fastjson JSON parser -->
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson.version}</version>
             </dependency>
 
-            <!-- Token生成与解析-->
+            <!-- Token generation and parsing-->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt</artifactId>
                 <version>${jwt.version}</version>
             </dependency>
 
-            <!-- 验证码 -->
+            <!-- Verification codes -->
             <dependency>
                 <groupId>pro.fessional</groupId>
                 <artifactId>kaptcha</artifactId>
                 <version>${kaptcha.version}</version>
             </dependency>
 
-            <!-- MinIO 对象存储 SDK -->
+            <!-- MinIO object storage SDK -->
             <dependency>
                 <groupId>io.minio</groupId>
                 <artifactId>minio</artifactId>
                 <version>8.5.10</version>
             </dependency>
 
-            <!-- OkHttp（MinIO SDK 传递依赖，显式管理版本避免冲突） -->
+            <!-- OkHttp: manage the transitive MinIO dependency explicitly to avoid version conflicts -->
             <dependency>
                 <groupId>com.squareup.okhttp3</groupId>
                 <artifactId>okhttp</artifactId>
                 <version>4.12.0</version>
             </dependency>
 
-            <!-- 定时任务-->
+            <!-- Scheduled jobs-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-quartz</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- 代码生成-->
+            <!-- Code generation-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-generator</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- 核心模块-->
+            <!-- Framework module-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-framework</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- 系统模块-->
+            <!-- System module-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-system</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- 通用工具-->
+            <!-- Shared utilities-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-common</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- ========== LangGraph4j 编排引擎 ========== -->
-            <!-- BOM 统一管理 LangGraph4j 各模块版本 -->
+            <!-- ========== LangGraph4j orchestration engine ========== -->
+            <!-- BOM for consistent LangGraph4j module versions -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-bom</artifactId>
@@ -197,51 +197,51 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- 显式声明各子模块版本 -->
+            <!-- Explicit module versions -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-core</artifactId>
                 <version>${langgraph4j.version}</version>
             </dependency>
-            <!-- 基于 langchain4j 的 AgentExecutor -->
+            <!-- LangChain4j-based AgentExecutor -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-langchain4j</artifactId>
                 <version>${langgraph4j.version}</version>
             </dependency>
-            <!-- AgentExecutor 独立模块 -->
+            <!-- Standalone AgentExecutor module -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-agent-executor</artifactId>
                 <version>${langgraph4j.version}</version>
             </dependency>
-            <!-- Checkpoint 持久化到 MySQL -->
+            <!-- MySQL checkpoint persistence -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-mysql-saver</artifactId>
                 <version>${langgraph4j.version}</version>
             </dependency>
-            <!-- Studio 可视化调试 -->
+            <!-- Studio visual debugging -->
             <dependency>
                 <groupId>org.bsc.langgraph4j</groupId>
                 <artifactId>langgraph4j-studio-springboot</artifactId>
                 <version>${langgraph4j.version}</version>
             </dependency>
 
-            <!-- ========== LangChain4j LLM 调用框架 ========== -->
-            <!-- OpenAI 协议兼容 (DeepSeek 对接) -->
+            <!-- ========== LangChain4j model integration ========== -->
+            <!-- OpenAI-compatible model integration -->
             <dependency>
                 <groupId>dev.langchain4j</groupId>
                 <artifactId>langchain4j-open-ai</artifactId>
                 <version>${langchain4j.version}</version>
             </dependency>
-            <!-- 轻量内置 Embedding (无需外部向量数据库) -->
+            <!-- Embedded lightweight embeddings without an external vector database -->
             <dependency>
                 <groupId>dev.langchain4j</groupId>
                 <artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
                 <version>${langchain4j.embedding.version}</version>
             </dependency>
-            <!-- PlantUML — 服务端渲染思维导图为 PNG 图片 -->
+            <!-- PlantUML: server-side mind map rendering to PNG -->
             <dependency>
                 <groupId>net.sourceforge.plantuml</groupId>
                 <artifactId>plantuml</artifactId>

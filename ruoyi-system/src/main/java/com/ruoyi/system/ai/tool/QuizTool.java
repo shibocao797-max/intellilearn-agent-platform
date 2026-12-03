@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 题库工具 — 练习题写入 quiz_question 表
+ * Quiz tool: persist exercises in quiz_question.
  *
  * @author edu-agent
  */
@@ -27,28 +27,28 @@ public class QuizTool {
     private QuizQuestionMapper quizQuestionMapper;
 
     /**
-     * 批量保存生成的题目到 quiz_question 表
+     * Batch-save generated questions to quiz_question.
      *
-     * LLM 返回的 JSON 可能被 ```json ... ``` 包裹，本方法做了容错提取。
+     * Tolerate JSON wrapped in ```json ... ``` fences when extracting the response.
      *
-     * @param questionsJson LLM 返回的 JSON 数组格式题目列表
-     * @return 成功保存的数量
+     * @param questionsJson Question list returned by the LLM as a JSON array
+     * @return Number successfully saved
      */
     public int saveQuestions(String questionsJson) {
         return saveQuestionsAndReturnIds(questionsJson).size();
     }
 
     /**
-     * 批量保存题目并返回本次保存的题目 ID。
+     * Batch-save questions and return their IDs.
      *
-     * 该方法只使用局部变量保存 ID，避免 Spring 单例 Bean 在并发请求下互相覆盖。
+     * Keep IDs in local variables to avoid concurrent request interference in the singleton Spring bean.
      */
     public List<Long> saveQuestionsAndReturnIds(String questionsJson) {
         List<Long> savedIds = new ArrayList<>();
         if (questionsJson == null || questionsJson.isBlank()) {
             return savedIds;
         }
-        // 容错：去掉 markdown 代码块包裹
+        // Tolerant extraction: remove Markdown code fences.
         String cleaned = questionsJson.trim();
         if (cleaned.startsWith("```")) {
             int start = cleaned.indexOf("\n") + 1;
@@ -57,7 +57,7 @@ public class QuizTool {
                 cleaned = cleaned.substring(start, end).trim();
             }
         }
-        // 提取第一个 [ 到最后一个 ] 之间的 JSON 数组
+        // Extract the JSON array from the first [ through the last ].
         int arrStart = cleaned.indexOf('[');
         int arrEnd = cleaned.lastIndexOf(']');
         if (arrStart >= 0 && arrEnd > arrStart) {
@@ -67,20 +67,20 @@ public class QuizTool {
         try {
             JSONArray arr = JSON.parseArray(cleaned);
             if (arr == null || arr.isEmpty()) {
-                log.warn("题目 JSON 解析为空数组");
+                log.warn("Question JSON parsed as an empty array");
                 return savedIds;
             }
             for (Object obj : arr) {
                 JSONObject qj = (JSONObject) obj;
-                // 跳过缺少必填字段的题目
+                // Skip questions missing required fields.
                 if (!qj.containsKey("stem") || !qj.containsKey("answer")) {
-                    log.debug("跳过不完整题目: {}", qj);
+                    log.debug("Skipping incomplete question: {}", qj);
                     continue;
                 }
                 QuizQuestion q = new QuizQuestion();
                 q.setQuestionType(qj.getString("type"));
                 q.setStem(qj.getString("stem"));
-                // options 是 JSON 数组，直接存 JSON 字符串
+                // options is a JSON array; store the JSON string directly.
                 Object opts = qj.get("options");
                 if (opts instanceof JSONArray) {
                     q.setOptions(((JSONArray) opts).toJSONString());
@@ -90,7 +90,7 @@ public class QuizTool {
                 q.setAnswer(qj.getString("answer"));
                 q.setExplanation(qj.getString("explanation"));
                 q.setDifficulty(qj.getString("difficulty"));
-                // knowledgePoints 是 JSON 数组，直接存 JSON 字符串
+                // knowledgePoints is a JSON array; store the JSON string directly.
                 Object kps = qj.get("knowledgePoints");
                 if (kps instanceof JSONArray) {
                     q.setKnowledgePoints(((JSONArray) kps).toJSONString());
@@ -101,23 +101,23 @@ public class QuizTool {
                 q.setStatus("0");
                 q.setCreateBy("AI");
                 quizQuestionMapper.insertQuestion(q);
-                savedIds.add(q.getId());  // insertQuestion 配置了 useGeneratedKeys，id 自动回填
+                savedIds.add(q.getId());  // insertQuestion uses useGeneratedKeys to populate the ID automatically.
             }
-            log.info("题目保存成功: count={}, ids={}", savedIds.size(), savedIds);
+            log.info("Questions saved: count={}, ids={}", savedIds.size(), savedIds);
             return savedIds;
         } catch (Exception e) {
-            log.warn("题目 JSON 解析失败: {}", e.getMessage());
+            log.warn("Question JSON parsing failed: {}", e.getMessage());
             return savedIds;
         }
     }
 
     /**
-     * 根据难度查询已有题目
+     * Query existing questions by difficulty.
      *
-     * @param knowledgePoints 知识点（当前版本暂做简单匹配）
-     * @param difficulty      难度: easy/medium/hard（null=不限）
-     * @param limit           最大条数
-     * @return JSON 数组字符串
+     * @param knowledgePoints Knowledge point (simple matching in the current version)
+     * @param difficulty      Difficulty: easy/medium/hard (null=unrestricted)
+     * @param limit           Maximum number of results
+     * @return JSON array string
      */
     public String findQuestions(String knowledgePoints, String difficulty, int limit) {
         var list = quizQuestionMapper.selectByDifficulty(difficulty, limit);
@@ -125,11 +125,11 @@ public class QuizTool {
     }
 
     /**
-     * 获取最近一次 saveQuestions 保存的题目 ID 列表（逗号分隔）
-     * 供 QuizGenAgent.persist() 返回给前端，用于卡片点击跳转
+     * Get comma-separated question IDs from the latest saveQuestions call.
+     * Returned by QuizGenAgent.persist() for navigation when a resource card is clicked.
      */
     public String getLastSavedIds() {
-        log.warn("getLastSavedIds 已废弃：请使用 saveQuestionsAndReturnIds 避免并发串扰");
+        log.warn("getLastSavedIds Deprecated: use saveQuestionsAndReturnIds to avoid concurrent request interference");
         return "";
     }
 }

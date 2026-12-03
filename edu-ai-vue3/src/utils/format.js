@@ -18,10 +18,10 @@ export function safeJson(value, fallback = null) {
 }
 
 export function formatDate(value) {
-  if (!value) return '暂无'
+  if (!value) return 'None yet'
 
   const text = String(value).trim()
-  if (!text) return '暂无'
+  if (!text) return 'None yet'
 
   const parsed = new Date(text)
   if (Number.isNaN(parsed.getTime())) {
@@ -47,16 +47,16 @@ export function percent(value, fallback = 0) {
 
 export function resourceTypeLabel(type) {
   const map = {
-    document: '学习文档',
-    article: '文章',
-    quiz: '题库',
-    mindmap: '思维导图',
-    code: '代码案例',
-    image: '图片',
-    video: '视频',
-    animation: '教学动画'
+    document: 'Learning document',
+    article: 'Article',
+    quiz: 'Question bank',
+    mindmap: 'Mind map',
+    code: 'Code examples',
+    image: 'Pictures',
+    video: 'Video',
+    animation: 'Learning animation'
   }
-  return map[type] || type || '资源'
+  return map[type] || type || 'Resources'
 }
 
 export function resourceIcon(type) {
@@ -75,26 +75,26 @@ export function resourceIcon(type) {
 
 export function agentLabel(name) {
   const map = {
-    textReply: '文本答疑',
-    docGen: '文档生成',
-    quizGen: '题库生成',
-    mindmapGen: '思维导图',
-    codeGen: '代码案例',
-    imageGen: '图片生成',
-    videoGen: '视频生成',
-    animationGen: '教学动画',
-    readingExpand: '阅读拓展',
-    profileUpdate: '画像更新',
-    qualityReview: '质量审核',
-    learningPath: '学习路径',
-    resourcePlanner: '资源规划'
+    textReply: 'Text assistance',
+    docGen: 'Document generation',
+    quizGen: 'Quiz generation',
+    mindmapGen: 'Mind map',
+    codeGen: 'Code examples',
+    imageGen: 'Image generation',
+    videoGen: 'Video generation',
+    animationGen: 'Learning animation',
+    readingExpand: 'Further reading',
+    profileUpdate: 'Profile update',
+    qualityReview: 'Quality review',
+    learningPath: 'Learning path',
+    resourcePlanner: 'Resource planning'
   }
-  return sanitizeDisplayText(map[name] || name || '智能体')
+  return sanitizeDisplayText(map[name] || name || 'Agent')
 }
 
 function structuredText(value) {
   if (value === undefined || value === null) return ''
-  if (Array.isArray(value)) return value.map(structuredText).filter(Boolean).join('、')
+  if (Array.isArray(value)) return value.map(structuredText).filter(Boolean).join(', ')
   if (typeof value === 'object') return ''
   return String(value).trim()
 }
@@ -105,7 +105,7 @@ function structuredMap(value) {
 
 function addStructuredField(lines, label, value) {
   const text = structuredText(value)
-  if (text) lines.push(`${label}：${text}`)
+  if (text) lines.push(`${label}: ${text}`)
 }
 
 /** Turns persisted learning-plan JSON into readable text for existing resources. */
@@ -122,59 +122,59 @@ export function formatStructuredResourceText(value) {
   if (!knownKeys.some(key => data[key] !== undefined && data[key] !== null)) return ''
 
   const lines = []
-  addStructuredField(lines, '主题', data.topic)
-  addStructuredField(lines, '学习目标', data.goal)
-  addStructuredField(lines, '推荐策略', data.recommendStrategy)
-  addStructuredField(lines, '画像依据', data.profileBasis)
-  addStructuredField(lines, '预计时长', data.totalEstimatedTime)
-  addStructuredField(lines, '路径说明', data.planningRationale)
+  addStructuredField(lines, 'Topic', data.topic)
+  addStructuredField(lines, 'Learning objectives', data.goal)
+  addStructuredField(lines, 'Recommended strategy', data.recommendStrategy)
+  addStructuredField(lines, 'Profile evidence', data.profileBasis)
+  addStructuredField(lines, 'Estimated duration', data.totalEstimatedTime)
+  addStructuredField(lines, 'Path description', data.planningRationale)
 
   const packageSummary = structuredMap(data.packageSummary)
   if (packageSummary) {
     const count = structuredText(packageSummary.resourceCount)
     const types = structuredText(packageSummary.resourceTypes)
     if (count || types) {
-      lines.push(`资源包：${count ? `${count} 项` : ''}${types ? `，包含 ${types}` : ''}`)
+      lines.push(`Resource pack: ${count ?`${count} items` : ''}${types ?`, contains ${types}` : ''}`)
     }
   }
 
   const orderedResources = Array.isArray(data.orderedResources) ? data.orderedResources : []
   if (orderedResources.length) {
-    lines.push('推荐顺序：')
+    lines.push('Recommended order: ')
     orderedResources.forEach((item, index) => {
       const row = structuredMap(item) || {}
-      const name = structuredText(row.displayName || row.resourceType) || `学习资源 ${index + 1}`
+      const name = structuredText(row.displayName || row.resourceType) || `Learning resources ${index + 1}`
       const reason = structuredText(row.reason)
-      lines.push(`${row.rank || index + 1}. ${name}${reason ? `：${reason}` : ''}`)
+      lines.push(`${row.rank || index + 1}. ${name}${reason ?`: ${reason}` : ''}`)
       const useWhen = structuredText(row.useWhen)
-      if (useWhen) lines.push(`使用时机：${useWhen}`)
+      if (useWhen) lines.push(`Timing of use: ${useWhen}`)
     })
   }
 
   const stages = Array.isArray(data.stages) ? data.stages : []
   if (stages.length) {
-    lines.push('学习阶段：')
+    lines.push('Learning stage: ')
     stages.forEach((item, index) => {
       const row = structuredMap(item) || {}
-      const name = structuredText(row.stageName) || `阶段 ${index + 1}`
+      const name = structuredText(row.stageName) || `Stage ${index + 1}`
       lines.push(`${row.order || index + 1}. ${name}`)
-      addStructuredField(lines, '目标', row.objective)
-      addStructuredField(lines, '练习', row.practice)
-      addStructuredField(lines, '掌握标准', row.masteryCriteria)
-      addStructuredField(lines, '推荐理由', row.recommendReason)
+      addStructuredField(lines, 'Target', row.objective)
+      addStructuredField(lines, 'Exercise', row.practice)
+      addStructuredField(lines, 'Master the standards', row.masteryCriteria)
+      addStructuredField(lines, 'Reasons for recommendation', row.recommendReason)
     })
   }
 
   if (Array.isArray(data.masteryRubric) && data.masteryRubric.length) {
-    lines.push(`掌握标准：${data.masteryRubric.map(structuredText).filter(Boolean).join('；')}`)
+    lines.push(`Master the standards: ${data.masteryRubric.map(structuredText).filter(Boolean).join('; ')}`)
   }
   const reviewDependency = structuredMap(data.reviewDependency)
   if (reviewDependency) {
     const reviewed = structuredText(reviewDependency.reviewedCount)
     const passed = structuredText(reviewDependency.passedCount)
-    if (reviewed || passed) lines.push(`质量检查：已检查 ${reviewed || 0} 项，通过 ${passed || 0} 项`)
+    if (reviewed || passed) lines.push(`Quality Check: checked ${reviewed || 0} items, Passed ${passed || 0} items`)
   }
-  addStructuredField(lines, '下一步', data.nextBestAction)
+  addStructuredField(lines, 'Next step', data.nextBestAction)
 
   return sanitizeDisplayText(lines.filter(Boolean).join('\n'))
 }
@@ -185,7 +185,7 @@ const PROVIDER_NAME_PATTERN = /\bAgnes(?:[-_\s]*2(?:\.0)?[-_\s]*Flash)?\b/gi
 
 export function sanitizeDisplayText(value) {
   if (value === undefined || value === null) return ''
-  return String(value).replace(PROVIDER_NAME_PATTERN, '学习智能体')
+  return String(value).replace(PROVIDER_NAME_PATTERN, 'Learning assistant')
 }
 
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\uFE0F]/gu

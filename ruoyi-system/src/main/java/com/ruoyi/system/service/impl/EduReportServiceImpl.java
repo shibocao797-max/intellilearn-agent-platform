@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 学习报告数据聚合。
+ * Learning report data aggregation.
  *
- * 报告只返回可追溯的行为、测验和画像数据；没有记录时返回明确的空集合，
- * 由前端展示空状态，绝不补造图表数据。
+ * Report only returns traceable behavior, quiz and profile data; Return an explicit empty collection when there are no records,
+ * Display empty state by front-end, Never fabricate chart data.
  */
 @Service
 public class EduReportServiceImpl implements IEduReportService {
@@ -49,7 +49,7 @@ public class EduReportServiceImpl implements IEduReportService {
         boolean behaviorAvailable = isSourceAvailable(rangeStats) && isSourceAvailable(todayStats);
         result.put("behaviorAvailable", behaviorAvailable);
         if (!behaviorAvailable) {
-            sourceErrors.add("学习行为");
+            sourceErrors.add("Learning activity");
         }
         result.put("todayActions", asInt(todayStats.get("totalActions")));
         result.put("todayMinutes", asInt(todayStats.get("todayMinutes")));
@@ -60,17 +60,17 @@ public class EduReportServiceImpl implements IEduReportService {
         result.put("actionDistribution", normalizeActionDistribution(rangeStats.get("actionDistribution")));
 
         if (!appendQuizSummary(result, userId, days)) {
-            sourceErrors.add("测验");
+            sourceErrors.add("quiz");
         }
         appendProfileSummary(result, userId);
         try {
             result.put("quizTrend", quizRecordMapper.selectPerformanceTrend(userId, days));
         } catch (Exception error) {
-            log.warn("读取测验趋势失败: userId={}, days={}, error={}", userId, days, error.getMessage());
+            log.warn("Failed to load quiz trends: userId={}, days={}, error={}", userId, days, error.getMessage());
             result.put("quizAvailable", false);
             result.put("quizTrend", List.of());
-            if (!sourceErrors.contains("测验")) {
-                sourceErrors.add("测验");
+            if (!(sourceErrors.contains("quiz") || sourceErrors.contains("\u6d4b\u9a8c"))) {
+                sourceErrors.add("quiz");
             }
         }
         result.put("sourceErrors", sourceErrors);
@@ -86,19 +86,19 @@ public class EduReportServiceImpl implements IEduReportService {
             result.put("recentLogs", behaviorTool.getRecentLogs(userId, days, 20));
             result.put("behaviorActivityAvailable", true);
         } catch (Exception error) {
-            log.warn("读取近期学习行为失败: userId={}, error={}", userId, error.getMessage());
+            log.warn("Failed to load recent learning activity: userId={}, error={}", userId, error.getMessage());
             result.put("recentLogs", List.of());
             result.put("behaviorActivityAvailable", false);
-            addSourceError(sourceErrors, "近期学习行为");
+            addSourceError(sourceErrors, "Recent learning activity");
         }
         try {
             result.put("quizRecords", quizRecordMapper.selectByUserInRange(userId, days, 50));
             result.put("quizActivityAvailable", true);
         } catch (Exception error) {
-            log.warn("读取近期测验记录失败: userId={}, error={}", userId, error.getMessage());
+            log.warn("Failed to load recent quiz records: userId={}, error={}", userId, error.getMessage());
             result.put("quizRecords", List.of());
             result.put("quizActivityAvailable", false);
-            addSourceError(sourceErrors, "近期测验记录");
+            addSourceError(sourceErrors, "Recent quiz records");
         }
         return result;
     }
@@ -118,7 +118,7 @@ public class EduReportServiceImpl implements IEduReportService {
             result.put("quizAvailable", true);
             return true;
         } catch (Exception error) {
-            log.warn("读取测验统计失败: userId={}, days={}, error={}", userId, days, error.getMessage());
+            log.warn("Failed to load quiz statistics: userId={}, days={}, error={}", userId, days, error.getMessage());
             result.put("quizAssessedTotal", 0);
             result.put("quizCorrect", 0);
             result.put("quizPendingReview", 0);
@@ -141,7 +141,7 @@ public class EduReportServiceImpl implements IEduReportService {
             }
             result.put("profileDimensions", dimensionCount);
         } catch (Exception error) {
-            log.warn("读取学习画像统计失败: userId={}, error={}", userId, error.getMessage());
+            log.warn("Failed to load profile statistics: userId={}, error={}", userId, error.getMessage());
             result.put("profileDimensions", 0);
         }
     }

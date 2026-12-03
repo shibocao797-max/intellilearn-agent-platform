@@ -1,23 +1,23 @@
 <template>
   <div class="lock-container">
-    <!-- 动态粒子背景 -->
+    <!-- Dynamic particle background -->
     <canvas ref="particleCanvas" class="particle-bg"></canvas>
 
-    <!-- 时钟 -->
+    <!-- Clock -->
     <div class="lock-time">{{ currentTime }}</div>
     <div class="lock-date">{{ currentDate }}</div>
 
-    <!-- 锁屏卡片 -->
+    <!-- Lock screen card -->
     <div class="lock-card">
       <div class="avatar-wrap">
         <img :src="avatar" class="lock-avatar" @error="onAvatarError" />
         <div class="lock-icon">🔒</div>
       </div>
       <div class="lock-username">{{ nickName }}</div>
-      <div class="lock-hint">系统已锁定，请输入密码解锁</div>
+      <div class="lock-hint">The screen is locked. Enter your password to continue.</div>
 
       <div class="input-wrap" :class="{ shake: isShaking }">
-        <input ref="passwordInput" v-model="password" type="password" placeholder="请输入登录密码" class="lock-input" @keydown.enter="handleUnlock" autocomplete="off" />
+        <input ref="passwordInput" v-model="password" type="password" placeholder="Please enter your login password" class="lock-input" @keydown.enter="handleUnlock" autocomplete="off" />
         <button class="unlock-btn" @click="handleUnlock" :disabled="loading">
           <span v-if="!loading">→</span>
           <span v-else class="loading-dot">···</span>
@@ -27,7 +27,7 @@
       <div v-if="errorMsg" class="error-msg">{{ errorMsg }}</div>
 
       <div class="lock-footer">
-        <a href="/login" @click.prevent="goLogin">退出重新登录</a>
+        <a href="/login" @click.prevent="goLogin">Log out and log in again</a>
       </div>
     </div>
   </div>
@@ -78,22 +78,22 @@ export default {
         const m = String(now.getMinutes()).padStart(2, '0')
         const s = String(now.getSeconds()).padStart(2, '0')
         this.currentTime = `${h}:${m}:${s}`
-        const days = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六']
-        this.currentDate = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+        this.currentDate = `${now.getFullYear()}year ${now.getMonth()+1}month ${now.getDate()}Sun ${days[now.getDay()]}`
       }
       update()
       this.timer = setInterval(update, 1000)
     },
     async handleUnlock() {
       if (!this.password) {
-        this.showError('请输入密码')
+        this.showError('Please enter password')
         return
       }
       this.loading = true
       this.errorMsg = ''
       try {
         await unlockScreen(this.password)
-        const lockPath = this.$store.getters.lockPath  // 取锁屏前的路径
+        const lockPath = this.$store.getters.lockPath  // Get the path before lock screen
         await this.$store.dispatch('lock/unlockScreen')
         this.$router.replace(lockPath)
       } catch (err) {
@@ -116,7 +116,7 @@ export default {
         this.$router.push('/login')
       })
     },
-    // 粒子背景
+    // Particle background
     initParticles() {
       const canvas = this.$refs.particleCanvas
       if (!canvas) return
@@ -150,7 +150,7 @@ export default {
           if (p.x < 0 || p.x > canvas.width) p.dx *= -1
           if (p.y < 0 || p.y > canvas.height) p.dy *= -1
         })
-        // 连线
+        // Connect
         for (let i = 0; i < this.particles.length; i++) {
           for (let j = i + 1; j < this.particles.length; j++) {
             const a = this.particles[i], b = this.particles[j]

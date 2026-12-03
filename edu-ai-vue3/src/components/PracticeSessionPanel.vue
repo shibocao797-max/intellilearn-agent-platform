@@ -1,19 +1,19 @@
 <template>
-  <section class="practice-session" aria-label="正在练习">
+  <section class="practice-session" aria-label="Practice session">
     <header class="practice-header">
       <button class="back-button" type="button" @click="$emit('leave')">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-        返回测验
+        Return to quiz
       </button>
       <div class="session-context">
-        <span>本轮练习</span>
-        <strong>{{ submittedCount }} / {{ items.length }} 题已提交</strong>
+        <span>Practice session</span>
+        <strong>{{ submittedCount }} / {{ items.length }} questions submitted</strong>
       </div>
-      <time :datetime="`PT${elapsedSeconds}S`" :title="'本次打开后的用时'">
+      <time :datetime="`PT${elapsedSeconds}S`" :title="'Time in this view'">
         <span class="material-symbols-outlined" aria-hidden="true">timer</span>{{ elapsedLabel }}
       </time>
       <button class="end-button" type="button" :disabled="finishing" @click="$emit('finish')">
-        {{ finishing ? '正在结束' : '结束练习' }}
+        {{ finishing ?'Ending' : 'End session' }}
       </button>
     </header>
 
@@ -23,9 +23,9 @@
 
     <div v-else-if="!items.length" class="practice-empty">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
-      <h1>这轮练习没有可用题目</h1>
-      <p>题目可能已被移除。返回测验后重新选择题目。</p>
-      <button class="primary-button" type="button" @click="$emit('leave')">返回测验</button>
+      <h1>No questions available</h1>
+      <p>The questions may have been removed. Return to the quiz and select new questions.</p>
+      <button class="primary-button" type="button" @click="$emit('leave')">Return to quiz</button>
     </div>
 
     <div v-else class="practice-layout">
@@ -33,28 +33,28 @@
         <article class="question-sheet" :key="currentKey" aria-labelledby="practice-question-title">
           <header class="question-heading">
             <div class="question-badges">
-              <span>题目 {{ currentIndex + 1 }}</span>
+              <span>Question {{ currentIndex + 1 }}</span>
               <span>{{ typeLabel(question.questionType) }}</span>
               <span v-if="question.difficulty">{{ difficultyLabel(question.difficulty) }}</span>
               <span v-for="tag in knowledgeTags(question)" :key="tag">{{ tag }}</span>
             </div>
-            <h1 id="practice-question-title">{{ question.stem || '题干暂不可用' }}</h1>
+            <h1 id="practice-question-title">{{ question.stem || 'Question unavailable' }}</h1>
           </header>
 
           <fieldset v-if="isChoiceQuestion" class="answer-fieldset" :disabled="isSubmitted || isBusy">
-            <legend>选择你的答案</legend>
+            <legend>Choose your answer</legend>
             <label v-for="option in options" :key="option.key" class="option-row" :class="optionState(option)">
               <input v-if="isMultiChoice" v-model="selectedMulti" type="checkbox" :value="option.key">
               <input v-else v-model="selectedSingle" type="radio" :name="`quiz-${currentKey}`" :value="option.key">
               <span class="option-key" aria-hidden="true">{{ option.key }}</span>
               <span>{{ option.text }}</span>
-              <span v-if="isSubmitted && isCorrectOption(option)" class="option-mark correct material-symbols-outlined" aria-label="正确答案">check_circle</span>
-              <span v-else-if="isSubmitted && optionWasSelected(option) && feedback?.isCorrect === false" class="option-mark wrong material-symbols-outlined" aria-label="你的答案">cancel</span>
+              <span v-if="isSubmitted && isCorrectOption(option)" class="option-mark correct material-symbols-outlined" aria-label="Correct answer">check_circle</span>
+              <span v-else-if="isSubmitted && optionWasSelected(option) && feedback?.isCorrect === false" class="option-mark wrong material-symbols-outlined" aria-label="Your answer">cancel</span>
             </label>
           </fieldset>
 
           <div v-else class="free-answer">
-            <label for="practice-free-answer">{{ isCodeQuestion ? '代码作答' : '你的答案' }}</label>
+            <label for="practice-free-answer">{{ isCodeQuestion ?'Code answer' : 'Your answer' }}</label>
             <textarea
               id="practice-free-answer"
               v-model="selectedSingle"
@@ -79,25 +79,25 @@
               </div>
             </header>
             <template v-if="feedback && !feedback.pendingReview">
-              <p v-if="feedback.correctAnswer" class="correct-answer"><strong>参考答案</strong>{{ feedback.correctAnswer }}</p>
+              <p v-if="feedback.correctAnswer" class="correct-answer"><strong>Reference answer</strong>{{ feedback.correctAnswer }}</p>
               <p v-if="feedback.explanation" class="explanation">{{ feedback.explanation }}</p>
               <button v-if="!feedback.explanation" class="explain-button" type="button" :disabled="isBusy" @click="$emit('explain', currentItem)">
                 <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
-                请求讲解
+                Request explanation
               </button>
             </template>
           </section>
 
           <footer class="answer-dock">
             <button class="flag-button" type="button" :disabled="isSubmitted || isBusy" :aria-pressed="Boolean(currentItem.flagged)" @click="toggleFlag">
-              <span class="material-symbols-outlined" aria-hidden="true">{{ currentItem.flagged ? 'bookmark_added' : 'bookmark' }}</span>
-              {{ currentItem.flagged ? '已标记稍后处理' : '标记稍后处理' }}
+              <span class="material-symbols-outlined" aria-hidden="true">{{ currentItem.flagged ?'bookmark_added' : 'bookmark' }}</span>
+              {{ currentItem.flagged ?'Marked for later' : 'Review later' }}
             </button>
             <div class="dock-actions">
-              <button v-if="!isSubmitted" class="ghost-button clear-button" type="button" :disabled="!hasAnswer || isBusy" @click="clearAnswer">清空</button>
+              <button v-if="!isSubmitted" class="ghost-button clear-button" type="button" :disabled="!hasAnswer || isBusy" @click="clearAnswer">Clear</button>
               <button v-if="!isSubmitted" class="primary-button submit-button" type="button" :disabled="!hasAnswer || isBusy" @click="submitCurrent">
                 <span v-if="isBusy" class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
-                {{ isBusy ? '正在提交' : '提交答案' }}
+                {{ isBusy ?'Submitting' : 'Submit answer' }}
               </button>
               <button v-else class="primary-button submit-button" type="button" @click="nextQuestion">
                 {{ nextLabel }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
@@ -107,13 +107,13 @@
         </article>
       </main>
 
-      <aside class="question-nav" aria-label="本轮题号导航">
-        <div class="nav-title"><span>本轮练习</span><strong>题号</strong></div>
+      <aside class="question-nav" aria-label="Session question navigation">
+        <div class="nav-title"><span>Practice session</span><strong>Questions</strong></div>
         <div class="number-grid">
-          <button v-for="(item, index) in items" :key="itemKey(item)" class="number-button" :class="navState(item, index)" type="button" :aria-current="index === currentIndex ? 'step' : undefined" :aria-label="navLabel(item, index)" @click="goTo(index)">{{ index + 1 }}</button>
+          <button v-for="(item, index) in items" :key="itemKey(item)" class="number-button" :class="navState(item, index)" type="button" :aria-current="index === currentIndex ?'step' : undefined" :aria-label="navLabel(item, index)" @click="goTo(index)">{{ index + 1 }}</button>
         </div>
         <div class="nav-key">
-          <span><i class="key-current"></i>当前</span><span><i class="key-done"></i>已提交</span><span><i class="key-flag"></i>稍后处理</span>
+          <span><i class="key-current"></i>Current</span><span><i class="key-done"></i>Submitted</span><span><i class="key-flag"></i>Flagged</span>
         </div>
       </aside>
     </div>
@@ -152,19 +152,19 @@ const isMultiChoice = computed(() => normalizedType.value === 'multi_choice')
 const isChoiceQuestion = computed(() => ['single_choice', 'multi_choice'].includes(normalizedType.value) && options.value.length > 0)
 const isCodeQuestion = computed(() => normalizedType.value === 'code')
 const options = computed(() => normalizeOptions(question.value.options))
-const rawAnswer = computed(() => drafts.value[currentKey.value] ?? currentItem.value.draftAnswer ?? currentItem.value.submittedAnswer ?? '')
-const selectedSingle = computed({ get: () => (Array.isArray(rawAnswer.value) ? '' : String(rawAnswer.value)), set: value => updateAnswer(value) })
+const rawAnswer = computed(() => drafts.value[currentKey.value] ?? currentItem.value.draftAnswer ?? currentItem.value.submittedAnswer ??'')
+const selectedSingle = computed({ get: () => (Array.isArray(rawAnswer.value) ?'' : String(rawAnswer.value)), set: value => updateAnswer(value) })
 const selectedMulti = computed({ get: () => splitMulti(rawAnswer.value), set: value => updateAnswer([...value].sort().join(',')) })
 const hasAnswer = computed(() => Boolean(String(rawAnswer.value).trim()))
 const submittedCount = computed(() => items.value.filter(isItemSubmitted).length)
 const elapsedSeconds = computed(() => Math.max(0, Math.floor((now.value - openedAt.value) / 1000)))
 const elapsedLabel = computed(() => formatDuration(elapsedSeconds.value))
-const answerPlaceholder = computed(() => isCodeQuestion.value ? '在这里输入代码。代码题会提交给后续讲解或评阅。' : '输入你的答案')
-const feedbackState = computed(() => feedback.value?.pendingReview ? 'pending' : feedback.value?.isCorrect === true ? 'correct' : feedback.value?.isCorrect === false ? 'wrong' : 'pending')
-const feedbackIcon = computed(() => feedback.value?.pendingReview ? 'pending_actions' : feedback.value?.isCorrect === true ? 'check_circle' : feedback.value?.isCorrect === false ? 'error' : 'task_alt')
-const feedbackTitle = computed(() => feedback.value?.pendingReview ? '已提交，等待评阅' : feedback.value?.isCorrect === true ? '回答正确' : feedback.value?.isCorrect === false ? '需要订正' : '已提交')
-const feedbackSummary = computed(() => feedback.value?.pendingReview ? '简答和代码题不会被伪装成自动判分结果。' : feedback.value?.isCorrect === true ? '这道题已记录为本轮完成。' : feedback.value?.isCorrect === false ? '看看参考答案和解析，再决定是否继续。' : '答案已保存到本轮练习。')
-const nextLabel = computed(() => currentIndex.value === items.value.length - 1 ? '完成本轮' : '下一题')
+const answerPlaceholder = computed(() => isCodeQuestion.value ?'Enter your code for review.' : 'Enter your answer')
+const feedbackState = computed(() => feedback.value?.pendingReview ?'pending' : feedback.value?.isCorrect === true ?'correct' : feedback.value?.isCorrect === false ?'wrong' : 'pending')
+const feedbackIcon = computed(() => feedback.value?.pendingReview ?'pending_actions' : feedback.value?.isCorrect === true ?'check_circle' : feedback.value?.isCorrect === false ?'error' : 'task_alt')
+const feedbackTitle = computed(() => feedback.value?.pendingReview ?'Submitted, awaiting review' : feedback.value?.isCorrect === true ?'Correct answer' : feedback.value?.isCorrect === false ?'Needs correction' : 'Submitted')
+const feedbackSummary = computed(() => feedback.value?.pendingReview ?'Short-answer and code responses are awaiting review and are not included in automatic scores.' : feedback.value?.isCorrect === true ?'This question has been recorded as completed in this round.' : feedback.value?.isCorrect === false ?'Review the answer and explanation before continuing.' : 'The answer has been saved for this round of practice.')
+const nextLabel = computed(() => currentIndex.value === items.value.length - 1 ?'Complete this round' : 'Next question')
 
 watch(items, nextItems => {
   if (!nextItems.length) return
@@ -178,7 +178,7 @@ watch(() => props.session?.id, () => {
   openedAt.value = Date.now()
 }, { immediate: true })
 
-function itemKey(item) { return String(item?.questionId ?? item?.question?.id ?? item?.id ?? '') }
+function itemKey(item) { return String(item?.questionId ?? item?.question?.id ?? item?.id ??'') }
 function positionValue(index = currentIndex.value) { return Number(items.value[index]?.position ?? index + 1) }
 function hasExplicitSubmittedAnswer(item) { return Object.prototype.hasOwnProperty.call(item || {}, 'submittedAnswer') && item.submittedAnswer !== null && item.submittedAnswer !== undefined }
 function isItemSubmitted(item) { return item?.state === 'SUBMITTED' || Boolean(item?.submittedAt) || hasExplicitSubmittedAnswer(item) }
@@ -197,11 +197,11 @@ function optionWasSelected(option) { return isMultiChoice.value ? selectedMulti.
 function correctKeys() { return String(feedback.value?.correctAnswer || '').toUpperCase().match(/[A-Z]/g) || [] }
 function isCorrectOption(option) { return correctKeys().includes(option.key) }
 function optionState(option) { if (!isSubmitted.value) return { selected: optionWasSelected(option) }; return { selected: optionWasSelected(option), correct: isCorrectOption(option), wrong: optionWasSelected(option) && feedback.value?.isCorrect === false, muted: !optionWasSelected(option) && !isCorrectOption(option) } }
-function typeLabel(value) { return ({ single_choice: '单选题', multi_choice: '多选题', fill_blank: '填空题', short_answer: '简答题', code: '代码题' }[String(value || '').toLowerCase()] || '练习题') }
-function difficultyLabel(value) { return ({ easy: '基础', medium: '进阶', hard: '挑战' }[String(value || '').toLowerCase()] || '练习') }
+function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
+function difficultyLabel(value) { return ({ easy: 'Basics', medium: 'Advanced', hard: 'Challenge' }[String(value || '').toLowerCase()] || 'Exercise') }
 function knowledgeTags(source) { const tags = safeJson(source.knowledgePoints, []); return Array.isArray(tags) ? tags.slice(0, 2) : [] }
 function navState(item, index) { return { current: index === currentIndex.value, submitted: isItemSubmitted(item), correct: item.isCorrect === true || props.feedbackByQuestion[itemKey(item)]?.isCorrect === true, flagged: Boolean(item.flagged) } }
-function navLabel(item, index) { const state = isItemSubmitted(item) ? '已提交' : item.flagged ? '标记稍后处理' : '未作答'; return `第 ${index + 1} 题，${state}` }
+function navLabel(item, index) { const state = isItemSubmitted(item) ?'Submitted' : item.flagged ?'Review later' : 'Unanswered'; return `Question ${index + 1}, ${state}` }
 function formatDuration(seconds) { const minutes = Math.floor(seconds / 60); return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}` }
 
 defineExpose({ flushDraft })

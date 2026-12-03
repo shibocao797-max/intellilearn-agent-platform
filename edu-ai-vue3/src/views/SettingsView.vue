@@ -2,7 +2,7 @@
   <section class="page settings-page">
     <div class="page-title-row settings-header">
       <div>
-        <h2>个人中心</h2>
+        <h2>My account</h2>
       </div>
     </div>
 
@@ -28,39 +28,39 @@
               class="profile-avatar-button"
               type="button"
               :disabled="avatarUploading"
-              :aria-label="avatarUploading ? '正在上传头像' : '更换头像'"
-              title="更换头像"
+              :aria-label="avatarUploading ?'Uploading avatar' : 'Change avatar'"
+              title="Change avatar"
               @click="openAvatarPicker"
             >
-              <img v-if="avatarUrl" :src="avatarUrl" :alt="`${profile.nickName || profile.userName || '当前账号'}的头像`" />
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="`Avatar for ${profile.nickName || profile.userName || 'current account'}`" />
               <span v-else class="profile-avatar-fallback" aria-hidden="true">{{ profileInitial }}</span>
               <span class="profile-avatar-action" aria-hidden="true">
-                <span class="material-symbols-outlined" :class="{ spinning: avatarUploading }">{{ avatarUploading ? 'progress_activity' : 'photo_camera' }}</span>
+                <span class="material-symbols-outlined" :class="{ spinning: avatarUploading }">{{ avatarUploading ?'progress_activity' : 'photo_camera' }}</span>
               </span>
             </button>
-            <input ref="avatarInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/gif" aria-label="选择头像图片" @change="handleAvatarChange" />
+            <input ref="avatarInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/gif" aria-label="Select avatar picture" @change="handleAvatarChange" />
             <div>
-              <span class="section-kicker">账号资料</span>
-              <h3>个人资料</h3>
-              <p>头像和昵称会同步到当前登录账号。</p>
+              <span class="section-kicker">Account information</span>
+              <h3>Profile</h3>
+              <p>Your avatar and nickname are saved to your signed-in account.</p>
             </div>
             <button class="ghost-button avatar-change-button" type="button" :disabled="avatarUploading" @click="openAvatarPicker">
               <span class="material-symbols-outlined">image</span>
-              {{ avatarUploading ? '正在上传' : '更换头像' }}
+              {{ avatarUploading ?'Uploading' : 'Change avatar' }}
             </button>
           </div>
 
           <div class="profile-form-grid">
             <label class="profile-field">
-              <span>昵称</span>
-              <input v-model.trim="nickNameDraft" class="control" maxlength="30" autocomplete="nickname" placeholder="设置一个用于学习端展示的昵称" />
-              <small>最多 30 个字符。</small>
+              <span>Nickname</span>
+              <input v-model.trim="nickNameDraft" class="control" maxlength="30" autocomplete="nickname" placeholder="Enter your display name" />
+              <small>Up to 30 characters.</small>
             </label>
             <article class="profile-account-card">
               <div>
-                <span class="info-label">登录账号</span>
-                <strong>{{ profile.userName || '当前账号' }}</strong>
-                <small>账号名由登录凭据决定，不能在此修改。</small>
+                <span class="info-label">Login account</span>
+                <strong>{{ profile.userName || 'Current account' }}</strong>
+                <small>Your sign-in username cannot be changed here.</small>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
             </article>
@@ -69,55 +69,55 @@
           <section class="coordinator-name-section" aria-labelledby="coordinator-name-title">
             <header>
               <div>
-                <span class="section-kicker">AI 助手</span>
-                <h3 id="coordinator-name-title">主协调智能体称呼</h3>
-                <p>设置你在聊天和 Agent 协作中心看到的称呼，只改变展示名称，不会改变智能体能力或调度方式。</p>
+                <span class="section-kicker">AI Assistant</span>
+                <h3 id="coordinator-name-title">Coordinator name</h3>
+                <p>Choose how the coordinator appears in your workspace.</p>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
             </header>
 
             <div class="coordinator-name-layout">
               <div class="coordinator-name-editor">
-                <label for="coordinator-nickname">AI 助手称呼</label>
+                <label for="coordinator-nickname">AI assistant name</label>
                 <input
                   id="coordinator-nickname"
                   v-model="coordinatorNicknameDraft"
                   class="control"
                   type="text"
                   autocomplete="off"
-                  placeholder="例如：学习搭档"
+                  placeholder="e.g. Study partner"
                   :aria-invalid="Boolean(coordinatorNicknameError)"
                   aria-describedby="coordinator-nickname-help"
                   @input="coordinatorFeedback = null"
                   @keydown.enter.prevent="saveCoordinatorNickname"
                 />
                 <div id="coordinator-nickname-help" class="coordinator-name-help">
-                  <small :class="{ error: coordinatorNicknameError }">{{ coordinatorNicknameError || '最多 20 个字符，保存后会同步到当前账号。' }}</small>
+                  <small :class="{ error: coordinatorNicknameError }">{{ coordinatorNicknameError || 'Up to 20 characters. Saved to your account.' }}</small>
                   <small>{{ coordinatorNicknameLength }} / 20</small>
                 </div>
               </div>
 
-              <div class="coordinator-name-preview" aria-label="聊天称呼预览">
+              <div class="coordinator-name-preview" aria-label="Chat title preview">
                 <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
                 <div>
-                  <small>聊天预览</small>
+                  <small>Chat preview</small>
                   <strong>{{ coordinatorNicknamePreview }}</strong>
-                  <p>我会协调合适的专家 Agent 来完成这次学习任务。</p>
+                  <p>I will coordinate the right specialists for your learning task.</p>
                 </div>
               </div>
             </div>
 
             <footer class="coordinator-name-actions">
-              <p v-if="coordinatorFeedback" class="profile-feedback" :class="coordinatorFeedback.type" :role="coordinatorFeedback.type === 'error' ? 'alert' : 'status'" aria-live="polite">{{ coordinatorFeedback.text }}</p>
-              <small v-else>该称呼随当前账号跨设备同步；专家 Agent 的名称不会改变。</small>
+              <p v-if="coordinatorFeedback" class="profile-feedback" :class="coordinatorFeedback.type" :role="coordinatorFeedback.type === 'error' ?'alert' : 'status'" aria-live="polite">{{ coordinatorFeedback.text }}</p>
+              <small v-else>Saved to your account across devices. Specialist names stay unchanged.</small>
               <div>
                 <button class="ghost-button" type="button" :disabled="coordinatorSaving || coordinatorIsDefault" @click="restoreCoordinatorNickname">
                   <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-                  恢复默认
+                  Restore default
                 </button>
                 <button class="primary-button" type="button" :disabled="!canSaveCoordinatorNickname || coordinatorSaving" @click="saveCoordinatorNickname">
-                  <span class="material-symbols-outlined" :class="{ spinning: coordinatorSaving }" aria-hidden="true">{{ coordinatorSaving ? 'progress_activity' : 'save' }}</span>
-                  {{ coordinatorSaving ? '正在保存' : '保存称呼' }}
+                  <span class="material-symbols-outlined" :class="{ spinning: coordinatorSaving }" aria-hidden="true">{{ coordinatorSaving ?'progress_activity' : 'save' }}</span>
+                  {{ coordinatorSaving ?'Saving' : 'Save name' }}
                 </button>
               </div>
             </footer>
@@ -126,21 +126,21 @@
           <section class="profile-bio-card" aria-labelledby="profile-bio-title">
             <header>
               <div>
-                <span class="section-kicker">自我介绍</span>
-                <h3 id="profile-bio-title">个人简介</h3>
-                <p>用几句话介绍你的学习方向、兴趣或希望获得的帮助。</p>
+                <span class="section-kicker">Introduce yourself</span>
+                <h3 id="profile-bio-title">Personal profile</h3>
+                <p>Share your learning interests and goals.</p>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">badge</span>
             </header>
             <label class="profile-bio-field" for="profile-bio">
-              <span class="visually-hidden">个人简介</span>
+              <span class="visually-hidden">Personal profile</span>
               <textarea
                 id="profile-bio"
                 v-model="bioDraft"
                 class="control"
                 maxlength="240"
                 rows="5"
-                placeholder="例如：我是一名正在准备算法竞赛的高中生，喜欢通过图解、代码案例和分层练习理解复杂概念。"
+                placeholder="e.g. I am preparing for an algorithm competition and learn best through diagrams, code examples, and step-by-step exercises."
               ></textarea>
               <small>{{ bioDraft.length }} / 240</small>
             </label>
@@ -149,24 +149,24 @@
                 <p v-if="bioFeedback" class="profile-feedback" :class="bioFeedback.type" role="status" aria-live="polite">{{ bioFeedback.text }}</p>
               </div>
               <div>
-                <button class="ghost-button" type="button" :disabled="!bioDraft || bioSaving" @click="clearBioDraft">清空</button>
+                <button class="ghost-button" type="button" :disabled="!bioDraft || bioSaving" @click="clearBioDraft">Clear</button>
                 <button class="primary-button bio-save-button" type="button" :disabled="!canSaveBio || bioSaving" @click="saveBio">
-                  <span class="material-symbols-outlined" :class="{ spinning: bioSaving }">{{ bioSaving ? 'progress_activity' : 'save' }}</span>
-                  {{ bioSaving ? '正在保存' : '保存简介' }}
+                  <span class="material-symbols-outlined" :class="{ spinning: bioSaving }">{{ bioSaving ?'progress_activity' : 'save' }}</span>
+                  {{ bioSaving ?'Saving' : 'Save bio' }}
                 </button>
               </div>
             </footer>
           </section>
 
-          <section class="profile-session-card" aria-label="登录状态">
+          <section class="profile-session-card" aria-label="Login status">
             <div class="profile-session-copy">
-              <span class="profile-session-status"><span aria-hidden="true"></span>当前已登录</span>
-              <strong>{{ profile.userName || '当前账号' }}</strong>
-              <small>退出后需要重新登录才能继续访问学习资料和会话。</small>
+              <span class="profile-session-status"><span aria-hidden="true"></span>Currently logged in</span>
+              <strong>{{ profile.userName || 'Current account' }}</strong>
+              <small>Sign in again to access your resources and sessions.</small>
             </div>
             <button class="danger-button profile-logout-button" type="button" @click="requestLogout($event.currentTarget)">
               <span class="material-symbols-outlined">logout</span>
-              退出登录
+              Log out
             </button>
           </section>
 
@@ -174,8 +174,8 @@
             <p v-if="profileFeedback" class="profile-feedback" :class="profileFeedback.type" role="status" aria-live="polite">{{ profileFeedback.text }}</p>
             <span v-else></span>
             <button class="primary-button" type="button" :disabled="!canSaveProfile || profileSaving" @click="saveProfile">
-              <span class="material-symbols-outlined" :class="{ spinning: profileSaving }">{{ profileSaving ? 'progress_activity' : 'save' }}</span>
-              {{ profileSaving ? '正在保存' : '保存昵称' }}
+              <span class="material-symbols-outlined" :class="{ spinning: profileSaving }">{{ profileSaving ?'progress_activity' : 'save' }}</span>
+              {{ profileSaving ?'Saving' : 'Save nickname' }}
             </button>
           </footer>
         </section>
@@ -183,8 +183,8 @@
         <section v-else-if="activeSection === 'menu'" class="panel settings-panel">
           <div class="section-heading">
             <div>
-              <h3>菜单</h3>
-              <p>控制学习端常用入口的显示与顺序。聊天是核心入口，始终保留。</p>
+              <h3>Menu</h3>
+              <p>Choose which navigation items to show. Chat is always available.</p>
             </div>
           </div>
 
@@ -195,16 +195,16 @@
                 <small>{{ item.note }}</small>
               </div>
               <div class="menu-item-actions">
-                <div class="menu-order-actions" aria-label="调整菜单顺序">
-                  <button class="icon-button menu-order-button" type="button" :disabled="index === 0" :aria-label="`将${item.label}上移`" :title="`将${item.label}上移`" @click="moveMenuItem(item.key, 'up')">
+                <div class="menu-order-actions" aria-label="Adjust menu order">
+                  <button class="icon-button menu-order-button" type="button" :disabled="index === 0" :aria-label="`Move ${item.label} up`" :title="`Move ${item.label} up`" @click="moveMenuItem(item.key, 'up')">
                     <span class="material-symbols-outlined">arrow_upward</span>
                   </button>
-                  <button class="icon-button menu-order-button" type="button" :disabled="index === menuItems.length - 1" :aria-label="`将${item.label}下移`" :title="`将${item.label}下移`" @click="moveMenuItem(item.key, 'down')">
+                  <button class="icon-button menu-order-button" type="button" :disabled="index === menuItems.length - 1" :aria-label="`Move ${item.label} down`" :title="`Move ${item.label} down`" @click="moveMenuItem(item.key, 'down')">
                     <span class="material-symbols-outlined">arrow_downward</span>
                   </button>
                 </div>
                 <label class="menu-toggle">
-                  <span class="visually-hidden">显示{{ item.label }}</span>
+                  <span class="visually-hidden">Show {{ item.label }}</span>
                   <input :checked="item.enabled" type="checkbox" :disabled="item.required" @change="setMenuEnabled(item.key, $event.target.checked)" />
                 </label>
               </div>
@@ -219,30 +219,30 @@
         <section v-else class="panel settings-panel">
           <div class="section-heading">
             <div>
-              <h3>设置</h3>
-              <p>管理通知、同步与专注模式。</p>
+              <h3>Settings</h3>
+              <p>Notifications, synchronization, and focus mode.</p>
             </div>
           </div>
 
           <div class="menu-list">
             <label class="menu-item">
               <div>
-                <strong>消息提醒</strong>
-                <small>显示顶部的系统通知入口与未读提醒。</small>
+                <strong>Notifications</strong>
+                <small>Display the system notification entry and unread reminders at the top.</small>
               </div>
               <input :checked="notificationsEnabled" type="checkbox" @change="setPreference('notificationsEnabled', $event.target.checked)" />
             </label>
             <label class="menu-item">
               <div>
-                <strong>自动同步</strong>
-                <small>回到页面或每 10 分钟刷新项目与会话列表。</small>
+                <strong>Automatic synchronization</strong>
+                <small>Refresh projects and sessions when you return, and every 10 minutes.</small>
               </div>
               <input :checked="autoSyncEnabled" type="checkbox" @change="setPreference('autoSyncEnabled', $event.target.checked)" />
             </label>
             <label class="menu-item">
               <div>
-                <strong>专注模式</strong>
-                <small>隐藏通知和调度入口，仅保留核心学习导航。</small>
+                <strong>Focus mode</strong>
+                <small>Hide notification and agent shortcuts.</small>
               </div>
               <input :checked="focusMode" type="checkbox" @change="setPreference('focusMode', $event.target.checked)" />
             </label>
@@ -258,14 +258,14 @@
     <div v-if="logoutDialogOpen" class="profile-logout-scrim" role="presentation" @click.self="cancelLogout">
       <section ref="logoutDialog" class="profile-logout-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-description" tabindex="-1" @keydown="handleLogoutDialogKeydown">
         <span class="material-symbols-outlined profile-logout-icon" aria-hidden="true">logout</span>
-        <h3 id="profile-logout-title">确认退出登录？</h3>
-        <p id="profile-logout-description">退出后，本机登录状态会被清除；下次继续学习时需要重新登录。</p>
+        <h3 id="profile-logout-title">Log out?</h3>
+        <p id="profile-logout-description">You will need to sign in again to access this workspace.</p>
         <p v-if="logoutError" class="profile-logout-error" role="alert">{{ logoutError }}</p>
         <div class="profile-logout-actions">
-          <button class="ghost-button" type="button" :disabled="logoutPending" @click="cancelLogout">取消</button>
+          <button class="ghost-button" type="button" :disabled="logoutPending" @click="cancelLogout">Cancel</button>
           <button ref="logoutConfirmButton" class="danger-button" type="button" :disabled="logoutPending" @click="confirmLogout">
-            <span class="material-symbols-outlined" :class="{ spinning: logoutPending }">{{ logoutPending ? 'progress_activity' : 'logout' }}</span>
-            {{ logoutPending ? '正在退出' : '确认退出' }}
+            <span class="material-symbols-outlined" :class="{ spinning: logoutPending }">{{ logoutPending ?'progress_activity' : 'logout' }}</span>
+            {{ logoutPending ?'Logging out' : 'Log out' }}
           </button>
         </div>
       </section>
@@ -292,9 +292,9 @@ const focusMode = preferencesStore.focusMode
 const bio = preferencesStore.bio
 
 const sections = [
-  { key: 'user', label: '个人中心', icon: 'account_circle' },
-  { key: 'menu', label: '菜单', icon: 'segment' },
-  { key: 'settings', label: '设置', icon: 'settings' }
+  { key: 'user', label: 'My account', icon: 'account_circle' },
+  { key: 'menu', label: 'Menu', icon: 'segment' },
+  { key: 'settings', label: 'Settings', icon: 'settings' }
 ]
 
 const profile = reactive({
@@ -343,9 +343,9 @@ const canSaveProfile = computed(() => {
 const coordinatorNicknameLength = computed(() => [...coordinatorNicknameDraft.value.trim()].length)
 const coordinatorNicknameError = computed(() => {
   const nickname = coordinatorNicknameDraft.value.trim()
-  if (!nickname) return 'AI 助手称呼不能为空。'
-  if (/[\u0000-\u001f\u007f-\u009f]/.test(nickname)) return '不能包含换行、制表符等控制字符。'
-  if (coordinatorNicknameLength.value > MAX_COORDINATOR_NICKNAME_LENGTH) return `不能超过 ${MAX_COORDINATOR_NICKNAME_LENGTH} 个字符。`
+  if (!nickname) return 'Enter an AI assistant name.'
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(nickname)) return 'Names cannot contain control characters, including line breaks or tabs.'
+  if (coordinatorNicknameLength.value > MAX_COORDINATOR_NICKNAME_LENGTH) return `Use no more than ${MAX_COORDINATOR_NICKNAME_LENGTH} characters.`
   return ''
 })
 const coordinatorNicknamePreview = computed(() => coordinatorNicknameDraft.value.trim() || DEFAULT_COORDINATOR_NICKNAME)
@@ -361,13 +361,13 @@ const coordinatorIsDefault = computed(() => (
 const canSaveBio = computed(() => bioDraft.value !== bio.value && !bioSaving.value)
 const preferencesSaveStatus = computed(() => {
   const status = preferencesStore.state.syncStatus
-  if (status === 'loading') return '正在从当前账号加载偏好…'
-  if (status === 'saving') return '正在同步到当前账号…'
-  if (status === 'error') return preferencesStore.state.syncError || '账户偏好同步失败，请重试。'
-  if (status === 'empty') return '当前账号还没有自定义偏好，修改后会自动同步。'
+  if (status === 'loading') return 'Loading account preferences...'
+  if (status === 'saving') return 'Syncing account preferences...'
+  if (status === 'error') return preferencesStore.state.syncError || 'Preferences could not be synced. Please retry.'
+  if (status === 'empty') return 'No custom preferences yet. Changes will be synced automatically.'
   const updatedAt = preferencesStore.state.updatedAt
-  if (!updatedAt) return '偏好会自动同步到当前账号'
-  return `已同步到当前账号 · ${new Date(updatedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`
+  if (!updatedAt) return 'Preferences will be automatically synced to the current account'
+  return `Synced to your account · ${new Date(updatedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
 })
 
 function switchSection(section) {
@@ -398,15 +398,15 @@ async function saveBio() {
   bioFeedback.value = null
   try {
     if (!await preferencesStore.setBio(bioDraft.value)) {
-      throw new Error(preferencesStore.state.syncError || '账户资料暂时无法保存')
+      throw new Error(preferencesStore.state.syncError || 'Account information could not be saved.')
     }
     bioDraft.value = bio.value
     bioFeedback.value = {
       type: 'success',
-      text: bio.value ? '个人简介已保存到当前账号。' : '个人简介已清空。'
+      text: bio.value ?'Profile has been saved to the current account.' : 'Profile has been cleared.'
     }
   } catch {
-    bioFeedback.value = { type: 'error', text: preferencesStore.state.syncError || '个人简介暂时无法保存，请稍后重试。' }
+    bioFeedback.value = { type: 'error', text: preferencesStore.state.syncError || 'Your bio could not be saved. Please try again later.' }
   } finally {
     bioSaving.value = false
   }
@@ -416,7 +416,7 @@ async function loadProfile() {
   const response = await authApi.getProfile().catch(() => null) || await authApi.getInfo().catch(() => null)
   const user = response?.data || response?.user || {}
   if (!user?.userId || !getToken()) {
-    throw new Error('当前登录身份无法验证，请重新登录。')
+    throw new Error('Your account could not be verified. Please sign in again.')
   }
   profileContextVersion += 1
   profileContextToken = getToken()
@@ -441,12 +441,12 @@ async function handleAvatarChange(event) {
 
   profileFeedback.value = null
   if (!file.type.startsWith('image/')) {
-    profileFeedback.value = { type: 'error', text: '请选择图片文件后再上传。' }
+    profileFeedback.value = { type: 'error', text: 'Select an image file to upload.' }
     input.value = ''
     return
   }
   if (file.size > 5 * 1024 * 1024) {
-    profileFeedback.value = { type: 'error', text: '头像图片不能超过 5 MB。' }
+    profileFeedback.value = { type: 'error', text: 'The avatar picture cannot exceed 5 MB.' }
     input.value = ''
     return
   }
@@ -460,13 +460,13 @@ async function handleAvatarChange(event) {
     formData.append('avatarfile', file)
     const response = await authApi.uploadAvatar(formData)
     const avatar = response?.imgUrl || ''
-    if (!avatar) throw new Error('服务器未返回头像地址。')
+    if (!avatar) throw new Error('The server did not return the avatar address.')
     if (!isCurrentProfileContext(requestUserId, requestToken, requestVersion)) return
     profile.avatar = avatar
     syncCachedProfile(requestUserId, requestToken, requestVersion)
-    profileFeedback.value = { type: 'success', text: '头像已更新。' }
+    profileFeedback.value = { type: 'success', text: 'Avatar has been updated.' }
   } catch (error) {
-    profileFeedback.value = { type: 'error', text: error?.message || '头像上传失败，请稍后重试。' }
+    profileFeedback.value = { type: 'error', text: error?.message || 'Avatar upload failed. Please try again later.' }
   } finally {
     avatarUploading.value = false
     input.value = ''
@@ -492,9 +492,9 @@ async function saveProfile() {
     if (!isCurrentProfileContext(requestUserId, requestToken, requestVersion)) return
     profile.nickName = nickName
     syncCachedProfile(requestUserId, requestToken, requestVersion)
-    profileFeedback.value = { type: 'success', text: '昵称已保存。' }
+    profileFeedback.value = { type: 'success', text: 'Nickname saved.' }
   } catch (error) {
-    profileFeedback.value = { type: 'error', text: error?.message || '昵称保存失败，请稍后重试。' }
+    profileFeedback.value = { type: 'error', text: error?.message || 'Nickname could not be saved. Please try again later.' }
   } finally {
     profileSaving.value = false
   }
@@ -508,10 +508,10 @@ async function saveCoordinatorNickname() {
   try {
     const savedNickname = await workspace.setCoordinatorNickname(coordinatorNicknameDraft.value)
     coordinatorNicknameDraft.value = savedNickname
-    coordinatorFeedback.value = { type: 'success', text: 'AI 助手称呼已保存，并同步到当前账号。' }
+    coordinatorFeedback.value = { type: 'success', text: 'AI assistant name saved and synced to your account.' }
   } catch (error) {
     coordinatorNicknameDraft.value = workspace.state.coordinatorNickname
-    coordinatorFeedback.value = { type: 'error', text: error?.message || '称呼保存失败，已恢复保存前的名称。' }
+    coordinatorFeedback.value = { type: 'error', text: error?.message || 'Name could not be saved. Your previous name has been restored.' }
   } finally {
     coordinatorSaving.value = false
   }
@@ -617,7 +617,7 @@ async function confirmLogout() {
     removeToken()
     await router.replace({ name: 'login' })
   } catch (error) {
-    logoutError.value = error?.message || '退出登录失败，请稍后重试。'
+    logoutError.value = error?.message || 'Logout failed. Please try again later.'
     try {
       await loadProfile()
     } catch {

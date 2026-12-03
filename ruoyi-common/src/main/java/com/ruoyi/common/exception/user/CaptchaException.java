@@ -1,7 +1,7 @@
 package com.ruoyi.common.exception.user;
 
 /**
- * 验证码错误异常类
+ * Verification code error exception class
  * 
  * @author ruoyi
  */

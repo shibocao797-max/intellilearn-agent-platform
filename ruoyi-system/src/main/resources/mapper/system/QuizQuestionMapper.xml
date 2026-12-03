@@ -60,7 +60,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </if>
     </sql>
 
-    <!-- 插入一道题目 -->
+    <!-- Insert a question -->
     <insert id="insertQuestion" parameterType="QuizQuestion" useGeneratedKeys="true" keyProperty="id">
         insert into quiz_question (
             question_type,
@@ -91,7 +91,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         )
     </insert>
 
-    <!-- 按难度查询题目（状态启用） -->
+    <!-- Query questions by difficulty (status enabled) -->
     <select id="selectByDifficulty" resultMap="QuizQuestionResult">
         <include refid="selectQuestionVo"/>
         where status = '0'
@@ -102,13 +102,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         limit #{limit}
     </select>
 
-    <!-- 按 ID 查询 -->
+    <!-- by ID Query -->
     <select id="selectQuestionById" parameterType="Long" resultMap="QuizQuestionResult">
         <include refid="selectQuestionVo"/>
         where id = #{id}
     </select>
 
-    <!-- 更新题目正确率 -->
+    <!-- Update question accuracy rate -->
     <update id="updateCorrectRate">
         update quiz_question
         set correct_rate = #{correctRate},

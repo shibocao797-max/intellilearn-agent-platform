@@ -12,7 +12,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.ServletUtils;
 
 /**
- * 防止重复提交拦截器
+ * Prevent duplicate submission interceptor
  *
  * @author ruoyi
  */
@@ -45,11 +45,11 @@ public abstract class RepeatSubmitInterceptor implements HandlerInterceptor
     }
 
     /**
-     * 验证是否重复提交由子类实现具体的防重复提交的规则
+     * Verify whether repeated submissions are made by subclasses to implement specific anti-recurring submission rules.
      *
-     * @param request 请求信息
-     * @param annotation 防重复注解参数
-     * @return 结果
+     * @param request request information
+     * @param annotation Anti-duplication annotation parameters
+     * @return result
      * @throws Exception
      */
     public abstract boolean isRepeatSubmit(HttpServletRequest request, RepeatSubmit annotation);

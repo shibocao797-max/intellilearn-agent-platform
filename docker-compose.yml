@@ -1,5 +1,5 @@
 services:
-  # ========== MySQL 数据库 ==========
+  # ========== MySQL database ==========
   mysql:
     image: mysql:8.0
     container_name: edu-mysql
@@ -28,7 +28,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ========== Redis 缓存 ==========
+  # ========== Redis cache ==========
   redis:
     image: redis:7-alpine
     container_name: edu-redis
@@ -43,14 +43,14 @@ services:
       timeout: 5s
       retries: 5
 
-  # ========== MinIO 对象存储 ==========
+  # ========== MinIO object storage ==========
   minio:
     image: minio/minio:RELEASE.2023-09-07T02-05-14Z
     container_name: edu-minio
     restart: unless-stopped
     ports:
-      - "127.0.0.1:19000:9000"    # API 端口
-      - "127.0.0.1:19001:9001"    # Console 管理界面
+      - "127.0.0.1:19000:9000"    # API port
+      - "127.0.0.1:19001:9001"    # Admin console
     environment:
       MINIO_ROOT_USER: "${MINIO_ROOT_USER:?Set MINIO_ROOT_USER before starting Compose}"
       MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD before starting Compose}"

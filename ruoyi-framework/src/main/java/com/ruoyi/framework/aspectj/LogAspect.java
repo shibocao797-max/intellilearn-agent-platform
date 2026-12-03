@@ -34,7 +34,7 @@ import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.system.domain.SysOperLog;
 
 /**
- * 操作日志记录处理
+ * Operation log record processing
  * 
  * @author ruoyi
  */
@@ -44,17 +44,17 @@ public class LogAspect
 {
     private static final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
-    /** 排除敏感属性字段 */
+    /** Exclude sensitive attribute fields */
     public static final String[] EXCLUDE_PROPERTIES = { "password", "oldPassword", "newPassword", "confirmPassword" };
 
-    /** 计算操作消耗时间 */
+    /** Calculate operation time */
     private static final ThreadLocal<Long> TIME_THREADLOCAL = new NamedThreadLocal<Long>("Cost Time");
 
-    /** 参数最大长度限制 */
+    /** Parameter maximum length limit */
     private static final int PARAM_MAX_LENGTH = 2000;
 
     /**
-     * 处理请求前执行
+     * Executed before processing the request
      */
     @Before(value = "@annotation(controllerLog)")
     public void doBefore(JoinPoint joinPoint, Log controllerLog)
@@ -63,9 +63,9 @@ public class LogAspect
     }
 
     /**
-     * 处理完请求后执行
+     * Execute after processing the request
      *
-     * @param joinPoint 切点
+     * @param joinPoint cut point
      */
     @AfterReturning(pointcut = "@annotation(controllerLog)", returning = "jsonResult")
     public void doAfterReturning(JoinPoint joinPoint, Log controllerLog, Object jsonResult)
@@ -74,10 +74,10 @@ public class LogAspect
     }
 
     /**
-     * 拦截异常操作
+     * Handle failed operations
      * 
-     * @param joinPoint 切点
-     * @param e 异常
+     * @param joinPoint cut point
+     * @param e Exception raised by the operation
      */
     @AfterThrowing(value = "@annotation(controllerLog)", throwing = "e")
     public void doAfterThrowing(JoinPoint joinPoint, Log controllerLog, Exception e)
@@ -89,13 +89,13 @@ public class LogAspect
     {
         try
         {
-            // 获取当前的用户
+            // Get the current user
             LoginUser loginUser = SecurityUtils.getLoginUser();
 
-            // *========数据库日志=========*//
+            // *======== database log =========*//
             SysOperLog operLog = new SysOperLog();
             operLog.setStatus(BusinessStatus.SUCCESS.ordinal());
-            // 请求的地址
+            // Requested address
             String ip = IpUtils.getIpAddr();
             operLog.setOperIp(ip);
             operLog.setOperUrl(StringUtils.substring(ServletUtils.getRequest().getRequestURI(), 0, 255));
@@ -114,23 +114,23 @@ public class LogAspect
                 operLog.setStatus(BusinessStatus.FAIL.ordinal());
                 operLog.setErrorMsg(StringUtils.substring(Convert.toStr(e.getMessage(), ExceptionUtil.getExceptionMessage(e)), 0, 2000));
             }
-            // 设置方法名称
+            // Set method name
             String className = joinPoint.getTarget().getClass().getName();
             String methodName = joinPoint.getSignature().getName();
             operLog.setMethod(className + "." + methodName + "()");
-            // 设置请求方式
+            // Set request method
             operLog.setRequestMethod(ServletUtils.getRequest().getMethod());
-            // 处理设置注解上的参数
+            // Handling parameters on settings annotations
             getControllerMethodDescription(joinPoint, controllerLog, operLog, jsonResult);
-            // 设置消耗时间
+            // Set time consumption
             operLog.setCostTime(System.currentTimeMillis() - TIME_THREADLOCAL.get());
-            // 保存数据库
+            // save database
             AsyncManager.me().execute(AsyncFactory.recordOper(operLog));
         }
         catch (Exception exp)
         {
-            // 记录本地异常日志
-            log.error("异常信息:{}", exp.getMessage());
+            // Record local exception log
+            log.error("Exception details: {}", exp.getMessage());
             exp.printStackTrace();
         }
         finally
@@ -140,27 +140,27 @@ public class LogAspect
     }
 
     /**
-     * 获取注解中对方法的描述信息 用于Controller层注解
+     * Get the description information of the method in the annotation for Controller layer annotation
      * 
-     * @param log 日志
-     * @param operLog 操作日志
+     * @param log Log
+     * @param operLog Operation log
      * @throws Exception
      */
     public void getControllerMethodDescription(JoinPoint joinPoint, Log log, SysOperLog operLog, Object jsonResult) throws Exception
     {
-        // 设置action动作
+        // Set action action
         operLog.setBusinessType(log.businessType().ordinal());
-        // 设置标题
+        // Set title
         operLog.setTitle(log.title());
-        // 设置操作人类别
+        // Set operator category
         operLog.setOperatorType(log.operatorType().ordinal());
-        // 是否需要保存request，参数和值
+        // Do you need to save request, parameters and values?
         if (log.isSaveRequestData())
         {
-            // 获取参数的信息，传入到数据库中。
+            // Get parameter information and pass it into the database.
             setRequestValue(joinPoint, operLog, log.excludeParamNames());
         }
-        // 是否需要保存response，参数和值
+        // Do you need to save response, parameters and values?
         if (log.isSaveResponseData() && StringUtils.isNotNull(jsonResult))
         {
             operLog.setJsonResult(StringUtils.substring(JSON.toJSONString(jsonResult), 0, 2000));
@@ -168,10 +168,10 @@ public class LogAspect
     }
 
     /**
-     * 获取请求的参数，放到log中
+     * Get the requested parameters and put them in log
      * 
-     * @param operLog 操作日志
-     * @throws Exception 异常
+     * @param operLog Operation log
+     * @throws Exception if operation logging fails
      */
     private void setRequestValue(JoinPoint joinPoint, SysOperLog operLog, String[] excludeParamNames) throws Exception
     {
@@ -189,7 +189,7 @@ public class LogAspect
     }
 
     /**
-     * 参数拼装
+     * Parameter assembly
      */
     private String argsArrayToString(Object[] paramsArray, String[] excludeParamNames)
     {
@@ -211,7 +211,7 @@ public class LogAspect
                     }
                     catch (Exception e)
                     {
-                        log.error("请求参数拼装异常 msg:{}, 参数:{}", e.getMessage(), paramsArray, e);
+                        log.error("Failed to assemble request parameters, message: {}, parameters: {}", e.getMessage(), paramsArray, e);
                     }
                 }
             }
@@ -220,7 +220,7 @@ public class LogAspect
     }
 
     /**
-     * 忽略敏感属性
+     * Ignore sensitive attributes
      */
     public PropertyPreExcludeFilter excludePropertyPreFilter(String[] excludeParamNames)
     {
@@ -228,10 +228,10 @@ public class LogAspect
     }
 
     /**
-     * 判断是否需要过滤的对象。
+     * Determine whether filtering is required.
      * 
-     * @param o 对象信息。
-     * @return 如果是需要过滤的对象，则返回true；否则返回false。
+     * @param o Object information.
+     * @return If it is an object that needs to be filtered, true is returned; otherwise, false is returned.
      */
     @SuppressWarnings("rawtypes")
     public boolean isFilterObject(final Object o)

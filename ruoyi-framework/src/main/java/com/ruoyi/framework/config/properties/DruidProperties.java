@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import com.alibaba.druid.pool.DruidDataSource;
 
 /**
- * druid 配置属性
+ * druid configuration properties
  * 
  * @author ruoyi
  */
@@ -53,36 +53,36 @@ public class DruidProperties
 
     public DruidDataSource dataSource(DruidDataSource datasource)
     {
-        /** 配置初始化大小、最小、最大 */
+        /** Configure initialization size, minimum, maximum */
         datasource.setInitialSize(initialSize);
         datasource.setMaxActive(maxActive);
         datasource.setMinIdle(minIdle);
 
-        /** 配置获取连接等待超时的时间 */
+        /** Configure the timeout to wait for a connection */
         datasource.setMaxWait(maxWait);
         
-        /** 配置驱动连接超时时间，检测数据库建立连接的超时时间，单位是毫秒 */
+        /** Configure the driver connection timeout and detect the timeout for database connection establishment. The unit is milliseconds. */
         datasource.setConnectTimeout(connectTimeout);
         
-        /** 配置网络超时时间，等待数据库操作完成的网络超时时间，单位是毫秒 */
+        /** Configure the network timeout, the network timeout for waiting for the database operation to be completed, the unit is milliseconds */
         datasource.setSocketTimeout(socketTimeout);
 
-        /** 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒 */
+        /** Configure the interval between detection and detection of idle connections that need to be closed. The unit is milliseconds. */
         datasource.setTimeBetweenEvictionRunsMillis(timeBetweenEvictionRunsMillis);
 
-        /** 配置一个连接在池中最小、最大生存的时间，单位是毫秒 */
+        /** Configure the minimum and maximum survival time of a connection in the pool, in milliseconds */
         datasource.setMinEvictableIdleTimeMillis(minEvictableIdleTimeMillis);
         datasource.setMaxEvictableIdleTimeMillis(maxEvictableIdleTimeMillis);
 
         /**
-         * 用来检测连接是否有效的sql，要求是一个查询语句，常用select 'x'。如果validationQuery为null，testOnBorrow、testOnReturn、testWhileIdle都不会起作用。
+         * sql, used to detect whether the connection is valid, requires a query statement, and select 'x' is commonly used. If validationQuery is null, testOnBorrow, testOnReturn, and testWhileIdle will not work.
          */
         datasource.setValidationQuery(validationQuery);
-        /** 建议配置为true，不影响性能，并且保证安全性。申请连接的时候检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否有效。 */
+        /** It is recommended to configure it as true, which does not affect performance and ensures security. Check when applying for a connection. If the idle time is greater than timeBetweenEvictionRunsMillis, execute validationQuery to check whether the connection is valid. */
         datasource.setTestWhileIdle(testWhileIdle);
-        /** 申请连接时执行validationQuery检测连接是否有效，做了这个配置会降低性能。 */
+        /** When applying for a connection, execute validationQuery to check whether the connection is valid. This configuration will reduce performance. */
         datasource.setTestOnBorrow(testOnBorrow);
-        /** 归还连接时执行validationQuery检测连接是否有效，做了这个配置会降低性能。 */
+        /** When returning the connection, execute validationQuery to check whether the connection is valid. This configuration will reduce performance. */
         datasource.setTestOnReturn(testOnReturn);
         return datasource;
     }

@@ -147,7 +147,7 @@ async function startTask(payload) {
     if (!isRuntimeGenerationActive(generation)) return null
     const snapshot = extractTaskSnapshot(response)
     const taskId = textValue(snapshot?.taskId || snapshot?.id || extractData(response)?.taskId)
-    if (!taskId) throw new Error('服务端未返回 taskId，无法跟踪任务。')
+    if (!taskId) throw new Error('The server did not return taskId, Unable to track task.')
 
     const task = mergeTaskSnapshot({
       ...snapshot,
@@ -352,9 +352,9 @@ async function refreshFinalSnapshot(taskId, generation = runtimeGeneration) {
     const response = await eduApi.task(taskId)
     if (!isRuntimeGenerationActive(generation)) return false
     const snapshot = extractTaskSnapshot(response)
-    if (!snapshot) throw new Error('暂时无法获取任务最终状态。')
+    if (!snapshot) throw new Error('The final status of the task cannot be obtained at the moment.')
     const task = mergeTaskSnapshot({ ...snapshot, taskId })
-    if (!task) throw new Error('暂时无法获取任务最终状态。')
+    if (!task) throw new Error('The final status of the task cannot be obtained at the moment.')
 
     // The final snapshot and event stream are separate requests. Re-read the tail
     // here so direct cancellation responses cannot hide the terminal event.
@@ -403,7 +403,7 @@ function mergeTaskSnapshot(snapshot, options = {}) {
   const currentStatus = normalizeStatus(task.status)
   const snapshotStatus = normalizeStatus(snapshot.status || snapshot.taskStatus || currentStatus)
   let nextStatus = snapshot.cancelRequested === true && ACTIVE_STATUSES.has(snapshotStatus)
-    ? 'CANCELLING'
+    ?'CANCELLING'
     : snapshotStatus
   if (TERMINAL_STATUSES.has(currentStatus) && !TERMINAL_STATUSES.has(nextStatus)) {
     nextStatus = currentStatus
@@ -605,7 +605,7 @@ function applyEvent(task, event) {
     case 'error':
       task.status = normalizeStatus(event.status || 'FAILED')
       task.currentPhase = textValue(payload?.currentPhase || payload?.phase) || 'FAILED'
-      task.error = normalizeError(payload) || '任务执行失败。'
+      task.error = normalizeError(payload) || 'Task execution failed.'
       break
     case 'cancelRequested':
       if (!isTerminalTask(task)) task.status = 'CANCELLING'
@@ -644,7 +644,7 @@ function applyResourceReview(task, payload) {
   const passed = payload.passed === true || String(payload.passed || '').toLowerCase() === 'true'
   task.resources[index] = {
     ...task.resources[index],
-    reviewStatus: passed ? 'published' : 'rejected',
+    reviewStatus: passed ?'published' : 'rejected',
     reviewDecision: textValue(payload.decision),
     reviewPassed: passed,
     ...(payload.score !== undefined ? { reviewScore: payload.score } : {}),
@@ -848,12 +848,12 @@ function markConnected(task) {
   }
   const hasReconnectingTask = Object.values(state.tasks)
     .some(item => ACTIVE_STATUSES.has(normalizeStatus(item.status)) && item.connectionStatus === 'reconnecting')
-  state.connectionStatus = hasReconnectingTask ? 'reconnecting' : 'connected'
+  state.connectionStatus = hasReconnectingTask ?'reconnecting' : 'connected'
   if (!hasReconnectingTask) state.lastConnectionError = ''
 }
 
 function markReconnecting(task, error) {
-  const message = error?.message || '暂时无法连接任务服务。'
+  const message = error?.message || 'Temporarily unable to connect to the task service.'
   state.connectionStatus = 'reconnecting'
   state.lastConnectionError = message
   if (task) task.connectionStatus = 'reconnecting'
@@ -884,7 +884,7 @@ function eventSignature(event) {
 }
 
 function textValue(value) {
-  return String(value ?? '').trim()
+  return String(value ??'').trim()
 }
 
 function createClientRequestId() {

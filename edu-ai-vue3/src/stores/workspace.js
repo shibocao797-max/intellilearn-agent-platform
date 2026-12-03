@@ -3,11 +3,11 @@ import { authApi, eduApi } from '@/services/api'
 import { getAuthProfile, getToken, setAuthProfile } from '@/services/storage'
 
 const STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
-const DEFAULT_PROJECT_NAME = '默认项目'
-const UNTITLED_PROJECT_NAME = '未命名项目'
-const NEW_SESSION_NAME = '新会话'
-const PROJECT_NAME_PREFIX = '项目'
-const DEFAULT_COORDINATOR_NICKNAME = '协调智能体'
+const DEFAULT_PROJECT_NAME = 'Default project'
+const UNTITLED_PROJECT_NAME = 'Unnamed project'
+const NEW_SESSION_NAME = 'New session'
+const PROJECT_NAME_PREFIX = 'project'
+const DEFAULT_COORDINATOR_NICKNAME = 'Coordinating agents'
 const MAX_COORDINATOR_NICKNAME_LENGTH = 20
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f-\u009f]/
 
@@ -253,7 +253,7 @@ async function setCoordinatorNickname(value) {
   if (nextNickname === previousNickname) return nextNickname
   const requestUserId = state.currentUserId
   const requestContextVersion = workspaceContextVersion
-  if (!requestUserId) throw new Error('当前账号尚未完成初始化，请刷新后重试。')
+  if (!requestUserId) throw new Error('The current account has not been initialized yet., Refresh and try again.')
 
   state.coordinatorNickname = nextNickname
   markWorkspaceMutation()
@@ -263,7 +263,7 @@ async function setCoordinatorNickname(value) {
     persistScopedMetadata(requestUserId, payload)
     await enqueueWorkspaceSave(requestUserId, payload, { throwOnError: true, contextVersion: requestContextVersion })
     if (!isCurrentWorkspaceContext(requestUserId, requestContextVersion)) {
-      throw new Error('登录账号已切换，本次称呼保存结果未应用到当前页面。')
+      throw new Error('The login account has been switched, The saved title result is not applied to the current page.')
     }
     return nextNickname
   } catch (error) {
@@ -406,10 +406,10 @@ function normalizeCoordinatorNickname(value) {
 
 function validateCoordinatorNickname(value) {
   const nickname = String(value || '').trim()
-  if (!nickname) throw new Error('AI 助手称呼不能为空。')
-  if (CONTROL_CHARACTER_PATTERN.test(nickname)) throw new Error('AI 助手称呼不能包含控制字符。')
+  if (!nickname) throw new Error('AI Assistant name cannot be empty.')
+  if (CONTROL_CHARACTER_PATTERN.test(nickname)) throw new Error('AI Assistant title cannot contain control characters.')
   if ([...nickname].length > MAX_COORDINATOR_NICKNAME_LENGTH) {
-    throw new Error(`AI 助手称呼不能超过 ${MAX_COORDINATOR_NICKNAME_LENGTH} 个字符。`)
+    throw new Error(`AI The assistants title cannot exceed ${MAX_COORDINATOR_NICKNAME_LENGTH}  characters.`)
   }
   return nickname
 }
@@ -617,10 +617,10 @@ function formatSessionTime(value) {
   const now = new Date()
   const sameDay = date.toDateString() === now.toDateString()
   if (sameDay) {
-    return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
   }
 
-  return date.toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })
+  return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
 }
 
 function normalizeProject(project) {

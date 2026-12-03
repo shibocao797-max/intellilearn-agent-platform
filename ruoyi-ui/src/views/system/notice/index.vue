@@ -1,24 +1,24 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="公告标题" prop="noticeTitle">
+      <el-form-item label="Announcement title" prop="noticeTitle">
         <el-input
           v-model="queryParams.noticeTitle"
-          placeholder="请输入公告标题"
+          placeholder="Please enter the announcement title"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="操作人员" prop="createBy">
+      <el-form-item label="Operator" prop="createBy">
         <el-input
           v-model="queryParams.createBy"
-          placeholder="请输入操作人员"
+          placeholder="Please enter the operator"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="类型" prop="noticeType">
-        <el-select v-model="queryParams.noticeType" placeholder="公告类型" clearable>
+      <el-form-item label="Type" prop="noticeType">
+        <el-select v-model="queryParams.noticeType" placeholder="Announcement type" clearable>
           <el-option
             v-for="dict in dict.type.sys_notice_type"
             :key="dict.value"
@@ -28,8 +28,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
 
@@ -42,7 +42,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:notice:add']"
-        >新增</el-button>
+        >Add</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -53,7 +53,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:notice:edit']"
-        >修改</el-button>
+        >Edit</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -64,36 +64,36 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:notice:remove']"
-        >删除</el-button>
+        >Delete</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="序号" align="center" prop="noticeId" width="100" />
-      <el-table-column label="公告标题" align="center" :show-overflow-tooltip="true">
+      <el-table-column label="No." align="center" prop="noticeId" width="100" />
+      <el-table-column label="Announcement title" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.noticeTitle }}</a>
         </template>
       </el-table-column>
-      <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
+      <el-table-column label="Announcement type" align="center" prop="noticeType" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_notice_type" :value="scope.row.noticeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <el-table-column label="Status" align="center" prop="status" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_notice_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="创建者" align="center" prop="createBy" width="100" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="100">
+      <el-table-column label="Creator" align="center" prop="createBy" width="100" />
+      <el-table-column label="Created at" align="center" prop="createTime" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -101,21 +101,21 @@
             icon="el-icon-user"
             @click="handleReadUsers(scope.row)"
             v-hasPermi="['system:notice:list']"
-          >阅读用户</el-button>
+          >Read User</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:notice:edit']"
-          >修改</el-button>
+          >Edit</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:notice:remove']"
-          >删除</el-button>
+          >Delete</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -128,18 +128,18 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改公告对话框 -->
+    <!-- Add or modify announcement dialog box -->
     <el-dialog :title="title" :visible.sync="open" width="780px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="公告标题" prop="noticeTitle">
-              <el-input v-model="form.noticeTitle" placeholder="请输入公告标题" />
+            <el-form-item label="Announcement title" prop="noticeTitle">
+              <el-input v-model="form.noticeTitle" placeholder="Please enter the announcement title" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="公告类型" prop="noticeType">
-              <el-select v-model="form.noticeType" placeholder="请选择公告类型">
+            <el-form-item label="Announcement type" prop="noticeType">
+              <el-select v-model="form.noticeType" placeholder="Please select announcement type">
                 <el-option
                   v-for="dict in dict.type.sys_notice_type"
                   :key="dict.value"
@@ -150,7 +150,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="状态">
+            <el-form-item label="Status">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in dict.type.sys_notice_status"
@@ -161,15 +161,15 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="内容">
+            <el-form-item label="Content">
               <editor v-model="form.noticeContent" :min-height="192"/>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="submitForm">Confirm </el-button>
+        <el-button @click="cancel">Cancel </el-button>
       </div>
     </el-dialog>
 
@@ -189,25 +189,25 @@ export default {
   dicts: ['sys_notice_status', 'sys_notice_type'],
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 选中数组
+      // Selected IDs
       ids: [],
-      // 非单个禁用
+      // Disable unless exactly one row is selected
       single: true,
-      // 非多个禁用
+      // Disable when no rows are selected
       multiple: true,
-      // 显示搜索条件
+      // Show search filters
       showSearch: true,
-      // 总条数
+      // Total rows
       total: 0,
-      // 公告表格数据
+      // Announcement form data
       noticeList: [],
-      // 弹出层标题
+      // Dialog title
       title: "",
-      // 是否显示弹出层
+      // Dialog visibility
       open: false,
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -215,15 +215,15 @@ export default {
         createBy: undefined,
         status: undefined
       },
-      // 表单参数
+      // Form values
       form: {},
-      // 表单校验
+      // Form validation
       rules: {
         noticeTitle: [
-          { required: true, message: "公告标题不能为空", trigger: "blur" }
+          { required: true, message: "Announcement title cannot be empty", trigger: "blur" }
         ],
         noticeType: [
-          { required: true, message: "公告类型不能为空", trigger: "change" }
+          { required: true, message: "Announcement type cannot be empty", trigger: "change" }
         ]
       }
     }
@@ -232,7 +232,7 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询公告列表 */
+    /** Query announcement list */
     getList() {
       this.loading = true
       listNotice(this.queryParams).then(response => {
@@ -241,12 +241,12 @@ export default {
         this.loading = false
       })
     },
-    // 取消按钮
+    // Cancel action
     cancel() {
       this.open = false
       this.reset()
     },
-    // 表单重置
+    // Reset form
     reset() {
       this.form = {
         noticeId: undefined,
@@ -257,51 +257,51 @@ export default {
       }
       this.resetForm("form")
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.resetForm("queryForm")
       this.handleQuery()
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.noticeId)
       this.single = selection.length != 1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
+    /** Add action */
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "添加公告"
+      this.title = "Add announcement"
     },
-    /** 修改按钮操作 */
+    /** Edit action */
     handleUpdate(row) {
       this.reset()
       const noticeId = row.noticeId || this.ids
       getNotice(noticeId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "修改公告"
+        this.title = "Modification announcement"
       })
     },
-    /** 提交按钮 */
+    /** Submit action */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.noticeId != undefined) {
             updateNotice(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
+              this.$modal.msgSuccess("Updated successfully")
               this.open = false
               this.getList()
             })
           } else {
             addNotice(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
+              this.$modal.msgSuccess("Added successfully")
               this.open = false
               this.getList()
             })
@@ -309,22 +309,22 @@ export default {
         }
       })
     },
-    /** 查看公告详情 */
+    /** View announcement details */
     handleViewData(row) {
       this.$refs.noticeViewRef.open(row)
     },
-    /** 查看已读用户 */
+    /** View users who have read */
     handleReadUsers(row) {
       this.$refs.readUsersRef.open(row)
     },
-    /** 删除按钮操作 */
+    /** Delete action */
     handleDelete(row) {
       const noticeIds = row.noticeId || this.ids
-      this.$modal.confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？').then(function() {
+      this.$modal.confirm('Delete announcements with IDs "' + noticeIds + '"?').then(function() {
         return delNotice(noticeIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("删除成功")
+        this.$modal.msgSuccess("Deleted successfully")
       }).catch(() => {})
     }
   }

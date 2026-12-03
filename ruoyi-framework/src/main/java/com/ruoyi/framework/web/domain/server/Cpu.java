@@ -3,39 +3,39 @@ package com.ruoyi.framework.web.domain.server;
 import com.ruoyi.common.utils.Arith;
 
 /**
- * CPU相关信息
+ * CPU related information
  * 
  * @author ruoyi
  */
 public class Cpu
 {
     /**
-     * 核心数
+     * Number of cores
      */
     private int cpuNum;
 
     /**
-     * CPU总的使用率
+     * CPU total usage rate
      */
     private double total;
 
     /**
-     * CPU系统使用率
+     * CPU system usage rate
      */
     private double sys;
 
     /**
-     * CPU用户使用率
+     * CPU user usage rate
      */
     private double used;
 
     /**
-     * CPU当前等待率
+     * CPU current waiting rate
      */
     private double wait;
 
     /**
-     * CPU当前空闲率
+     * CPU current idle rate
      */
     private double free;
 

@@ -62,17 +62,17 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, `接口请求失败: ${response.status}`))
+    throw new Error(normalizeError(payload, `Interface request failed: ${response.status}`))
   }
 
   if (payload && typeof payload === 'object') {
     const code = payload.code ?? 200
     if (code === 401) {
       redirectToLogin()
-      throw new Error(sanitizeDisplayText(payload.msg || '登录状态已过期'))
+      throw new Error(sanitizeDisplayText(payload.msg || 'Login status has expired'))
     }
     if (code !== 200) {
-      throw new Error(payload.msg || '接口返回异常')
+      throw new Error(payload.msg || 'The interface returns an exception')
     }
   }
 
@@ -93,7 +93,7 @@ export async function requestText(path, options = {}) {
   const text = await response.text()
   if (!response.ok) {
     if (response.status === 401) redirectToLogin()
-    throw new Error(sanitizeDisplayText(text || `接口请求失败: ${response.status}`))
+    throw new Error(sanitizeDisplayText(text || `Interface request failed: ${response.status}`))
   }
   return text
 }
@@ -115,7 +115,7 @@ export async function requestBlob(path, options = {}) {
       ? await response.json().catch(() => ({}))
       : await response.text()
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, `接口请求失败: ${response.status}`))
+    throw new Error(normalizeError(payload, `Interface request failed: ${response.status}`))
   }
   return response.blob()
 }
@@ -134,9 +134,9 @@ export function streamRequest(path, data, handlers = {}) {
   }).then(async response => {
     if (!response.ok) {
       if (response.status === 401) redirectToLogin()
-      throw new Error(`SSE 请求失败: ${response.status}`)
+      throw new Error(`SSE Request failed: ${response.status}`)
     }
-    if (!response.body?.getReader) throw new Error('当前浏览器不支持流式读取')
+    if (!response.body?.getReader) throw new Error('The current browser does not support streaming reading')
     handlers.onAccepted?.()
 
     const reader = response.body.getReader()

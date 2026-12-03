@@ -4,16 +4,16 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
- * 角色和部门关联 sys_role_dept
- * 
+ * Role Associated with the department sys_role_dept
+ *
  * @author ruoyi
  */
 public class SysRoleDept
 {
-    /** 角色ID */
+    /** RoleID */
     private Long roleId;
-    
-    /** 部门ID */
+
+    /** Department ID */
     private Long deptId;
 
     public Long getRoleId()

@@ -9,16 +9,16 @@ import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.quartz.domain.SysJob;
 
 /**
- * 任务执行工具
+ * Task execution tool
  *
  * @author ruoyi
  */
 public class JobInvokeUtil
 {
     /**
-     * 执行方法
+     * Execution method
      *
-     * @param sysJob 系统任务
+     * @param sysJob System tasks
      */
     public static void invokeMethod(SysJob sysJob) throws Exception
     {
@@ -40,11 +40,11 @@ public class JobInvokeUtil
     }
 
     /**
-     * 调用任务方法
+     * Call task method
      *
-     * @param bean 目标对象
-     * @param methodName 方法名称
-     * @param methodParams 方法参数
+     * @param bean target object
+     * @param methodName method name
+     * @param methodParams method parameters
      */
     private static void invokeMethod(Object bean, String methodName, List<Object[]> methodParams)
             throws NoSuchMethodException, SecurityException, IllegalAccessException, IllegalArgumentException,
@@ -63,10 +63,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 校验是否为为class包名
+     * Determine whether the invocation target uses a fully qualified class name
      * 
-     * @param invokeTarget 名称
-     * @return true是 false否
+     * @param invokeTarget Name
+     * @return true for a fully qualified class name; otherwise false
      */
     public static boolean isValidClassName(String invokeTarget)
     {
@@ -74,10 +74,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 获取bean名称
+     * Get bean name
      * 
-     * @param invokeTarget 目标字符串
-     * @return bean名称
+     * @param invokeTarget target string
+     * @return bean name
      */
     public static String getBeanName(String invokeTarget)
     {
@@ -86,10 +86,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 获取bean方法
+     * Get bean method
      * 
-     * @param invokeTarget 目标字符串
-     * @return method方法
+     * @param invokeTarget target string
+     * @return method name
      */
     public static String getMethodName(String invokeTarget)
     {
@@ -98,10 +98,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 获取method方法参数相关列表
+     * Parse the method parameter values and types
      * 
-     * @param invokeTarget 目标字符串
-     * @return method方法相关参数列表
+     * @param invokeTarget target string
+     * @return method parameter values and types
      */
     public static List<Object[]> getMethodParams(String invokeTarget)
     {
@@ -115,27 +115,27 @@ public class JobInvokeUtil
         for (int i = 0; i < methodParams.length; i++)
         {
             String str = StringUtils.trimToEmpty(methodParams[i]);
-            // String字符串类型，以'或"开头
+            // Quoted string parameter
             if (StringUtils.startsWithAny(str, "'", "\""))
             {
                 classs.add(new Object[] { StringUtils.substring(str, 1, str.length() - 1), String.class });
             }
-            // boolean布尔类型，等于true或者false
+            // Boolean parameter: true or false
             else if ("true".equalsIgnoreCase(str) || "false".equalsIgnoreCase(str))
             {
                 classs.add(new Object[] { Boolean.valueOf(str), Boolean.class });
             }
-            // long长整形，以L结尾
+            // Long integer parameter ending with L
             else if (StringUtils.endsWith(str, "L"))
             {
                 classs.add(new Object[] { Long.valueOf(StringUtils.substring(str, 0, str.length() - 1)), Long.class });
             }
-            // double浮点类型，以D结尾
+            // Double parameter ending with D
             else if (StringUtils.endsWith(str, "D"))
             {
                 classs.add(new Object[] { Double.valueOf(StringUtils.substring(str, 0, str.length() - 1)), Double.class });
             }
-            // 其他类型归类为整形
+            // Parse remaining parameters as integers
             else
             {
                 classs.add(new Object[] { Integer.valueOf(str), Integer.class });
@@ -145,10 +145,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 获取参数类型
+     * Get parameter type
      * 
-     * @param methodParams 参数相关列表
-     * @return 参数类型列表
+     * @param methodParams Parameter related list
+     * @return Parameter type list
      */
     public static Class<?>[] getMethodParamsType(List<Object[]> methodParams)
     {
@@ -163,10 +163,10 @@ public class JobInvokeUtil
     }
 
     /**
-     * 获取参数值
+     * Get parameter value
      * 
-     * @param methodParams 参数相关列表
-     * @return 参数值列表
+     * @param methodParams Parameter related list
+     * @return parameter value list
      */
     public static Object[] getMethodParamsValue(List<Object[]> methodParams)
     {

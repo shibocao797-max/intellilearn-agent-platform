@@ -1,17 +1,17 @@
 <template>
   <el-form ref="form" :model="user" :rules="formRules" label-width="80px">
-    <el-form-item label="旧密码" prop="oldPassword">
-      <el-input v-model="user.oldPassword" placeholder="请输入旧密码" type="password" show-password/>
+    <el-form-item label="Old password" prop="oldPassword">
+      <el-input v-model="user.oldPassword" placeholder="Please enter the old password" type="password" show-password/>
     </el-form-item>
-    <el-form-item label="新密码" prop="newPassword" :rules="infoPwdValidator">
-      <el-input v-model="user.newPassword" placeholder="请输入新密码" type="password" show-password/>
+    <el-form-item label="New password" prop="newPassword" :rules="infoPwdValidator">
+      <el-input v-model="user.newPassword" placeholder="Please enter new password" type="password" show-password/>
     </el-form-item>
-    <el-form-item label="确认密码" prop="confirmPassword">
-      <el-input v-model="user.confirmPassword" placeholder="请确认新密码" type="password" show-password/>
+    <el-form-item label="Confirm password" prop="confirmPassword">
+      <el-input v-model="user.confirmPassword" placeholder="Please confirm new password" type="password" show-password/>
     </el-form-item>
     <el-form-item>
-      <el-button type="primary" size="mini" @click="submit">保存</el-button>
-      <el-button type="danger" size="mini" @click="close">关闭</el-button>
+      <el-button type="primary" size="mini" @click="submit">Save</el-button>
+      <el-button type="danger" size="mini" @click="close">Close</el-button>
     </el-form-item>
   </el-form>
 </template>
@@ -35,14 +35,14 @@ export default {
     formRules() {
       return {
         oldPassword: [
-          { required: true, message: "旧密码不能为空", trigger: "blur" }
+          { required: true, message: "The old password cannot be empty", trigger: "blur" }
         ],
         confirmPassword: [
-          { required: true, message: "确认密码不能为空", trigger: "blur" },
+          { required: true, message: "Confirm password cannot be empty", trigger: "blur" },
           {
             validator: (rule, value, callback) => {
               if (this.user.newPassword !== value) {
-                callback(new Error("两次输入的密码不一致"))
+                callback(new Error("The passwords entered twice are inconsistent."))
               } else {
                 callback()
               }
@@ -57,7 +57,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           updateUserPwd(this.user.oldPassword, this.user.newPassword).then(() => {
-            this.$modal.msgSuccess("修改成功")
+            this.$modal.msgSuccess("Updated successfully")
           })
         }
       })

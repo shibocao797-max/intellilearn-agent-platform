@@ -1,16 +1,16 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="任务名称" prop="jobName">
+      <el-form-item label="Job name" prop="jobName">
         <el-input
           v-model="queryParams.jobName"
-          placeholder="请输入任务名称"
+          placeholder="Please enter the task name"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="任务组名" prop="jobGroup">
-        <el-select v-model="queryParams.jobGroup" placeholder="请选择任务组名" clearable>
+      <el-form-item label="Job group" prop="jobGroup">
+        <el-select v-model="queryParams.jobGroup" placeholder="Please select a task group name" clearable>
           <el-option
             v-for="dict in dict.type.sys_job_group"
             :key="dict.value"
@@ -19,8 +19,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="任务状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择任务状态" clearable>
+      <el-form-item label="Job status" prop="status">
+        <el-select v-model="queryParams.status" placeholder="Please select task status" clearable>
           <el-option
             v-for="dict in dict.type.sys_job_status"
             :key="dict.value"
@@ -30,8 +30,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
 
@@ -44,7 +44,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['monitor:job:add']"
-        >新增</el-button>
+        >Add</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -55,7 +55,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['monitor:job:edit']"
-        >修改</el-button>
+        >Edit</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -66,7 +66,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:job:remove']"
-        >删除</el-button>
+        >Delete</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -76,7 +76,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:job:export']"
-        >导出</el-button>
+        >Export</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,27 +86,27 @@
           size="mini"
           @click="handleJobLog"
           v-hasPermi="['monitor:job:query']"
-        >日志</el-button>
+        >Log</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="jobList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="任务编号" width="100" align="center" prop="jobId" />
-      <el-table-column label="任务名称" align="center" :show-overflow-tooltip="true">
+      <el-table-column label="Job ID" width="100" align="center" prop="jobId" />
+      <el-table-column label="Job name" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleView(scope.row)">{{ scope.row.jobName }}</a>
         </template>
       </el-table-column>
-      <el-table-column label="任务组名" align="center" prop="jobGroup">
+      <el-table-column label="Job group" align="center" prop="jobGroup">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_job_group" :value="scope.row.jobGroup"/>
         </template>
       </el-table-column>
-      <el-table-column label="调用目标字符串" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-      <el-table-column label="cron执行表达式" align="center" prop="cronExpression" :show-overflow-tooltip="true" />
-      <el-table-column label="状态" align="center">
+      <el-table-column label="Invocation target" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
+      <el-table-column label="Cron expression" align="center" prop="cronExpression" :show-overflow-tooltip="true" />
+      <el-table-column label="Status" align="center">
         <template slot-scope="scope">
           <el-switch
             v-model="scope.row.status"
@@ -116,7 +116,7 @@
           ></el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -124,21 +124,21 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['monitor:job:edit']"
-          >修改</el-button>
+          >Edit</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['monitor:job:remove']"
-          >删除</el-button>
+          >Delete</el-button>
           <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['monitor:job:changeStatus', 'monitor:job:query']">
-            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
+            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">More</el-button>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item command="handleRun" icon="el-icon-caret-right"
-                v-hasPermi="['monitor:job:changeStatus']">执行一次</el-dropdown-item>
+                v-hasPermi="['monitor:job:changeStatus']">Execute once</el-dropdown-item>
               <el-dropdown-item command="handleJobLog" icon="el-icon-s-operation"
-                v-hasPermi="['monitor:job:query']">调度日志</el-dropdown-item>
+                v-hasPermi="['monitor:job:query']">Scheduling log</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
         </template>
@@ -153,18 +153,18 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改定时任务对话框 -->
+    <!-- Add or modify scheduled task dialog box -->
     <el-dialog :title="title" :visible.sync="open" width="800px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="任务名称" prop="jobName">
-              <el-input v-model="form.jobName" placeholder="请输入任务名称" />
+            <el-form-item label="Job name" prop="jobName">
+              <el-input v-model="form.jobName" placeholder="Please enter the task name" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="任务分组" prop="jobGroup">
-              <el-select v-model="form.jobGroup" placeholder="请选择任务分组">
+            <el-form-item label="Job group" prop="jobGroup">
+              <el-select v-model="form.jobGroup" placeholder="Please select a task group">
                 <el-option
                   v-for="dict in dict.type.sys_job_group"
                   :key="dict.value"
@@ -177,25 +177,25 @@
           <el-col :span="24">
             <el-form-item prop="invokeTarget">
               <span slot="label">
-                调用方法
+                Call method
                 <el-tooltip placement="top">
                   <div slot="content">
-                    Bean调用示例：ryTask.ryParams('ry')
-                    <br />Class类调用示例：com.ruoyi.quartz.task.RyTask.ryParams('ry')
-                    <br />参数说明：支持字符串，布尔类型，长整型，浮点型，整型
+                    Bean Call example：ryTask.ryParams('ry')
+                    <br />Static method example：com.ruoyi.quartz.task.RyTask.ryParams('ry')
+                    <br />Supported parameters: string, boolean, long, double, and integer
                   </div>
                   <i class="el-icon-question"></i>
                 </el-tooltip>
               </span>
-              <el-input v-model="form.invokeTarget" placeholder="请输入调用目标字符串" />
+              <el-input v-model="form.invokeTarget" placeholder="Please enter the calling target string" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="cron表达式" prop="cronExpression">
-              <el-input v-model="form.cronExpression" placeholder="请输入cron执行表达式">
+            <el-form-item label="Cron expression" prop="cronExpression">
+              <el-input v-model="form.cronExpression" placeholder="Enter Cron expression">
                 <template slot="append">
                   <el-button type="primary" @click="handleShowCron">
-                    生成表达式
+                    Generate expression
                     <i class="el-icon-time el-icon--right"></i>
                   </el-button>
                 </template>
@@ -203,7 +203,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24" v-if="form.jobId !== undefined">
-            <el-form-item label="状态">
+            <el-form-item label="Status">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in dict.type.sys_job_status"
@@ -214,35 +214,35 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="执行策略" prop="misfirePolicy">
+            <el-form-item label="Execution strategy" prop="misfirePolicy">
               <el-radio-group v-model="form.misfirePolicy" size="small">
-                <el-radio-button label="1">立即执行</el-radio-button>
-                <el-radio-button label="2">执行一次</el-radio-button>
-                <el-radio-button label="3">放弃执行</el-radio-button>
+                <el-radio-button label="1">Execute immediately</el-radio-button>
+                <el-radio-button label="2">Execute once</el-radio-button>
+                <el-radio-button label="3">Abort execution</el-radio-button>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否并发" prop="concurrent">
+            <el-form-item label="Concurrent execution" prop="concurrent">
               <el-radio-group v-model="form.concurrent" size="small">
-                <el-radio-button label="0">允许</el-radio-button>
-                <el-radio-button label="1">禁止</el-radio-button>
+                <el-radio-button label="0">Allowed</el-radio-button>
+                <el-radio-button label="1">Prohibited</el-radio-button>
               </el-radio-group>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button type="primary" @click="submitForm">Confirm </el-button>
+        <el-button @click="cancel">Cancel </el-button>
       </div>
     </el-dialog>
 
-    <el-dialog title="Cron表达式生成器" :visible.sync="openCron" append-to-body destroy-on-close class="scrollbar">
+    <el-dialog title="Cron expression builder" :visible.sync="openCron" append-to-body destroy-on-close class="scrollbar">
       <crontab @hide="openCron=false" @fill="crontabFill" :expression="expression"></crontab>
     </el-dialog>
 
-    <!-- 任务日志详细 -->
+    <!-- Job log details -->
     <job-detail :visible.sync="openView" :row="form" type="job" />
   </div>
 </template>
@@ -258,31 +258,31 @@ export default {
   dicts: ['sys_job_group', 'sys_job_status'],
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 选中数组
+      // Selected IDs
       ids: [],
-      // 非单个禁用
+      // Disable unless exactly one row is selected
       single: true,
-      // 非多个禁用
+      // Disable when no rows are selected
       multiple: true,
-      // 显示搜索条件
+      // Show search filters
       showSearch: true,
-      // 总条数
+      // Total rows
       total: 0,
-      // 定时任务表格数据
+      // Scheduled task table data
       jobList: [],
-      // 弹出层标题
+      // Dialog title
       title: "",
-      // 是否显示弹出层
+      // Dialog visibility
       open: false,
-      // 是否显示详细弹出层
+      // Whether to display the detailed popup layer
       openView: false,
-      // 是否显示Cron表达式弹出层
+      // Whether to display Cron Expression popup layer
       openCron: false,
-      // 传入的表达式
+      // Incoming expression
       expression: "",
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -290,18 +290,18 @@ export default {
         jobGroup: undefined,
         status: undefined
       },
-      // 表单参数
+      // Form values
       form: {},
-      // 表单校验
+      // Form validation
       rules: {
         jobName: [
-          { required: true, message: "任务名称不能为空", trigger: "blur" }
+          { required: true, message: "Job name cannot be empty", trigger: "blur" }
         ],
         invokeTarget: [
-          { required: true, message: "调用目标字符串不能为空", trigger: "blur" }
+          { required: true, message: "The calling target string cannot be empty", trigger: "blur" }
         ],
         cronExpression: [
-          { required: true, message: "cron执行表达式不能为空", trigger: "blur" }
+          { required: true, message: "cron The execution expression cannot be empty", trigger: "blur" }
         ]
       }
     }
@@ -310,7 +310,7 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询定时任务列表 */
+    /** Query scheduled task list */
     getList() {
       this.loading = true
       listJob(this.queryParams).then(response => {
@@ -319,16 +319,16 @@ export default {
         this.loading = false
       })
     },
-    // 任务组名字典翻译
+    // Task team name dictionary translation
     jobGroupFormat(row, column) {
       return this.selectDictLabel(this.dict.type.sys_job_group, row.jobGroup)
     },
-    // 取消按钮
+    // Cancel action
     cancel() {
       this.open = false
       this.reset()
     },
-    // 表单重置
+    // Reset form
     reset() {
       this.form = {
         jobId: undefined,
@@ -342,23 +342,23 @@ export default {
       }
       this.resetForm("form")
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.resetForm("queryForm")
       this.handleQuery()
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.jobId)
       this.single = selection.length != 1
       this.multiple = !selection.length
     },
-    // 更多操作触发
+    // More action triggers
     handleCommand(command, row) {
       switch (command) {
         case "handleRun":
@@ -374,75 +374,75 @@ export default {
           break
       }
     },
-    // 任务状态修改
+    // Job status modification
     handleStatusChange(row) {
-      let text = row.status === "0" ? "启用" : "停用"
-      this.$modal.confirm('确认要"' + text + '""' + row.jobName + '"任务吗？').then(function() {
+      let text = row.status === "0" ? "Enable" : "Disable"
+      this.$modal.confirm(text + ' job "' + row.jobName + '"?').then(function() {
         return changeJobStatus(row.jobId, row.status)
       }).then(() => {
-        this.$modal.msgSuccess(text + "成功")
+        this.$modal.msgSuccess("Job status updated")
       }).catch(function() {
         row.status = row.status === "0" ? "1" : "0"
       })
     },
-    /* 立即执行一次 */
+    /* Execute once immediately */
     handleRun(row) {
-      this.$modal.confirm('确认要立即执行一次"' + row.jobName + '"任务吗？').then(function() {
+      this.$modal.confirm('Run job "' + row.jobName + '" now?').then(function() {
         return runJob(row.jobId, row.jobGroup)
       }).then(() => {
-        this.$modal.msgSuccess("执行成功")
+        this.$modal.msgSuccess("Execution successful")
       }).catch(() => {})
     },
-    /** 任务详细信息 */
+    /** Task details */
     handleView(row) {
       getJob(row.jobId).then(response => {
         this.form = response.data
         this.openView = true
       })
     },
-    /** cron表达式按钮操作 */
+    /** Cron expression button operation */
     handleShowCron() {
       this.expression = this.form.cronExpression
       this.openCron = true
     },
-    /** 确定后回传值 */
+    /** Return the value after confirmation */
     crontabFill(value) {
       this.form.cronExpression = value
     },
-    /** 任务日志列表查询 */
+    /** Task log list query */
     handleJobLog(row) {
       const jobId = row.jobId || 0
       this.$router.push('/monitor/job-log/index/' + jobId)
     },
-    /** 新增按钮操作 */
+    /** Add action */
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "添加任务"
+      this.title = "Add task"
     },
-    /** 修改按钮操作 */
+    /** Edit action */
     handleUpdate(row) {
       this.reset()
       const jobId = row.jobId || this.ids
       getJob(jobId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "修改任务"
+        this.title = "Modify tasks"
       })
     },
-    /** 提交按钮 */
+    /** Submit action */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.jobId != undefined) {
             updateJob(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
+              this.$modal.msgSuccess("Updated successfully")
               this.open = false
               this.getList()
             })
           } else {
             addJob(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
+              this.$modal.msgSuccess("Added successfully")
               this.open = false
               this.getList()
             })
@@ -450,17 +450,17 @@ export default {
         }
       })
     },
-    /** 删除按钮操作 */
+    /** Delete action */
     handleDelete(row) {
       const jobIds = row.jobId || this.ids
-      this.$modal.confirm('是否确认删除定时任务编号为"' + jobIds + '"的数据项？').then(function() {
+      this.$modal.confirm('Delete scheduled jobs with IDs "' + jobIds + '"?').then(function() {
         return delJob(jobIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("删除成功")
+        this.$modal.msgSuccess("Deleted successfully")
       }).catch(() => {})
     },
-    /** 导出按钮操作 */
+    /** Export action */
     handleExport() {
       this.download('monitor/job/export', {
         ...this.queryParams

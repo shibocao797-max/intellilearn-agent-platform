@@ -97,27 +97,27 @@ export default {
         }
       }
     },
-    // 向左滚动固定距离
+    // Scroll left a fixed distance
     scrollLeft() {
       const $scrollWrapper = this.scrollWrapper
       this.smoothScrollTo(Math.max(0, $scrollWrapper.scrollLeft - 200))
     },
-    // 向右滚动固定距离
+    // Scroll right a fixed distance
     scrollRight() {
       const $scrollWrapper = this.scrollWrapper
       const maxScroll = $scrollWrapper.scrollWidth - $scrollWrapper.clientWidth
       this.smoothScrollTo(Math.min(maxScroll, $scrollWrapper.scrollLeft + 200))
     },
-    // 直接平滑滚动到最左端
+    // Scroll smoothly to the far left directly
     scrollToStart() {
       this.smoothScrollTo(0)
     },
-    // 直接平滑滚动到最右端
+    // Smoothly scroll directly to the right end
     scrollToEnd() {
       const $scrollWrapper = this.scrollWrapper
       this.smoothScrollTo($scrollWrapper.scrollWidth - $scrollWrapper.clientWidth)
     },
-    // 获取是否可以继续向左/右滚动
+    // Get whether it is possible to continue to the left/Scroll right
     getScrollState() {
       const $scrollWrapper = this.scrollWrapper
       return {

@@ -20,7 +20,7 @@ public final class EduProfileConfirmationServiceContractTest
         profile.setId(9L);
         profile.setUserId(7L);
         profile.setVersion(3);
-        profile.setProfileJson("{\"dimensions\":{\"knowledgeLevel\":{\"value\":\"基础\"}}}");
+        profile.setProfileJson("{\"dimensions\":{\"knowledgeLevel\":{\"value\":\"\u57fa\u7840\"}}}");
 
         FakeConfirmationMapper confirmations = new FakeConfirmationMapper();
         EduProfileConfirmationServiceImpl service = new EduProfileConfirmationServiceImpl();
@@ -89,7 +89,7 @@ public final class EduProfileConfirmationServiceContractTest
         {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("key", "knowledgeLevel");
-            item.put("value", "基础");
+            item.put("value", "\u57fa\u7840");
             item.put("profileVersion", profile.getVersion());
             return Map.of("inferences", List.of(item));
         }

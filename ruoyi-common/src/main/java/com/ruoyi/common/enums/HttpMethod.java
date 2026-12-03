@@ -5,7 +5,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 请求方式
+ * Request method
  *
  * @author ruoyi
  */

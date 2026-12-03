@@ -7,154 +7,154 @@ import com.ruoyi.common.core.domain.entity.SysMenu;
 import com.ruoyi.system.domain.vo.RouterVo;
 
 /**
- * 菜单 业务层
- * 
+ * Menu Business layer
+ *
  * @author ruoyi
  */
 public interface ISysMenuService
 {
     /**
-     * 根据用户查询系统菜单列表
-     * 
-     * @param userId 用户ID
-     * @return 菜单列表
+     * Query system menu list based on user
+     *
+     * @param userId User ID
+     * @return Menu list
      */
     public List<SysMenu> selectMenuList(Long userId);
 
     /**
-     * 根据用户查询系统菜单列表
-     * 
-     * @param menu 菜单信息
-     * @param userId 用户ID
-     * @return 菜单列表
+     * Query system menu list based on user
+     *
+     * @param menu Menu information
+     * @param userId User ID
+     * @return Menu list
      */
     public List<SysMenu> selectMenuList(SysMenu menu, Long userId);
 
     /**
-     * 根据用户ID查询权限
-     * 
-     * @param userId 用户ID
-     * @return 权限列表
+     * by user ID Query permissions
+     *
+     * @param userId User ID
+     * @return Permission list
      */
     public Set<String> selectMenuPermsByUserId(Long userId);
 
     /**
-     * 根据角色ID查询权限
-     * 
-     * @param roleId 角色ID
-     * @return 权限列表
+     * According to RoleID Query permissions
+     *
+     * @param roleId RoleID
+     * @return Permission list
      */
     public Set<String> selectMenuPermsByRoleId(Long roleId);
 
     /**
-     * 根据用户ID查询菜单树信息
-     * 
-     * @param userId 用户ID
-     * @return 菜单列表
+     * by user ID Query menu tree information
+     *
+     * @param userId User ID
+     * @return Menu list
      */
     public List<SysMenu> selectMenuTreeByUserId(Long userId);
 
     /**
-     * 根据角色ID查询菜单树信息
-     * 
-     * @param roleId 角色ID
-     * @return 选中菜单列表
+     * According to RoleID Query menu tree information
+     *
+     * @param roleId RoleID
+     * @return Select menu list
      */
     public List<Long> selectMenuListByRoleId(Long roleId);
 
     /**
-     * 构建前端路由所需要的菜单
-     * 
-     * @param menus 菜单列表
-     * @return 路由列表
+     * Build the menu required for front-end routing
+     *
+     * @param menus Menu list
+     * @return Route list
      */
     public List<RouterVo> buildMenus(List<SysMenu> menus);
 
     /**
-     * 构建前端所需要树结构
-     * 
-     * @param menus 菜单列表
-     * @return 树结构列表
+     * The tree structure required to build the front end
+     *
+     * @param menus Menu list
+     * @return Tree structure list
      */
     public List<SysMenu> buildMenuTree(List<SysMenu> menus);
 
     /**
-     * 构建前端所需要下拉树结构
-     * 
-     * @param menus 菜单列表
-     * @return 下拉树结构列表
+     * Build the drop-down tree structure required for the front end
+     *
+     * @param menus Menu list
+     * @return Drop-down tree structure list
      */
     public List<TreeSelect> buildMenuTreeSelect(List<SysMenu> menus);
 
     /**
-     * 根据菜单ID查询信息
-     * 
-     * @param menuId 菜单ID
-     * @return 菜单信息
+     * According to the menu ID Query information
+     *
+     * @param menuId Menu ID
+     * @return Menu information
      */
     public SysMenu selectMenuById(Long menuId);
 
     /**
-     * 是否存在菜单子节点
-     * 
-     * @param menuId 菜单ID
-     * @return 结果 true 存在 false 不存在
+     * Whether there are menu sub-nodes
+     *
+     * @param menuId Menu ID
+     * @return Results true exists false does not exist
      */
     public boolean hasChildByMenuId(Long menuId);
 
     /**
-     * 查询菜单是否存在角色
-     * 
-     * @param menuId 菜单ID
-     * @return 结果 true 存在 false 不存在
+     * Query whether the menu exists Role
+     *
+     * @param menuId Menu ID
+     * @return Results true exists false does not exist
      */
     public boolean checkMenuExistRole(Long menuId);
 
     /**
-     * 新增保存菜单信息
-     * 
-     * @param menu 菜单信息
-     * @return 结果
+     * Added save menu information
+     *
+     * @param menu Menu information
+     * @return Results
      */
     public int insertMenu(SysMenu menu);
 
     /**
-     * 修改保存菜单信息
-     * 
-     * @param menu 菜单信息
-     * @return 结果
+     * Modify save menu information
+     *
+     * @param menu Menu information
+     * @return Results
      */
     public int updateMenu(SysMenu menu);
 
     /**
-     * 保存菜单排序
-     * 
-     * @param menuIds 菜单ID
-     * @param orderNums 排序ID
+     * Save menu sorting
+     *
+     * @param menuIds Menu ID
+     * @param orderNums Sort ID
      */
     public void updateMenuSort(String[] menuIds, String[] orderNums);
 
     /**
-     * 删除菜单管理信息
-     * 
-     * @param menuId 菜单ID
-     * @return 结果
+     * Delete menu management information
+     *
+     * @param menuId Menu ID
+     * @return Results
      */
     public int deleteMenuById(Long menuId);
 
     /**
-     * 校验菜单名称是否唯一
-     * 
-     * @param menu 菜单信息
-     * @return 结果
+     * Verify whether the menu name is unique
+     *
+     * @param menu Menu information
+     * @return Results
      */
     public boolean checkMenuNameUnique(SysMenu menu);
 
     /**
-     * 校验路由组合是否唯一
+     * Verify whether the routing combination is unique
      *
-     * @param menu 菜单信息
-     * @return 结果
+     * @param menu Menu information
+     * @return Results
      */
     public boolean checkRouteConfigUnique(SysMenu menu);
 }

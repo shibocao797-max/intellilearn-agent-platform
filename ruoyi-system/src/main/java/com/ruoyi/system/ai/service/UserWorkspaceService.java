@@ -20,9 +20,9 @@ import java.util.Map;
 @Service
 public class UserWorkspaceService
 {
-    private static final String DEFAULT_PROJECT_NAME = "默认项目";
-    private static final String UNTITLED_PROJECT_NAME = "未命名项目";
-    public static final String DEFAULT_COORDINATOR_NICKNAME = "协调智能体";
+    private static final String DEFAULT_PROJECT_NAME = "Default project";
+    private static final String UNTITLED_PROJECT_NAME = "Untitled project";
+    public static final String DEFAULT_COORDINATOR_NICKNAME = "Coordinator";
     private static final int MAX_COORDINATOR_NICKNAME_CODE_POINTS = 20;
 
     @Autowired
@@ -99,11 +99,11 @@ public class UserWorkspaceService
         }
         if (nickname.codePoints().anyMatch(Character::isISOControl))
         {
-            throw new ServiceException("协调智能体昵称不能包含控制字符");
+            throw new ServiceException("Coordinator nickname must not contain control characters");
         }
         if (nickname.codePointCount(0, nickname.length()) > MAX_COORDINATOR_NICKNAME_CODE_POINTS)
         {
-            throw new ServiceException("协调智能体昵称不能超过20个字符");
+            throw new ServiceException("Coordinator nickname must not exceed 20 characters");
         }
         return nickname;
     }

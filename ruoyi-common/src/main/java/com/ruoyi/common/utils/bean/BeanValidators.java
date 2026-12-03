@@ -6,7 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 
 /**
- * bean对象属性验证
+ * bean object attribute verification
  * 
  * @author ruoyi
  */

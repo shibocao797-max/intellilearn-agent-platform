@@ -211,9 +211,9 @@ public class EduAiTaskRunner
     }
 
     /**
-     * 生成成功与质量审核是两个独立结果。
-     * 审核未通过的资源仍然是已生成内容，不能从任务结果中移除；这里只隐藏
-     * 明确的生成/媒体失败结果。
+     * Generation success and quality review are independent results.
+     * Resources failing review are still generated content and must remain in task results. Hide only
+     * explicit generation or media failures.
      */
     private boolean isGenerationFailure(Map<String, Object> resource)
     {

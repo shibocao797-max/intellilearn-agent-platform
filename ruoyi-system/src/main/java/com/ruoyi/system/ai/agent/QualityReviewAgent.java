@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -19,7 +20,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 质量审核 Agent — 对已生成资源做一致性、完整性和画像匹配审核。
+ * Quality-review agent: reviews generated resources for consistency, completeness, and profile fit.
  *
  * @author edu-agent
  */
@@ -47,9 +48,9 @@ public class QualityReviewAgent implements EduAgent {
     private int reviewTimeoutSeconds;
 
     @Override public String agentName() { return "qualityReview"; }
-    @Override public String displayName() { return "质量审核Agent"; }
-    @Override public String agentRole() { return "审核其他Agent输出的准确性、完整性、画像匹配度和可用性"; }
-    @Override public String[] capabilities() { return new String[]{"LLM质量评分", "事实一致性检查", "问题定位", "纠偏提示"}; }
+    @Override public String displayName() { return "Quality Review Agent"; }
+    @Override public String agentRole() { return "Review other agents' outputs for accuracy, completeness, profile fit, and usability"; }
+    @Override public String[] capabilities() { return new String[]{"LLM quality scoring", "Factual consistency checks", "Issue identification", "Correction guidance"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "KnowledgeTool", "EducationState", "GeneratedResource"}; }
 
     public List<Map<String, Object>> review(EducationState state, List<Map<String, Object>> resources) {
@@ -80,20 +81,20 @@ public class QualityReviewAgent implements EduAgent {
     }
 
     private Map<String, Object> timeoutFallback(EducationState state, Map<String, Object> resource, Exception e) {
-        log.warn("QualityReviewAgent 审核超时或失败，使用规则兜底: agent={}, error={}",
+        log.warn("QualityReviewAgent Review timed out or failed; using rule-based fallback: agent={}, error={}",
                 stringValue(resource.get("agentName")), e.getMessage());
         Map<String, Object> fallback = reviewOneFallback(state, resource);
         @SuppressWarnings("unchecked")
         List<String> issues = (List<String>) fallback.getOrDefault("issues", new ArrayList<String>());
         if (issues instanceof ArrayList<String> mutableIssues) {
-            mutableIssues.add("LLM质量审核超时，已切换为规则兜底审核");
+            mutableIssues.add("LLM quality review timed out; switched to rule-based fallback review");
         } else {
             List<String> copy = new ArrayList<>(issues);
-            copy.add("LLM质量审核超时，已切换为规则兜底审核");
+            copy.add("LLM quality review timed out; switched to rule-based fallback review");
             fallback.put("issues", copy);
         }
         fallback.put("reviewMode", "timeout_rule_fallback");
-        fallback.put("evidenceCheck", "LLM审核超时，使用规则兜底；关键事实建议人工复核");
+        fallback.put("evidenceCheck", "LLM review timed out; using a rule-based fallback. Human review of key facts is recommended");
         return fallback;
     }
 
@@ -102,7 +103,7 @@ public class QualityReviewAgent implements EduAgent {
             try {
                 return reviewOneByLlm(state, resource);
             } catch (Exception e) {
-                log.warn("QualityReviewAgent LLM审核失败，使用规则兜底: agent={}, error={}",
+                log.warn("QualityReviewAgent LLM review failed; using rule-based fallback: agent={}, error={}",
                         stringValue(resource.get("agentName")), e.getMessage());
             }
         }
@@ -133,7 +134,7 @@ public class QualityReviewAgent implements EduAgent {
             passed = true;
             issues.clear();
             decision = "PASS";
-            suggestions.add("视频为异步生成任务，保留 videoId 供后续轮询更新");
+            suggestions.add("Video generation is asynchronous; retain videoId for subsequent status polling");
         }
         if (!passed && issues.isEmpty()) {
             issues.addAll(AgentJsonSupport.stringList(fallback.get("issues")));
@@ -142,7 +143,7 @@ public class QualityReviewAgent implements EduAgent {
             suggestions.addAll(AgentJsonSupport.stringList(fallback.get("suggestions")));
         }
         if (suggestions.isEmpty()) {
-            suggestions.add(passed ? "审核通过，可进入学习路径规划" : "根据审核问题重写资源");
+            suggestions.add(passed ? "Review passed; proceed to learning-path planning" : "Rewrite the resource to address review issues");
         }
 
         review.put("agentName", agentName);
@@ -175,33 +176,34 @@ public class QualityReviewAgent implements EduAgent {
 
     private String buildSystemPrompt() {
         return """
-            你是教育多智能体系统中的 Critic/QualityReviewAgent，负责审核其他资源 Agent 的输出。
-            你必须严格判断资源是否适合学生直接学习，不要为了通过而放宽标准。
+            You are Critic/QualityReviewAgent in an educational multi-agent system, responsible for reviewing other resource agents' outputs.
+            Write all generated prose in English. Preserve the specified JSON keys and enum values.
+            Strictly assess whether a resource is suitable for direct student use. Do not relax standards to obtain a passing result.
 
-            审核维度：
-            1. 专业准确性：是否有明显事实、概念、逻辑错误。
-            2. 主题贴合度：是否紧扣用户问题和抽取主题。
-            3. 画像匹配度：是否贴合知识水平、认知风格、薄弱点、目标和资源偏好。
-            4. 结构可用性：是否适合前端卡片展示和学生学习。
-            5. 多模态可用性：图片必须有 url/b64_json，视频必须有 videoId 或 videoUrl，动画必须可播放。
-            6. 幻觉风险：链接、论文、官方文档、代码、题目答案是否存在编造风险。
-            7. 依据可信：若提供了知识库片段，必须检查资源是否与片段一致；若知识库未命中，必须提高事实核验要求。
+            Review dimensions：
+            1. Subject accuracy: check for clear factual, conceptual, or logical errors.
+            2. Topic relevance: check alignment with the user's question and extracted topic.
+            3. Profile fit: check alignment with knowledge level, cognitive style, weak points, goals, and resource preferences.
+            4. Structural usability: check suitability for resource cards and student learning.
+            5. Multimodal usability: images require url/b64_json, videos require videoId or videoUrl, and animations must be playable.
+            6. Hallucination risk: check whether links, papers, official documentation, code, or answers may be fabricated.
+            7. Evidence reliability: check consistency with any supplied knowledge-base excerpts. If none match, apply stricter fact-verification requirements.
 
-            审核边界：当前 resource 是资源包中的单个交付物，只审核它自身的职责，不要求它独立包含用户请求中的全部资源类型。
-            document/article 只需完成教学文档；quiz 只需完成题目与解析；mindmap 只需完成知识结构；code 只需完成可用代码；
-            reading 只需完成拓展阅读内容；image/video/animation 只需完成对应媒体资源及其可用元数据。
-            缺少同一资源包中的其他资源，不能单独作为当前 resource 的失败理由；资源包完整性由编排层另行判断。
+            Review boundary: the current resource is one deliverable in a package. Review its own responsibilities, not whether it independently includes every requested resource type.
+            document/article only needs an educational document; quiz needs questions and explanations; mindmap needs a knowledge structure; code needs usable code;
+            reading only needs further-reading content; image/video/animation need the corresponding media and usable metadata.
+            Missing other resources from the package is not by itself a reason to fail this resource. The orchestration layer assesses package completeness separately.
 
-            只输出 JSON 对象，不要 Markdown，不要解释文字。字段固定：
+            Output only a JSON object without Markdown or explanatory text. Use these fixed fields:
             {
-              "score": 0.0到1.0,
-              "decision": "PASS" 或 "REVISE",
-              "issues": ["具体问题"],
-              "suggestions": ["具体修改建议"],
-              "revisionPrompt": "给原 Agent 的重写指令，必须具体、可执行",
-              "profileFit": "和画像的匹配判断",
+              "score": 0.0 to 1.0,
+              "decision": "PASS" or "REVISE",
+              "issues": ["Specific issue"],
+              "suggestions": ["Specific revision suggestion"],
+              "revisionPrompt": "Specific, actionable rewriting instructions for the original agent",
+              "profileFit": "Assessment of profile fit",
               "hallucinationRisk": "low/medium/high",
-              "evidenceCheck": "事实依据或风险说明"
+              "evidenceCheck": "Factual evidence or risk explanation"
             }
             """;
     }
@@ -214,11 +216,11 @@ public class QualityReviewAgent implements EduAgent {
         input.put("qualityThreshold", qualityThreshold);
         input.put("agentName", stringValue(resource.get("agentName")));
         input.put("resourceType", stringValue(resource.get("resourceType")));
-        input.put("reviewScope", "仅审核当前 resource 的职责与可用性，不要求单个 resource 交付完整资源包");
+        input.put("reviewScope", "Review only this resource's responsibilities and usability; do not require one resource to deliver the entire package");
         input.put("referenceSnippets", knowledgeTool.retrieveForPrompt(
                 state.userMessage() + "\n" + state.entitiesJson() + "\n" + trimText(stringValue(resource.get("content")), 1500), 3));
         input.put("resource", AgentJsonSupport.compactResource(resource, 2500));
-        return "请审核下面资源，并严格输出 JSON：\n"
+        return "Review the following resource and output strict JSON：\n"
                 + com.alibaba.fastjson2.JSON.toJSONString(input);
     }
 
@@ -235,52 +237,52 @@ public class QualityReviewAgent implements EduAgent {
 
         double score = Math.min(1.0, Math.max(0.0, baseQuality));
         if (!success) {
-            issues.add("资源生成失败");
+            issues.add("Resource generation failed");
             score = 0.0;
         }
         if (content.isBlank()) {
-            issues.add("内容为空，无法用于学习");
+            issues.add("The content is empty and cannot be used for learning");
             score = Math.min(score, 0.2);
         } else {
             if (content.length() < 120) {
-                issues.add("内容偏短，讲解或操作信息不足");
+                issues.add("The content is too short and lacks sufficient explanation or practical detail");
                 score -= 0.2;
-                suggestions.add("补充学习目标、示例、练习或检查点");
+                suggestions.add("Add learning objectives, examples, exercises, or checkpoints");
             }
             if (("image".equals(resourceType) || "video".equals(resourceType)) && content.contains("config_missing")) {
-                issues.add("媒体生成密钥未配置，当前只生成了占位资源");
+                issues.add("Media generation credentials are not configured; only a placeholder resource was produced");
                 score = Math.min(score, 0.45);
-                suggestions.add("配置 Agnes 媒体生成密钥后重新生成资源");
+                suggestions.add("Configure Agnes media credentials and regenerate the resource");
             }
             if (!containsTopic(content, state.userMessage(), state.entitiesJson())) {
-                issues.add("与用户问题的主题贴合度不足");
+                issues.add("The resource is insufficiently aligned with the user's question");
                 score -= 0.15;
-                suggestions.add("围绕用户当前主题重写资源核心段落");
+                suggestions.add("Rewrite the core sections around the user's current topic");
             }
             if (requiresStructuredOutput(resourceType) && !hasStructuredMarkers(content)) {
-                issues.add("缺少清晰结构，前端资源卡片难以摘要展示");
+                issues.add("The content lacks a clear structure for resource-card summaries");
                 score -= 0.15;
-                suggestions.add("加入标题、步骤、目标、检查点等结构化栏目");
+                suggestions.add("Add structured sections such as headings, steps, objectives, and checkpoints");
             }
             if ("image".equals(resourceType) && !(content.contains("\"url\"") || content.contains("\"b64_json\""))) {
-                issues.add("图片资源缺少可预览 URL 或 Base64 字段");
+                issues.add("The image resource lacks a preview URL or Base64 field");
                 score -= 0.2;
-                suggestions.add("检查 Agnes 图片接口响应并写入 sourceUrl");
+                suggestions.add("Check the Agnes image API response and populate sourceUrl");
             }
             if ("video".equals(resourceType)) {
                 if (!content.contains("\"videoId\"")) {
-                    issues.add("视频资源缺少 video_id，无法后续查询生成结果");
+                    issues.add("The video resource lacks video_id, preventing subsequent result queries");
                     score -= 0.2;
-                    suggestions.add("检查 Agnes 视频创建任务响应并保存 videoId");
+                    suggestions.add("Check the Agnes video task response and save videoId");
                 } else if (content.contains("\"pending\"") || content.contains("\"submitted\"")) {
                     score = Math.max(score, qualityThreshold);
-                    suggestions.add("视频为异步生成任务，保留 videoId 供后续轮询更新");
+                    suggestions.add("Video generation is asynchronous; retain videoId for subsequent status polling");
                 }
             }
         }
 
         if (suggestions.isEmpty()) {
-            suggestions.add("审核通过，可进入学习路径规划");
+            suggestions.add("Review passed; proceed to learning-path planning");
         }
         score = Math.max(0.0, Math.min(1.0, score));
 
@@ -298,7 +300,7 @@ public class QualityReviewAgent implements EduAgent {
         review.put("suggestions", suggestions);
         review.put("profileFit", inferProfileFit(state.profileJson(), resourceType));
         review.put("hallucinationRisk", inferHallucinationRisk(resourceType, content));
-        review.put("evidenceCheck", "规则兜底审核");
+        review.put("evidenceCheck", "Rule-based fallback review");
         review.put("evidenceUsed", evidenceUsed(state, resource));
         review.put("revisionPrompt", buildFallbackRevisionPrompt(resourceType, issues, suggestions));
         review.put("reviewMode", "rule_fallback");
@@ -349,19 +351,21 @@ public class QualityReviewAgent implements EduAgent {
     }
 
     private String inferProfileFit(String profileJson, String resourceType) {
-        if (profileJson == null || profileJson.isBlank()) return "画像不足，按通用标准审核";
+        if (profileJson == null || profileJson.isBlank()) return "Insufficient profile data; review using general criteria";
+        String normalized = profileJson.toLowerCase(Locale.ROOT);
         if (("mindmap".equals(resourceType) || "animation".equals(resourceType)
                 || "image".equals(resourceType) || "video".equals(resourceType))
-                && (profileJson.contains("视觉") || profileJson.contains("visual"))) {
-            return "匹配视觉型偏好";
+                && (normalized.contains("visual") || normalized.contains("\u89c6\u89c9"))) {
+            return "Matches a visual preference";
         }
         if ("quiz".equals(resourceType) && profileJson.contains("weakPoints")) {
-            return "匹配薄弱点练习需求";
+            return "Matches the need to practice weak topics";
         }
-        if ("code".equals(resourceType) && (profileJson.contains("动手") || profileJson.contains("实践"))) {
-            return "匹配动手实践偏好";
+        if ("code".equals(resourceType) && (normalized.contains("hands-on") || normalized.contains("\u52a8\u624b")
+                || normalized.contains("practical") || normalized.contains("\u5b9e\u8df5"))) {
+            return "Matches a hands-on practice preference";
         }
-        return "通用匹配";
+        return "General match";
     }
 
     private String normalizeDecision(String decision, double score, List<String> issues) {
@@ -373,7 +377,7 @@ public class QualityReviewAgent implements EduAgent {
     private String inferHallucinationRisk(String resourceType, String content) {
         if ("reading".equals(resourceType) && content != null && content.contains("http")) return "medium";
         if ("quiz".equals(resourceType) || "code".equals(resourceType)) return "medium";
-        if (content != null && content.contains("待核验")) return "medium";
+        if (content != null && (content.toLowerCase(Locale.ROOT).contains("unverified") || content.contains("\u5f85\u6838\u9a8c"))) return "medium";
         return "low";
     }
 
@@ -387,9 +391,9 @@ public class QualityReviewAgent implements EduAgent {
     }
 
     private String buildFallbackRevisionPrompt(String resourceType, List<String> issues, List<String> suggestions) {
-        return "请重写该" + resourceType + "资源。必须解决这些问题：" + issues
-                + "。必须落实这些建议：" + suggestions
-                + "。保留原主题，补充结构化栏目、例子、检查点，并确保内容贴合学生画像。";
+        return "Rewrite this " + resourceType + " resource. Address these issues: " + issues
+                + ". Implement these suggestions: " + suggestions
+                + ". Preserve the original topic, add structured sections, examples, and checkpoints, and align the content with the student profile.";
     }
 
     private String firstNonBlank(String first, String second) {

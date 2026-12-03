@@ -89,7 +89,7 @@ export default {
   }
 }
 
-/* 移动端fixed-header优化 */
+/* Mobile terminal fixed-header Optimization */
 @media screen and (max-width: 991px) {
   .fixed-header + .app-main {
     padding-bottom: max(60px, calc(constant(safe-area-inset-bottom) + 40px));

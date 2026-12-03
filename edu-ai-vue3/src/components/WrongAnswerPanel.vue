@@ -2,13 +2,13 @@
   <section class="wrong-panel" aria-labelledby="wrong-title">
     <header class="panel-header">
       <div>
-        <p class="section-kicker">错题复习</p>
-        <h1 id="wrong-title">把还没掌握的题，再做一遍。</h1>
-        <p>这里只保留每道题最近一次仍答错的记录。重新作答正确后，它会离开待巩固列表。</p>
+        <p class="section-kicker">Review mistakes</p>
+        <h1 id="wrong-title">Practice what needs another try</h1>
+        <p>Your latest incorrect answers appear here. Answer correctly to remove a question from this list.</p>
       </div>
       <button class="ghost-button compact" type="button" :disabled="loading" @click="$emit('refresh')">
         <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-        刷新
+        Refresh
       </button>
     </header>
 
@@ -18,65 +18,65 @@
 
     <p v-else-if="error" class="panel-message error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('refresh')">重试</button>
+      <button type="button" @click="$emit('refresh')">Retry</button>
     </p>
 
     <div v-else-if="!rows.length" class="empty-state">
       <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-      <h2>当前没有待巩固的错题</h2>
-      <p>完成一轮练习后，仍答错的题目会在这里出现。</p>
-      <button class="primary-button empty-action" type="button" @click="$emit('open-bank')">去题库练习</button>
+      <h2>No questions to review</h2>
+      <p>Questions you miss during practice will appear here.</p>
+      <button class="primary-button empty-action" type="button" @click="$emit('open-bank')">Open question bank</button>
     </div>
 
     <template v-else>
       <div class="list-toolbar">
-        <span>共 {{ total }} 道待巩固题</span>
-        <span>可选择部分题目创建复习</span>
+        <span>Questions to review: {{ total }}</span>
+        <span>Select questions for a review session</span>
       </div>
-      <div class="wrong-list" aria-label="待巩固错题">
+      <div class="wrong-list" aria-label="Questions to review">
         <article v-for="question in rows" :key="question.id" class="wrong-row" :class="{ selected: selectedIds.includes(question.id) }">
           <label class="row-selector">
             <input :checked="selectedIds.includes(question.id)" type="checkbox" :value="question.id" @change="$emit('toggle', question.id)">
-            <span class="sr-only">选择这道错题</span>
+            <span class="sr-only">Select this question for review</span>
           </label>
           <div class="row-main">
             <div class="row-meta">
               <span>{{ typeLabel(question.questionType) }}</span>
-              <span v-if="question.wrongCount">已错 {{ question.wrongCount }} 次</span>
-              <span v-if="question.lastWrongAt">最近作答 {{ dateLabel(question.lastWrongAt) }}</span>
+              <span v-if="question.wrongCount">Incorrect attempts: {{ question.wrongCount }}</span>
+              <span v-if="question.lastWrongAt">Last incorrect answer: {{ dateLabel(question.lastWrongAt) }}</span>
             </div>
-            <h2>{{ question.stem || '题干暂不可用' }}</h2>
+            <h2>{{ question.stem || 'Question unavailable' }}</h2>
           </div>
           <button class="row-add" type="button" :aria-pressed="selectedIds.includes(question.id)" @click="$emit('toggle', question.id)">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ? 'check_circle' : 'add_circle' }}</span>
-            {{ selectedIds.includes(question.id) ? '已选' : '加入复习' }}
+            <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ?'check_circle' : 'add_circle' }}</span>
+            {{ selectedIds.includes(question.id) ?'Selected' : 'Add to review' }}
           </button>
         </article>
       </div>
 
-      <nav v-if="total > pageSize" class="pagination" aria-label="错题分页">
-        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">上一页</button>
-        <span>第 {{ pageNum }} / {{ pageCount }} 页</span>
-        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">下一页</button>
+      <nav v-if="total > pageSize" class="pagination" aria-label="Wrong question pagination">
+        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">Previous page</button>
+        <span>Page {{ pageNum }} of {{ pageCount }}</span>
+        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">Next page</button>
       </nav>
     </template>
 
-    <aside v-if="selectedIds.length" class="selection-basket" aria-label="已选错题">
+    <aside v-if="selectedIds.length" class="selection-basket" aria-label="Selected review questions">
       <div>
-        <strong>已选 {{ selectedIds.length }} 道错题</strong>
-        <span>创建一轮复习后，可随时保存并返回</span>
+        <strong>Questions selected: {{ selectedIds.length }}</strong>
+        <span>You can save and resume your review session.</span>
       </div>
       <p v-if="activeSession?.id || !canCreate" class="session-guard" :class="{ error: creationError }" role="status">
-        <span v-if="activeSession?.id">已有未完成练习，可继续或开始新一轮。</span>
-        <span v-else-if="creationChecking">正在确认练习状态。</span>
-        <span v-else>{{ creationError || '当前不能创建复习。' }}</span>
-        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">继续练习</button>
-        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">重试</button>
+        <span v-if="activeSession?.id">An unfinished practice session is available.</span>
+        <span v-else-if="creationChecking">Checking practice status.</span>
+        <span v-else>{{ creationError || 'A review session cannot be created right now.' }}</span>
+        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
+        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
       </p>
       <div>
-        <button class="text-action" type="button" @click="$emit('clear-selection')">清空</button>
-        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ? '开始新一轮' : '开始复习'">
-          {{ starting ? '正在创建' : activeSession?.id ? '开始新一轮' : '开始复习' }}
+        <button class="text-action" type="button" @click="$emit('clear-selection')">Clear</button>
+        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?'Start new practice' : 'Start review'">
+          {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Start review' }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
@@ -106,9 +106,9 @@ const emit = defineEmits(['refresh', 'toggle', 'clear-selection', 'start', 'new-
 const pageCount = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 function requestStart() {
   const selected = [...props.selectedIds]
-  emit(props.activeSession?.id ? 'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'WRONG' } : selected)
+  emit(props.activeSession?.id ?'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'WRONG' } : selected)
 }
-function typeLabel(value) { return ({ single_choice: '单选题', multi_choice: '多选题', fill_blank: '填空题', short_answer: '简答题', code: '代码题' }[String(value || '').toLowerCase()] || '练习题') }
+function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
 function dateLabel(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? String(value) : `${date.getMonth() + 1}/${date.getDate()}` }
 </script>
 

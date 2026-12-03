@@ -2,18 +2,18 @@
   <el-dialog :title="title" :visible.sync="visible" :width="width" append-to-body @close="handleClose">
     <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false" drag>
       <i class="el-icon-upload"></i>
-      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+      <div class="el-upload__text">Drop a file here or <em>click to upload</em></div>
       <div class="el-upload__tip text-center" slot="tip">
         <div class="el-upload__tip" slot="tip">
           <el-checkbox v-model="updateSupport"> {{ updateSupportLabel }} </el-checkbox>
         </div>
-        <span>仅允许导入xls、xlsx格式文件。</span>
-        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="handleDownloadTemplate">下载模板</el-link>
+        <span>Accepted formats: .xls and .xlsx.</span>
+        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="handleDownloadTemplate">Download template</el-link>
       </div>
     </el-upload>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleSubmit">确 定</el-button>
-      <el-button @click="visible = false">取 消</el-button>
+      <el-button type="primary" @click="handleSubmit">Confirm </el-button>
+      <el-button @click="visible = false">Cancel </el-button>
     </div>
   </el-dialog>
 </template>
@@ -23,35 +23,35 @@ import { getToken } from '@/utils/auth'
 
 export default {
   props: {
-    // 对话框标题
+    // Dialog title
     title: {
       type: String,
-      default: '数据导入'
+      default: 'Data import'
     },
-    // 对话框宽度
+    // Dialog width
     width: {
       type: String,
       default: '400px'
     },
-    // 上传接口地址（必传）
+    // Upload interface address（Must pass）
     action: {
       type: String,
       required: true
     },
-    // 模板下载接口地址，不传则不显示下载模板链接
+    // Template download interface address，If not uploaded, the download template link will not be displayed.
     templateAction: {
       type: String,
       default: ''
     },
-    // 模板文件名
+    // Template file name
     templateFileName: {
       type: String,
       default: 'template'
     },
-    // 覆盖更新勾选框的说明文字
+    // Override update checkbox description text
     updateSupportLabel: {
       type: String,
-      default: '是否更新已经存在的数据'
+      default: 'Whether to update existing data'
     }
   },
   data() {
@@ -71,7 +71,7 @@ export default {
     }
   },
   methods: {
-    // 打开对话框（供父组件通过 ref 调用）
+    // Open dialog box（for parent components to pass ref call）
     open() {
       this.updateSupport = false
       this.isUploading = false
@@ -82,41 +82,41 @@ export default {
         }
       })
     },
-    // 关闭时清理
+    // Clean up on shutdown
     handleClose() {
       this.isUploading = false
       if (this.$refs.uploadRef) {
         this.$refs.uploadRef.clearFiles()
       }
     },
-    // 下载模板
+    // Download template
     handleDownloadTemplate() {
       this.download(this.templateAction, {}, `${this.templateFileName}_${new Date().getTime()}.xlsx`)
     },
-    // 上传进度
+    // Upload progress
     handleProgress() {
       this.isUploading = true
     },
-    // 上传成功
+    // Upload successful
     handleSuccess(response) {
       this.visible = false
       this.isUploading = false
       if (this.$refs.uploadRef) {
         this.$refs.uploadRef.clearFiles()
       }
-      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
+      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', 'Import results', { dangerouslyUseHTMLString: true })
       this.$emit('success')
     },
-    // 提交上传
+    // Submit upload
     handleSubmit() {
       const files = this.$refs.uploadRef.uploadFiles
       if (!files || files.length === 0) {
-        this.$modal.msgError('请选择要上传的文件。')
+        this.$modal.msgError('Select a file to upload.')
         return
       }
       const name = files[0].name.toLowerCase()
       if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) {
-        this.$modal.msgError('请选择后缀为 "xls" 或 "xlsx" 的文件。')
+        this.$modal.msgError('Select an .xls or .xlsx file.')
         return
       }
       this.$refs.uploadRef.submit()

@@ -15,11 +15,11 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * 资源工具 — 资源存储/检索
+ * Resource storage and retrieval tool.
  *
- * 已完成持久化改造：saveDocument() 写入 edu_resource 表，
- * searchResources() 调用已有 Mapper 查询。
- * uploadFile() 复用 FileStorageService，自动适配本地存储或 MinIO。
+ * saveDocument() persists content to edu_resource;
+ * searchResources() uses the existing mapper queries.
+ * uploadFile() reuses FileStorageService for local storage or MinIO.
  *
  * @author edu-agent
  */
@@ -28,13 +28,13 @@ public class ResourceTool {
 
     private static final Logger log = LoggerFactory.getLogger(ResourceTool.class);
 
-    /** 可见发布资源 */
+    /** Visible published resource */
     public static final String STATUS_ACTIVE = "0";
-    /** AI 初稿，等待审核 */
+    /** AI draft awaiting review */
     public static final String STATUS_REVIEWING = "1";
-    /** 已被审核纠偏后的新版替换 */
+    /** Replaced by a reviewed and corrected version */
     public static final String STATUS_REPLACED = "2";
-    /** 审核未通过且未生成可用替代 */
+    /** Review failed with no usable replacement */
     public static final String STATUS_REJECTED = "3";
 
     @Autowired
@@ -44,42 +44,42 @@ public class ResourceTool {
     private FileStorageService fileStorageService;
 
     /**
-     * 保存生成的文档资源到 edu_resource 表
+     * Save a generated document resource to edu_resource.
      *
-     * @param title   资源标题
-     * @param content Markdown 正文内容
-     * @param tags    标签（逗号分隔）
-     * @param userId  用户ID（AI 生成资源归属的用户）
-     * @return 资源 ID（自增主键）
+     * @param title   Resource title
+     * @param content Markdown body content
+     * @param tags    Comma-separated tags
+     * @param userId  User ID owning the AI-generated resource
+     * @return Resource ID (auto-increment primary key)
      */
     public Long saveDocument(String title, String content, String tags, Long userId) {
         EduResource res = new EduResource();
         res.setTitle(UserFacingTextSanitizer.sanitize(title));
         res.setContent(UserFacingTextSanitizer.sanitize(content));
-        res.setType("article");         // 文档类型
-        res.setSource("internal");      // AI 内部生成
+        res.setType("article");         // Document type
+        res.setSource("internal");      // Generated internally by AI
         res.setTag(UserFacingTextSanitizer.sanitize(tags));
         res.setStatus(STATUS_REVIEWING);
         res.setCreateBy("AI");
-        res.setUserId(userId);          // AI 生成资源归属指定用户
+        res.setUserId(userId);          // Assign AI-generated resources to the specified user.
         eduResourceMapper.insertResource(res);
-        // insertResource 配置了 useGeneratedKeys，id 自动回填
-        log.info("文档已保存: id={}, title={}, userId={}, length={}", res.getId(), title, userId,
+        // insertResource uses useGeneratedKeys to populate the ID automatically.
+        log.info("Document saved: id={}, title={}, userId={}, length={}", res.getId(), title, userId,
                 content != null ? content.length() : 0);
         return res.getId();
     }
 
     /**
-     * 保存任意类型的资源到 edu_resource 表（通用方法）
+     * Save any resource type to edu_resource (generic method).
      *
-     * 各类 Agent 通过此方法统一落库，type 字段区分资源类型。
+     * Agents use this method for consistent persistence; the type field distinguishes resource types.
      *
-     * @param title   资源标题
-     * @param content 资源内容
-     * @param type    资源类型: article / mindmap / code / video / image
-     * @param tags    标签
-     * @param userId  用户ID（AI 生成资源归属的用户）
-     * @return 资源 ID
+     * @param title   Resource title
+     * @param content Resource content
+     * @param type    Resource type: article / mindmap / code / video / image
+     * @param tags    Tags
+     * @param userId  User ID owning the AI-generated resource
+     * @return Resource ID
      */
     public Long saveResource(String title, String content, String type, String tags, Long userId) {
         EduResource res = new EduResource();
@@ -90,14 +90,14 @@ public class ResourceTool {
         res.setTag(UserFacingTextSanitizer.sanitize(tags));
         res.setStatus(STATUS_REVIEWING);
         res.setCreateBy("AI");
-        res.setUserId(userId);          // AI 生成资源归属指定用户
+        res.setUserId(userId);          // Assign AI-generated resources to the specified user.
         eduResourceMapper.insertResource(res);
-        log.info("资源已保存: id={}, title={}, type={}, userId={}", res.getId(), title, type, userId);
+        log.info("Resource saved: id={}, title={}, type={}, userId={}", res.getId(), title, type, userId);
         return res.getId();
     }
 
     /**
-     * 保存媒体资源，额外写入 source_url / cover_url，便于后续前端直接预览。
+     * Save media with source_url and cover_url for direct frontend preview.
      */
     public Long saveMediaResource(String title, String content, String type, String tags,
                                   Long userId, String sourceUrl, String coverUrl, String duration) {
@@ -116,16 +116,16 @@ public class ResourceTool {
         res.setCreateBy("AI");
         res.setUserId(userId);
         eduResourceMapper.insertResource(res);
-        log.info("媒体资源已保存: id={}, title={}, type={}, sourceUrl={}, userId={}",
+        log.info("Media resource saved: id={}, title={}, type={}, sourceUrl={}, userId={}",
                 res.getId(), title, type, sourceUrl, userId);
         return res.getId();
     }
 
     /**
-     * 根据标签和难度检索已有资源（SQL 模糊匹配）
+     * Retrieve existing resources by tags and difficulty using SQL fuzzy matching.
      *
-     * @param tag 标签关键词
-     * @return 资源列表
+     * @param tag Tag keywords
+     * @return Resource list
      */
     public List<EduResource> searchResources(String tag) {
         if (tag == null || tag.isBlank()) {
@@ -138,7 +138,7 @@ public class ResourceTool {
     }
 
     /**
-     * 更新 AI 资源状态。用于审核通过、纠偏替换、审核拒绝等版本流转。
+     * Update AI resource status for review approval, correction replacement, or rejection.
      */
     public boolean updateResourceStatus(String persistedId, String status) {
         Long id = parseResourceId(persistedId);
@@ -188,22 +188,22 @@ public class ResourceTool {
         try {
             return Long.parseLong(raw);
         } catch (Exception e) {
-            log.warn("无法解析资源ID: persistedId={}", persistedId);
+            log.warn("Unable to parse resource ID: persistedId={}", persistedId);
             return null;
         }
     }
 
     /**
-     * 上传 AI 生成文件，返回访问 URL。
+     * Upload an AI-generated file and return its URL.
      */
     public String uploadFile(String fileName, byte[] content, String contentType) {
-        log.info("上传文件: fileName={}, size={}, type={}",
+        log.info("Upload file: fileName={}, size={}, type={}",
                 fileName, content != null ? content.length : 0, contentType);
         try {
             String safeFileName = safeFileName(fileName, contentType);
             return fileStorageService.uploadBytes("ai-generated", safeFileName, content, contentType);
         } catch (Exception e) {
-            log.error("AI生成文件上传失败: fileName={}, error={}", fileName, e.getMessage(), e);
+            log.error("AI-generated file upload failed: fileName={}, error={}", fileName, e.getMessage(), e);
             return "";
         }
     }

@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询岗位列表
+// Query job list
 export function listPost(query) {
   return request({
     url: '/system/post/list',
@@ -9,7 +9,7 @@ export function listPost(query) {
   })
 }
 
-// 查询岗位详细
+// Query job details
 export function getPost(postId) {
   return request({
     url: '/system/post/' + postId,
@@ -17,7 +17,7 @@ export function getPost(postId) {
   })
 }
 
-// 新增岗位
+// New positions
 export function addPost(data) {
   return request({
     url: '/system/post',
@@ -26,7 +26,7 @@ export function addPost(data) {
   })
 }
 
-// 修改岗位
+// Modify position
 export function updatePost(data) {
   return request({
     url: '/system/post',
@@ -35,7 +35,7 @@ export function updatePost(data) {
   })
 }
 
-// 删除岗位
+// Delete position
 export function delPost(postId) {
   return request({
     url: '/system/post/' + postId,

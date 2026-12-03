@@ -1,20 +1,20 @@
 <template>
   <div class="top-right-btn" :style="style">
     <el-row>
-      <el-tooltip class="item" effect="dark" :content="showSearch ? '隐藏搜索' : '显示搜索'" placement="top" v-if="search">
+      <el-tooltip class="item" effect="dark" :content="showSearch ? 'Hide search' : 'Show search'" placement="top" v-if="search">
         <el-button size="mini" circle icon="el-icon-search" @click="toggleSearch()" />
       </el-tooltip>
-      <el-tooltip class="item" effect="dark" content="刷新" placement="top">
+      <el-tooltip class="item" effect="dark" content="Refresh" placement="top">
         <el-button size="mini" circle icon="el-icon-refresh" @click="refresh()" />
       </el-tooltip>
-      <el-tooltip class="item" effect="dark" content="显隐列" placement="top" v-if="Object.keys(columns).length > 0">
+      <el-tooltip class="item" effect="dark" content="Show and hide columns" placement="top" v-if="Object.keys(columns).length > 0">
         <el-button size="mini" circle icon="el-icon-menu" @click="showColumn()" v-if="showColumnsType == 'transfer'"/>
         <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px" v-if="showColumnsType == 'checkbox'">
           <el-button size="mini" circle icon="el-icon-menu" />
           <el-dropdown-menu slot="dropdown">
-            <!-- 全选/反选 按钮 -->
+            <!-- Select all/Counter selection Button -->
             <el-dropdown-item>
-              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> 列展示 </el-checkbox>
+              <el-checkbox :indeterminate="isIndeterminate" v-model="isChecked" @change="toggleCheckAll"> Column display </el-checkbox>
             </el-dropdown-item>
             <div class="check-line"></div>
             <template v-for="(item, key) in columns">
@@ -28,7 +28,7 @@
     </el-row>
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <el-transfer
-        :titles="['显示', '隐藏']"
+        :titles="['Show', 'Hide']"
         v-model="value"
         :data="transferData"
         @change="dataChange"
@@ -44,41 +44,41 @@ export default {
   name: "RightToolbar",
   data() {
     return {
-      // 显隐数据
+      // Explicit data
       value: [],
-      // 弹出层标题
-      title: "显示/隐藏",
-      // 是否显示弹出层
+      // Dialog title
+      title: "Show/Hide",
+      // Dialog visibility
       open: false
     }
   },
   props: {
-    /* 是否显示检索条件 */
+    /* Whether to display search conditions */
     showSearch: {
       type: Boolean,
       default: true
     },
-    /* 显隐列信息（数组格式、对象格式） */
+    /* Show and hide column information（Array format、Object format） */
     columns: {
       type: [Array, Object],
       default: () => ({})
     },
-    /* 是否显示检索图标 */
+    /* Whether to display the search icon */
     search: {
       type: Boolean,
       default: true
     },
-    /* 显隐列类型（transfer穿梭框、checkbox复选框） */
+    /* Explicit and hidden column types（transfer shuttle box、checkbox checkbox） */
     showColumnsType: {
       type: String,
       default: "checkbox"
     },
-    /* 右外边距 */
+    /* Right margin */
     gutter: {
       type: Number,
       default: 10
     },
-    /* 列显隐状态记忆的 localStorage key（传入则启用记忆，不传则不记忆） */
+    /* List the hidden state memory localStorage key（passed in enables memory，If you dont pass it on, you wont remember it.） */
     storageKey: {
       type: String,
       default: ""
@@ -110,7 +110,7 @@ export default {
     }
   },
   created() {
-    // 如果传入了 storageKey，从 localStorage 恢复列显隐状态
+    // If passed in storageKey，From localStorage Restore column visible and hidden status
     if (this.storageKey) {
       try {
         const saved = cache.local.getJSON(this.storageKey)
@@ -128,7 +128,7 @@ export default {
       } catch (e) {}
     }
     if (this.showColumnsType == 'transfer') {
-      // transfer穿梭显隐列初始默认隐藏列
+      // transfer Shuttle to show and hide columns, initially hide columns by default
       if (Array.isArray(this.columns)) {
         for (let item in this.columns) {
           if (this.columns[item].visible === false) {
@@ -145,7 +145,7 @@ export default {
     }
   },
   methods: {
-    // 搜索
+    // Search
     toggleSearch() {
       let el = this.$el
       let formEl = null
@@ -155,7 +155,7 @@ export default {
       if (!formEl) return this.$emit('update:showSearch', !this.showSearch)
       this._animateSearch(formEl, this.showSearch)
     },
-    // 搜索栏动画
+    // Search bar animation
     _animateSearch(el, isHide) {
       const DURATION = 260
       const TRANSITION = 'max-height 0.25s ease, opacity 0.2s ease'
@@ -176,11 +176,11 @@ export default {
         })
       }
     },
-    // 刷新
+    // Refresh
     refresh() {
       this.$emit("queryTable")
     },
-    // 右侧列表元素变化
+    // Changes in list elements on the right
     dataChange(data) {
       if (Array.isArray(this.columns)) {
         for (let item in this.columns) {
@@ -194,11 +194,11 @@ export default {
       }
       this.saveStorage()
     },
-    // 打开显隐列dialog
+    // Turn on the visible and hidden columns dialog
     showColumn() {
       this.open = true
     },
-    // 单勾选
+    // Single check
     checkboxChange(event, key) {
       if (Array.isArray(this.columns)) {
         this.columns.filter(item => item.key == key)[0].visible = event
@@ -207,7 +207,7 @@ export default {
       }
       this.saveStorage()
     },
-    // 切换全选/反选
+    // Toggle select all/Counter selection
     toggleCheckAll() {
       const newValue = !this.isChecked
       if (Array.isArray(this.columns)) {
@@ -217,7 +217,7 @@ export default {
       }
       this.saveStorage()
     },
-    // 将当前列显隐状态持久化到 localStorage
+    // Persist the current column display and hidden state to localStorage
     saveStorage() {
       if (!this.storageKey) return
       try {

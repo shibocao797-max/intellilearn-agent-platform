@@ -9,8 +9,8 @@ import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.system.service.ISysDictDataService;
 
 /**
- * 字典 业务层处理
- * 
+ * Dictionary Business service implementation
+ *
  * @author ruoyi
  */
 @Service
@@ -20,10 +20,10 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     private SysDictDataMapper dictDataMapper;
 
     /**
-     * 根据条件分页查询字典数据
-     * 
-     * @param dictData 字典数据信息
-     * @return 字典数据集合信息
+     * Query dictionary data by page based on conditions
+     *
+     * @param dictData Dictionary data information
+     * @return Dictionary data collection information
      */
     @Override
     public List<SysDictData> selectDictDataList(SysDictData dictData)
@@ -32,11 +32,11 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     }
 
     /**
-     * 根据字典类型和字典键值查询字典数据信息
-     * 
-     * @param dictType 字典类型
-     * @param dictValue 字典键值
-     * @return 字典标签
+     * According to dictionary Type and dictionary key value query dictionary data information
+     *
+     * @param dictType Dictionary Type
+     * @param dictValue Dictionary key value
+     * @return Dictionary Tags
      */
     @Override
     public String selectDictLabel(String dictType, String dictValue)
@@ -45,10 +45,10 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     }
 
     /**
-     * 根据字典数据ID查询信息
-     * 
-     * @param dictCode 字典数据ID
-     * @return 字典数据
+     * According to dictionary data ID Query information
+     *
+     * @param dictCode Dictionary data ID
+     * @return Dictionary data
      */
     @Override
     public SysDictData selectDictDataById(Long dictCode)
@@ -57,9 +57,9 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     }
 
     /**
-     * 批量删除字典数据信息
-     * 
-     * @param dictCodes 需要删除的字典数据ID
+     * Batch delete dictionary data information
+     *
+     * @param dictCodes Dictionary data to be deleted ID
      */
     @Override
     public void deleteDictDataByIds(Long[] dictCodes)
@@ -74,10 +74,10 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     }
 
     /**
-     * 新增保存字典数据信息
-     * 
-     * @param data 字典数据信息
-     * @return 结果
+     * Added saved dictionary data information
+     *
+     * @param data Dictionary data information
+     * @return Results
      */
     @Override
     public int insertDictData(SysDictData data)
@@ -92,10 +92,10 @@ public class SysDictDataServiceImpl implements ISysDictDataService
     }
 
     /**
-     * 修改保存字典数据信息
-     * 
-     * @param data 字典数据信息
-     * @return 结果
+     * Modify the saved dictionary data information
+     *
+     * @param data Dictionary data information
+     * @return Results
      */
     @Override
     public int updateDictData(SysDictData data)

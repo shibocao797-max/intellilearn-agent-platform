@@ -3,6 +3,7 @@ import Vue from 'vue'
 import Cookies from 'js-cookie'
 
 import Element from 'element-ui'
+import locale from 'element-ui/lib/locale/lang/en'
 import './assets/styles/element-variables.scss'
 
 import '@/assets/styles/index.scss' // global css
@@ -19,24 +20,24 @@ import './permission' // permission control
 import { getDicts } from "@/api/system/dict/data"
 import { getConfigKey } from "@/api/system/config"
 import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, handleTree } from "@/utils/ruoyi"
-// 分页组件
+// Pagination component
 import Pagination from "@/components/Pagination"
-// 自定义表格工具组件
+// Custom table tool component
 import RightToolbar from "@/components/RightToolbar"
-// 富文本组件
+// Rich text component
 import Editor from "@/components/Editor"
-// 文件上传组件
+// File upload component
 import FileUpload from "@/components/FileUpload"
-// 图片上传组件
+// Image upload component
 import ImageUpload from "@/components/ImageUpload"
-// 图片预览组件
+// Image preview component
 import ImagePreview from "@/components/ImagePreview"
-// 字典标签组件
+// Dictionary tag component
 import DictTag from '@/components/DictTag'
-// 字典数据组件
+// Dictionary data component
 import DictData from '@/components/DictData'
 
-// 全局方法挂载
+// Global method mounting
 Vue.prototype.getDicts = getDicts
 Vue.prototype.getConfigKey = getConfigKey
 Vue.prototype.parseTime = parseTime
@@ -47,7 +48,7 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.handleTree = handleTree
 
-// 全局组件挂载
+// Global component mounting
 Vue.component('DictTag', DictTag)
 Vue.component('Pagination', Pagination)
 Vue.component('RightToolbar', RightToolbar)
@@ -70,6 +71,7 @@ DictData.install()
  */
 
 Vue.use(Element, {
+  locale,
   size: Cookies.get('size') || 'medium' // set element-ui default size
 })
 

@@ -5,128 +5,128 @@ import com.ruoyi.common.core.domain.TreeSelect;
 import com.ruoyi.common.core.domain.entity.SysDept;
 
 /**
- * 部门管理 服务层
- * 
+ * Department Management Service layer
+ *
  * @author ruoyi
  */
 public interface ISysDeptService
 {
     /**
-     * 查询部门管理数据
-     * 
-     * @param dept 部门信息
-     * @return 部门信息集合
+     * Query department management data
+     *
+     * @param dept Department information
+     * @return Department information collection
      */
     public List<SysDept> selectDeptList(SysDept dept);
 
     /**
-     * 查询部门树结构信息
-     * 
-     * @param dept 部门信息
-     * @return 部门树信息集合
+     * Query department tree structure information
+     *
+     * @param dept Department information
+     * @return Department tree information collection
      */
     public List<TreeSelect> selectDeptTreeList(SysDept dept);
 
     /**
-     * 构建前端所需要树结构
-     * 
-     * @param depts 部门列表
-     * @return 树结构列表
+     * The tree structure required to build the front end
+     *
+     * @param depts Department list
+     * @return Tree structure list
      */
     public List<SysDept> buildDeptTree(List<SysDept> depts);
 
     /**
-     * 构建前端所需要下拉树结构
-     * 
-     * @param depts 部门列表
-     * @return 下拉树结构列表
+     * Build the drop-down tree structure required for the front end
+     *
+     * @param depts Department list
+     * @return Drop-down tree structure list
      */
     public List<TreeSelect> buildDeptTreeSelect(List<SysDept> depts);
 
     /**
-     * 根据角色ID查询部门树信息
-     * 
-     * @param roleId 角色ID
-     * @return 选中部门列表
+     * According to RoleID Query department tree information
+     *
+     * @param roleId RoleID
+     * @return Select department list
      */
     public List<Long> selectDeptListByRoleId(Long roleId);
 
     /**
-     * 根据部门ID查询信息
-     * 
-     * @param deptId 部门ID
-     * @return 部门信息
+     * According to department ID Query information
+     *
+     * @param deptId Department ID
+     * @return Department information
      */
     public SysDept selectDeptById(Long deptId);
 
     /**
-     * 根据ID查询所有子部门（正常状态）
-     * 
-     * @param deptId 部门ID
-     * @return 子部门数
+     * According to ID Query all sub-departments (Normal state)
+     *
+     * @param deptId Department ID
+     * @return Number of sub-departments
      */
     public int selectNormalChildrenDeptById(Long deptId);
 
     /**
-     * 是否存在部门子节点
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Whether there is a department sub-node
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     public boolean hasChildByDeptId(Long deptId);
 
     /**
-     * 查询部门是否存在用户
-     * 
-     * @param deptId 部门ID
-     * @return 结果 true 存在 false 不存在
+     * Query whether there are users in the department
+     *
+     * @param deptId Department ID
+     * @return Results true exists false does not exist
      */
     public boolean checkDeptExistUser(Long deptId);
 
     /**
-     * 校验部门名称是否唯一
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Verify whether the department name is unique
+     *
+     * @param dept Department information
+     * @return Results
      */
     public boolean checkDeptNameUnique(SysDept dept);
 
     /**
-     * 校验部门是否有数据权限
-     * 
-     * @param deptId 部门id
+     * Verify whether the department has data permissions
+     *
+     * @param deptId Department id
      */
     public void checkDeptDataScope(Long deptId);
 
     /**
-     * 新增保存部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Added new department information to save
+     *
+     * @param dept Department information
+     * @return Results
      */
     public int insertDept(SysDept dept);
 
     /**
-     * 修改保存部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Modify and save department information
+     *
+     * @param dept Department information
+     * @return Results
      */
     public int updateDept(SysDept dept);
 
     /**
-     * 保存部门排序
+     * Save department sorting
      *
-     * @param deptIds 部门ID数组
-     * @param orderNums 排序数组
+     * @param deptIds Department ID array
+     * @param orderNums Sort array
      */
     public void updateDeptSort(String[] deptIds, String[] orderNums);
 
     /**
-     * 删除部门管理信息
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Delete department management information
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     public int deleteDeptById(Long deptId);
 }

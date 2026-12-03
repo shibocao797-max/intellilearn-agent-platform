@@ -7,7 +7,7 @@ import nl.basjes.parse.useragent.UserAgent;
 import nl.basjes.parse.useragent.UserAgentAnalyzer;
 
 /**
- * UserAgent解析工具类
+ * UserAgent analysis tool class
  * 
  * @author ruoyi
  */
@@ -15,7 +15,7 @@ public class UserAgentUtils
 {
     public static final String UNKNOWN = "";
 
-    // 浏览器正则表达式模式
+    // Browser regular expression patterns
     private static final Pattern CHROME_PATTERN = Pattern.compile("Chrome/(\\d+)(?:\\.\\d+)*");
     private static final Pattern FIREFOX_PATTERN = Pattern.compile("Firefox/(\\d+)(?:\\.\\d+)*");
     private static final Pattern EDGE_PATTERN = Pattern.compile("Edg(?:e)?/(\\d+)(?:\\.\\d+)*");
@@ -28,7 +28,7 @@ public class UserAgentUtils
     private static final Pattern WECHAT_PATTERN = Pattern.compile("MicroMessenger/(\\d+)(?:\\.\\d+)*");
     private static final Pattern BAIDU_PATTERN = Pattern.compile("baidubrowser/(\\d+)(?:\\.\\d+)*");
 
-    // 操作系统正则表达式模式
+    // Operating system regular expression patterns
     private static final Pattern WINDOWS_PATTERN = Pattern.compile("Windows NT (\\d+\\.\\d+)");
     private static final Pattern MACOS_PATTERN = Pattern.compile("Mac OS X (\\d+[_\\d]*)");
     private static final Pattern ANDROID_PATTERN = Pattern.compile("Android (\\d+)(?:\\.\\d+)*");
@@ -45,7 +45,7 @@ public class UserAgentUtils
             .build();
 
     /**
-     * 获取客户端浏览器
+     * Get client browser
      */
     public static String getBrowser(String userAgent)
     {
@@ -59,7 +59,7 @@ public class UserAgentUtils
     }
 
     /**
-     * 获取客户端操作系统
+     * Get the client operating system
      */
     public static String getOperatingSystem(String userAgent)
     {
@@ -73,11 +73,11 @@ public class UserAgentUtils
     }
 
     /**
-     * 全面浏览器检测
+     * Comprehensive browser detection
      */
     private static String formatBrowser(String browser)
     {
-        // Chrome系列浏览器
+        // Chrome series browser
         Matcher chromeMatcher = CHROME_PATTERN.matcher(browser);
         if (chromeMatcher.find() && (browser.contains("Chrome") || browser.contains("CriOS")))
         {
@@ -89,55 +89,55 @@ public class UserAgentUtils
         {
             return "Firefox" + firefoxMatcher.group(1);
         }
-        // Edge浏览器
+        // Edge browser
         Matcher edgeMatcher = EDGE_PATTERN.matcher(browser);
         if (edgeMatcher.find())
         {
             return "Edge" + edgeMatcher.group(1);
         }
-        // Safari浏览器（需排除Chrome）
+        // Safari browser (Chrome needs to be excluded)
         Matcher safariMatcher = SAFARI_PATTERN.matcher(browser);
         if (safariMatcher.find() && !browser.contains("Chrome"))
         {
             return "Safari" + safariMatcher.group(1);
         }
-        // 微信内置浏览器
+        // WeChat built-in browser
         Matcher wechatMatcher = WECHAT_PATTERN.matcher(browser);
         if (wechatMatcher.find())
         {
             return "WeChat" + wechatMatcher.group(1);
         }
-        // UC浏览器
+        // UC browser
         Matcher ucMatcher = UC_PATTERN.matcher(browser);
         if (ucMatcher.find())
         {
             return "UC Browser" + ucMatcher.group(1);
         }
-        // QQ浏览器
+        // QQ browser
         Matcher qqMatcher = QQ_PATTERN.matcher(browser);
         if (qqMatcher.find())
         {
             return "QQ Browser" + qqMatcher.group(1);
         }
-        // 百度浏览器
+        // Baidu browser
         Matcher baiduMatcher = BAIDU_PATTERN.matcher(browser);
         if (baiduMatcher.find())
         {
             return "Baidu Browser" + baiduMatcher.group(1);
         }
-        // Samsung浏览器
+        // Samsung browser
         Matcher samsungMatcher = SAMSUNG_PATTERN.matcher(browser);
         if (samsungMatcher.find())
         {
             return "Samsung Browser" + samsungMatcher.group(1);
         }
-        // Opera浏览器
+        // Opera browser
         Matcher operaMatcher = OPERA_PATTERN.matcher(browser);
         if (operaMatcher.find())
         {
             return "Opera" + operaMatcher.group(1);
         }
-        // IE浏览器
+        // IE browser
         Matcher ieMatcher = IE_PATTERN.matcher(browser);
         if (ieMatcher.find())
         {
@@ -147,36 +147,36 @@ public class UserAgentUtils
     }
 
     /**
-     * 检测操作系统
+     * Detect operating system
      */
     private static String formatOperatingSystem(String operatingSystem)
     {
-        // Windows系统
+        // Windows system
         Matcher windowsMatcher = WINDOWS_PATTERN.matcher(operatingSystem);
         if (windowsMatcher.find())
         {
             return "Windows" + getWindowsVersionDisplay(windowsMatcher.group(1));
         }
-        // macOS系统
+        // macOS system
         Matcher macMatcher = MACOS_PATTERN.matcher(operatingSystem);
         if (macMatcher.find())
         {
             String version = macMatcher.group(1).replace("_", ".");
             return "macOS" + extractMajorVersion(version);
         }
-        // Android系统
+        // Android system
         Matcher androidMatcher = ANDROID_PATTERN.matcher(operatingSystem);
         if (androidMatcher.find())
         {
             return "Android" + extractMajorVersion(androidMatcher.group(1));
         }
-        // iOS系统
+        // iOS system
         Matcher iosMatcher = IOS_PATTERN.matcher(operatingSystem);
         if (iosMatcher.find() && (operatingSystem.contains("iPhone") || operatingSystem.contains("iPad")))
         {
             return "iOS" + extractMajorVersion(iosMatcher.group(1));
         }
-        // Linux系统
+        // Linux system
         if (LINUX_PATTERN.matcher(operatingSystem).find() && !operatingSystem.contains("Android"))
         {
             return "Linux";
@@ -190,7 +190,7 @@ public class UserAgentUtils
     }
 
     /**
-     * 提取优化的主版本号
+     * Extract the optimized major version number
      */
     private static String extractMajorVersion(String fullVersion)
     {
@@ -200,7 +200,7 @@ public class UserAgentUtils
         }
         try
         {
-            // 清理版本号中的非数字字符
+            // Clean up non-numeric characters in version numbers
             String cleanVersion = fullVersion.replaceAll("[^0-9.]", "");
             String[] parts = cleanVersion.split("\\.");
             if (parts.length > 0)
@@ -210,7 +210,7 @@ public class UserAgentUtils
                 {
                     int version = Integer.parseInt(firstPart);
 
-                    // 处理三位数版本号（如142 -> 14）
+                    // Process three-digit version number (such as 142 -> 14)
                     if (version >= 100)
                     {
                         return String.valueOf(version / 10);
@@ -221,13 +221,13 @@ public class UserAgentUtils
         }
         catch (NumberFormatException e)
         {
-            // 版本号解析失败，返回原始值
+            // The version number parsing fails and the original value is returned.
         }
         return fullVersion;
     }
 
     /**
-     * Windows版本号显示优化
+     * Windows version number display optimization
      */
     private static String getWindowsVersionDisplay(String version)
     {

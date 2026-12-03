@@ -5,11 +5,11 @@ export function initDrawingDefaultValue() {
     drawingDefaultValue.push({
       layout: 'colFormItem',
       tagIcon: 'input',
-      label: '手机号',
+      label: 'Mobile phone number',
       vModel: 'mobile',
       formId: 6,
       tag: 'el-input',
-      placeholder: '请输入手机号',
+      placeholder: 'Please enter your mobile phone number',
       defaultValue: '',
       span: 24,
       style: {width: '100%'},
@@ -26,7 +26,7 @@ export function initDrawingDefaultValue() {
       changeTag: true,
       regList: [{
         pattern: '/^1(3|4|5|7|8|9)\\d{9}$/',
-        message: '手机号格式错误'
+        message: 'Mobile phone number format error'
       }]
     })
   }

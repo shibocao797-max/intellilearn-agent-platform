@@ -11,22 +11,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.serializer.GenericToStringSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 对话历史 Service — Redis 短期记忆 + MySQL 全量持久化
+ * Conversation history service: Redis short-term memory and full MySQL persistence.
  *
- * 两层架构:
- * - Redis: 最近 20 条消息，TTL 1 天，用于 LLM 上下文注入
- * - MySQL: 全量永久存储，用于历史回看、画像抽取、数据分析
+ * Two-layer architecture:
+ * - Redis: Latest 20 messages, 1-day TTL, for LLM context injection
+ * - MySQL: Complete permanent storage for history, profile extraction, and analytics
  *
- * 隔离策略: 所有查询带 user_id 条件，session_id 不跨用户暴露。
+ * Isolation: every query includes user_id, and session_id is not exposed across users.
  *
  * @author edu-agent
  */
@@ -35,18 +37,56 @@ public class ConversationService {
 
     private static final Logger log = LoggerFactory.getLogger(ConversationService.class);
 
-    /** Redis 短期记忆条数上限（超过后截断为最近 N 条） */
+    /** Redis Maximum short-term messages; retain the latest N when exceeded */
     private static final int REDIS_MAX_MSG = 20;
 
-    /** Redis Key 前缀: "chat:{userId}:{sessionId}" */
-    private static final String REDIS_KEY_PREFIX = "chat:";
+    /** Versioned list keys never collide with legacy JSON string keys. */
+    private static final String REDIS_KEY_PREFIX = "chat:v2:";
 
-    /** Redis TTL: 1 天自动过期，单位秒 */
+    private static final String LEGACY_REDIS_KEY_PREFIX = "chat:";
+
+    /** Redis TTL: Expires after 1 day; specified in seconds */
     private static final int REDIS_TTL_SECONDS = 86400;
 
     private static final int MAX_SESSION_ID_LENGTH = 64;
 
     private static final int SESSION_ID_CREATE_ATTEMPTS = 5;
+
+    private static final int MAX_DIRTY_CACHE_SESSIONS = 1024;
+
+    private final Map<String, Long> dirtyCacheSessions = new ConcurrentHashMap<>();
+
+    private volatile long bypassCacheUntil;
+
+    private static final StringRedisSerializer CACHE_SCRIPT_ARGUMENTS = new StringRedisSerializer();
+
+    // Merge a bounded durable snapshot with concurrent appends before trimming atomically.
+    private static final DefaultRedisScript<Long> APPEND_MESSAGE_SCRIPT = new DefaultRedisScript<>("""
+        local messages = {}
+        local function merge(message)
+            messages[message.id] = message
+        end
+        for _, raw in ipairs(redis.call('LRANGE', KEYS[1], 0, -1)) do
+            merge(cjson.decode(raw))
+        end
+        merge(cjson.decode(ARGV[1]))
+        for _, message in ipairs(cjson.decode(ARGV[2])) do
+            merge(message)
+        end
+        local ordered = {}
+        for _, message in pairs(messages) do table.insert(ordered, message) end
+        table.sort(ordered, function(a, b)
+            if a.timestamp ~= b.timestamp then return a.timestamp < b.timestamp end
+            if string.len(a.id) ~= string.len(b.id) then return string.len(a.id) < string.len(b.id) end
+            return a.id < b.id
+        end)
+        redis.call('DEL', KEYS[1])
+        local first = math.max(1, #ordered - tonumber(ARGV[3]) + 1)
+        for i = first, #ordered do redis.call('RPUSH', KEYS[1], cjson.encode(ordered[i])) end
+        redis.call('LTRIM', KEYS[1], -tonumber(ARGV[3]), -1)
+        redis.call('EXPIRE', KEYS[1], tonumber(ARGV[4]))
+        return redis.call('LLEN', KEYS[1])
+        """, Long.class);
 
     @Autowired
     private ConversationHistoryMapper historyMapper;
@@ -58,13 +98,13 @@ public class ConversationService {
     private RedisCache redisCache;
 
     /**
-     * 保存一条消息 — 双写 MySQL（全量）+ Redis（短期记忆）
+     * Save a message to both MySQL (full history) and Redis (short-term memory).
      *
-     * @param userId     用户 ID
-     * @param sessionId  会话 ID
-     * @param role       角色: user / assistant / system
-     * @param content    消息内容
-     * @param intentType 意图类型（可为 null）
+     * @param userId     User ID
+     * @param sessionId  Session ID
+     * @param role       Role: user / assistant / system
+     * @param content    Message content
+     * @param intentType Intent type(nullable)
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveMessage(Long userId, String sessionId, String role,
@@ -90,10 +130,10 @@ public class ConversationService {
     }
 
     /**
-     * 保存一条消息（含资源数据）— assistant 消息时将生成的资源列表序列化到 metadata_json，
-     * 供历史会话回看时恢复资源卡片。
+     * Save a message with resources; serialize generated assistant resources into metadata_json
+     * to restore resource cards when viewing history.
      *
-     * @param resources 生成的资源列表（仅 assistant 角色需要，user/system 传 null）
+     * @param resources Generated resource list (assistant only; pass null for user/system)
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveMessage(Long userId, String sessionId, String role,
@@ -105,12 +145,12 @@ public class ConversationService {
         ch.setContent(content);
         ch.setIntentType(intentType);
 
-        // 将资源数据序列化到 metadata_json（历史会话回看时恢复资源卡片）
+        // Serialize resource data into metadata_json to restore cards from history.
         if (resources != null && !resources.isEmpty()) {
             try {
                 ch.setMetadataJson(JSON.toJSONString(resources));
             } catch (Exception e) {
-                log.warn("资源数据序列化失败（不阻塞主流程）: {}", e.getMessage());
+                log.warn("Resource serialization failed (main workflow is not blocked): {}", e.getMessage());
             }
         }
 
@@ -125,14 +165,12 @@ public class ConversationService {
         historyMapper.insertHistory(history);
         sessionMapper.updateAfterMessage(userId, normalizedSessionId,
                 history.getRole(), history.getContent());
-        appendRedisMessageAfterCommit(userId, normalizedSessionId,
-                history.getRole(), history.getContent());
+        appendRedisMessageAfterCommit(userId, normalizedSessionId, history);
     }
 
-    private void appendRedisMessageAfterCommit(Long userId, String sessionId,
-                                               String role, String content) {
+    private void appendRedisMessageAfterCommit(Long userId, String sessionId, ConversationHistory history) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            appendRedisMessage(userId, sessionId, role, content);
+            appendRedisMessage(userId, sessionId, history);
             return;
         }
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -142,50 +180,78 @@ public class ConversationService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                appendRedisMessage(userId, sessionId, role, content);
+                appendRedisMessage(userId, sessionId, history);
             }
         });
     }
 
-    private void appendRedisMessage(Long userId, String sessionId, String role, String content) {
+    @SuppressWarnings("unchecked")
+    private void appendRedisMessage(Long userId, String sessionId, ConversationHistory history) {
         String redisKey = REDIS_KEY_PREFIX + userId + ":" + sessionId;
         try {
-            // 构造消息条目
-            Map<String, Object> msg = new LinkedHashMap<>();
-            msg.put("role", role);
-            msg.put("content", content);
-            msg.put("timestamp", LocalDateTime.now().toString());
-
-            // 从 Redis 读取已有消息列表，追加新消息
-            String existingJson = redisCache.getCacheObject(redisKey);
-            List<Object> messages;
-            if (existingJson != null && !existingJson.isEmpty()) {
-                messages = new ArrayList<>(JSON.parseArray(existingJson));
-            } else {
-                messages = new ArrayList<>();
-            }
-            messages.add(msg);
-
-            // 保留最近 20 条
-            if (messages.size() > REDIS_MAX_MSG) {
-                messages = messages.subList(messages.size() - REDIS_MAX_MSG, messages.size());
-            }
-
-            // 写入 Redis 并设置过期
-            redisCache.setCacheObject(redisKey, JSON.toJSONString(messages),
-                    REDIS_TTL_SECONDS, TimeUnit.SECONDS);
+            List<Map<String, Object>> recent = recentDurableMessages(userId, sessionId, REDIS_MAX_MSG);
+            // Script arguments are raw strings, not the template's JSON-quoted string encoding.
+            redisCache.redisTemplate.execute(APPEND_MESSAGE_SCRIPT, CACHE_SCRIPT_ARGUMENTS,
+                    new GenericToStringSerializer<>(Long.class), List.of(redisKey), JSON.toJSONString(cacheMessage(history)),
+                    JSON.toJSONString(recent), String.valueOf(REDIS_MAX_MSG), String.valueOf(REDIS_TTL_SECONDS));
         } catch (Exception e) {
-            // Redis 写入失败不阻塞主流程（MySQL 已持久化）
-            log.warn("Redis 短期记忆写入失败（不影响主流程）: key={}, error={}",
+            markCacheDirty(redisKey);
+            try {
+                redisCache.deleteObject(redisKey);
+            } catch (Exception ignored) {
+                // Reads on this instance bypass a possibly stale key until its original TTL has elapsed.
+            }
+            log.warn("Redis conversation cache write failed; durable history remains available: key={}, error={}",
                     redisKey, e.getMessage());
         }
     }
 
+    private synchronized void markCacheDirty(String redisKey) {
+        long now = System.currentTimeMillis();
+        dirtyCacheSessions.entrySet().removeIf(entry -> entry.getValue() <= now);
+        long expires = now + REDIS_TTL_SECONDS * 1000L;
+        if (dirtyCacheSessions.size() < MAX_DIRTY_CACHE_SESSIONS || dirtyCacheSessions.containsKey(redisKey)) {
+            dirtyCacheSessions.put(redisKey, expires);
+        } else {
+            // A broad outage must not grow process-local repair state without a bound.
+            bypassCacheUntil = expires;
+        }
+    }
+
+    private boolean mustBypassCache(String redisKey) {
+        long now = System.currentTimeMillis();
+        Long expires = dirtyCacheSessions.get(redisKey);
+        if (expires != null && expires <= now) {
+            dirtyCacheSessions.remove(redisKey, expires);
+            expires = null;
+        }
+        return bypassCacheUntil > now || expires != null;
+    }
+
+    private Map<String, Object> cacheMessage(ConversationHistory history) {
+        Map<String, Object> message = new LinkedHashMap<>();
+        // String IDs avoid Lua/cjson precision loss for large database identifiers.
+        message.put("id", String.valueOf(history.getId()));
+        message.put("role", history.getRole());
+        message.put("content", history.getContent() == null ? "" : history.getContent());
+        message.put("timestamp", history.getCreateTime() == null ? 0L : history.getCreateTime().getTime());
+        return message;
+    }
+
+    private List<Map<String, Object>> recentDurableMessages(Long userId, String sessionId, int limit) {
+        List<ConversationHistory> recent = historyMapper.selectRecentBySession(userId, sessionId, limit);
+        List<Map<String, Object>> messages = new ArrayList<>();
+        if (recent != null) {
+            for (int i = recent.size() - 1; i >= 0; i--) messages.add(cacheMessage(recent.get(i)));
+        }
+        return messages;
+    }
+
     /**
-     * 获取指定会话的完整消息列表（从 MySQL 全量查询）
+     * Get the complete session message list from MySQL.
      *
-     * @param sessionId 会话 ID
-     * @return 消息列表（含 resources 字段，从 metadata_json 反序列化）
+     * @param sessionId Session ID
+     * @return Message list including resources deserialized from metadata_json
      */
     public List<Map<String, Object>> getMessages(Long userId, String sessionId) {
         requireUserId(userId);
@@ -200,7 +266,7 @@ public class ConversationService {
             msg.put("intentType", ch.getIntentType());
             msg.put("createTime", ch.getCreateTime() != null ? ch.getCreateTime().toString() : "");
 
-            // 从 metadata_json 反序列化资源列表（历史会话资源卡片恢复）
+            // Deserialize resources from metadata_json to restore historical resource cards.
             String metadataJson = ch.getMetadataJson();
             if (metadataJson != null && !metadataJson.isEmpty()) {
                 try {
@@ -230,14 +296,14 @@ public class ConversationService {
     }
 
     /**
-     * 获取指定用户最近 N 轮的对话摘要文本（供画像抽取使用）
+     * Get a summary of the user's latest N conversation turns for profile extraction.
      *
-     * 从 MySQL 查询最近消息，截取前 200 字符防止 prompt 过长。
+     * Query recent MySQL messages and truncate each to 200 characters to bound prompt length.
      */
     public String getRecentContext(Long userId, int rounds) {
         List<ConversationHistory> list = historyMapper.selectRecentByUser(userId, rounds * 2);
         List<String> lines = new ArrayList<>();
-        // selectRecentByUser 按时间倒序，需要反转以获得时间升序
+        // selectRecentByUser returns newest first; reverse for chronological order.
         Collections.reverse(list);
         for (ConversationHistory ch : list) {
             String content = ch.getContent();
@@ -250,63 +316,68 @@ public class ConversationService {
     }
 
     /**
-     * 从 Redis 获取指定会话的最近 N 条消息（格式化文本，供 Agent prompt 注入）
+     * Get the session's latest N Redis messages as formatted agent prompt context.
      *
-     * 用于 TextReplyAgent 等需要多轮上下文的场景。
-     * 从当前 session 的 Redis 短期记忆中读取，不跨 session 混杂。
+     * Used by TextReplyAgent and other multi-turn context consumers.
+     * Read only the current session's Redis memory; do not mix sessions.
      */
     public String getRecentMessages(Long userId, String sessionId, int count) {
-        String redisKey = REDIS_KEY_PREFIX + userId + ":" + sessionId;
-        try {
-            String json = redisCache.getCacheObject(redisKey);
-            if (json == null || json.isEmpty()) {
-                return "";
-            }
-            var messages = JSON.parseArray(json);
-            if (messages == null || messages.isEmpty()) {
-                return "";
-            }
-            // 取最近 count 条
-            int start = Math.max(0, messages.size() - count);
-            StringBuilder sb = new StringBuilder();
-            for (int i = start; i < messages.size(); i++) {
-                var msg = (com.alibaba.fastjson2.JSONObject) messages.get(i);
-                sb.append(msg.getString("role"))
-                  .append(": ")
-                  .append(msg.getString("content"))
-                  .append("\n");
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            log.warn("读取 Redis 短期记忆失败: key={}, error={}", redisKey, e.getMessage());
-            return "";
+        requireUserId(userId);
+        String normalizedSessionId = requiredSessionId(sessionId);
+        if (count <= 0) return "";
+        int limit = Math.min(count, REDIS_MAX_MSG);
+        String redisKey = REDIS_KEY_PREFIX + userId + ":" + normalizedSessionId;
+        if (mustBypassCache(redisKey)) {
+            return formatRecentMessages(recentDurableMessages(userId, normalizedSessionId, limit), limit);
         }
+        try {
+            List<Map<String, Object>> messages = redisCache.getCacheList(redisKey);
+            if (messages != null && !messages.isEmpty()) {
+                return formatRecentMessages(messages, limit);
+            }
+        } catch (Exception e) {
+            log.warn("Redis conversation cache read failed; falling back to durable history: key={}, error={}",
+                    redisKey, e.getMessage());
+        }
+        return formatRecentMessages(recentDurableMessages(userId, normalizedSessionId, limit), limit);
+    }
+
+    private String formatRecentMessages(List<Map<String, Object>> messages, int limit) {
+        StringBuilder text = new StringBuilder();
+        for (int i = Math.max(0, messages.size() - limit); i < messages.size(); i++) {
+            Map<String, Object> message = messages.get(i);
+            if (!(message.get("role") instanceof String) || !(message.get("content") instanceof String)) {
+                throw new IllegalStateException("Invalid conversation cache entry");
+            }
+            text.append(message.get("role")).append(": ").append(message.get("content")).append('\n');
+        }
+        return text.toString();
     }
 
     /**
-     * 获取用户跨所有会话的最近消息摘要（供新会话/TextReplyAgent 注入长期记忆）
+     * Get recent cross-session message summaries for long-term memory in new sessions and TextReplyAgent.
      *
-     * 与 getRecentContext() 的区别：
-     * - getRecentContext() 用于画像抽取，消息截断 200 字符
-     * - 本方法用于 TextReplyAgent，保留较完整内容，帮助 AI 在新会话中"记住"之前的学习主题
+     * Differences from getRecentContext()：
+     * - getRecentContext() used for profile extraction, truncating messages to 200 characters.
+     * - This method retains more content for TextReplyAgent to recall earlier learning topics in a new session.
      *
-     * @param userId       用户 ID
-     * @param maxMessages  最大消息条数（建议 ≤ 10）
-     * @return 格式化文本摘要，无记录时返回空字符串
+     * @param userId       User ID
+     * @param maxMessages  Maximum messages (recommended: at most 10)
+     * @return Formatted summary, or an empty string when no records exist
      */
     public String getRecentCrossSessionContext(Long userId, int maxMessages) {
         List<ConversationHistory> list = historyMapper.selectRecentByUser(userId, maxMessages);
         if (list == null || list.isEmpty()) return "";
-        // 按时间升序排列
+        // Sort chronologically.
         java.util.Collections.reverse(list);
         StringBuilder sb = new StringBuilder();
-        sb.append("该学生近期学习动态（跨所有会话）：\n");
+        sb.append("Recent student learning activity across all sessions:\n");
         for (ConversationHistory ch : list) {
-            // 只取 user 消息（代表提问主题），避免 AI 回复过长
+            // Use only user messages as question topics to avoid lengthy AI replies.
             if (!"user".equals(ch.getRole())) continue;
             String content = ch.getContent();
             if (content == null || content.isBlank()) continue;
-            // 保留前 150 字符作为主题摘要
+            // Keep the first 150 characters as the topic summary.
             if (content.length() > 150) {
                 content = content.substring(0, 150) + "...";
             }
@@ -316,7 +387,7 @@ public class ConversationService {
     }
 
     /**
-     * 生成新的会话 ID（8 位 UUID）
+     * Generate a new session ID (8 UUID characters).
      */
     public String newSessionId() {
         return UUID.randomUUID().toString().substring(0, 8);
@@ -377,7 +448,18 @@ public class ConversationService {
     }
 
     private void evictRedisAfterCommit(Long userId, String sessionId) {
-        Runnable eviction = () -> redisCache.deleteObject(REDIS_KEY_PREFIX + userId + ":" + sessionId);
+        Runnable eviction = () -> {
+            for (String prefix : List.of(LEGACY_REDIS_KEY_PREFIX, REDIS_KEY_PREFIX)) {
+                try {
+                    redisCache.deleteObject(prefix + userId + ":" + sessionId);
+                } catch (Exception e) {
+                    if (REDIS_KEY_PREFIX.equals(prefix)) {
+                        markCacheDirty(prefix + userId + ":" + sessionId);
+                    }
+                    log.warn("Redis conversation cache eviction failed: error={}", e.getMessage());
+                }
+            }
+        };
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
             eviction.run();
             return;
@@ -394,16 +476,16 @@ public class ConversationService {
         });
     }
 
-    // ===== 兼容旧方法（保留签名，内部委托给新方法） =====
+    // ===== Legacy compatibility methods preserving signatures and delegating internally =====
 
     /**
-     * @deprecated 使用 getMessages(Long userId, String sessionId) 替代
+     * @deprecated Use getMessages(Long userId, String sessionId) instead.
      */
     @Deprecated
     public List<Map<String, Object>> getMessages(String sessionId) {
-        // 兼容旧代码：sessionId 不在内存中就无法查询，
-        // 旧代码中此方法已极少被直接调用（Controller 通过 userId 调用新签名）
-        log.warn("调用了已过时的 getMessages(sessionId)，返回空列表。请使用 getMessages(userId, sessionId)");
+        // Legacy compatibility: sessionId alone cannot query messages outside memory;
+        // direct calls are rare because controllers use the new userId-based signature.
+        log.warn("Deprecated getMessages(sessionId) called; returning an empty list. Use getMessages(userId, sessionId)");
         return List.of();
     }
 }

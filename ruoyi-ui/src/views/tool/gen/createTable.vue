@@ -1,11 +1,11 @@
 <template>
-  <!-- 创建表 -->
-  <el-dialog title="创建表" :visible.sync="visible" width="800px" top="5vh" append-to-body>
-    <span>创建表语句(支持多个建表语句)：</span>
-    <el-input type="textarea" :rows="10" placeholder="请输入文本" v-model="content"></el-input>
+  <!-- Create table -->
+  <el-dialog title="Create table" :visible.sync="visible" width="800px" top="5vh" append-to-body>
+    <span>Create table statement(Support multiple table creation statements)：</span>
+    <el-input type="textarea" :rows="10" placeholder="Please enter text" v-model="content"></el-input>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleCreateTable">确 定</el-button>
-      <el-button @click="visible = false">取 消</el-button>
+      <el-button type="primary" @click="handleCreateTable">Confirm </el-button>
+      <el-button @click="visible = false">Cancel </el-button>
     </div>
   </el-dialog>
 </template>
@@ -15,21 +15,21 @@ import { createTable } from "@/api/tool/gen"
 export default {
   data() {
     return {
-      // 遮罩层
+      // Overlay
       visible: false,
-      // 文本内容
+      // Text content
       content: ""
     }
   },
   methods: {
-    // 显示弹框
+    // Show pop-up box
     show() {
       this.visible = true
     },
-    /** 创建按钮操作 */
+    /** Create button action */
     handleCreateTable() {
       if (this.content === "") {
-        this.$modal.msgError("请输入建表语句")
+        this.$modal.msgError("Please enter the table creation statement")
         return
       }
       createTable({ sql: this.content, tplWebType: 'element-ui' }).then(res => {

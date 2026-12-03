@@ -14,7 +14,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.security.context.AuthenticationContextHolder;
 
 /**
- * 登录密码方法
+ * Login password method
  * 
  * @author ruoyi
  */
@@ -31,10 +31,10 @@ public class SysPasswordService
     private int lockTime;
 
     /**
-     * 登录账户密码错误次数缓存键名
+     * Cache key name for the number of incorrect login account passwords
      * 
-     * @param username 用户名
-     * @return 缓存键key
+     * @param username Username
+     * @return Cache key key
      */
     private String getCacheKey(String username)
     {

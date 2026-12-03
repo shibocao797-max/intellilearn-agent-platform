@@ -1,6 +1,6 @@
 export default {
-  '401': '认证失败，无法访问系统资源',
-  '403': '当前操作没有权限',
-  '404': '访问资源不存在',
-  'default': '系统未知错误，请反馈给管理员'
+  '401': 'Authentication failed. Sign in to access this resource.',
+  '403': 'There is no permission for the current operation',
+  '404': 'Access resource does not exist',
+  'default': 'An unexpected error occurred. Contact your administrator.'
 }
