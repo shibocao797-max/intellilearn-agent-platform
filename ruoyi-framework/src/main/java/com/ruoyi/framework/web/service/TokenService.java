@@ -25,7 +25,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * token验证处理
+ * token verification processing
  * 
  * @author ruoyi
  */
@@ -34,15 +34,15 @@ public class TokenService
 {
     private static final Logger log = LoggerFactory.getLogger(TokenService.class);
 
-    // 令牌自定义标识
+    // Token custom identification
     @Value("${token.header}")
     private String header;
 
-    // 令牌秘钥
+    // Token key
     @Value("${token.secret}")
     private String secret;
 
-    // 令牌有效期（默认30分钟）
+    // Token validity period (default 30 minutes)
     @Value("${token.expireTime}")
     private int expireTime;
 
@@ -56,20 +56,20 @@ public class TokenService
     private RedisCache redisCache;
 
     /**
-     * 获取用户身份信息
+     * Get user identity information
      * 
-     * @return 用户信息
+     * @return User information
      */
     public LoginUser getLoginUser(HttpServletRequest request)
     {
-        // 获取请求携带的令牌
+        // Get the token carried by the request
         String token = getToken(request);
         if (StringUtils.isNotEmpty(token))
         {
             try
             {
                 Claims claims = parseToken(token);
-                // 解析对应的权限以及用户信息
+                // Parse corresponding permissions and user information
                 String uuid = (String) claims.get(Constants.LOGIN_USER_KEY);
                 String userKey = getTokenKey(uuid);
                 LoginUser user = redisCache.getCacheObject(userKey);
@@ -77,14 +77,14 @@ public class TokenService
             }
             catch (Exception e)
             {
-                log.error("获取用户信息异常'{}'", e.getMessage());
+                log.error("Failed to retrieve user information '{}'", e.getMessage());
             }
         }
         return null;
     }
 
     /**
-     * 设置用户身份信息
+     * Set user identity information
      */
     public void setLoginUser(LoginUser loginUser)
     {
@@ -95,7 +95,7 @@ public class TokenService
     }
 
     /**
-     * 删除用户身份信息
+     * Delete user identification information
      */
     public void delLoginUser(String token)
     {
@@ -107,10 +107,10 @@ public class TokenService
     }
 
     /**
-     * 创建令牌
+     * Create token
      * 
-     * @param loginUser 用户信息
-     * @return 令牌
+     * @param loginUser User information
+     * @return token
      */
     public String createToken(LoginUser loginUser)
     {
@@ -126,10 +126,10 @@ public class TokenService
     }
 
     /**
-     * 验证令牌有效期，相差不足20分钟，自动刷新缓存
+     * Refresh the cached token if fewer than 20 minutes remain before expiration
      * 
-     * @param loginUser 登录信息
-     * @return 令牌
+     * @param loginUser Login information
+     * @return token
      */
     public void verifyToken(LoginUser loginUser)
     {
@@ -142,23 +142,23 @@ public class TokenService
     }
 
     /**
-     * 刷新令牌有效期
+     * Refresh token validity period
      * 
-     * @param loginUser 登录信息
+     * @param loginUser Login information
      */
     public void refreshToken(LoginUser loginUser)
     {
         loginUser.setLoginTime(System.currentTimeMillis());
         loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
-        // 根据uuid将loginUser缓存
+        // Cache loginUser based on uuid
         String userKey = getTokenKey(loginUser.getToken());
         redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
     }
 
     /**
-     * 设置用户代理信息
+     * Set user agent information
      * 
-     * @param loginUser 登录信息
+     * @param loginUser Login information
      */
     public void setUserAgent(LoginUser loginUser)
     {
@@ -171,10 +171,10 @@ public class TokenService
     }
 
     /**
-     * 从数据声明生成令牌
+     * Generate tokens from data claims
      *
-     * @param claims 数据声明
-     * @return 令牌
+     * @param claims Data statement
+     * @return token
      */
     private String createToken(Map<String, Object> claims)
     {
@@ -185,10 +185,10 @@ public class TokenService
     }
 
     /**
-     * 从令牌中获取数据声明
+     * Get data claims from token
      *
-     * @param token 令牌
-     * @return 数据声明
+     * @param token token
+     * @return Data statement
      */
     private Claims parseToken(String token)
     {
@@ -199,10 +199,10 @@ public class TokenService
     }
 
     /**
-     * 从令牌中获取用户名
+     * Get username from token
      *
-     * @param token 令牌
-     * @return 用户名
+     * @param token token
+     * @return Username
      */
     public String getUsernameFromToken(String token)
     {
@@ -211,7 +211,7 @@ public class TokenService
     }
 
     /**
-     * 获取请求token
+     * Get request token
      *
      * @param request
      * @return token
@@ -232,14 +232,14 @@ public class TokenService
     }
 
     /**
-     * 角色权限变更后，刷新所有持有该角色的在线用户权限
+     * After the role permissions are changed, refresh the permissions of all online users holding the role.
      *
-     * @param roleId            变更的角色ID
-     * @param permissionService 权限服务
+     * @param roleId            Changed role ID
+     * @param permissionService Permission service
      */
     public void refreshPermissionByRoleId(Long roleId, SysPermissionService permissionService)
     {
-        // 扫描所有在线 token
+        // Scan all online token
         String pattern = CacheConstants.LOGIN_TOKEN_KEY + "*";
         Collection<String> keys = redisCache.keys(pattern);
         if (keys == null || keys.isEmpty())
@@ -251,20 +251,20 @@ public class TokenService
             LoginUser loginUser = redisCache.getCacheObject(key);
             if (loginUser == null || loginUser.getUser() == null || loginUser.getUser().isAdmin())
             {
-                // 管理员拥有所有权限，跳过
+                // Administrator has all permissions, skip
                 continue;
             }
-            // 判断该用户是否拥有此角色
+            // Determine whether the user has this role
             boolean hasRole = loginUser.getUser().getRoles() != null
                     && loginUser.getUser().getRoles().stream().anyMatch(r -> roleId.equals(r.getRoleId()));
             if (!hasRole)
             {
                 continue;
             }
-            // 刷新权限缓存
+            // Refresh permission cache
             loginUser.setPermissions(permissionService.getMenuPermission(loginUser.getUser()));
             refreshToken(loginUser);
-            log.info("角色[{}]权限变更，已刷新在线用户[{}]的权限缓存", roleId, loginUser.getUsername());
+            log.info("Permissions for role [{}] changed; refreshed permissions for online user [{}]", roleId, loginUser.getUsername());
         }
     }
 }

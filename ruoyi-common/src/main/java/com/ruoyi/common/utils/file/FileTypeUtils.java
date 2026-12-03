@@ -4,19 +4,19 @@ import java.io.File;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * 文件类型工具类
+ * File type tool class
  *
  * @author ruoyi
  */
 public class FileTypeUtils
 {
     /**
-     * 获取文件类型
+     * Get file type
      * <p>
-     * 例如: ruoyi.txt, 返回: txt
+     * For example, : ruoyi.txt, returns : txt
      * 
-     * @param file 文件名
-     * @return 后缀（不含".")
+     * @param file file name
+     * @return Suffix (excluding ".")
      */
     public static String getFileType(File file)
     {
@@ -28,12 +28,12 @@ public class FileTypeUtils
     }
 
     /**
-     * 获取文件类型
+     * Get file type
      * <p>
-     * 例如: ruoyi.txt, 返回: txt
+     * For example, : ruoyi.txt, returns : txt
      *
-     * @param fileName 文件名
-     * @return 后缀（不含".")
+     * @param fileName file name
+     * @return Suffix (excluding ".")
      */
     public static String getFileType(String fileName)
     {
@@ -46,10 +46,10 @@ public class FileTypeUtils
     }
 
     /**
-     * 获取文件类型
+     * Get file type
      * 
-     * @param photoByte 文件字节码
-     * @return 后缀（不含".")
+     * @param photoByte file bytecode
+     * @return Suffix (excluding ".")
      */
     public static String getFileExtendName(byte[] photoByte)
     {

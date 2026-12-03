@@ -9,32 +9,32 @@ import com.ruoyi.common.annotation.Excel.ColumnType;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 参数配置表 sys_config
- * 
+ * Parameter configuration table sys_config
+ *
  * @author ruoyi
  */
 public class SysConfig extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 参数主键 */
-    @Excel(name = "参数主键", cellType = ColumnType.NUMERIC)
+    /** Parameter primary key */
+    @Excel(importNames = {"\u53c2\u6570\u4e3b\u952e"}, name = "Parameter ID", cellType = ColumnType.NUMERIC)
     private Long configId;
 
-    /** 参数名称 */
-    @Excel(name = "参数名称")
+    /** Parameter name */
+    @Excel(importNames = {"\u53c2\u6570\u540d\u79f0"}, name = "Parameter name")
     private String configName;
 
-    /** 参数键名 */
-    @Excel(name = "参数键名")
+    /** Parameter key name */
+    @Excel(importNames = {"\u53c2\u6570\u952e\u540d"}, name = "Parameter key")
     private String configKey;
 
-    /** 参数键值 */
-    @Excel(name = "参数键值")
+    /** Parameter key value */
+    @Excel(importNames = {"\u53c2\u6570\u952e\u503c"}, name = "Parameter value")
     private String configValue;
 
-    /** 系统内置（Y是 N否） */
-    @Excel(name = "系统内置", readConverterExp = "Y=是,N=否")
+    /** Built-in system (Y Yes N No) */
+    @Excel(importNames = {"\u7cfb\u7edf\u5185\u7f6e"}, importConverterExp = "Y=\u662f,N=\u5426", name = "Built-in", readConverterExp = "Y=Yes,N=No")
     private String configType;
 
     public Long getConfigId()
@@ -47,8 +47,8 @@ public class SysConfig extends BaseEntity
         this.configId = configId;
     }
 
-    @NotBlank(message = "参数名称不能为空")
-    @Size(min = 0, max = 100, message = "参数名称不能超过100个字符")
+    @NotBlank(message = "Parameter name must not be blank")
+    @Size(min = 0, max = 100, message = "Parameter name must not exceed 100 characters")
     public String getConfigName()
     {
         return configName;
@@ -59,8 +59,8 @@ public class SysConfig extends BaseEntity
         this.configName = configName;
     }
 
-    @NotBlank(message = "参数键名长度不能为空")
-    @Size(min = 0, max = 100, message = "参数键名长度不能超过100个字符")
+    @NotBlank(message = "Parameter key must not be blank")
+    @Size(min = 0, max = 100, message = "Parameter key must not exceed 100 characters")
     public String getConfigKey()
     {
         return configKey;
@@ -71,8 +71,8 @@ public class SysConfig extends BaseEntity
         this.configKey = configKey;
     }
 
-    @NotBlank(message = "参数键值不能为空")
-    @Size(min = 0, max = 500, message = "参数键值长度不能超过500个字符")
+    @NotBlank(message = "Parameter value must not be blank")
+    @Size(min = 0, max = 500, message = "Parameter value must not exceed 500 characters")
     public String getConfigValue()
     {
         return configValue;
@@ -92,7 +92,7 @@ public class SysConfig extends BaseEntity
     {
         this.configType = configType;
     }
-    
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)

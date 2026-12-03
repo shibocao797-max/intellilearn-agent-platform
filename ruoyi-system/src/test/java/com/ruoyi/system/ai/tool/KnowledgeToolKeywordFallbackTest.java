@@ -21,25 +21,25 @@ class KnowledgeToolKeywordFallbackTest
     @Test
     void chineseBinaryTreeQueryFindsEnglishSeedWithoutVectorSearch() throws Exception
     {
-        assertTranslatedConcept("请讲解二叉树", "二叉树", "Binary Tree Fundamentals");
+        assertTranslatedConcept("\u8bf7\u8bb2\u89e3\u4e8c\u53c9\u6811", "\u4e8c\u53c9\u6811", "Binary Tree Fundamentals");
     }
 
     @Test
     void chineseBubbleSortQueryFindsEnglishSeedWithoutVectorSearch() throws Exception
     {
-        assertTranslatedConcept("冒泡排序的时间复杂度是多少", "冒泡排序", "Bubble Sort: Complexity and Optimization");
+        assertTranslatedConcept("\u5192\u6ce1\u6392\u5e8f\u7684\u65f6\u95f4\u590d\u6742\u5ea6\u662f\u591a\u5c11", "\u5192\u6ce1\u6392\u5e8f", "Bubble Sort: Complexity and Optimization");
     }
 
     @Test
     void chinesePointerQueryFindsEnglishSeedWithoutVectorSearch() throws Exception
     {
-        assertTranslatedConcept("解释指针的常见风险", "指针", "Common C Pointer Risks");
+        assertTranslatedConcept("\u89e3\u91ca\u6307\u9488\u7684\u5e38\u89c1\u98ce\u9669", "\u6307\u9488", "Common C Pointer Risks");
     }
 
     @Test
     void chineseMachineLearningQueryFindsEnglishSeedWithoutVectorSearch() throws Exception
     {
-        assertTranslatedConcept("机器学习的基本流程是什么", "机器学习", "Machine Learning Workflow");
+        assertTranslatedConcept("\u673a\u5668\u5b66\u4e60\u7684\u57fa\u672c\u6d41\u7a0b\u662f\u4ec0\u4e48", "\u673a\u5668\u5b66\u4e60", "Machine Learning Workflow");
     }
 
     @ParameterizedTest
@@ -57,21 +57,21 @@ class KnowledgeToolKeywordFallbackTest
     private static Stream<Arguments> translatedSeedSubtopics()
     {
         return Stream.of(
-                Arguments.of("C语言", "C Pointer Fundamentals", "C Programming",
+                Arguments.of("C\u8bed\u8a00", "C Pointer Fundamentals", "C Programming",
                         "C,pointers,address-of,dereference,NULL,memory address", "A pointer stores a memory address."),
-                Arguments.of("数组", "Common C Pointer Risks", "C Programming",
+                Arguments.of("\u6570\u7ec4", "Common C Pointer Risks", "C Programming",
                         "C,pointers,malloc,free", "Common pointer risks include out-of-bounds array access."),
-                Arguments.of("排序", "Bubble Sort: Core Idea", "Algorithms",
+                Arguments.of("\u6392\u5e8f", "Bubble Sort: Core Idea", "Algorithms",
                         "bubble sort,sorting,algorithms,nested loops", "Compare adjacent elements."),
-                Arguments.of("算法", "Bubble Sort: Core Idea", "Algorithms",
+                Arguments.of("\u7b97\u6cd5", "Bubble Sort: Core Idea", "Algorithms",
                         "bubble sort,sorting,nested loops", "Compare adjacent elements."),
-                Arguments.of("数据库", "SQL Query Fundamentals", "Databases",
+                Arguments.of("\u6570\u636e\u5e93", "SQL Query Fundamentals", "Databases",
                         "SQL,SELECT,WHERE,GROUP BY,HAVING", "WHERE filters rows before grouping."),
-                Arguments.of("回归", "Machine Learning Workflow", "Machine Learning",
+                Arguments.of("\u56de\u5f52", "Machine Learning Workflow", "Machine Learning",
                         "machine learning,feature engineering", "Common tasks include classification and regression."),
-                Arguments.of("分类", "Machine Learning Workflow", "Machine Learning",
+                Arguments.of("\u5206\u7c7b", "Machine Learning Workflow", "Machine Learning",
                         "machine learning,feature engineering", "Common tasks include classification and regression."),
-                Arguments.of("监督学习", "Machine Learning Workflow", "Machine Learning",
+                Arguments.of("\u76d1\u7763\u5b66\u4e60", "Machine Learning Workflow", "Machine Learning",
                         "machine learning,supervised learning,classification,regression,feature engineering,model evaluation",
                         "Classification models can be evaluated using accuracy, precision, and recall.")
         );

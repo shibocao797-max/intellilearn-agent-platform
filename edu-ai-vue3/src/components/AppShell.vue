@@ -22,14 +22,14 @@
             <img :src="brandLogo" alt="" aria-hidden="true" />
           </div>
           <div>
-            <h1>智学协同</h1>
+            <h1>IntelliLearn</h1>
           </div>
         </div>
         <button
           class="panel-toggle-button"
           type="button"
-          aria-label="收起左侧栏"
-          title="收起左侧栏"
+          aria-label="Collapse left column"
+          title="Collapse left column"
           @click="handleSidebarToggle"
         >
           <span class="material-symbols-outlined">chevron_left</span>
@@ -38,7 +38,7 @@
 
       <button class="new-session" type="button" @click="handleCreateSession">
         <span class="material-symbols-outlined">add</span>
-        新建会话
+        New session
       </button>
 
       <nav class="nav-section nav-main">
@@ -58,15 +58,15 @@
 
       <section class="projects-section">
         <div class="sidebar-section-head">
-          <span>项目</span>
-          <button class="mini-icon-button" type="button" title="新建项目" @click="openCreateProjectDialog">
+          <span>Projects</span>
+          <button class="mini-icon-button" type="button" title="New project" @click="openCreateProjectDialog">
             <span class="material-symbols-outlined">add</span>
           </button>
         </div>
 
         <div v-if="!projectTree.length" class="project-empty">
-          <strong>暂无项目</strong>
-          <p>创建项目后，历史会话会按项目归档，方便继续使用。</p>
+          <strong>No projects yet</strong>
+          <p>Your saved sessions will appear here.</p>
         </div>
 
         <div v-else class="projects-list">
@@ -79,7 +79,7 @@
               <button type="button" class="project-main-button" @click="handleProjectClick(project)">
                 <div class="project-row-main">
                   <span class="material-symbols-outlined project-chevron">
-                    {{ project.collapsed ? 'chevron_right' : 'expand_more' }}
+                    {{ project.collapsed ?'chevron_right' : 'expand_more' }}
                   </span>
                   <span class="material-symbols-outlined filled">folder_open</span>
                   <strong>{{ project.name }}</strong>
@@ -88,7 +88,7 @@
               <button
                 type="button"
                 class="project-action-button"
-                :title="`在 ${project.name} 中创建会话`"
+                :title="`New session in ${project.name}`"
                 @pointerdown.stop
                 @click.stop="createSessionInProject(project.id)"
               >
@@ -113,7 +113,7 @@
                 "
               >
                 <span class="session-title">{{ session.displayTitle }}</span>
-                <small>{{ session.lastActiveLabel || '刚刚创建' }}</small>
+                <small>{{ session.lastActiveLabel || 'Just created' }}</small>
               </button>
             </div>
           </article>
@@ -128,10 +128,10 @@
             :to="{ name: 'settings', query: { section: 'settings' } }"
           >
             <span class="material-symbols-outlined" :class="{ filled: isSettingsRoute }">settings</span>
-            <span>设置</span>
+            <span>Settings</span>
           </RouterLink>
 
-          <div class="settings-flyout" role="menu" aria-label="设置子菜单">
+          <div class="settings-flyout" role="menu" aria-label="Settings submenu">
             <RouterLink
               v-for="item in settingsLinks"
               :key="item.section"
@@ -152,7 +152,7 @@
       v-if="mobileNavOpen"
       class="mobile-nav-scrim"
       type="button"
-      aria-label="关闭导航菜单"
+      aria-label="Close navigation menu"
       @click="closeMobileNav"
     ></button>
 
@@ -160,8 +160,8 @@
       v-if="sidebarCollapsed"
       class="edge-restore-button edge-restore-left"
       type="button"
-      aria-label="展开左侧栏"
-      title="展开左侧栏"
+      aria-label="Expand the left column"
+      title="Expand the left column"
       @click="expandSidebar"
     >
       <span class="material-symbols-outlined">chevron_right</span>
@@ -172,7 +172,7 @@
       class="layout-resize-handle sidebar-resize-handle"
       role="separator"
       aria-orientation="vertical"
-      aria-label="调整左侧栏宽度"
+      aria-label="Adjust left column width"
       @pointerdown.prevent.stop="startSidebarResize"
     ></div>
 
@@ -182,15 +182,15 @@
           ref="mobileMenuButtonRef"
           class="mobile-menu"
           type="button"
-          :aria-label="mobileNavOpen ? '关闭导航菜单' : '打开导航菜单'"
+          :aria-label="mobileNavOpen ?'Close navigation menu' : 'Open navigation menu'"
           aria-controls="primary-navigation"
           :aria-expanded="mobileNavOpen"
           @click="toggleMobileNav"
         >
           <span class="material-symbols-outlined">menu</span>
         </button>
-        <div class="top-title" aria-label="智学协同">
-          <span class="top-title-name">智学协同</span>
+        <div class="top-title" aria-label="IntelliLearn">
+          <span class="top-title-name">IntelliLearn</span>
         </div>
         <div class="top-actions" :class="{ 'has-runtime-task': runtimeIndicator }">
           <button
@@ -199,7 +199,7 @@
             :class="runtimeIndicator.tone"
             type="button"
             :title="runtimeIndicator.detail"
-            :aria-label="`${runtimeIndicator.label}。${runtimeIndicator.detail}`"
+            :aria-label="`${runtimeIndicator.label}. ${runtimeIndicator.detail}`"
             @click="openAgentDispatchCenter"
           >
             <span class="material-symbols-outlined" aria-hidden="true">
@@ -211,41 +211,41 @@
             <button
               class="icon-button notice-trigger"
               type="button"
-              title="通知"
-              aria-label="通知"
+              title="Notifications"
+              aria-label="Notifications"
               :aria-expanded="notificationsOpen"
               @click="toggleNotifications"
             >
               <span class="material-symbols-outlined">notifications_active</span>
-              <span v-if="unreadNotificationCount" class="notice-badge">{{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}</span>
+              <span v-if="unreadNotificationCount" class="notice-badge">{{ unreadNotificationCount > 99 ?'99+' : unreadNotificationCount }}</span>
             </button>
-            <section v-if="notificationsOpen" class="notice-popover" aria-label="最近通知">
+            <section v-if="notificationsOpen" class="notice-popover" aria-label="Recent notifications">
               <header class="notice-popover-head">
-                <div><strong>最近通知</strong><small>{{ unreadNotificationCount ? `${unreadNotificationCount} 条未读` : '全部已读' }}</small></div>
+                <div><strong>Recent notifications</strong><small>{{ unreadNotificationCount ?`${unreadNotificationCount} unread items` : 'All read' }}</small></div>
                 <button type="button" class="notice-mark-all" :disabled="!unreadNotificationCount || markingAllNotifications" @click="markAllNotificationsRead">
-                  {{ markingAllNotifications ? '处理中' : '将当前通知标为已读' }}
+                  {{ markingAllNotifications ?'Marking.' : 'Mark all as read' }}
                 </button>
               </header>
-              <div v-if="notificationsLoading" class="notice-state">正在加载通知...</div>
+              <div v-if="notificationsLoading" class="notice-state">Loading notifications.</div>
               <div v-else-if="notificationError" class="notice-state error">{{ notificationError }}</div>
-              <div v-else-if="!notifications.length" class="notice-state">暂无通知</div>
+              <div v-else-if="!notifications.length" class="notice-state">No notifications</div>
               <div v-else class="notice-list">
                 <article v-for="notice in notifications" :key="notice.noticeId" class="notice-item" :class="{ unread: !notice.isRead }">
                   <button type="button" class="notice-content" :disabled="notice.isRead || noticeMarkingId === notice.noticeId" @click="markNotificationRead(notice)">
                     <span class="notice-title-row"><strong>{{ notice.noticeTitle }}</strong><i v-if="!notice.isRead"></i></span>
-                    <span>{{ notice.noticeType === '2' ? '公告' : '通知' }}</span>
+                    <span>{{ notice.noticeType === '2' ?'Announcement' : 'Notifications' }}</span>
                     <small>{{ formatNoticeTime(notice.createTime) }}</small>
                   </button>
                   <div class="notice-actions">
                     <button v-if="!notice.isRead" type="button" class="notice-read-button" :disabled="noticeMarkingId === notice.noticeId" @click="markNotificationRead(notice)">
-                      {{ noticeMarkingId === notice.noticeId ? '处理中' : '标为已读' }}
+                      {{ noticeMarkingId === notice.noticeId ?'Processing' : 'Mark as read' }}
                     </button>
                     <button
                       type="button"
                       class="notice-delete-button"
                       :disabled="noticeDeletingId === notice.noticeId"
-                      :title="noticeDeletingId === notice.noticeId ? '正在删除' : '从我的通知中删除'"
-                      :aria-label="noticeDeletingId === notice.noticeId ? '正在删除通知' : `从我的通知中删除：${notice.noticeTitle}`"
+                      :title="noticeDeletingId === notice.noticeId ?'Deleting' : 'Remove from my notifications'"
+                      :aria-label="noticeDeletingId === notice.noticeId ?'Deleting notification' : `Remove from my notifications: ${notice.noticeTitle}`"
                       @click="hideNotification(notice)"
                     >
                       <span class="material-symbols-outlined">delete</span>
@@ -255,15 +255,15 @@
               </div>
             </section>
           </div>
-          <button class="icon-button sync-button" type="button" :disabled="syncing" :title="syncing ? '正在同步' : '同步工作区'" :aria-label="syncing ? '正在同步' : '同步工作区'" @click="syncWorkspace">
+          <button class="icon-button sync-button" type="button" :disabled="syncing" :title="syncing ?'Synchronizing' : 'Synchronize workspace'" :aria-label="syncing ?'Synchronizing' : 'Synchronize workspace'" @click="syncWorkspace">
             <span class="material-symbols-outlined" :class="{ spin: syncing }">sync</span>
           </button>
-          <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="icon-button dispatch-icon-button" type="button" title="打开Agent协作中心" aria-label="打开Agent协作中心" @click="openAgentDispatchCenter">
+          <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="icon-button dispatch-icon-button" type="button" title="Open agent workspace" aria-label="Open agent workspace" @click="openAgentDispatchCenter">
             <span class="material-symbols-outlined">account_tree</span>
           </button>
           <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="agent-dispatch" type="button" @click="openAgentDispatchCenter">
             <span class="material-symbols-outlined filled">account_tree</span>
-            Agent协作中心
+            Agent workspace
           </button>
           <span v-if="syncStatus" class="sync-status" :class="syncStatusTone">{{ syncStatus }}</span>
         </div>
@@ -291,11 +291,11 @@
     >
       <button type="button" @click="openRenameDialogFromMenu">
         <span class="material-symbols-outlined">edit</span>
-        <span>{{ contextMenu.type === 'project' ? '重命名项目' : '重命名会话' }}</span>
+        <span>{{ contextMenu.type === 'project' ?'Rename project' : 'Rename session' }}</span>
       </button>
       <button type="button" class="danger" @click="deleteFromMenu">
         <span class="material-symbols-outlined">delete</span>
-        <span>{{ contextMenu.type === 'project' ? '删除项目' : '删除会话' }}</span>
+        <span>{{ contextMenu.type === 'project' ?'Delete project' : 'Delete session' }}</span>
       </button>
     </div>
 
@@ -309,17 +309,17 @@
         </header>
 
         <label class="field">
-          <span>{{ editorDialog.mode === 'rename-session' ? '会话名称' : '项目名称' }}</span>
+          <span>{{ editorDialog.mode === 'rename-session' ?'session name' : 'Project name' }}</span>
           <input
             v-model.trim="editorDialog.value"
             class="control"
-            :placeholder="editorDialog.mode === 'create-project' ? '例如：AI+学习' : '输入新的名称'"
+            :placeholder="editorDialog.mode === 'create-project' ?'e.g.: AI+Learn' : 'Enter new name'"
           />
         </label>
 
         <footer class="dialog-actions">
-          <button class="ghost-button" type="button" @click="closeEditorDialog">取消</button>
-          <button class="primary-button dialog-submit" type="button" @click="submitEditorDialog">确认</button>
+          <button class="ghost-button" type="button" @click="closeEditorDialog">Cancel</button>
+          <button class="primary-button dialog-submit" type="button" @click="submitEditorDialog">Confirm</button>
         </footer>
       </section>
     </div>
@@ -335,9 +335,9 @@
         <p>{{ deleteDialogDescription }}</p>
         <p v-if="deleteDialog.error" class="delete-dialog-error">{{ deleteDialog.error }}</p>
         <footer class="dialog-actions">
-          <button class="ghost-button" type="button" :disabled="deleteDialog.submitting" @click="closeDeleteDialog">取消</button>
+          <button class="ghost-button" type="button" :disabled="deleteDialog.submitting" @click="closeDeleteDialog">Cancel</button>
           <button class="danger-button" type="button" :disabled="deleteDialog.submitting" @click="confirmDelete">
-            {{ deleteDialog.submitting ? '正在删除' : '确认删除' }}
+            {{ deleteDialog.submitting ?'Deleting' : 'Confirm deletion' }}
           </button>
         </footer>
       </section>
@@ -371,18 +371,18 @@ const activeProjectId = computed(() => workspace.state.activeProjectId)
 const activeSessionId = computed(() => workspace.state.activeSessionId)
 const isSettingsRoute = computed(() => route.path === '/settings')
 const dialogTitle = computed(() => {
-  if (editorDialog.mode === 'create-project') return '新建项目'
-  if (editorDialog.mode === 'rename-project') return '重命名项目'
-  return '重命名会话'
+  if (editorDialog.mode === 'create-project') return 'New project'
+  if (editorDialog.mode === 'rename-project') return 'Rename project'
+  return 'Rename session'
 })
-const deleteDialogTitle = computed(() => deleteDialog.type === 'project' ? '删除项目' : '删除会话')
+const deleteDialogTitle = computed(() => deleteDialog.type === 'project' ?'Delete project' : 'Delete session')
 const deleteDialogDescription = computed(() => {
   if (deleteDialog.type === 'project') {
     return deleteDialog.sessionCount
-      ? `删除项目“${deleteDialog.targetName}”后，项目下的 ${deleteDialog.sessionCount} 个会话也会一并删除。此操作无法撤销。`
-      : `确定删除项目“${deleteDialog.targetName}”吗？此操作无法撤销。`
+      ?`Delete project“${deleteDialog.targetName}”after, under the project ${deleteDialog.sessionCount} conversations will also be deleted. This action cannot be undone.`
+      : `Delete project“${deleteDialog.targetName}”?This action cannot be undone.`
   }
-  return `确定删除会话“${deleteDialog.targetName}”吗？此操作无法撤销。`
+  return `Confirm to delete session“${deleteDialog.targetName}”?This action cannot be undone.`
 })
 const shellStyle = computed(() => ({
   '--sidebar-runtime-width': `${sidebarCollapsed.value ? 0 : sidebarWidth.value}px`
@@ -426,12 +426,12 @@ const deleteDialog = reactive({
 })
 
 const mainNav = [
-  { path: '/chat', label: '聊天', icon: 'chat' },
-  { path: '/agent-dispatch', label: 'Agent协作中心', icon: 'account_tree' },
-  { path: '/profile', label: '个人资料', icon: 'person' },
-  { path: '/resources', label: '资源', icon: 'article' },
-  { path: '/quiz', label: '测验', icon: 'quiz' },
-  { path: '/report', label: '报告', icon: 'analytics' }
+  { path: '/chat', label: 'Chat', icon: 'chat' },
+  { path: '/agent-dispatch', label: 'Agent workspace', icon: 'account_tree' },
+  { path: '/profile', label: 'Profile', icon: 'person' },
+  { path: '/resources', label: 'Resources', icon: 'article' },
+  { path: '/quiz', label: 'Quiz', icon: 'quiz' },
+  { path: '/report', label: 'Report', icon: 'analytics' }
 ]
 
 const NAV_BY_KEY = new Map([
@@ -487,8 +487,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'reconnecting',
       icon: 'sync_problem',
-      label: '任务重连中',
-      detail: '任务仍在服务端执行，正在恢复状态连接。'
+      label: 'Reconnecting',
+      detail: 'The task is still executing on the server, Restoring status connection.'
     }
   }
 
@@ -496,8 +496,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'running',
       icon: 'sync',
-      label: '任务收尾同步中',
-      detail: `任务 ${String(task.taskId || '').slice(0, 8)} 正在补齐最终状态。`
+      label: 'Task ending synchronization in progress',
+      detail: `Task ${String(task.taskId || '').slice(0, 8)} Completing the final state.`
     }
   }
 
@@ -505,8 +505,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'cancelling',
       icon: 'pending_actions',
-      label: '正在取消任务',
-      detail: `任务 ${task.taskId.slice(0, 8)} 正在等待取消回执。`
+      label: 'Canceling task',
+      detail: `Task ${task.taskId.slice(0, 8)} Waiting for cancellation receipt.`
     }
   }
 
@@ -516,51 +516,51 @@ const runtimeIndicator = computed(() => {
   return {
     tone: 'running',
     icon: 'progress_activity',
-    label: runningCount ? `${runningCount} 个 Agent 协作中` : '学习任务执行中',
-    detail: `任务 ${String(task.taskId || '').slice(0, 8)}，点击查看真实运行轨迹。`
+    label: runningCount ?`${runningCount}  Agent Collaborating` : 'Learning task is being executed',
+    detail: `Task ${String(task.taskId || '').slice(0, 8)}, View task activity.`
   }
 })
 const taskStatusAnnouncement = computed(() => {
   const task = announcementTask.value
   if (!task) {
-    if (taskRuntime.state.connectionStatus === 'connecting') return '正在连接任务服务。'
-    return taskRuntime.state.connectionStatus === 'reconnecting' ? '任务连接正在恢复。' : ''
+    if (taskRuntime.state.connectionStatus === 'connecting') return 'Connecting to task service.'
+    return taskRuntime.state.connectionStatus === 'reconnecting' ?'Task connection is being restored.' : ''
   }
 
-  const taskLabel = String(task.taskId || '').slice(0, 8) || '当前任务'
-  if (taskRuntime.state.connectionStatus === 'connecting') return `任务 ${taskLabel} 正在连接任务服务。`
+  const taskLabel = String(task.taskId || '').slice(0, 8) || 'Current task'
+  if (taskRuntime.state.connectionStatus === 'connecting') return `Task ${taskLabel} Connecting to task service.`
   if (task.connectionStatus === 'reconnecting' || taskRuntime.state.connectionStatus === 'reconnecting') {
-    return `任务 ${taskLabel} 连接正在恢复，服务端任务仍在执行。`
+    return `Task ${taskLabel} Connection is recovering, The server task is still executing.`
   }
-  if (task._finalizationPending) return `任务 ${taskLabel} 已进入终态，正在同步最终状态。`
+  if (task._finalizationPending) return `Task ${taskLabel} Finished, Synchronizing final state.`
 
   const statusLabels = {
-    CREATED: '已创建',
-    ACCEPTED: '已接收',
-    PENDING: '等待执行',
-    QUEUED: '排队中',
-    RUNNING: '执行中',
-    PROCESSING: '处理中',
-    IN_PROGRESS: '执行中',
-    CANCELLING: '正在取消',
-    SUCCEEDED: '已完成',
-    COMPLETED: '已完成',
-    SUCCESS: '已完成',
-    DONE: '已完成',
-    FAILED: '执行失败',
-    ERROR: '执行失败',
-    CANCELLED: '已取消'
+    CREATED: 'Created',
+    ACCEPTED: 'Received',
+    PENDING: 'Waiting for execution',
+    QUEUED: 'Queuing',
+    RUNNING: 'Running',
+    PROCESSING: 'Processing',
+    IN_PROGRESS: 'Running',
+    CANCELLING: 'Canceling',
+    SUCCEEDED: 'Completed',
+    COMPLETED: 'Completed',
+    SUCCESS: 'Completed',
+    DONE: 'Completed',
+    FAILED: 'Failed',
+    ERROR: 'Failed',
+    CANCELLED: 'Canceled'
   }
   const status = String(task.status || '').toUpperCase()
-  const phase = task.currentPhase ? `，当前阶段${task.currentPhase}` : ''
-  const error = statusLabels[status] === '执行失败' && task.error ? `，${sanitizeDisplayText(task.error)}` : ''
-  return `任务 ${taskLabel}${statusLabels[status] || '状态已更新'}${phase}${error}。`
+  const phase = task.currentPhase ?`, Current stage ${task.currentPhase}` : ''
+  const error = statusLabels[status] === 'Failed' && task.error ?`, ${sanitizeDisplayText(task.error)}` : ''
+  return `Task ${taskLabel}${statusLabels[status] || 'Status updated'}${phase}${error}.`
 })
 
 const settingsLinks = [
-  { section: 'user', label: '个人中心', icon: 'account_circle' },
-  { section: 'menu', label: '菜单', icon: 'segment' },
-  { section: 'settings', label: '偏好设置', icon: 'settings' }
+  { section: 'user', label: 'My account', icon: 'account_circle' },
+  { section: 'menu', label: 'Menu', icon: 'segment' },
+  { section: 'settings', label: 'Preferences', icon: 'settings' }
 ]
 
 let stopSidebarDrag = null
@@ -582,7 +582,7 @@ async function loadNotifications() {
     const rows = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : []
     notifications.value = rows.map(notice => ({
       noticeId: notice.noticeId,
-      noticeTitle: notice.noticeTitle || '未命名通知',
+      noticeTitle: notice.noticeTitle || 'Unnamed notification',
       noticeType: notice.noticeType || '',
       createTime: notice.createTime || '',
       isRead: Boolean(notice.isRead)
@@ -592,7 +592,7 @@ async function loadNotifications() {
       ? Math.max(0, serverUnread)
       : notifications.value.filter(notice => !notice.isRead).length
   } catch (error) {
-    notificationError.value = error?.message || '通知加载失败，请稍后重试。'
+    notificationError.value = error?.message || 'Notification loading failed, Please try again later.'
   } finally {
     notificationsLoading.value = false
   }
@@ -606,7 +606,7 @@ async function markNotificationRead(notice) {
     notice.isRead = true
     unreadNotificationCount.value = Math.max(0, unreadNotificationCount.value - 1)
   } catch (error) {
-    notificationError.value = error?.message || '标记已读失败，请重试。'
+    notificationError.value = error?.message || 'Mark read failed, Please retry.'
   } finally {
     noticeMarkingId.value = null
   }
@@ -621,7 +621,7 @@ async function markAllNotificationsRead() {
     notifications.value.forEach(notice => { notice.isRead = true })
     unreadNotificationCount.value = 0
   } catch (error) {
-    notificationError.value = error?.message || '全部标为已读失败，请重试。'
+    notificationError.value = error?.message || 'Mark all as read failed, Please retry.'
   } finally {
     markingAllNotifications.value = false
   }
@@ -638,7 +638,7 @@ async function hideNotification(notice) {
     if (wasUnread) unreadNotificationCount.value = Math.max(0, unreadNotificationCount.value - 1)
     await loadNotifications()
   } catch (error) {
-    notificationError.value = error?.message || '删除通知失败，请重试。'
+    notificationError.value = error?.message || 'Failed to delete notification, Please retry.'
   } finally {
     noticeDeletingId.value = null
   }
@@ -648,7 +648,7 @@ function formatNoticeTime(value) {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleString('en-US', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 async function syncWorkspace({ silent = false } = {}) {
@@ -657,9 +657,9 @@ async function syncWorkspace({ silent = false } = {}) {
   if (!silent) syncStatus.value = ''
   try {
     await workspace.refreshWorkspace()
-    if (!silent) setSyncStatus('工作区和会话列表已同步', 'success')
+    if (!silent) setSyncStatus('Workspace and session lists synchronized', 'success')
   } catch (error) {
-    if (!silent) setSyncStatus(error?.message || '同步失败，请稍后重试。', 'error')
+    if (!silent) setSyncStatus(error?.message || 'Synchronization failed, Please try again later.', 'error')
   } finally {
     syncing.value = false
   }
@@ -736,7 +736,7 @@ function openRenameDialogFromMenu() {
   if (!contextMenu.value) return
 
   editorDialog.open = true
-  editorDialog.mode = contextMenu.value.type === 'project' ? 'rename-project' : 'rename-session'
+  editorDialog.mode = contextMenu.value.type === 'project' ?'rename-project' : 'rename-session'
   editorDialog.projectId = contextMenu.value.projectId || ''
   editorDialog.sessionId = contextMenu.value.sessionId || ''
   editorDialog.value = resolveCurrentName()
@@ -751,7 +751,7 @@ function deleteFromMenu() {
     openDeleteDialog({
       type: 'project',
       projectId: contextMenu.value.projectId,
-      targetName: targetProject?.name || '未命名项目',
+      targetName: targetProject?.name || 'Unnamed project',
       sessionCount: targetProject?.sessions?.length || 0
     })
     return
@@ -763,7 +763,7 @@ function deleteFromMenu() {
   openDeleteDialog({
     type: 'session',
     sessionId: contextMenu.value.sessionId,
-    targetName: session?.displayTitle || '当前会话'
+    targetName: session?.displayTitle || 'Current session'
   })
 }
 
@@ -803,7 +803,7 @@ async function confirmDelete() {
     closeDeleteDialog(true)
     router.push('/chat')
   } catch (error) {
-    deleteDialog.error = error?.message || (deleteDialog.type === 'project' ? '删除项目失败，请稍后重试。' : '删除会话失败，请稍后重试。')
+    deleteDialog.error = error?.message || (deleteDialog.type === 'project' ?'Could not delete project, Please try again later.' : 'Failed to delete session, Please try again later.')
   } finally {
     deleteDialog.submitting = false
   }
@@ -889,7 +889,7 @@ async function openAgentDispatchCenter() {
       project = projectTree.value.find(item => item.sessions.some(session => session.sessionId === sessionId))
     }
     if (!project) {
-      setSyncStatus('任务对应会话暂未加载，请同步工作区后重试。', 'error')
+      setSyncStatus('The task corresponding session has not been loaded yet, Please synchronize the workspace and try again.', 'error')
       return
     }
     workspace.selectSession(project.id, sessionId)

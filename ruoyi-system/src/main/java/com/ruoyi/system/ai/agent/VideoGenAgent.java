@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -33,37 +34,39 @@ public class VideoGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "videoGen"; }
     @Override public String resourceType() { return "video"; }
-    @Override public String displayName() { return "教学视频"; }
-    @Override public String agentRole() { return "提交真实教学视频生成任务，并保存 video_id、状态和视频 URL"; }
-    @Override public String[] capabilities() { return new String[]{"文生视频", "图生视频", "视频任务轮询", "多模态教学资源"}; }
+    @Override public String displayName() { return "Educational video"; }
+    @Override public String agentRole() { return "Submit educational video generation tasks and save the video_id, status, and video URL"; }
+    @Override public String[] capabilities() { return new String[]{"Text-to-video", "Image-to-video", "Video task polling", "Multimodal learning resources"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "AgnesVideoAPI", "ResourceTool"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
-        return containsAny(state.userMessage(), "真实视频", "教学视频", "短视频", "视频文件", "mp4", "文生视频", "图生视频");
+        return containsAny(state.userMessage(), "real video", "educational video", "short video", "video file",
+                "mp4", "text-to-video", "image-to-video", "\u771f\u5b9e\u89c6\u9891", "\u6559\u5b66\u89c6\u9891",
+                "\u77ed\u89c6\u9891", "\u89c6\u9891\u6587\u4ef6", "\u6587\u751f\u89c6\u9891", "\u56fe\u751f\u89c6\u9891");
     }
 
     @Override
     public String buildSystemPrompt(EducationState state) {
         return String.format("""
-            你是教学短视频导演。请把学习主题转成适合文生视频模型的中文视频 prompt。
+            You are an educational short-video director. Turn the learning topic into an English prompt for a text-to-video model.
 
-            学生画像:
+            Student profile:
             %s
 
-            要求:
-            - 输出 5 秒左右的课堂教学短视频描述。
-            - 包含主体、镜头运动、动态过程、画面风格、避免项。
-            - 画面必须解释知识点，不做广告片或纯氛围镜头。
-            - 不要要求视频中出现大量小字。
+            Requirements:
+            - Describe an approximately five-second classroom teaching video.
+            - Include subjects, camera movements, dynamic processes, visual style, and exclusions.
+            - The visuals must explain a concept, not resemble an advertisement or purely atmospheric footage.
+            - Do not request large amounts of small text in the video.
 
-            只输出一段最终视频 prompt，不要 Markdown。
+            Output only the final video prompt as one paragraph, without Markdown.
             """, state.profileJson());
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
-        return String.format("主题: %s\n用户问题: %s", extractTopic(state), state.userMessage());
+        return String.format("Topic: %s\nUser question: %s", extractTopic(state), state.userMessage());
     }
 
     @Override
@@ -78,7 +81,7 @@ public class VideoGenAgent implements ResourceGenAgent {
         media.put("prompt", videoPrompt);
         media.put("workflow", "async_video_task");
         media.put("async", true);
-        media.put("userMessage", "视频生成任务已创建，完成后可通过 videoId 查询状态。");
+        media.put("userMessage", "The video generation task has been created. Query its status using videoId.");
         return JSON.toJSONString(media, JSONWriter.Feature.PrettyFormat);
     }
 
@@ -86,14 +89,14 @@ public class VideoGenAgent implements ResourceGenAgent {
     public String persist(EducationState state, String result) {
         String videoUrl = extractJsonText(result, "videoUrl");
         Long resourceId = resourceTool.saveMediaResource(
-                extractTopic(state) + " - 教学视频",
+                extractTopic(state) + " - Educational video",
                 result,
                 "video",
-                "教学视频,video,agnes,multimodal,async",
+                "Educational video,video,agnes,multimodal,async",
                 state.userId(),
                 videoUrl,
                 null,
-                "约5秒");
+                "About 5 seconds");
         log.info("VideoGenAgent persisted resource: id={}, userId={}", resourceId, state.userId());
         return "video:" + resourceId;
     }
@@ -139,8 +142,9 @@ public class VideoGenAgent implements ResourceGenAgent {
 
     private boolean containsAny(String text, String... keywords) {
         if (text == null) return false;
+        String normalized = text.toLowerCase(Locale.ROOT);
         for (String keyword : keywords) {
-            if (keyword != null && !keyword.isBlank() && text.contains(keyword)) {
+            if (keyword != null && !keyword.isBlank() && normalized.contains(keyword.toLowerCase(Locale.ROOT))) {
                 return true;
             }
         }

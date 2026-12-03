@@ -12,18 +12,18 @@
     <artifactId>ruoyi-quartz</artifactId>
 
     <description>
-        quartz定时任务
+        Scheduled tasks
     </description>
 
     <dependencies>
 
-        <!-- 定时任务 -->
+        <!-- scheduled tasks -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-quartz</artifactId>
         </dependency>
 
-        <!-- 通用工具-->
+        <!-- general tools-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>

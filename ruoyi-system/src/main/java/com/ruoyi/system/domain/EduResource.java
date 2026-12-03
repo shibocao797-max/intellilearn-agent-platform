@@ -7,7 +7,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 推荐资源表 edu_resource
+ * Recommended resource table edu_resource
  *
  * @author ruoyi
  */
@@ -15,52 +15,52 @@ public class EduResource extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /** Primary key ID */
     private Long id;
 
-    /** 资源标题 */
+    /** Resource title */
     private String title;
 
-    /** 资源简介 */
+    /** Resource introduction */
     private String description;
 
-    /** 封面图片URL */
+    /** Cover image URL */
     private String coverUrl;
 
-    /** 资源类型: video/image/article/code/mindmap */
+    /** Resources Type: video/image/article/code/mindmap */
     private String type;
 
-    /** 来源: internal/bilibili/youtube/other */
+    /** Source: internal/bilibili/youtube/other */
     private String source;
 
-    /** 外部链接地址 */
+    /** External Link Address */
     private String sourceUrl;
 
-    /** B站BV号 */
+    /** Bilibili BV identifier */
     private String bvid;
 
-    /** 时长/阅读时间描述 */
+    /** Duration /reading Time description */
     private String duration;
 
-    /** 标签 */
+    /** Tags */
     private String tag;
 
-    /** 卡片图标emoji */
+    /** Card icon emoji */
     private String icon;
 
-    /** 卡片头部背景色 */
+    /** Card header background color */
     private String headerColor;
 
-    /** 排序权重(越大越靠前) */
+    /** Sort weight (Larger values appear earlier) */
     private Integer sortOrder;
 
-    /** 状态: 0=发布 1=下架 */
+    /** Status: 0= Published 1= Unpublished */
     private String status;
 
-    /** 用户ID（NULL=管理端推荐资源，非NULL=某个用户的AI生成资源） */
+    /** User ID (NULL= Recommended resources on the management side, Not NULL= A users AI Generate resources) */
     private Long userId;
 
-    /** 资源正文内容（富文本/代码/markdown，非视频类型使用） */
+    /** Resource text content (Rich text /code/markdown, Not videoType use) */
     private String content;
 
     public Long getId()
@@ -73,8 +73,8 @@ public class EduResource extends BaseEntity
         this.id = id;
     }
 
-    @NotBlank(message = "资源标题不能为空")
-    @Size(min = 0, max = 200, message = "资源标题不能超过200个字符")
+    @NotBlank(message = "Resource title must not be blank")
+    @Size(min = 0, max = 200, message = "Resource title must not exceed 200 characters")
     public String getTitle()
     {
         return title;
@@ -85,7 +85,7 @@ public class EduResource extends BaseEntity
         this.title = title;
     }
 
-    @Size(min = 0, max = 500, message = "资源简介不能超过500个字符")
+    @Size(min = 0, max = 500, message = "Resource description must not exceed 500 characters")
     public String getDescription()
     {
         return description;

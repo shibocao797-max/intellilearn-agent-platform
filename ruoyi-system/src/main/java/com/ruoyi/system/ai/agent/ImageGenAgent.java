@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -33,40 +34,40 @@ public class ImageGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "imageGen"; }
     @Override public String resourceType() { return "image"; }
-    @Override public String displayName() { return "教学配图"; }
-    @Override public String agentRole() { return "生成教学插图、知识点示意图、封面图和视频关键帧"; }
-    @Override public String[] capabilities() { return new String[]{"文生图", "教学插图", "关键帧", "视觉化资源"}; }
+    @Override public String displayName() { return "Educational illustration"; }
+    @Override public String agentRole() { return "Generate educational illustrations, concept diagrams, cover images, and video keyframes"; }
+    @Override public String[] capabilities() { return new String[]{"Text-to-image", "Educational illustration", "Keyframe", "Visual resources"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "AgnesImageAPI", "ResourceTool"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
         String message = state.userMessage();
         String profile = state.profileJson();
-        return containsAny(message, "图片", "插图", "图解", "示意图", "配图", "封面", "关键帧", "可视化")
-                || containsAny(profile, "视觉", "visual");
+        return containsAny(message, "\u56fe\u7247", "image", "\u63d2\u56fe", "illustration", "\u56fe\u89e3", "diagram", "\u793a\u610f\u56fe", "schematic", "\u914d\u56fe", "illustration", "\u5c01\u9762", "cover", "\u5173\u952e\u5e27", "Keyframe", "\u53ef\u89c6\u5316", "visualization")
+                || containsAny(profile, "\u89c6\u89c9", "visual");
     }
 
     @Override
     public String buildSystemPrompt(EducationState state) {
         return String.format("""
-            你是教学视觉设计师。请把学习主题转成适合 AI 文生图模型的中文生成提示词。
+            You are an educational visual designer. Turn the learning topic into an English prompt for an AI text-to-image model.
 
-            学生画像:
+            Student profile:
             %s
 
-            要求:
-            - 画面必须服务知识理解，不做无关装饰。
-            - 适合课堂投屏和资源卡片展示。
-            - 包含主体、关系、构图、风格、文字限制、避免项。
-            - 不要要求图片里出现大量中文小字。
+            Requirements:
+            - The image must support understanding; omit unrelated decoration.
+            - Suitable for classroom projection and resource cards.
+            - Include subjects, relationships, composition, style, text constraints, and exclusions.
+            - Do not request large amounts of small text in the image.
 
-            只输出一段最终图像 prompt，不要 Markdown。
+            Output only the final image prompt as one paragraph, without Markdown.
             """, state.profileJson());
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
-        return String.format("主题: %s\n用户问题: %s", extractTopic(state), state.userMessage());
+        return String.format("Topic: %s\nUser question: %s", extractTopic(state), state.userMessage());
     }
 
     @Override
@@ -79,7 +80,7 @@ public class ImageGenAgent implements ResourceGenAgent {
         Map<String, Object> media = agnesMediaClient.generateImage(imagePrompt, "1024x768");
         media.put("topic", extractTopic(state));
         media.put("prompt", imagePrompt);
-        media.put("usage", "教学插图/知识点示意图/视频关键帧");
+        media.put("usage", "Educational illustration/concept diagram/video keyframe");
         return JSON.toJSONString(media, JSONWriter.Feature.PrettyFormat);
     }
 
@@ -87,10 +88,10 @@ public class ImageGenAgent implements ResourceGenAgent {
     public String persist(EducationState state, String result) {
         String imageUrl = extractJsonText(result, "url");
         Long resourceId = resourceTool.saveMediaResource(
-                extractTopic(state) + " - 教学配图",
+                extractTopic(state) + " - Educational illustration",
                 result,
                 "image",
-                "教学配图,image,agnes,keyframe,visual",
+                "Educational illustration,image,agnes,keyframe,visual",
                 state.userId(),
                 imageUrl,
                 imageUrl,
@@ -138,8 +139,9 @@ public class ImageGenAgent implements ResourceGenAgent {
 
     private boolean containsAny(String text, String... keywords) {
         if (text == null) return false;
+        String normalized = text.toLowerCase(Locale.ROOT);
         for (String keyword : keywords) {
-            if (keyword != null && !keyword.isBlank() && text.contains(keyword)) {
+            if (keyword != null && !keyword.isBlank() && normalized.contains(keyword.toLowerCase(Locale.ROOT))) {
                 return true;
             }
         }

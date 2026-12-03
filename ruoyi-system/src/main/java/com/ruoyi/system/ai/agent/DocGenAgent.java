@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * 文档生成 Agent — 生成结构化 Markdown 教学文档
+ * Document generation agent: generates structured Markdown learning documents.
  *
  * @author edu-agent
  */
@@ -32,14 +32,14 @@ public class DocGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "docGen"; }
     @Override public String resourceType() { return "document"; }
-    @Override public String displayName() { return "学习文档"; }
-    @Override public String agentRole() { return "生成个性化Markdown教学文档，适配学习者水平和认知风格"; }
-    @Override public String[] capabilities() { return new String[]{"文档生成", "概念讲解", "例题嵌入", "章节梳理"}; }
+    @Override public String displayName() { return "Learning document"; }
+    @Override public String agentRole() { return "Generate personalized Markdown learning documents adapted to the learner's level and cognitive style"; }
+    @Override public String[] capabilities() { return new String[]{"Document generation", "Concept explanations", "Worked examples", "Chapter structure"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "KnowledgeTool", "ResourceTool"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
-        // 文档适用于大多数场景，几乎总是参与生成
+        // Documents suit most learning scenarios and are almost always generated.
         return true;
     }
 
@@ -50,32 +50,32 @@ public class DocGenAgent implements ResourceGenAgent {
         String weakPoints = extractWeakPoints(state);
         String evidence = knowledgeTool.retrieveForPrompt(state.userMessage() + "\n" + state.entitiesJson(), 5);
         return String.format("""
-            你是%s领域的教学文档撰写专家。
-            请根据学习者的画像（知识水平、认知风格、薄弱点）撰写个性化教学文档。
+            You are an expert educational document author in %s.
+            Write a personalized educational document based on the learner profile: knowledge level, cognitive style, and weak points.
 
-            ## 可信依据片段
+            ## Trusted evidence excerpts
             %s
 
-            文档结构要求:
-            # 标题
-            ## 学习目标
-            - 目标1
-            - 目标2
-            ## 核心概念
-            ### 概念1
-            解释 + 示例
-            ### 概念2
-            解释 + 示例
-            ## 实践应用
-            ## 常见误区
-            ## 本章小结
-            ## 思考题
-            ## 依据来源
-            列出使用到的知识库片段标题和来源；如果知识库未命中，明确写“知识库未命中，关键事实需人工核验”。
+            Document structure:
+            # Title
+            ## Learning objectives
+            - Objective 1
+            - Objective 2
+            ## Core concepts
+            ### Concept 1
+            Explanation + example
+            ### Concept 2
+            Explanation + example
+            ## Practical applications
+            ## Common misconceptions
+            ## Chapter summary
+            ## Reflection questions
+            ## Evidence sources
+            List the titles and sources of the knowledge-base excerpts used. If none match, state: No knowledge-base match; key facts require human verification.
 
-            风格要求: 适应%s认知风格，重点解释%s等薄弱知识点。
-            正文使用中文，每个概念配合具体例子说明。
-            专业性要求: 优先依据“可信依据片段”，不要编造教材、论文、链接或不存在的事实。
+            Style: adapt to the %s cognitive style and focus on weak topics such as %s.
+            Write the body in English and illustrate each concept with concrete examples.
+            Accuracy: prioritize the trusted evidence excerpts. Do not invent textbooks, papers, links, or facts.
             """, subject, evidence, cogStyle, weakPoints);
     }
 
@@ -83,12 +83,12 @@ public class DocGenAgent implements ResourceGenAgent {
     public String buildUserPrompt(EducationState state) {
         String topic = extractTopic(state);
         String level = extractKnowledgeLevel(state);
-        return String.format("请撰写关于「%s」的教学文档，难度适配%s水平的学习者。", topic, level);
+        return String.format("Write an educational document about %s, with difficulty appropriate for a learner at the %s level.", topic, level);
     }
 
     @Override
     public String generate(EducationState state) {
-        log.info("DocGenAgent 开始生成文档...");
+        log.info("DocGenAgent Starting document generation...");
         String systemPrompt = buildSystemPrompt(state);
         String userPrompt = buildUserPrompt(state);
 
@@ -101,14 +101,14 @@ public class DocGenAgent implements ResourceGenAgent {
     @Override
     public String persist(EducationState state, String result) {
         String topic = extractTopic(state);
-        // 从 State 中取出 userId，确保 AI 生成的资源归属到当前用户
-        Long resourceId = resourceTool.saveDocument(topic, result, "教学文档", state.userId());
-        log.info("DocGenAgent 文档已持久化: id={}, topic={}, userId={}, length={}",
+        // Read userId from state so generated resources belong to the current user.
+        Long resourceId = resourceTool.saveDocument(topic, result, "Educational document", state.userId());
+        log.info("DocGenAgent documentPersisted: id={}, topic={}, userId={}, length={}",
                 resourceId, topic, state.userId(), result.length());
         return "doc:" + resourceId;
     }
 
-    // === 辅助方法 ===
+    // === Helper methods ===
 
     private String extractSubject(EducationState state) {
         String entities = state.entitiesJson();
@@ -117,7 +117,7 @@ public class DocGenAgent implements ResourceGenAgent {
                 return com.alibaba.fastjson2.JSON.parseObject(entities).getString("subject");
             } catch (Exception ignored) {}
         }
-        return "计算机科学";
+        return "Computer science";
     }
 
     private String extractTopic(EducationState state) {
@@ -132,16 +132,16 @@ public class DocGenAgent implements ResourceGenAgent {
 
     private String extractKnowledgeLevel(EducationState state) {
         String profile = state.profileJson();
-        if (profile != null && profile.contains("beginner")) return "入门";
-        if (profile != null && profile.contains("advanced")) return "进阶";
-        return "中等";
+        if (profile != null && profile.contains("beginner")) return "Beginner";
+        if (profile != null && profile.contains("advanced")) return "Advanced";
+        return "Intermediate";
     }
 
     private String extractCognitiveStyle(EducationState state) {
         String profile = state.profileJson();
-        if (profile != null && profile.contains("visual")) return "视觉型";
-        if (profile != null && profile.contains("verbal")) return "语言型";
-        return "综合型";
+        if (profile != null && profile.contains("visual")) return "Visual";
+        if (profile != null && profile.contains("verbal")) return "Verbal";
+        return "Mixed";
     }
 
     private String extractWeakPoints(EducationState state) {
@@ -156,6 +156,6 @@ public class DocGenAgent implements ResourceGenAgent {
                 }
             } catch (Exception ignored) {}
         }
-        return "待发现";
+        return "To be identified";
     }
 }

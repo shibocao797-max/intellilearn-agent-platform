@@ -2,20 +2,20 @@
   <div class="app-container edu-report">
     <el-card v-loading="loading">
       <div slot="header">
-        <span>学习报告</span>
-        <el-button style="float: right; padding: 3px 0" type="text" @click="loadReport">刷新</el-button>
+        <span>Learning report</span>
+        <el-button style="float: right; padding: 3px 0" type="text" @click="loadReport">Refresh</el-button>
       </div>
 
       <el-tabs v-model="activeTab">
-        <el-tab-pane label="学习总览" name="summary">
-          <!-- 统计卡片 -->
+        <el-tab-pane label="Learning Overview" name="summary">
+          <!-- Statistics card -->
           <el-row :gutter="20" class="stat-cards">
             <el-col :xs="24" :sm="12" :md="6">
               <div class="stat-card blue">
                 <div class="stat-icon"><i class="el-icon-time"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.todayMinutes || 0 }}</div>
-                  <div class="stat-label">今日学习(分钟)</div>
+                  <div class="stat-label">Todays study( minutes)</div>
                 </div>
               </div>
             </el-col>
@@ -24,7 +24,7 @@
                 <div class="stat-icon"><i class="el-icon-check"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.masteredConcepts || summary.profileDimensions || 0 }}</div>
-                  <div class="stat-label">已掌握知识点</div>
+                  <div class="stat-label">Knowledge points have been mastered</div>
                 </div>
               </div>
             </el-col>
@@ -33,7 +33,7 @@
                 <div class="stat-icon"><i class="el-icon-edit"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.quizTotal || 0 }}</div>
-                  <div class="stat-label">答题总数</div>
+                  <div class="stat-label">Total number of answers</div>
                 </div>
               </div>
             </el-col>
@@ -42,112 +42,112 @@
                 <div class="stat-icon"><i class="el-icon-trophy"></i></div>
                 <div class="stat-info">
                   <div class="stat-value">{{ summary.consecutiveDays || 0 }}</div>
-                  <div class="stat-label">连续学习天数</div>
+                  <div class="stat-label">Number of consecutive learning days</div>
                 </div>
               </div>
             </el-col>
           </el-row>
 
-          <!-- 详细统计 -->
+          <!-- Detailed statistics -->
           <el-row :gutter="20" style="margin-top: 20px;">
             <el-col :xs="24" :md="12">
               <div class="report-panel">
-                <div class="panel-title">学习概况</div>
+                <div class="panel-title">Learning overview</div>
                 <div class="detail-list">
                   <div class="detail-item">
-                    <span class="label">累计学习时长</span>
-                    <span class="value">{{ summary.totalStudyHours || 0 }} 小时</span>
+                    <span class="label">Cumulative learning time</span>
+                    <span class="value">{{ summary.totalStudyHours || 0 }}  hours</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">答题正确率</span>
+                    <span class="label">Correct answer rate</span>
                     <span class="value">{{ formatRate(summary.quizCorrectRate) }}</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">答对题数</span>
-                    <span class="value">{{ summary.quizCorrect || 0 }} 题</span>
+                    <span class="label">Number of correct answers</span>
+                    <span class="value">{{ summary.quizCorrect || 0 }} questions</span>
                   </div>
                   <div class="detail-item">
-                    <span class="label">完成学习节点</span>
-                    <span class="value">{{ summary.completedNodes || 0 }} 个</span>
+                    <span class="label">Complete learning node</span>
+                    <span class="value">{{ summary.completedNodes || 0 }} </span>
                   </div>
                 </div>
               </div>
             </el-col>
             <el-col :xs="24" :md="12">
               <div class="report-panel">
-                <div class="panel-title">学习趋势</div>
+                <div class="panel-title">Learning trends</div>
                 <div v-if="dailyDuration.length > 0" class="trend-chart">
                   <div v-for="(item, idx) in dailyDuration" :key="idx" class="trend-bar">
                     <div class="bar-label">{{ item.date }}</div>
                     <div class="bar-track">
                       <div class="bar-fill" :style="{ width: getBarWidth(item.minutes) }"></div>
                     </div>
-                    <div class="bar-value">{{ item.minutes }}分钟</div>
+                    <div class="bar-value">{{ item.minutes }} minutes</div>
                   </div>
                 </div>
-                <div v-else class="empty-chart">暂无数据</div>
+                <div v-else class="empty-chart">No data yet</div>
               </div>
             </el-col>
           </el-row>
         </el-tab-pane>
 
-        <el-tab-pane label="详细报告" name="detail">
+        <el-tab-pane label="Detailed report" name="detail">
           <el-row :gutter="20" class="detail-summary">
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ monthlyStats.totalActions || 0 }}</div>
-                <div class="mini-label">近 30 天行为</div>
+                <div class="mini-label">Last 30 Tian Xing</div>
               </div>
             </el-col>
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ monthlyStats.totalStudyHours || 0 }}</div>
-                <div class="mini-label">近 30 天学习小时</div>
+                <div class="mini-label">Last 30 Study hours per day</div>
               </div>
             </el-col>
             <el-col :xs="24" :sm="8">
               <div class="mini-stat">
                 <div class="mini-value">{{ detailed.quizRecords.length }}</div>
-                <div class="mini-label">最近答题记录</div>
+                <div class="mini-label">Recent answer records</div>
               </div>
             </el-col>
           </el-row>
 
-          <div class="section-title">行为类型分布</div>
+          <div class="section-title">Behavior type distribution</div>
           <el-table :data="actionDistribution" size="small" border>
-            <el-table-column prop="actionType" label="行为类型" min-width="160">
+            <el-table-column prop="actionType" label="Behavior type" min-width="160">
               <template slot-scope="scope">{{ getActionName(scope.row.actionType) }}</template>
             </el-table-column>
-            <el-table-column prop="cnt" label="次数" width="120" />
+            <el-table-column prop="cnt" label="times" width="120" />
           </el-table>
 
-          <div class="section-title">最近学习行为</div>
+          <div class="section-title">Recent learning behavior</div>
           <el-table :data="detailed.recentLogs" size="small" border>
-            <el-table-column prop="createTime" label="时间" min-width="160" />
-            <el-table-column prop="actionType" label="行为" min-width="150">
+            <el-table-column prop="createTime" label="time" min-width="160" />
+            <el-table-column prop="actionType" label="behavior" min-width="150">
               <template slot-scope="scope">{{ getActionName(scope.row.actionType) }}</template>
             </el-table-column>
-            <el-table-column prop="targetType" label="对象类型" width="120" />
-            <el-table-column prop="targetId" label="对象 ID" width="100" />
-            <el-table-column prop="durationSec" label="时长" width="100">
+            <el-table-column prop="targetType" label="Object type" width="120" />
+            <el-table-column prop="targetId" label="object ID" width="100" />
+            <el-table-column prop="durationSec" label="Duration" width="100">
               <template slot-scope="scope">{{ formatSeconds(scope.row.durationSec) }}</template>
             </el-table-column>
           </el-table>
 
-          <div class="section-title">最近答题记录</div>
+          <div class="section-title">Recent answer records</div>
           <el-table :data="detailed.quizRecords" size="small" border>
-            <el-table-column prop="answerTime" label="答题时间" min-width="160" />
-            <el-table-column prop="questionId" label="题目 ID" width="100" />
-            <el-table-column prop="userAnswer" label="我的答案" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="isCorrect" label="结果" width="100">
+            <el-table-column prop="answerTime" label="Answer time" min-width="160" />
+            <el-table-column prop="questionId" label="Question ID" width="100" />
+            <el-table-column prop="userAnswer" label="My answer" min-width="160" show-overflow-tooltip />
+            <el-table-column prop="isCorrect" label="Results" width="100">
               <template slot-scope="scope">
                 <el-tag size="mini" :type="scope.row.isCorrect ? 'success' : 'danger'">
-                  {{ scope.row.isCorrect ? '正确' : '错误' }}
+                  {{ scope.row.isCorrect ? 'Correct' : 'Error' }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="score" label="得分" width="100" />
-            <el-table-column prop="timeSpentSec" label="用时" width="100">
+            <el-table-column prop="score" label="Score" width="100" />
+            <el-table-column prop="timeSpentSec" label="Time used" width="100">
               <template slot-scope="scope">{{ formatSeconds(scope.row.timeSpentSec) }}</template>
             </el-table-column>
           </el-table>
@@ -195,7 +195,7 @@ export default {
         this.monthlyStats = detailData.monthlyStats || {}
         this.actionDistribution = this.monthlyStats.actionDistribution || []
       } catch (e) {
-        console.error('加载报告失败', e)
+        console.error('Failed to load report', e)
       } finally {
         this.loading = false
       }
@@ -220,18 +220,18 @@ export default {
 
     formatSeconds(value) {
       if (!value) return '-'
-      if (value < 60) return value + '秒'
-      return Math.round(value / 60) + '分钟'
+      if (value < 60) return value + 'seconds'
+      return Math.round(value / 60) + ' minutes'
     },
 
     getActionName(type) {
       const map = {
-        VIEW_RESOURCE: '查看资源',
-        ANSWER_QUIZ: '提交答题',
-        COMPLETE_NODE: '完成节点',
-        CONVERSATION: 'AI 对话',
-        START_QUIZ: '开始练习',
-        GENERATE_RESOURCE: '生成资源'
+        VIEW_RESOURCE: 'View resources',
+        ANSWER_QUIZ: 'Submit answer',
+        COMPLETE_NODE: 'Complete node',
+        CONVERSATION: 'AI Chat',
+        START_QUIZ: 'Start practice',
+        GENERATE_RESOURCE: 'Generate resources'
       }
       return map[type] || type || '-'
     }

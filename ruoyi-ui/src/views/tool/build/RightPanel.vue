@@ -1,20 +1,20 @@
 <template>
   <div class="right-board">
     <el-tabs v-model="currentTab" class="center-tabs">
-      <el-tab-pane label="组件属性" name="field" />
-      <el-tab-pane label="表单属性" name="form" />
+      <el-tab-pane label="Component properties" name="field" />
+      <el-tab-pane label="Form properties" name="form" />
     </el-tabs>
     <div class="field-box">
-      <a class="document-link" target="_blank" :href="documentLink" title="查看组件文档">
+      <a class="document-link" target="_blank" :href="documentLink" title="View component documentation">
         <i class="el-icon-link" />
       </a>
       <el-scrollbar class="right-scrollbar">
-        <!-- 组件属性 -->
+        <!-- Component properties -->
         <el-form v-show="currentTab==='field' && showField" size="small" label-width="90px">
-          <el-form-item v-if="activeData.changeTag" label="组件类型">
+          <el-form-item v-if="activeData.changeTag" label="Component type">
             <el-select
               v-model="activeData.tagIcon"
-              placeholder="请选择组件类型"
+              placeholder="Please select component type"
               :style="{width: '100%'}"
               @change="tagChange"
             >
@@ -31,38 +31,38 @@
               </el-option-group>
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.vModel!==undefined" label="字段名">
-            <el-input v-model="activeData.vModel" placeholder="请输入字段名（v-model）" />
+          <el-form-item v-if="activeData.vModel!==undefined" label="Field name">
+            <el-input v-model="activeData.vModel" placeholder="Please enter a field name（v-model）" />
           </el-form-item>
-          <el-form-item v-if="activeData.componentName!==undefined" label="组件名">
+          <el-form-item v-if="activeData.componentName!==undefined" label="component name">
             {{ activeData.componentName }}
           </el-form-item>
-          <el-form-item v-if="activeData.label!==undefined" label="标题">
-            <el-input v-model="activeData.label" placeholder="请输入标题" />
+          <el-form-item v-if="activeData.label!==undefined" label="Title">
+            <el-input v-model="activeData.label" placeholder="Please enter a title" />
           </el-form-item>
-          <el-form-item v-if="activeData.placeholder!==undefined" label="占位提示">
-            <el-input v-model="activeData.placeholder" placeholder="请输入占位提示" />
+          <el-form-item v-if="activeData.placeholder!==undefined" label="placeholder reminder">
+            <el-input v-model="activeData.placeholder" placeholder="Please enter a placeholder tip" />
           </el-form-item>
-          <el-form-item v-if="activeData['start-placeholder']!==undefined" label="开始占位">
-            <el-input v-model="activeData['start-placeholder']" placeholder="请输入占位提示" />
+          <el-form-item v-if="activeData['start-placeholder']!==undefined" label="Start occupying space">
+            <el-input v-model="activeData['start-placeholder']" placeholder="Please enter a placeholder tip" />
           </el-form-item>
-          <el-form-item v-if="activeData['end-placeholder']!==undefined" label="结束占位">
-            <el-input v-model="activeData['end-placeholder']" placeholder="请输入占位提示" />
+          <el-form-item v-if="activeData['end-placeholder']!==undefined" label="End space occupation">
+            <el-input v-model="activeData['end-placeholder']" placeholder="Please enter a placeholder tip" />
           </el-form-item>
-          <el-form-item v-if="activeData.span!==undefined" label="表单栅格">
+          <el-form-item v-if="activeData.span!==undefined" label="Form Grid">
             <el-slider v-model="activeData.span" :max="24" :min="1" :marks="{12:''}" @change="spanChange" />
           </el-form-item>
-          <el-form-item v-if="activeData.layout==='rowFormItem'" label="栅格间隔">
-            <el-input-number v-model="activeData.gutter" :min="0" placeholder="栅格间隔" />
+          <el-form-item v-if="activeData.layout==='rowFormItem'" label="Grid interval">
+            <el-input-number v-model="activeData.gutter" :min="0" placeholder="Grid interval" />
           </el-form-item>
-          <el-form-item v-if="activeData.layout==='rowFormItem'" label="布局模式">
+          <el-form-item v-if="activeData.layout==='rowFormItem'" label="Layout mode">
             <el-radio-group v-model="activeData.type">
               <el-radio-button label="default" />
               <el-radio-button label="flex" />
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.justify!==undefined&&activeData.type==='flex'" label="水平排列">
-            <el-select v-model="activeData.justify" placeholder="请选择水平排列" :style="{width: '100%'}">
+          <el-form-item v-if="activeData.justify!==undefined&&activeData.type==='flex'" label="Arrange horizontally">
+            <el-select v-model="activeData.justify" placeholder="Please select horizontal arrangement" :style="{width: '100%'}">
               <el-option
                 v-for="(item, index) in justifyOptions"
                 :key="index"
@@ -71,127 +71,127 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.align!==undefined&&activeData.type==='flex'" label="垂直排列">
+          <el-form-item v-if="activeData.align!==undefined&&activeData.type==='flex'" label="vertical arrangement">
             <el-radio-group v-model="activeData.align">
               <el-radio-button label="top" />
               <el-radio-button label="middle" />
               <el-radio-button label="bottom" />
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.labelWidth!==undefined" label="标签宽度">
-            <el-input v-model.number="activeData.labelWidth" type="number" placeholder="请输入标签宽度" />
+          <el-form-item v-if="activeData.labelWidth!==undefined" label="Label width">
+            <el-input v-model.number="activeData.labelWidth" type="number" placeholder="Please enter the label width" />
           </el-form-item>
-          <el-form-item v-if="activeData.style&&activeData.style.width!==undefined" label="组件宽度">
-            <el-input v-model="activeData.style.width" placeholder="请输入组件宽度" clearable />
+          <el-form-item v-if="activeData.style&&activeData.style.width!==undefined" label="Component width">
+            <el-input v-model="activeData.style.width" placeholder="Please enter the component width" clearable />
           </el-form-item>
-          <el-form-item v-if="activeData.vModel!==undefined" label="默认值">
+          <el-form-item v-if="activeData.vModel!==undefined" label="Default value">
             <el-input
               :value="setDefaultValue(activeData.defaultValue)"
-              placeholder="请输入默认值"
+              placeholder="Please enter the default value"
               @input="onDefaultValueInput"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="至少应选">
+          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="should select at least">
             <el-input-number
               :value="activeData.min"
               :min="0"
-              placeholder="至少应选"
+              placeholder="should select at least"
               @input="$set(activeData, 'min', $event?$event:undefined)"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="最多可选">
+          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="Optional at most">
             <el-input-number
               :value="activeData.max"
               :min="0"
-              placeholder="最多可选"
+              placeholder="Optional at most"
               @input="$set(activeData, 'max', $event?$event:undefined)"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.prepend!==undefined" label="前缀">
-            <el-input v-model="activeData.prepend" placeholder="请输入前缀" />
+          <el-form-item v-if="activeData.prepend!==undefined" label="prefix">
+            <el-input v-model="activeData.prepend" placeholder="Please enter the prefix" />
           </el-form-item>
-          <el-form-item v-if="activeData.append!==undefined" label="后缀">
-            <el-input v-model="activeData.append" placeholder="请输入后缀" />
+          <el-form-item v-if="activeData.append!==undefined" label="Suffix">
+            <el-input v-model="activeData.append" placeholder="Please enter the suffix" />
           </el-form-item>
-          <el-form-item v-if="activeData['prefix-icon']!==undefined" label="前图标">
-            <el-input v-model="activeData['prefix-icon']" placeholder="请输入前图标名称">
+          <el-form-item v-if="activeData['prefix-icon']!==undefined" label="front icon">
+            <el-input v-model="activeData['prefix-icon']" placeholder="Please enter the previous icon name">
               <el-button slot="append" icon="el-icon-thumb" @click="openIconsDialog('prefix-icon')">
-                选择
+                Select
               </el-button>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData['suffix-icon'] !== undefined" label="后图标">
-            <el-input v-model="activeData['suffix-icon']" placeholder="请输入后图标名称">
+          <el-form-item v-if="activeData['suffix-icon'] !== undefined" label="back icon">
+            <el-input v-model="activeData['suffix-icon']" placeholder="Please enter the icon name">
               <el-button slot="append" icon="el-icon-thumb" @click="openIconsDialog('suffix-icon')">
-                选择
+                Select
               </el-button>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="选项分隔符">
-            <el-input v-model="activeData.separator" placeholder="请输入选项分隔符" />
+          <el-form-item v-if="activeData.tag === 'el-cascader'" label="option separator">
+            <el-input v-model="activeData.separator" placeholder="Please enter option separator" />
           </el-form-item>
-          <el-form-item v-if="activeData.autosize !== undefined" label="最小行数">
-            <el-input-number v-model="activeData.autosize.minRows" :min="1" placeholder="最小行数" />
+          <el-form-item v-if="activeData.autosize !== undefined" label="Minimum number of lines">
+            <el-input-number v-model="activeData.autosize.minRows" :min="1" placeholder="Minimum number of lines" />
           </el-form-item>
-          <el-form-item v-if="activeData.autosize !== undefined" label="最大行数">
-            <el-input-number v-model="activeData.autosize.maxRows" :min="1" placeholder="最大行数" />
+          <el-form-item v-if="activeData.autosize !== undefined" label="Maximum number of rows">
+            <el-input-number v-model="activeData.autosize.maxRows" :min="1" placeholder="Maximum number of rows" />
           </el-form-item>
-          <el-form-item v-if="activeData.min !== undefined" label="最小值">
-            <el-input-number v-model="activeData.min" placeholder="最小值" />
+          <el-form-item v-if="activeData.min !== undefined" label="minimum value">
+            <el-input-number v-model="activeData.min" placeholder="minimum value" />
           </el-form-item>
-          <el-form-item v-if="activeData.max !== undefined" label="最大值">
-            <el-input-number v-model="activeData.max" placeholder="最大值" />
+          <el-form-item v-if="activeData.max !== undefined" label="Maximum value">
+            <el-input-number v-model="activeData.max" placeholder="Maximum value" />
           </el-form-item>
-          <el-form-item v-if="activeData.step !== undefined" label="步长">
-            <el-input-number v-model="activeData.step" placeholder="步数" />
+          <el-form-item v-if="activeData.step !== undefined" label="step size">
+            <el-input-number v-model="activeData.step" placeholder="Number of steps" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="精度">
-            <el-input-number v-model="activeData.precision" :min="0" placeholder="精度" />
+          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Accuracy">
+            <el-input-number v-model="activeData.precision" :min="0" placeholder="Accuracy" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="按钮位置">
+          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Button position">
             <el-radio-group v-model="activeData['controls-position']">
               <el-radio-button label="">
-                默认
+                Default
               </el-radio-button>
               <el-radio-button label="right">
-                右侧
+                Right
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.maxlength !== undefined" label="最多输入">
-            <el-input v-model="activeData.maxlength" placeholder="请输入字符长度">
+          <el-form-item v-if="activeData.maxlength !== undefined" label="Maximum input">
+            <el-input v-model="activeData.maxlength" placeholder="Please enter the character length">
               <template slot="append">
-                个字符
+                 characters
               </template>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData['active-text'] !== undefined" label="开启提示">
-            <el-input v-model="activeData['active-text']" placeholder="请输入开启提示" />
+          <el-form-item v-if="activeData['active-text'] !== undefined" label="Turn on prompts">
+            <el-input v-model="activeData['active-text']" placeholder="Please enter the opening prompt" />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-text'] !== undefined" label="关闭提示">
-            <el-input v-model="activeData['inactive-text']" placeholder="请输入关闭提示" />
+          <el-form-item v-if="activeData['inactive-text'] !== undefined" label="Close prompt">
+            <el-input v-model="activeData['inactive-text']" placeholder="Please enter a shutdown prompt" />
           </el-form-item>
-          <el-form-item v-if="activeData['active-value'] !== undefined" label="开启值">
+          <el-form-item v-if="activeData['active-value'] !== undefined" label="Open value">
             <el-input
               :value="setDefaultValue(activeData['active-value'])"
-              placeholder="请输入开启值"
+              placeholder="Please enter the enable value"
               @input="onSwitchValueInput($event, 'active-value')"
             />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-value'] !== undefined" label="关闭值">
+          <el-form-item v-if="activeData['inactive-value'] !== undefined" label="Close value">
             <el-input
               :value="setDefaultValue(activeData['inactive-value'])"
-              placeholder="请输入关闭值"
+              placeholder="Please enter a shutdown value"
               @input="onSwitchValueInput($event, 'inactive-value')"
             />
           </el-form-item>
           <el-form-item
             v-if="activeData.type !== undefined && 'el-date-picker' === activeData.tag"
-            label="时间类型"
+            label="Time type"
           >
             <el-select
               v-model="activeData.type"
-              placeholder="请选择时间类型"
+              placeholder="Please select a time type"
               :style="{ width: '100%' }"
               @change="dateTypeChange"
             >
@@ -203,27 +203,27 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.name !== undefined" label="文件字段名">
-            <el-input v-model="activeData.name" placeholder="请输入上传文件字段名" />
+          <el-form-item v-if="activeData.name !== undefined" label="File field name">
+            <el-input v-model="activeData.name" placeholder="Please enter the upload file field name" />
           </el-form-item>
-          <el-form-item v-if="activeData.accept !== undefined" label="文件类型">
+          <el-form-item v-if="activeData.accept !== undefined" label="File Type">
             <el-select
               v-model="activeData.accept"
-              placeholder="请选择文件类型"
+              placeholder="Please select file type"
               :style="{ width: '100%' }"
               clearable
             >
-              <el-option label="图片" value="image/*" />
-              <el-option label="视频" value="video/*" />
-              <el-option label="音频" value="audio/*" />
+              <el-option label="Pictures" value="image/*" />
+              <el-option label="Video" value="video/*" />
+              <el-option label="Audio" value="audio/*" />
               <el-option label="excel" value=".xls,.xlsx" />
               <el-option label="word" value=".doc,.docx" />
               <el-option label="pdf" value=".pdf" />
               <el-option label="txt" value=".txt" />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.fileSize !== undefined" label="文件大小">
-            <el-input v-model.number="activeData.fileSize" placeholder="请输入文件大小">
+          <el-form-item v-if="activeData.fileSize !== undefined" label="File size">
+            <el-input v-model.number="activeData.fileSize" placeholder="Please enter file size">
               <el-select slot="append" v-model="activeData.sizeUnit" :style="{ width: '66px' }">
                 <el-option label="KB" value="KB" />
                 <el-option label="MB" value="MB" />
@@ -231,10 +231,10 @@
               </el-select>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData.action !== undefined" label="上传地址">
-            <el-input v-model="activeData.action" placeholder="请输入上传地址" clearable />
+          <el-form-item v-if="activeData.action !== undefined" label="Upload address">
+            <el-input v-model="activeData.action" placeholder="Please enter the upload address" clearable />
           </el-form-item>
-          <el-form-item v-if="activeData['list-type'] !== undefined" label="列表类型">
+          <el-form-item v-if="activeData['list-type'] !== undefined" label="List type">
             <el-radio-group v-model="activeData['list-type']" size="small">
               <el-radio-button label="text">
                 text
@@ -250,28 +250,28 @@
           <el-form-item
             v-if="activeData.buttonText !== undefined"
             v-show="'picture-card' !== activeData['list-type']"
-            label="按钮文字"
+            label="Button text"
           >
-            <el-input v-model="activeData.buttonText" placeholder="请输入按钮文字" />
+            <el-input v-model="activeData.buttonText" placeholder="Please enter button text" />
           </el-form-item>
-          <el-form-item v-if="activeData['range-separator'] !== undefined" label="分隔符">
-            <el-input v-model="activeData['range-separator']" placeholder="请输入分隔符" />
+          <el-form-item v-if="activeData['range-separator'] !== undefined" label="delimiter">
+            <el-input v-model="activeData['range-separator']" placeholder="Please enter the delimiter" />
           </el-form-item>
-          <el-form-item v-if="activeData['picker-options'] !== undefined" label="时间段">
+          <el-form-item v-if="activeData['picker-options'] !== undefined" label="time period">
             <el-input
               v-model="activeData['picker-options'].selectableRange"
-              placeholder="请输入时间段"
+              placeholder="Please enter the time period"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.format !== undefined" label="时间格式">
+          <el-form-item v-if="activeData.format !== undefined" label="Time format">
             <el-input
               :value="activeData.format"
-              placeholder="请输入时间格式"
+              placeholder="Please enter the time format"
               @input="setTimeValue($event)"
             />
           </el-form-item>
           <template v-if="['el-checkbox-group', 'el-radio-group', 'el-select'].indexOf(activeData.tag) > -1">
-            <el-divider>选项</el-divider>
+            <el-divider>Options</el-divider>
             <draggable
               :list="activeData.options"
               :animation="340"
@@ -282,9 +282,9 @@
                 <div class="select-line-icon option-drag">
                   <i class="el-icon-s-operation" />
                 </div>
-                <el-input v-model="item.label" placeholder="选项名" size="small" />
+                <el-input v-model="item.label" placeholder="option name" size="small" />
                 <el-input
-                  placeholder="选项值"
+                  placeholder="option value"
                   size="small"
                   :value="item.value"
                   @input="setOptionValue(item, $event)"
@@ -301,34 +301,34 @@
                 type="text"
                 @click="addSelectItem"
               >
-                添加选项
+                Add options
               </el-button>
             </div>
             <el-divider />
           </template>
 
           <template v-if="['el-cascader'].indexOf(activeData.tag) > -1">
-            <el-divider>选项</el-divider>
-            <el-form-item label="数据类型">
+            <el-divider>Options</el-divider>
+            <el-form-item label="Data type">
               <el-radio-group v-model="activeData.dataType" size="small">
                 <el-radio-button label="dynamic">
-                  动态数据
+                  Dynamic data
                 </el-radio-button>
                 <el-radio-button label="static">
-                  静态数据
+                  Static data
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
 
             <template v-if="activeData.dataType === 'dynamic'">
-              <el-form-item label="标签键名">
-                <el-input v-model="activeData.labelKey" placeholder="请输入标签键名" />
+              <el-form-item label="Tag key name">
+                <el-input v-model="activeData.labelKey" placeholder="Please enter the tag key name" />
               </el-form-item>
-              <el-form-item label="值键名">
-                <el-input v-model="activeData.valueKey" placeholder="请输入值键名" />
+              <el-form-item label="Value key name">
+                <el-input v-model="activeData.valueKey" placeholder="Please enter the value key name" />
               </el-form-item>
-              <el-form-item label="子级键名">
-                <el-input v-model="activeData.childrenKey" placeholder="请输入子级键名" />
+              <el-form-item label="Child key name">
+                <el-input v-model="activeData.childrenKey" placeholder="Please enter the child key name" />
               </el-form-item>
             </template>
 
@@ -347,54 +347,54 @@
                 type="text"
                 @click="addTreeItem"
               >
-                添加父级
+                Add parent
               </el-button>
             </div>
             <el-divider />
           </template>
 
-          <el-form-item v-if="activeData.optionType !== undefined" label="选项样式">
+          <el-form-item v-if="activeData.optionType !== undefined" label="Option style">
             <el-radio-group v-model="activeData.optionType">
               <el-radio-button label="default">
-                默认
+                Default
               </el-radio-button>
               <el-radio-button label="button">
-                按钮
+                Button
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData['active-color'] !== undefined" label="开启颜色">
+          <el-form-item v-if="activeData['active-color'] !== undefined" label="Turn on color">
             <el-color-picker v-model="activeData['active-color']" />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-color'] !== undefined" label="关闭颜色">
+          <el-form-item v-if="activeData['inactive-color'] !== undefined" label="Turn off color">
             <el-color-picker v-model="activeData['inactive-color']" />
           </el-form-item>
 
-          <el-form-item v-if="activeData['allow-half'] !== undefined" label="允许半选">
+          <el-form-item v-if="activeData['allow-half'] !== undefined" label="Allow half selection">
             <el-switch v-model="activeData['allow-half']" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-text'] !== undefined" label="辅助文字">
+          <el-form-item v-if="activeData['show-text'] !== undefined" label="Auxiliary text">
             <el-switch v-model="activeData['show-text']" @change="rateTextChange" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-score'] !== undefined" label="显示分数">
+          <el-form-item v-if="activeData['show-score'] !== undefined" label="Show score">
             <el-switch v-model="activeData['show-score']" @change="rateScoreChange" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-stops'] !== undefined" label="显示间断点">
+          <el-form-item v-if="activeData['show-stops'] !== undefined" label="Show discontinuities">
             <el-switch v-model="activeData['show-stops']" />
           </el-form-item>
-          <el-form-item v-if="activeData.range !== undefined" label="范围选择">
+          <el-form-item v-if="activeData.range !== undefined" label="Range selection">
             <el-switch v-model="activeData.range" @change="rangeChange" />
           </el-form-item>
           <el-form-item
             v-if="activeData.border !== undefined && activeData.optionType === 'default'"
-            label="是否带边框"
+            label="Whether to have a border"
           >
             <el-switch v-model="activeData.border" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-color-picker'" label="颜色格式">
+          <el-form-item v-if="activeData.tag === 'el-color-picker'" label="Color format">
             <el-select
               v-model="activeData['color-format']"
-              placeholder="请选择颜色格式"
+              placeholder="Please select color format"
               :style="{ width: '100%' }"
               @change="colorFormatChange"
             >
@@ -411,65 +411,65 @@
               (activeData.optionType === 'button' ||
                 activeData.border ||
                 activeData.tag === 'el-color-picker')"
-            label="选项尺寸"
+            label="Option size"
           >
             <el-radio-group v-model="activeData.size">
               <el-radio-button label="medium">
-                中等
+                Medium
               </el-radio-button>
               <el-radio-button label="small">
-                较小
+                smaller
               </el-radio-button>
               <el-radio-button label="mini">
-                迷你
+                Mini
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData['show-word-limit'] !== undefined" label="输入统计">
+          <el-form-item v-if="activeData['show-word-limit'] !== undefined" label="Enter statistics">
             <el-switch v-model="activeData['show-word-limit']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="严格步数">
+          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Strict number of steps">
             <el-switch v-model="activeData['step-strictly']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="是否多选">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Whether to multiple-select">
             <el-switch v-model="activeData.props.props.multiple" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="展示全路径">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Show full path">
             <el-switch v-model="activeData['show-all-levels']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="可否筛选">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Whether to filter">
             <el-switch v-model="activeData.filterable" />
           </el-form-item>
-          <el-form-item v-if="activeData.clearable !== undefined" label="能否清空">
+          <el-form-item v-if="activeData.clearable !== undefined" label="Can it be cleared?">
             <el-switch v-model="activeData.clearable" />
           </el-form-item>
-          <el-form-item v-if="activeData.showTip !== undefined" label="显示提示">
+          <el-form-item v-if="activeData.showTip !== undefined" label="Show prompt">
             <el-switch v-model="activeData.showTip" />
           </el-form-item>
-          <el-form-item v-if="activeData.multiple !== undefined" label="多选文件">
+          <el-form-item v-if="activeData.multiple !== undefined" label="Multiple selection of files">
             <el-switch v-model="activeData.multiple" />
           </el-form-item>
-          <el-form-item v-if="activeData['auto-upload'] !== undefined" label="自动上传">
+          <el-form-item v-if="activeData['auto-upload'] !== undefined" label="Automatic upload">
             <el-switch v-model="activeData['auto-upload']" />
           </el-form-item>
-          <el-form-item v-if="activeData.readonly !== undefined" label="是否只读">
+          <el-form-item v-if="activeData.readonly !== undefined" label="Whether to read only">
             <el-switch v-model="activeData.readonly" />
           </el-form-item>
-          <el-form-item v-if="activeData.disabled !== undefined" label="是否禁用">
+          <el-form-item v-if="activeData.disabled !== undefined" label="Whether to disable">
             <el-switch v-model="activeData.disabled" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-select'" label="是否可搜索">
+          <el-form-item v-if="activeData.tag === 'el-select'" label="Is it searchable?">
             <el-switch v-model="activeData.filterable" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-select'" label="是否多选">
+          <el-form-item v-if="activeData.tag === 'el-select'" label="Whether to multiple-select">
             <el-switch v-model="activeData.multiple" @change="multipleChange" />
           </el-form-item>
-          <el-form-item v-if="activeData.required !== undefined" label="是否必填">
+          <el-form-item v-if="activeData.required !== undefined" label="Is it required?">
             <el-switch v-model="activeData.required" />
           </el-form-item>
 
           <template v-if="activeData.layoutTree">
-            <el-divider>布局结构树</el-divider>
+            <el-divider>Layout structure tree</el-divider>
             <el-tree
               :data="[activeData]"
               :props="layoutTreeProps"
@@ -487,7 +487,7 @@
           </template>
 
           <template v-if="activeData.layout === 'colFormItem' && activeData.tag !== 'el-button'">
-            <el-divider>正则校验</el-divider>
+            <el-divider>Regularity check</el-divider>
             <div
               v-for="(item, index) in activeData.regList"
               :key="index"
@@ -496,77 +496,77 @@
               <span class="close-btn" @click="activeData.regList.splice(index, 1)">
                 <i class="el-icon-close" />
               </span>
-              <el-form-item label="表达式">
-                <el-input v-model="item.pattern" placeholder="请输入正则" />
+              <el-form-item label="Expression">
+                <el-input v-model="item.pattern" placeholder="Please enter the regular expression" />
               </el-form-item>
-              <el-form-item label="错误提示" style="margin-bottom:0">
-                <el-input v-model="item.message" placeholder="请输入错误提示" />
+              <el-form-item label="Error message" style="margin-bottom:0">
+                <el-input v-model="item.message" placeholder="Please enter an error message" />
               </el-form-item>
             </div>
             <div style="margin-left: 20px">
               <el-button icon="el-icon-circle-plus-outline" type="text" @click="addReg">
-                添加规则
+                Add rules
               </el-button>
             </div>
           </template>
         </el-form>
-        <!-- 表单属性 -->
+        <!-- Form properties -->
         <el-form v-show="currentTab === 'form'" size="small" label-width="90px">
-          <el-form-item label="表单名">
-            <el-input v-model="formConf.formRef" placeholder="请输入表单名（ref）" />
+          <el-form-item label="Form name">
+            <el-input v-model="formConf.formRef" placeholder="Please enter the form name（ref）" />
           </el-form-item>
-          <el-form-item label="表单模型">
-            <el-input v-model="formConf.formModel" placeholder="请输入数据模型" />
+          <el-form-item label="Form model">
+            <el-input v-model="formConf.formModel" placeholder="Please enter the data model" />
           </el-form-item>
-          <el-form-item label="校验模型">
-            <el-input v-model="formConf.formRules" placeholder="请输入校验模型" />
+          <el-form-item label="Verification model">
+            <el-input v-model="formConf.formRules" placeholder="Please enter the verification model" />
           </el-form-item>
-          <el-form-item label="表单尺寸">
+          <el-form-item label="Form size">
             <el-radio-group v-model="formConf.size">
               <el-radio-button label="medium">
-                中等
+                Medium
               </el-radio-button>
               <el-radio-button label="small">
-                较小
+                smaller
               </el-radio-button>
               <el-radio-button label="mini">
-                迷你
+                Mini
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="标签对齐">
+          <el-form-item label="Label alignment">
             <el-radio-group v-model="formConf.labelPosition">
               <el-radio-button label="left">
-                左对齐
+                left aligned
               </el-radio-button>
               <el-radio-button label="right">
-                右对齐
+                right aligned
               </el-radio-button>
               <el-radio-button label="top">
-                顶部对齐
+                Top alignment
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="标签宽度">
-            <el-input-number v-model="formConf.labelWidth" placeholder="标签宽度" />
+          <el-form-item label="Label width">
+            <el-input-number v-model="formConf.labelWidth" placeholder="Label width" />
           </el-form-item>
-          <el-form-item label="栅格间隔">
-            <el-input-number v-model="formConf.gutter" :min="0" placeholder="栅格间隔" />
+          <el-form-item label="Grid interval">
+            <el-input-number v-model="formConf.gutter" :min="0" placeholder="Grid interval" />
           </el-form-item>
-          <el-form-item label="禁用表单">
+          <el-form-item label="Disable form">
             <el-switch v-model="formConf.disabled" />
           </el-form-item>
-          <el-form-item label="表单按钮">
+          <el-form-item label="Form button">
             <el-switch v-model="formConf.formBtns" />
           </el-form-item>
-          <el-form-item label="显示未选中组件边框">
+          <el-form-item label="Show unselected component borders">
             <el-switch v-model="formConf.unFocusedComponentBorder" />
           </el-form-item>
         </el-form>
       </el-scrollbar>
     </div>
 
-    <treeNode-dialog :visible.sync="dialogVisible" title="添加选项" @commit="addNode" />
+    <treeNode-dialog :visible.sync="dialogVisible" title="Add options" @commit="addNode" />
     <icons-dialog :visible.sync="iconsVisible" :current="activeData[currentIconModel]" @select="setIcon" />
   </div>
 </template>
@@ -585,7 +585,7 @@ import {
 
 const dateTimeFormat = {
   date: 'yyyy-MM-dd',
-  week: 'yyyy 第 WW 周',
+  week: 'yyyy Question WW Week',
   month: 'yyyy-MM',
   year: 'yyyy',
   datetime: 'yyyy-MM-dd HH:mm:ss',
@@ -610,37 +610,37 @@ export default {
       currentIconModel: null,
       dateTypeOptions: [
         {
-          label: '日(date)',
+          label: 'Sun(date)',
           value: 'date'
         },
         {
-          label: '周(week)',
+          label: 'Week(week)',
           value: 'week'
         },
         {
-          label: '月(month)',
+          label: 'month(month)',
           value: 'month'
         },
         {
-          label: '年(year)',
+          label: 'year(year)',
           value: 'year'
         },
         {
-          label: '日期时间(datetime)',
+          label: 'Date time(datetime)',
           value: 'datetime'
         }
       ],
       dateRangeTypeOptions: [
         {
-          label: '日期范围(daterange)',
+          label: 'Date range(daterange)',
           value: 'daterange'
         },
         {
-          label: '月范围(monthrange)',
+          label: 'Monthly range(monthrange)',
           value: 'monthrange'
         },
         {
-          label: '日期时间范围(datetimerange)',
+          label: 'Date time range(datetimerange)',
           value: 'datetimerange'
         }
       ],
@@ -699,7 +699,7 @@ export default {
     documentLink() {
       return (
         this.activeData.document
-        || 'https://element.eleme.cn/#/zh-CN/component/installation'
+        || 'https://element.eleme.cn/#/en-US/component/installation'
       )
     },
     dateOptions() {
@@ -717,11 +717,11 @@ export default {
     tagList() {
       return [
         {
-          label: '输入型组件',
+          label: 'Input component',
           options: inputComponents
         },
         {
-          label: '选择型组件',
+          label: 'Selective components',
           options: selectComponents
         }
       ]
@@ -752,11 +752,11 @@ export default {
           <span class="node-operation">
             <i on-click={() => this.append(data)}
               class="el-icon-plus"
-              title="添加"
+              title="Add"
             ></i>
             <i on-click={() => this.remove(node, data)}
               class="el-icon-delete"
-              title="删除"
+              title="Delete"
             ></i>
           </span>
         </div>
@@ -795,17 +795,17 @@ export default {
     },
     onDefaultValueInput(str) {
       if (isArray(this.activeData.defaultValue)) {
-        // 数组
+        // Array
         this.$set(
           this.activeData,
           'defaultValue',
           str.split(',').map(val => (isNumberStr(val) ? +val : val))
         )
       } else if (['true', 'false'].indexOf(str) > -1) {
-        // 布尔
+        // Boolean
         this.$set(this.activeData, 'defaultValue', JSON.parse(str))
       } else {
-        // 字符串和数字
+        // Strings and numbers
         this.$set(
           this.activeData,
           'defaultValue',
@@ -851,7 +851,7 @@ export default {
     colorFormatChange(val) {
       this.activeData.defaultValue = null
       this.activeData['show-alpha'] = val.indexOf('a') > -1
-      this.activeData.renderKey = +new Date() // 更新renderKey,重新渲染该组件
+      this.activeData.renderKey = +new Date() // Update renderKey,Re-render the component
     },
     openIconsDialog(model) {
       this.iconsVisible = true

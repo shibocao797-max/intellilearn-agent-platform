@@ -3,8 +3,8 @@
     <header class="agent-header">
       <div>
         <span class="agent-kicker">AI AGENT WORKSPACE</span>
-        <h1>Agent协作中心</h1>
-        <p>观察{{ coordinatorNickname }}如何分派任务，以及专家 Agent 如何完成协作。</p>
+        <h1>Agent workspace</h1>
+        <p>{{ coordinatorNickname }} and specialist agents work together on your task.</p>
       </div>
 
       <div class="header-status" role="status" aria-live="polite">
@@ -16,37 +16,37 @@
       </div>
     </header>
 
-    <form class="agent-command" aria-label="启动 Agent 协作" @submit.prevent="dispatchCommand">
+    <form class="agent-command" aria-label="Start Agent Collaboration" @submit.prevent="dispatchCommand">
       <span class="material-symbols-outlined command-icon" aria-hidden="true">terminal</span>
-      <label class="sr-only" for="agent-command-input">本轮任务</label>
+      <label class="sr-only" for="agent-command-input">Learning task</label>
       <input
         id="agent-command-input"
         v-model.trim="command"
         type="text"
         :disabled="dispatching"
-        placeholder="输入本轮任务，例如：生成一套二叉树学习资源"
+        placeholder="Enter a task, such as creating binary tree learning resources"
       />
-      <span class="command-context">{{ selectedAgentKeys.length ? `${selectedAgentKeys.length} 个 Agent 已调度` : '等待新的调度任务' }}</span>
-      <button class="command-clear" type="button" :disabled="dispatching || !command" aria-label="清空任务" title="清空任务" @click="clearCommand">
+      <span class="command-context">{{ selectedAgentKeys.length ?`${selectedAgentKeys.length} agents selected` : 'Waiting for a task' }}</span>
+      <button class="command-clear" type="button" :disabled="dispatching || !command" aria-label="Clear task input" title="Clear task input" @click="clearCommand">
         <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
       <button v-if="canCancel || isCancelling" class="command-cancel" type="button" :disabled="cancellationPending || isCancelling" @click="cancelCurrentTask">
         <span class="material-symbols-outlined" aria-hidden="true">stop_circle</span>
-        <span>{{ cancellationPending || isCancelling ? '取消中' : '取消任务' }}</span>
+        <span>{{ cancellationPending || isCancelling ?'Canceling' : 'Cancel task' }}</span>
       </button>
       <button v-else class="command-submit" type="submit" :disabled="starting || !command">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ starting ? 'progress_activity' : 'play_arrow' }}</span>
-        <span>{{ starting ? '启动中' : '开始协作' }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ starting ?'progress_activity' : 'play_arrow' }}</span>
+        <span>{{ starting ?'Starting' : 'Start collaboration' }}</span>
       </button>
     </form>
 
-    <div v-if="runtimeNotice" class="runtime-notice" :class="runtimeNotice.tone" :role="runtimeNotice.tone === 'error' ? 'alert' : 'status'">
+    <div v-if="runtimeNotice" class="runtime-notice" :class="runtimeNotice.tone" :role="runtimeNotice.tone === 'error' ?'alert' : 'status'">
       <span class="material-symbols-outlined" aria-hidden="true">{{ runtimeNotice.icon }}</span>
       <div>
         <strong>{{ runtimeNotice.title }}</strong>
         <p>{{ runtimeNotice.message }}</p>
       </div>
-      <button v-if="runtimeNotice.retryable" type="button" title="立即重试连接" aria-label="立即重试连接" @click="retryNow">
+      <button v-if="runtimeNotice.retryable" type="button" title="Retry connection now" aria-label="Retry connection now" @click="retryNow">
         <span class="material-symbols-outlined" aria-hidden="true">sync</span>
       </button>
     </div>
@@ -56,14 +56,14 @@
         <header class="panel-head map-head">
           <div>
             <span class="section-kicker">AGENT PIPELINE</span>
-            <h2 id="map-title">Agent 总览</h2>
-            <p>全部 {{ allAgents.length }} 个 Agent 按真实执行状态持续更新。</p>
+            <h2 id="map-title">Agent Overview</h2>
+            <p>{{ allAgents.length }} agents, with live execution status.</p>
           </div>
-          <div class="map-legend" aria-label="Agent 状态图例">
-            <span><i class="legend-dot idle"></i>待命</span>
-            <span><i class="legend-dot selected"></i>已调度</span>
-            <span><i class="legend-dot running"></i>执行中</span>
-            <span><i class="legend-dot success"></i>完成</span>
+          <div class="map-legend" aria-label="Agent Status legend">
+            <span><i class="legend-dot idle"></i>Idle</span>
+            <span><i class="legend-dot selected"></i>Scheduled</span>
+            <span><i class="legend-dot running"></i>Running</span>
+            <span><i class="legend-dot success"></i>Complete</span>
           </div>
         </header>
 
@@ -75,7 +75,7 @@
             <span class="node-kicker">ORCHESTRATOR</span>
             <h3>{{ coordinatorNickname }}</h3>
             <p>{{ coordinatorDescription }}</p>
-            <small v-if="intentReason" class="intent-reason">调度依据：{{ intentReason }}</small>
+            <small v-if="intentReason" class="intent-reason">Scheduling basis: {{ intentReason }}</small>
           </div>
           <div class="coordinator-state">
             <strong>{{ phaseLabel }}</strong>
@@ -104,7 +104,7 @@
                 :class="[agentState(agent).tone, { inspected: activeAgentKey === agent.key }]"
                 :aria-pressed="activeAgentKey === agent.key"
                 aria-controls="agent-inspector"
-                :aria-label="`${agent.label}，${agentState(agent).label}。点击查看详情。`"
+                :aria-label="`${agent.label}, ${agentState(agent).label}. Click to view details.`"
                 @click="activeAgentKey = agent.key"
               >
                 <div class="agent-node-top">
@@ -124,10 +124,10 @@
         <header class="panel-head feed-head">
           <div>
             <span class="section-kicker">LIVE TRACE</span>
-            <h2 id="feed-title">运行轨迹</h2>
-            <p>只展示服务端真实返回的 Agent 事件。</p>
+            <h2 id="feed-title">Execution trace</h2>
+            <p>Live events from the current task.</p>
           </div>
-          <span class="event-count" aria-label="事件数量">{{ workflowEvents.length }}</span>
+          <span class="event-count" aria-label="Number of events">{{ workflowEvents.length }}</span>
         </header>
 
         <section id="agent-inspector" class="agent-inspector" aria-live="polite">
@@ -146,16 +146,16 @@
           <template v-else>
             <span class="material-symbols-outlined inspector-empty-icon" aria-hidden="true">touch_app</span>
             <div>
-              <h3>选择一个 Agent</h3>
-              <p>查看它的职责、状态和最近协作记录。</p>
+              <h3>Select an agent</h3>
+              <p>View responsibilities, status, and recent events.</p>
             </div>
           </template>
         </section>
 
         <section class="feed-section" aria-labelledby="events-title">
           <header class="feed-section-head">
-            <h3 id="events-title">最近事件</h3>
-            <span>{{ workflowEvents.length ? '最近 8 条' : '暂无事件' }}</span>
+            <h3 id="events-title">Recent events</h3>
+            <span>{{ workflowEvents.length ?'Last 8 events' : 'No events yet' }}</span>
           </header>
 
           <ol v-if="workflowEvents.length" class="event-list">
@@ -171,14 +171,14 @@
           </ol>
           <div v-else class="feed-empty">
             <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
-            <p>启动一次协作后，这里会显示 Agent 的调度、交接、审校和交付事件。</p>
+            <p>No collaboration events yet.</p>
           </div>
         </section>
 
-        <div class="agent-metrics" aria-label="Agent 统计">
-          <div><strong>{{ allAgents.length }}</strong><span>可用 Agent</span></div>
-          <div><strong>{{ selectedAgentKeys.length }}</strong><span>初始调度</span></div>
-          <div><strong>{{ completedAgentCount }}</strong><span>已完成</span></div>
+        <div class="agent-metrics" aria-label="Agent Statistics">
+          <div><strong>{{ allAgents.length }}</strong><span>Available agents</span></div>
+          <div><strong>{{ selectedAgentKeys.length }}</strong><span>Initially selected</span></div>
+          <div><strong>{{ completedAgentCount }}</strong><span>Completed</span></div>
         </div>
       </aside>
     </main>
@@ -203,61 +203,61 @@ let failedTaskSubmission = null
 const agentGroups = [
   {
     key: 'context',
-    title: '上下文与回答',
-    description: '理解问题，读取学习上下文并形成直接回答。',
+    title: 'Context and answers',
+    description: 'Understand the question, read the learning context, and prepare an answer.',
     icon: 'hub',
     agents: [
-      { key: 'textReply', label: '答疑讲解 Agent', description: '解释问题与关键概念。', icon: 'question_answer' },
-      { key: 'profileUpdate', label: '学习画像 Agent', description: '更新当前学习画像。', icon: 'person_search', fixed: true },
-      { key: 'learningPath', label: '学习路径 Agent', description: '整理阶段化学习路径。', icon: 'route', fixed: true }
+      { key: 'textReply', label: 'Q&A agent', description: 'Answer questions and explain key concepts.', icon: 'question_answer' },
+      { key: 'profileUpdate', label: 'Learner profile agent', description: 'Update the current learner profile.', icon: 'person_search', fixed: true },
+      { key: 'learningPath', label: 'Learning path agent', description: 'Organize staged learning paths.', icon: 'route', fixed: true }
     ]
   },
   {
     key: 'creation',
-    title: '内容生成专家',
-    description: '按意图生成不同类型的学习内容和媒体资源。',
+    title: 'Content generation experts',
+    description: 'Generate different types of learning content and media resources according to intent.',
     icon: 'auto_awesome',
     agents: [
-      { key: 'docGen', label: '文档生成 Agent', description: '生成系统化学习文档。', icon: 'description' },
-      { key: 'quizGen', label: '题库生成 Agent', description: '生成练习与测验题目。', icon: 'quiz' },
-      { key: 'mindmapGen', label: '思维导图 Agent', description: '组织知识结构和关联。', icon: 'account_tree' },
-      { key: 'codeGen', label: '代码案例 Agent', description: '生成可阅读的代码案例。', icon: 'code' },
-      { key: 'readingExpand', label: '阅读拓展 Agent', description: '补充延伸阅读资料。', icon: 'menu_book' },
-      { key: 'imageGen', label: '图像生成 Agent', description: '生成适合讲解的配图。', icon: 'image' },
-      { key: 'videoGen', label: '视频生成 Agent', description: '生成教学视频资源。', icon: 'movie' },
-      { key: 'animationGen', label: '动画生成 Agent', description: '生成可播放的教学动画。', icon: 'animation' }
+      { key: 'docGen', label: 'Document generation agent', description: 'Generate structured learning documents.', icon: 'description' },
+      { key: 'quizGen', label: 'Quiz generation agent', description: 'Generate practice and test questions.', icon: 'quiz' },
+      { key: 'mindmapGen', label: 'Mind map agent', description: 'Organize knowledge structures and connections.', icon: 'account_tree' },
+      { key: 'codeGen', label: 'Code example agent', description: 'Generate readable code examples.', icon: 'code' },
+      { key: 'readingExpand', label: 'Further reading agent', description: 'Provide supplementary reading materials.', icon: 'menu_book' },
+      { key: 'imageGen', label: 'Image generation agent', description: 'Generate educational images and illustrations.', icon: 'image' },
+      { key: 'videoGen', label: 'Video generation agent', description: 'Generate teaching videos.', icon: 'movie' },
+      { key: 'animationGen', label: 'Animation generation agent', description: 'Generate interactive teaching animations.', icon: 'animation' }
     ]
   },
   {
     key: 'delivery',
-    title: '质量与交付',
-    description: '审校结果，处理修订并整理最终资源顺序。',
+    title: 'Quality and delivery',
+    description: 'Review results, handle revisions, and organize the final resource order.',
     icon: 'fact_check',
     agents: [
-      { key: 'qualityReview', label: '质量审校 Agent', description: '审校内容质量与学习适配度。', icon: 'verified', fixed: true },
-      { key: 'resourcePlanner', label: '资源编排 Agent', description: '组织资源顺序和推荐理由。', icon: 'format_list_numbered', fixed: true }
+      { key: 'qualityReview', label: 'Quality review agent', description: 'Review content quality and suitability for learning.', icon: 'verified', fixed: true },
+      { key: 'resourcePlanner', label: 'Resource planning agent', description: 'Recommend a resource order and explain the choices.', icon: 'format_list_numbered', fixed: true }
     ]
   }
 ]
 
 const phaseMeta = {
-  START: '正在建立连接',
-  PROFILE_LOADED: '正在读取学习上下文',
-  PROFILE_UPDATED: '正在准备 Agent 协作',
-  INTENT_ANALYZED: '正在分析任务意图',
-  DISPATCHING: '正在分派 Agent 任务',
-  AGENTS_DONE: '生成 Agent 已完成',
-  QUALITY_REVIEWING: '正在进行质量审校',
-  QUALITY_CORRECTING: '正在修订资源',
-  QUALITY_REVIEWED: '质量审校已完成',
-  LEARNING_PATH_PLANNING: '正在整理学习路径',
-  LEARNING_PATH_READY: '学习路径已就绪',
-  LEARNING_PATH_SKIPPED: '已跳过学习路径',
-  RESOURCE_PLANNING: '正在编排学习资源',
-  RESOURCE_PLAN_READY: '资源编排已就绪',
-  RESOURCE_PLAN_SKIPPED: '已跳过资源编排',
-  DONE: '本轮协作已完成',
-  FAILED: '本轮协作失败'
+  START: 'Establishing connection',
+  PROFILE_LOADED: 'Reading learning context',
+  PROFILE_UPDATED: 'Preparing agent collaboration',
+  INTENT_ANALYZED: 'Task intent analyzed',
+  DISPATCHING: 'Dispatching agent tasks',
+  AGENTS_DONE: 'Content generation completed',
+  QUALITY_REVIEWING: 'Quality review in progress',
+  QUALITY_CORRECTING: 'Revising resources',
+  QUALITY_REVIEWED: 'Quality review completed',
+  LEARNING_PATH_PLANNING: 'Planning the learning path',
+  LEARNING_PATH_READY: 'Learning path is ready',
+  LEARNING_PATH_SKIPPED: 'Learning path skipped',
+  RESOURCE_PLANNING: 'Arranging learning resources',
+  RESOURCE_PLAN_READY: 'Resource plan ready',
+  RESOURCE_PLAN_SKIPPED: 'Resource planning skipped',
+  DONE: 'Collaboration completed',
+  FAILED: 'Collaboration failed'
 }
 
 const allAgents = computed(() => agentGroups.flatMap(group => group.agents))
@@ -280,50 +280,50 @@ const canCancel = computed(() => isActiveTask(currentTask.value) && !isCancellin
 const dispatching = computed(() => starting.value || cancellationPending.value || canCancel.value)
 const completedAgentCount = computed(() => allAgents.value.filter(agent => agentState(agent).tone === 'success').length)
 const phaseLabel = computed(() => phaseMeta[currentPhase.value] || ({
-  reconnecting: '正在恢复任务连接',
-  cancelling: '正在取消本轮协作',
-  error: '本轮协作失败',
-  cancelled: '本轮协作已取消',
-  success: '本轮协作已完成',
-  running: '等待 Agent 回执'
-}[runStatus.value] || '等待新的调度任务'))
+  reconnecting: 'Resuming task connection',
+  cancelling: 'Canceling this round of collaboration',
+  error: 'This round of collaboration failed',
+  cancelled: 'This round of collaboration has been cancelled.',
+  success: 'This round of collaboration has been completed',
+  running: 'Waiting for agent updates'
+}[runStatus.value] || 'Waiting for a task'))
 const dispatchStatus = computed(() => ({
-  reconnecting: '重连中',
-  cancelling: '取消中',
-  error: '需处理',
-  cancelled: '已取消',
-  success: '已完成',
-  running: '执行中'
-}[runStatus.value] || '待命'))
+  reconnecting: 'Reconnecting',
+  cancelling: 'Canceling',
+  error: 'Needs attention',
+  cancelled: 'Canceled',
+  success: 'Completed',
+  running: 'Running'
+}[runStatus.value] || 'Idle'))
 const coordinatorTone = computed(() => ({ reconnecting: 'reconnecting', cancelling: 'cancelling', error: 'error', cancelled: 'cancelled', success: 'success', running: 'running' }[runStatus.value] || 'idle'))
 const statusTitle = computed(() => ({
-  reconnecting: '任务连接正在恢复',
-  cancelling: '正在取消本轮协作',
-  error: '本轮协作需要处理',
-  cancelled: '本轮协作已取消',
-  success: '本轮协作已完成',
-  running: 'Agent 正在协作'
-}[runStatus.value] || '当前会话暂无任务'))
+  reconnecting: 'Task connection is being restored',
+  cancelling: 'Canceling this round of collaboration',
+  error: 'This task needs attention',
+  cancelled: 'This round of collaboration has been cancelled.',
+  success: 'This round of collaboration has been completed',
+  running: 'Agents collaborating'
+}[runStatus.value] || 'No tasks in this session'))
 const activeSessionLabel = computed(() => {
-  if (currentTask.value) return `任务 ${currentTask.value.taskId.slice(0, 8)} · 会话 ${currentTask.value.sessionId.slice(0, 8)}`
-  return workspace.state.activeSessionId ? `当前会话 ${workspace.state.activeSessionId.slice(0, 8)}` : '提交任务后将自动创建会话'
+  if (currentTask.value) return `Task ${currentTask.value.taskId.slice(0, 8)} · session ${currentTask.value.sessionId.slice(0, 8)}`
+  return workspace.state.activeSessionId ?`Current session ${workspace.state.activeSessionId.slice(0, 8)}` : 'A session will be automatically created after submitting the task'
 })
 const coordinatorDescription = computed(() => {
-  if (runStatus.value === 'reconnecting') return '连接中断不会改变任务状态，恢复后将继续同步真实事件。'
-  if (runStatus.value === 'cancelling') return '取消请求已受理，正在等待当前 Agent 到达可停止位置。'
-  if (runStatus.value === 'error') return textValue(currentTask.value?.error || actionError.value, '服务端未完成本轮任务。')
-  if (runStatus.value === 'cancelled') return '服务端已确认取消，本页保留取消前收到的运行轨迹。'
-  if (runStatus.value === 'running') return phaseMeta[currentPhase.value] || '正在等待服务端返回协作状态。'
-  if (runStatus.value === 'success') return '本轮 Agent 已完成协作，完整事件保留在运行轨迹中。'
-  return `等待任务后，${coordinatorNickname.value}会根据意图选择合适的专家。`
+  if (runStatus.value === 'reconnecting') return 'Task status is unchanged. Event updates will resume when the connection is restored.'
+  if (runStatus.value === 'cancelling') return 'Cancellation requested. Waiting for the active agents to stop.'
+  if (runStatus.value === 'error') return textValue(currentTask.value?.error || actionError.value, 'The server has not completed this round of tasks.')
+  if (runStatus.value === 'cancelled') return 'The server confirmed cancellation. Earlier events remain in the execution trace.'
+  if (runStatus.value === 'running') return phaseMeta[currentPhase.value] || 'Waiting for collaboration updates from the server.'
+  if (runStatus.value === 'success') return 'Agent collaboration completed. The execution trace retains all received events.'
+  return `${coordinatorNickname.value} will select suitable specialists when you submit a task.`
 })
 const runtimeNotice = computed(() => {
-  if (actionError.value) return { tone: 'error', icon: 'error', title: '操作未完成', message: textValue(actionError.value), retryable: false }
-  if (!currentTask.value) return { tone: 'idle', icon: 'hourglass_empty', title: '当前会话暂无任务', message: '新任务启动后，服务端事件会在这里持续同步。', retryable: false }
-  if (runStatus.value === 'reconnecting') return { tone: 'reconnecting', icon: 'sync_problem', title: '连接中断，任务状态保持不变', message: textValue(taskRuntime.state.lastConnectionError, '正在自动恢复连接。'), retryable: true }
-  if (runStatus.value === 'cancelling') return { tone: 'cancelling', icon: 'pending_actions', title: '正在取消任务', message: '取消请求已受理，请等待服务端确认。', retryable: false }
-  if (runStatus.value === 'error') return { tone: 'error', icon: 'error', title: '任务执行失败', message: textValue(currentTask.value.error, '服务端返回了失败状态。'), retryable: false }
-  if (runStatus.value === 'cancelled') return { tone: 'cancelled', icon: 'cancel', title: '任务已取消', message: '已停止高频轮询，当前轨迹仍可查看。', retryable: false }
+  if (actionError.value) return { tone: 'error', icon: 'error', title: 'Operation not completed', message: textValue(actionError.value), retryable: false }
+  if (!currentTask.value) return { tone: 'idle', icon: 'hourglass_empty', title: 'No tasks in this session', message: 'Live events will appear here after a task starts.', retryable: false }
+  if (runStatus.value === 'reconnecting') return { tone: 'reconnecting', icon: 'sync_problem', title: 'Connection interrupted; task status unchanged', message: textValue(taskRuntime.state.lastConnectionError, 'Restoring the connection automatically.'), retryable: true }
+  if (runStatus.value === 'cancelling') return { tone: 'cancelling', icon: 'pending_actions', title: 'Canceling task', message: 'Cancellation requested. Waiting for confirmation from the server.', retryable: false }
+  if (runStatus.value === 'error') return { tone: 'error', icon: 'error', title: 'Task execution failed', message: textValue(currentTask.value.error, 'The server returned a failure status.'), retryable: false }
+  if (runStatus.value === 'cancelled') return { tone: 'cancelled', icon: 'cancel', title: 'Task canceled', message: 'The execution trace remains available for review.', retryable: false }
   return null
 })
 
@@ -332,38 +332,38 @@ function agentState(agent) {
   const selected = selectedAgentKeys.value.includes(agent.key)
   const status = String(progress?.status || '').toLowerCase()
 
-  if (status.includes('fail') || status === 'error') return { label: '需处理', tone: 'error' }
-  if (['completed', 'revised', 'corrected', 'done', 'success'].includes(status)) return { label: '已完成', tone: 'success' }
+  if (status.includes('fail') || status === 'error') return { label: 'Needs attention', tone: 'error' }
+  if (['completed', 'revised', 'corrected', 'done', 'success'].includes(status)) return { label: 'Completed', tone: 'success' }
   if (['running', 'generating', 'processing', 'revising', 'in_progress'].includes(status)) {
-    return runStatus.value === 'cancelled' ? { label: '已中止', tone: 'cancelled' } : { label: '执行中', tone: 'running' }
+    return runStatus.value === 'cancelled' ? { label: 'Aborted', tone: 'cancelled' } : { label: 'Running', tone: 'running' }
   }
 
   if (agent.key === 'profileUpdate') {
-    if (currentPhase.value === 'PROFILE_LOADED') return { label: '正在更新', tone: 'running' }
-    if (profileUpdated.value) return { label: '已更新', tone: 'success' }
+    if (currentPhase.value === 'PROFILE_LOADED') return { label: 'Updating', tone: 'running' }
+    if (profileUpdated.value) return { label: 'Updated', tone: 'success' }
   }
 
-  if (selected) return { label: '已调度', tone: 'selected' }
-  if (agent.fixed) return { label: '流程接力', tone: 'fixed' }
-  return { label: '待命', tone: 'idle' }
+  if (selected) return { label: 'Scheduled', tone: 'selected' }
+  if (agent.fixed) return { label: 'Automatic', tone: 'fixed' }
+  return { label: 'Idle', tone: 'idle' }
 }
 
 function agentMeta(agent) {
   const progress = progressByAgent.value[agent.key]
-  if (progress?.durationMs != null) return `耗时 ${formatDuration(progress.durationMs)}`
-  if (agentState(agent).tone === 'fixed') return '自动后置流程'
-  if (selectedAgentKeys.value.includes(agent.key)) return '本轮已加入调度'
-  return '等待调用'
+  if (progress?.durationMs != null) return `Duration: ${formatDuration(progress.durationMs)}`
+  if (agentState(agent).tone === 'fixed') return 'Automatic post-processing'
+  if (selectedAgentKeys.value.includes(agent.key)) return 'Selected for this task'
+  return 'Waiting to be called'
 }
 
 function groupSummary(group) {
   const active = group.agents.filter(agent => ['selected', 'running', 'success', 'error'].includes(agentState(agent).tone)).length
-  return active ? `${active} 个 Agent 已有状态更新` : `${group.agents.length} 个 Agent 待命`
+  return active ?`Agents with status updates: ${active}` : `Idle agents: ${group.agents.length}`
 }
 
 function formatDuration(value) {
   const duration = Number(value)
-  if (!Number.isFinite(duration)) return '未知'
+  if (!Number.isFinite(duration)) return 'Unknown'
   if (duration < 1000) return `${duration}ms`
   return `${(duration / 1000).toFixed(1)}s`
 }
@@ -373,14 +373,14 @@ function agentDisplayName(key, fallback = '') {
     dispatcher: coordinatorNickname.value,
     coordinator: coordinatorNickname.value,
     orchestrator: coordinatorNickname.value,
-    selectedAgents: '专家 Agent 集群',
-    finalRecommendation: '最终建议'
+    selectedAgents: 'Specialist agents',
+    finalRecommendation: 'Final recommendations'
   }
-  return sanitizeDisplayText(allAgents.value.find(agent => agent.key === key)?.label || aliases[key] || fallback || key || '未命名 Agent')
+  return sanitizeDisplayText(allAgents.value.find(agent => agent.key === key)?.label || aliases[key] || fallback || key || 'Unnamed Agent')
 }
 
 function textValue(value, fallback = '') {
-  const text = String(value ?? '').trim()
+  const text = String(value ??'').trim()
   return sanitizeDisplayText(text || fallback)
 }
 
@@ -395,10 +395,10 @@ function describeWorkflowEvent(event) {
     const phase = phaseValue(payload)
     if (!phase || phase === 'START') return null
     title = phaseMeta[phase] || phase
-    summary = '服务端已进入这一阶段。'
+    summary = 'The server has entered this stage.'
   } else if (eventName === 'intent' && payload && typeof payload === 'object') {
-    title = `${coordinatorNickname.value}完成意图分析`
-    summary = textValue(payload.recommendReason, textValue(payload.intent, '已完成任务意图分析。'))
+    title = `${coordinatorNickname.value} completed intent analysis`
+    summary = textValue(payload.recommendReason, textValue(payload.intent, 'Completed task intent analysis.'))
   } else if (eventName === 'selectedAgents') {
     const agents = Array.isArray(payload)
       ? payload
@@ -407,53 +407,53 @@ function describeWorkflowEvent(event) {
         : Array.isArray(payload?.agents)
           ? payload.agents
           : []
-    title = `${coordinatorNickname.value}完成分派`
-    summary = `本轮初始选择了 ${agents.length} 个专家 Agent。`
+    title = `${coordinatorNickname.value} completed dispatch`
+    summary = `Initially selected agents: ${agents.length}.`
   } else if (eventName === 'agentProgress' && payload && typeof payload === 'object') {
     const status = String(payload.status || '').toLowerCase()
     const name = agentDisplayName(payload.agentName || payload.agent || payload.name)
-    title = `${name}${['completed', 'done', 'success', 'revised', 'corrected'].includes(status) ? '已完成' : status.includes('fail') || status === 'error' ? '执行失败' : '状态更新'}`
-    summary = textValue(payload.message || payload.summary || payload.stage, `服务端状态：${textValue(payload.status, '已更新')}`)
+    title = `${name}: ${['completed', 'done', 'success', 'revised', 'corrected'].includes(status) ?'Completed' : status.includes('fail') || status === 'error' ?'Failed' : 'Status update'}`
+    summary = textValue(payload.message || payload.summary || payload.stage, `Server status: ${textValue(payload.status, 'updated')}`)
     if (['completed', 'done', 'success', 'revised', 'corrected'].includes(status)) tone = 'success'
     if (status.includes('fail') || status === 'error') tone = 'error'
   } else if (eventName === 'agentMessage' && payload && typeof payload === 'object') {
     title = `${agentDisplayName(payload.fromAgent, payload.fromDisplayName)} -> ${agentDisplayName(payload.toAgent, payload.toDisplayName)}`
-    summary = textValue(payload.summary, textValue(payload.type, '完成一次 Agent 交接。'))
+    summary = textValue(payload.summary, textValue(payload.type, 'Agent handoff completed.'))
   } else if (eventName === 'review' && payload && typeof payload === 'object') {
     const passed = payload.passed === true || String(payload.passed).toLowerCase() === 'true'
-    title = passed ? '质量审校通过' : '质量审校需要处理'
-    const score = payload.score == null ? '' : `评分 ${payload.score}`
-    summary = [score, textValue(payload.decision, passed ? '资源可以进入后续 Agent 流程。' : '资源需要修订或跳过。')].filter(Boolean).join('，')
-    tone = passed ? 'success' : 'error'
+    title = passed ?'Quality review passed' : 'Quality review needs attention'
+    const score = payload.score == null ?'' : `Rating ${payload.score}`
+    summary = [score, textValue(payload.decision, passed ?'Resources are ready for the next stage.' : 'The resource needs revision or must be skipped.')].filter(Boolean).join(', ')
+    tone = passed ?'success' : 'error'
   } else if (eventName === 'revisionStart') {
-    title = '开始修订资源'
-    summary = textValue(payload?.reason || payload?.revisionPrompt, '质量审校已发出修订要求。')
+    title = 'Start revising resources'
+    summary = textValue(payload?.reason || payload?.revisionPrompt, 'The quality reviewer has issued a revision request.')
   } else if (eventName === 'revisionDone') {
-    title = '资源修订完成'
-    summary = textValue(payload?.summary || payload?.status, '修订结果已回传质量审校。')
+    title = 'Resource revision completed'
+    summary = textValue(payload?.summary || payload?.status, 'The revision results have been sent back for quality review.')
     tone = 'success'
   } else if (eventName === 'resource' || eventName === 'revisionResource') {
-    title = eventName === 'revisionResource' ? '修订资源已产出' : '学习资源已产出'
-    summary = textValue(payload?.title || payload?.displayName || payload?.resourceType, '资源已提交质量审校。')
+    title = eventName === 'revisionResource' ?'The revised resource has been produced' : 'Learning resources have been produced'
+    summary = textValue(payload?.title || payload?.displayName || payload?.resourceType, 'The resource has been submitted for quality review.')
   } else if (eventName === 'learningPath') {
-    title = '学习路径已整理'
-    summary = payload?.stageCount == null ? '后续学习顺序已整理完成。' : `已整理 ${payload.stageCount} 个学习阶段。`
+    title = 'The learning path has been organized'
+    summary = payload?.stageCount == null ?'The subsequent learning sequence has been sorted out.' : `Organized ${payload.stageCount} learning stages.`
     tone = 'success'
   } else if (eventName === 'resourcePlan') {
-    title = '学习资源已编排'
-    summary = payload?.orderedCount == null ? '已形成学习资源的推荐顺序。' : `已形成 ${payload.orderedCount} 项资源的推荐顺序。`
+    title = 'Learning resources have been organized'
+    summary = payload?.orderedCount == null ?'A recommended learning resource order is ready.' : `Resources in the recommended order: ${payload.orderedCount}.`
     tone = 'success'
   } else if (eventName === 'finalRecommendations') {
-    title = '最终学习建议已形成'
-    summary = textValue(payload?.nextBestAction, '下一步学习行动已准备好。')
+    title = 'Final learning recommendations have been formed'
+    summary = textValue(payload?.nextBestAction, 'The next learning action is ready.')
     tone = 'success'
   } else if (eventName === 'done') {
-    title = '交付回执已完成'
-    summary = '服务端已发送本轮完成事件。'
+    title = 'Task completed'
+    summary = 'The server has sent the completion event of this round.'
     tone = 'success'
   } else if (eventName === 'error') {
-    title = '本轮协作失败'
-    summary = textValue(payload?.message || payload, '服务端返回了未命名错误。')
+    title = 'This round of collaboration failed'
+    summary = textValue(payload?.message || payload, 'The server returned an unnamed error.')
     tone = 'error'
   }
 
@@ -483,7 +483,7 @@ async function dispatchCommand() {
   try {
     if (!workspace.state.activeSessionId) await workspace.createSessionInActiveProject()
     const sessionId = workspace.state.activeSessionId
-    if (!sessionId) throw new Error('无法创建学习会话，请刷新后重试。')
+    if (!sessionId) throw new Error('Unable to create a learning session. Refresh and try again.')
     signature = JSON.stringify([sessionId, text])
     clientRequestId = failedTaskSubmission?.signature === signature
       ? failedTaskSubmission.clientRequestId
@@ -493,7 +493,7 @@ async function dispatchCommand() {
     command.value = ''
   } catch (error) {
     if (signature && clientRequestId) failedTaskSubmission = { signature, clientRequestId }
-    actionError.value = error?.message || '无法创建调度任务。'
+    actionError.value = error?.message || 'Unable to create scheduled task.'
   } finally {
     starting.value = false
   }
@@ -506,7 +506,7 @@ async function cancelCurrentTask() {
   try {
     await taskRuntime.cancelTask(currentTask.value.taskId)
   } catch (error) {
-    actionError.value = error?.message || '取消任务失败，请稍后重试。'
+    actionError.value = error?.message || 'Failed to cancel the task. Please try again later.'
   } finally {
     cancellationPending.value = false
   }

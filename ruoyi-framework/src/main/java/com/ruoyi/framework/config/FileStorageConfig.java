@@ -10,13 +10,13 @@ import com.ruoyi.common.utils.file.FileStorageService;
 import com.ruoyi.common.utils.file.LocalFileStorageServiceImpl;
 
 /**
- * 文件存储配置 —— 根据 file-storage.type 条件装配对应的存储实现
+ * File storage configuration - assemble the corresponding storage implementation according to the file-storage.type condition
  * <p>
- * type=local（默认）：使用 LocalFileStorageServiceImpl，本地磁盘存储
- * type=minio：使用 MinioFileStorageServiceImpl，MinIO 对象存储
+ * type=local (default): Use LocalFileStorageServiceImpl, local disk storage
+ * type=minio: Use MinioFileStorageServiceImpl, MinIO object storage
  * <p>
- * MinIO 检测从 @ConditionalOnClass 改为 Bean 方法内 Class.forName()，
- * 绕过 Spring Boot DevTools RestartClassLoader 下 OnClassCondition 类加载委托异常问题（SB 4.x）。
+ * MinIO detection changed from @ConditionalOnClass to Bean in method Class.forName(),
+ * Bypass the OnClassCondition class loading delegate exception problem (SB 4.x) under Spring Boot DevTools RestartClassLoader.
  *
  * @author edu-agent
  */
@@ -26,12 +26,12 @@ public class FileStorageConfig
     private static final Logger log = LoggerFactory.getLogger(FileStorageConfig.class);
 
     /**
-     * MinIO 存储 —— 仅当 file-storage.type=minio 时装配
+     * MinIO Storage - Only assembled when file-storage.type=minio
      * <p>
-     * 在方法内用 Class.forName 而非 @ConditionalOnClass 检测 MinIO SDK 是否可用，
-     * 因为 SB 4.x + DevTools RestartClassLoader 下 OnClassCondition 的类加载委托路径异常，
-     * 会导致 io.minio.MinioClient 检测为"不存在"而跳过此 Bean。
-     * Class.forName 走标准类加载委派链，不受该问题影响。
+     * Use Class.forName instead of @ConditionalOnClass in the method to check whether MinIO SDK is available.
+     * Because the class loading delegation path of OnClassCondition under SB 4.x + DevTools RestartClassLoader is abnormal,
+     * It will cause io.minio.MinioClient to detect " and " to skip this Bean.
+     * Class.forName follows the standard class loading delegation chain and is not affected by this problem.
      */
     @Bean
     @ConditionalOnProperty(name = "file-storage.type", havingValue = "minio")
@@ -44,36 +44,36 @@ public class FileStorageConfig
     {
         try
         {
-            // 运行时检测 MinIO SDK 是否在 classpath —— 走正常类加载委派链
+            // Detect whether MinIO SDK is in classpath at runtime - follow the normal class loading delegation chain
             Class.forName("io.minio.MinioClient");
-            // 全限定名引用 MinioFileStorageServiceImpl，避免直接 import 触发类加载
+            // The fully qualified name refers to MinioFileStorageServiceImpl to avoid directly import triggering class loading.
             return new com.ruoyi.common.utils.file.MinioFileStorageServiceImpl(endpoint, accessKey, secretKey, bucket, publicReadPrefix);
         }
         catch (ClassNotFoundException e)
         {
-            // MinIO SDK 不在 classpath —— 降级为本地存储
+            // MinIO SDK is not in classpath - downgrade to local storage
             log.warn("========================================");
-            log.warn("配置了 file-storage.type=minio，但 MinIO SDK 不在 classpath");
-            log.warn("降级为本地磁盘存储模式（LocalFileStorage）");
-            log.warn("如需使用 MinIO，请确保：");
-            log.warn("  1. pom.xml 中已添加 io.minio:minio 依赖");
-            log.warn("  2. IDE 中已刷新 Maven 依赖（Reload Maven Project）");
+            log.warn("file-storage.type=minio is configured, but the MinIO SDK is not on the classpath");
+            log.warn("Falling back to local disk storage (LocalFileStorage)");
+            log.warn("To use MinIO, ensure that:");
+            log.warn("  1. pom.xml includes the io.minio:minio dependency");
+            log.warn("  2. Maven dependencies have been reloaded in the IDE (Reload Maven Project)");
             log.warn("========================================");
             return new LocalFileStorageServiceImpl();
         }
     }
 
     /**
-     * 本地存储 —— type=local 时装配（同时也是 type 属性缺失时的默认值）
+     * Local storage - assembled when type=local (also the default value when the type attribute is missing)
      * <p>
-     * matchIfMissing=true 确保不配置 file-storage.type 时默认使用本地存储。
-     * 与 minioFileStorageService 的条件互斥，不会同时激活两个 Bean。
+     * matchIfMissing=true ensures that local storage is used by default when file-storage.type is not configured.
+     * The conditions of minioFileStorageService are mutually exclusive, and two Bean will not be activated at the same time.
      */
     @Bean
     @ConditionalOnProperty(name = "file-storage.type", havingValue = "local", matchIfMissing = true)
     public FileStorageService localFileStorageService()
     {
-        log.info("使用本地磁盘存储模式（LocalFileStorage）");
+        log.info("Using local disk storage (LocalFileStorage)");
         return new LocalFileStorageServiceImpl();
     }
 }

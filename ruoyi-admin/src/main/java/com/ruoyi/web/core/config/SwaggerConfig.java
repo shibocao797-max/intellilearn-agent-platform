@@ -12,25 +12,25 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
 /**
- * Swagger2的接口配置
+ * Interface configuration of Swagger2
  * 
  * @author ruoyi
  */
 @Configuration
 public class SwaggerConfig
 {
-    /** 系统基础配置 */
+    /** System basic configuration */
     @Autowired
     private RuoYiConfig ruoyiConfig;
     
     /**
-     * 自定义的 OpenAPI 对象
+     * Custom OpenAPI object
      */
     @Bean
     public OpenAPI customOpenApi()
     {
         return new OpenAPI().components(new Components()
-            // 设置认证的请求头
+            // Set authentication request headers
             .addSecuritySchemes("apikey", securityScheme()))
             .addSecurityItem(new SecurityRequirement().addList("apikey"))
             .info(getApiInfo());
@@ -47,18 +47,18 @@ public class SwaggerConfig
     }
     
     /**
-     * 添加摘要信息
+     * Add summary information
      */
     public Info getApiInfo()
     {
         return new Info()
-            // 设置标题
-            .title("智学协同教育智能体平台 API")
-            // 描述
-            .description("教育 AI 多智能体学习服务接口")
-            // 作者信息
+            // Set title
+            .title("IntelliLearn API")
+            // Description
+            .description("Education AI multi-agent learning services")
+            // Author information
             .contact(new Contact().name(ruoyiConfig.getName()))
-            // 版本
-            .version("版本号:" + ruoyiConfig.getVersion());
+            // version
+            .version("Version:" + ruoyiConfig.getVersion());
     }
 }

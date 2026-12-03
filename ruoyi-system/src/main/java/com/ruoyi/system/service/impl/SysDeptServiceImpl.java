@@ -22,8 +22,8 @@ import com.ruoyi.system.mapper.SysRoleMapper;
 import com.ruoyi.system.service.ISysDeptService;
 
 /**
- * 部门管理 服务实现
- * 
+ * Department Management Service implementation
+ *
  * @author ruoyi
  */
 @Service
@@ -36,10 +36,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     private SysRoleMapper roleMapper;
 
     /**
-     * 查询部门管理数据
-     * 
-     * @param dept 部门信息
-     * @return 部门信息集合
+     * Query department management data
+     *
+     * @param dept Department information
+     * @return Department information collection
      */
     @Override
     @DataScope(deptAlias = "d")
@@ -49,10 +49,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 查询部门树结构信息
-     * 
-     * @param dept 部门信息
-     * @return 部门树信息集合
+     * Query department tree structure information
+     *
+     * @param dept Department information
+     * @return Department tree information collection
      */
     @Override
     public List<TreeSelect> selectDeptTreeList(SysDept dept)
@@ -62,10 +62,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 构建前端所需要树结构
-     * 
-     * @param depts 部门列表
-     * @return 树结构列表
+     * The tree structure required to build the front end
+     *
+     * @param depts Department list
+     * @return Tree structure list
      */
     @Override
     public List<SysDept> buildDeptTree(List<SysDept> depts)
@@ -74,7 +74,7 @@ public class SysDeptServiceImpl implements ISysDeptService
         List<Long> tempList = depts.stream().map(SysDept::getDeptId).collect(Collectors.toList());
         for (SysDept dept : depts)
         {
-            // 如果是顶级节点, 遍历该父节点的所有子节点
+            // If it is a top-level node, Traverse all child nodes of the parent node
             if (!tempList.contains(dept.getParentId()))
             {
                 recursionFn(depts, dept);
@@ -89,10 +89,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 构建前端所需要下拉树结构
-     * 
-     * @param depts 部门列表
-     * @return 下拉树结构列表
+     * Build the drop-down tree structure required for the front end
+     *
+     * @param depts Department list
+     * @return Drop-down tree structure list
      */
     @Override
     public List<TreeSelect> buildDeptTreeSelect(List<SysDept> depts)
@@ -102,10 +102,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 根据角色ID查询部门树信息
-     * 
-     * @param roleId 角色ID
-     * @return 选中部门列表
+     * According to RoleID Query department tree information
+     *
+     * @param roleId RoleID
+     * @return Select department list
      */
     @Override
     public List<Long> selectDeptListByRoleId(Long roleId)
@@ -115,10 +115,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 根据部门ID查询信息
-     * 
-     * @param deptId 部门ID
-     * @return 部门信息
+     * According to department ID Query information
+     *
+     * @param deptId Department ID
+     * @return Department information
      */
     @Override
     public SysDept selectDeptById(Long deptId)
@@ -127,10 +127,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 根据ID查询所有子部门（正常状态）
-     * 
-     * @param deptId 部门ID
-     * @return 子部门数
+     * According to ID Query all sub-departments (Normal state)
+     *
+     * @param deptId Department ID
+     * @return Number of sub-departments
      */
     @Override
     public int selectNormalChildrenDeptById(Long deptId)
@@ -139,10 +139,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 是否存在子节点
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Whether there are child nodes
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     @Override
     public boolean hasChildByDeptId(Long deptId)
@@ -152,10 +152,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 查询部门是否存在用户
-     * 
-     * @param deptId 部门ID
-     * @return 结果 true 存在 false 不存在
+     * Query whether there are users in the department
+     *
+     * @param deptId Department ID
+     * @return Results true exists false does not exist
      */
     @Override
     public boolean checkDeptExistUser(Long deptId)
@@ -165,10 +165,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 校验部门名称是否唯一
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Verify whether the department name is unique
+     *
+     * @param dept Department information
+     * @return Results
      */
     @Override
     public boolean checkDeptNameUnique(SysDept dept)
@@ -183,9 +183,9 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 校验部门是否有数据权限
-     * 
-     * @param deptId 部门id
+     * Verify whether the department has data permissions
+     *
+     * @param deptId Department id
      */
     @Override
     public void checkDeptDataScope(Long deptId)
@@ -197,35 +197,35 @@ public class SysDeptServiceImpl implements ISysDeptService
             List<SysDept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
             if (StringUtils.isEmpty(depts))
             {
-                throw new ServiceException("没有权限访问部门数据！");
+                throw new ServiceException("You do not have permission to access department data");
             }
         }
     }
 
     /**
-     * 新增保存部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Added new department information to save
+     *
+     * @param dept Department information
+     * @return Results
      */
     @Override
     public int insertDept(SysDept dept)
     {
         SysDept info = deptMapper.selectDeptById(dept.getParentId());
-        // 如果父节点不为正常状态,则不允许新增子节点
+        // If the parent node is not in a normal state, then new child nodes are not allowed
         if (!UserConstants.DEPT_NORMAL.equals(info.getStatus()))
         {
-            throw new ServiceException("部门停用，不允许新增");
+            throw new ServiceException("Cannot add a child to a disabled department");
         }
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
         return deptMapper.insertDept(dept);
     }
 
     /**
-     * 修改保存部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Modify and save department information
+     *
+     * @param dept Department information
+     * @return Results
      */
     @Override
     public int updateDept(SysDept dept)
@@ -243,16 +243,16 @@ public class SysDeptServiceImpl implements ISysDeptService
         if (UserConstants.DEPT_NORMAL.equals(dept.getStatus()) && StringUtils.isNotEmpty(dept.getAncestors())
                 && !StringUtils.equals("0", dept.getAncestors()))
         {
-            // 如果该部门是启用状态，则启用该部门的所有上级部门
+            // If the department is enabled, then enable all superior departments of this department
             updateParentDeptStatusNormal(dept);
         }
         return result;
     }
 
     /**
-     * 修改该部门的父级部门状态
-     * 
-     * @param dept 当前部门
+     * Modify the parent department status of this department
+     *
+     * @param dept Current department
      */
     private void updateParentDeptStatusNormal(SysDept dept)
     {
@@ -262,11 +262,11 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 修改子元素关系
-     * 
-     * @param deptId 被修改的部门ID
-     * @param newAncestors 新的父ID集合
-     * @param oldAncestors 旧的父ID集合
+     * Modify child element relationship
+     *
+     * @param deptId The modified department ID
+     * @param newAncestors New parent ID Collection
+     * @param oldAncestors old parent ID Collection
      */
     public void updateDeptChildren(Long deptId, String newAncestors, String oldAncestors)
     {
@@ -282,10 +282,10 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 保存部门排序
+     * Save department sorting
      *
-     * @param deptIds 部门ID数组
-     * @param orderNums 排序数组
+     * @param deptIds Department ID array
+     * @param orderNums Sort array
      */
     @Override
     @Transactional
@@ -303,15 +303,15 @@ public class SysDeptServiceImpl implements ISysDeptService
         }
         catch (Exception e)
         {
-            throw new ServiceException("保存排序异常，请联系管理员");
+            throw new ServiceException("Failed to save the sort order; contact an administrator");
         }
     }
 
     /**
-     * 删除部门管理信息
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Delete department management information
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     @Override
     public int deleteDeptById(Long deptId)
@@ -320,11 +320,11 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 递归列表
+     * Recursive list
      */
     private void recursionFn(List<SysDept> list, SysDept t)
     {
-        // 得到子节点列表
+        // Get the list of child nodes
         List<SysDept> childList = getChildList(list, t);
         t.setChildren(childList);
         for (SysDept tChild : childList)
@@ -337,7 +337,7 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 得到子节点列表
+     * Get the list of child nodes
      */
     private List<SysDept> getChildList(List<SysDept> list, SysDept t)
     {
@@ -355,7 +355,7 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
-     * 判断是否有子节点
+     * Determine whether there are child nodes
      */
     private boolean hasChild(List<SysDept> list, SysDept t)
     {

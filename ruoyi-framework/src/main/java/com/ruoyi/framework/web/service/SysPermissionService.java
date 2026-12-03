@@ -15,7 +15,7 @@ import com.ruoyi.system.service.ISysMenuService;
 import com.ruoyi.system.service.ISysRoleService;
 
 /**
- * 用户权限处理
+ * User permission processing
  * 
  * @author ruoyi
  */
@@ -29,15 +29,15 @@ public class SysPermissionService
     private ISysMenuService menuService;
 
     /**
-     * 获取角色数据权限
+     * Get role data permissions
      * 
-     * @param user 用户信息
-     * @return 角色权限信息
+     * @param user User information
+     * @return Role permission information
      */
     public Set<String> getRolePermission(SysUser user)
     {
         Set<String> roles = new HashSet<String>();
-        // 管理员拥有所有权限
+        // Administrator has all permissions
         if (user.isAdmin())
         {
             roles.add(Constants.SUPER_ADMIN);
@@ -50,15 +50,15 @@ public class SysPermissionService
     }
 
     /**
-     * 获取菜单数据权限
+     * Get menu data permission
      * 
-     * @param user 用户信息
-     * @return 菜单权限信息
+     * @param user User information
+     * @return Menu permission information
      */
     public Set<String> getMenuPermission(SysUser user)
     {
         Set<String> perms = new HashSet<String>();
-        // 管理员拥有所有权限
+        // Administrator has all permissions
         if (user.isAdmin())
         {
             perms.add(Constants.ALL_PERMISSION);
@@ -68,7 +68,7 @@ public class SysPermissionService
             List<SysRole> roles = user.getRoles();
             if (!CollectionUtils.isEmpty(roles))
             {
-                // 多角色设置permissions属性，以便数据权限匹配权限
+                // Set the permissions attribute for multiple roles so that data permissions match permissions
                 for (SysRole role : roles)
                 {
                     if (StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL) && !role.isAdmin())

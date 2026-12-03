@@ -7,19 +7,19 @@ import com.ruoyi.system.domain.SysUserOnline;
 import com.ruoyi.system.service.ISysUserOnlineService;
 
 /**
- * 在线用户 服务层处理
- * 
+ * Online users Service layer processing
+ *
  * @author ruoyi
  */
 @Service
 public class SysUserOnlineServiceImpl implements ISysUserOnlineService
 {
     /**
-     * 通过登录地址查询信息
-     * 
-     * @param ipaddr 登录地址
-     * @param user 用户信息
-     * @return 在线用户信息
+     * Query information by login address
+     *
+     * @param ipaddr Login address
+     * @param user User information
+     * @return Online user information
      */
     @Override
     public SysUserOnline selectOnlineByIpaddr(String ipaddr, LoginUser user)
@@ -32,11 +32,11 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
     }
 
     /**
-     * 通过用户名称查询信息
-     * 
-     * @param userName 用户名称
-     * @param user 用户信息
-     * @return 在线用户信息
+     * Query information by user name
+     *
+     * @param userName Username
+     * @param user User information
+     * @return Online user information
      */
     @Override
     public SysUserOnline selectOnlineByUserName(String userName, LoginUser user)
@@ -49,12 +49,12 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
     }
 
     /**
-     * 通过登录地址/用户名称查询信息
-     * 
-     * @param ipaddr 登录地址
-     * @param userName 用户名称
-     * @param user 用户信息
-     * @return 在线用户信息
+     * By login address / User name query information
+     *
+     * @param ipaddr Login address
+     * @param userName Username
+     * @param user User information
+     * @return Online user information
      */
     @Override
     public SysUserOnline selectOnlineByInfo(String ipaddr, String userName, LoginUser user)
@@ -67,10 +67,10 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
     }
 
     /**
-     * 设置在线用户信息
-     * 
-     * @param user 用户信息
-     * @return 在线用户
+     * Set online user information
+     *
+     * @param user User information
+     * @return Online users
      */
     @Override
     public SysUserOnline loginUserToUserOnline(LoginUser user)

@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 登录方法
+// Login method
 export function login(username, password, code, uuid) {
   const data = {
     username,
@@ -19,7 +19,7 @@ export function login(username, password, code, uuid) {
   })
 }
 
-// 注册方法
+// Registration method
 export function register(data) {
   return request({
     url: '/register',
@@ -31,7 +31,7 @@ export function register(data) {
   })
 }
 
-// 获取用户详细信息
+// Get user details
 export function getInfo() {
   return request({
     url: '/getInfo',
@@ -39,7 +39,7 @@ export function getInfo() {
   })
 }
 
-// 解锁屏幕
+// Unlock screen
 export function unlockScreen(password) {
   return request({
     url: '/unlockscreen',
@@ -48,7 +48,7 @@ export function unlockScreen(password) {
   })
 }
 
-// 退出方法
+// Exit method
 export function logout() {
   return request({
     url: '/logout',
@@ -56,7 +56,7 @@ export function logout() {
   })
 }
 
-// 获取验证码
+// Get verification code
 export function getCodeImg() {
   return request({
     url: '/captchaImage',

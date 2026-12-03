@@ -7,78 +7,78 @@ import com.ruoyi.system.domain.SysNotice;
 import com.ruoyi.system.domain.SysNoticeRead;
 
 /**
- * 公告已读记录 数据层
+ * Data access for announcement read records.
  *
  * @author ruoyi
  */
 public interface SysNoticeReadMapper
 {
     /**
-     * 新增已读记录（忽略重复）
+     * Add read record (Ignore duplicates)
      *
-     * @param noticeRead 已读记录
-     * @return 结果
+     * @param noticeRead Read records
+     * @return Results
      */
     public int insertNoticeRead(SysNoticeRead noticeRead);
 
     /**
-     * 查询某用户未读公告数量
+     * Query unread announcement count for a user
      *
-     * @param userId 用户ID
-     * @return 未读数量
+     * @param userId User ID
+     * @return Unread count
      */
     public int selectUnreadCount(@Param("userId") Long userId);
 
     /**
-     * 查询某用户是否已读某公告
+     * Query whether a user has read an announcement
      *
-     * @param noticeId 公告ID
-     * @param userId   用户ID
-     * @return 已读记录数（0未读 1已读）
+     * @param noticeId Announcement ID
+     * @param userId User ID
+     * @return Number of records read (0 Unread 1 Read)
      */
     public int selectIsRead(@Param("noticeId") Long noticeId, @Param("userId") Long userId);
 
     /**
-     * 批量标记已读
+     * Batch mark as read
      *
-     * @param userId    用户ID
-     * @param noticeIds 公告ID数组
-     * @return 结果
+     * @param userId User ID
+     * @param noticeIds Announcement ID array
+     * @return Results
      */
     public int insertNoticeReadBatch(@Param("userId") Long userId, @Param("noticeIds") Long[] noticeIds);
 
     /**
-     * 仅为当前用户隐藏一条正常状态的公告，不影响公告本体或其他用户。
+     * Hide a normal announcement for the current user without affecting its content or other users.
      *
-     * @param noticeId 公告ID
-     * @param userId 用户ID
-     * @return 受影响行数
+     * @param noticeId Announcement ID
+     * @param userId User ID
+     * @return Number of affected rows
      */
     public int hideNoticeForUser(@Param("noticeId") Long noticeId, @Param("userId") Long userId);
 
     /**
-     * 查询带已读状态的公告列表（SQL层限制条数，一次查询完成）
+     * Load announcements and read status in one query with a SQL result limit.
      *
-     * @param userId 用户ID
-     * @param limit  最多返回条数
-     * @return 带 isRead 标记的公告列表
+     * @param userId User ID
+     * @param limit Maximum number of results
+     * @return Announcements with their isRead status
      */
     public List<SysNotice> selectNoticeListWithReadStatus(@Param("userId") Long userId, @Param("limit") int limit);
 
     /**
-     * 查询已阅读某公告的用户列表
+     * List the users who have read an announcement.
      *
-     * @param noticeId 公告ID
-     * @param searchValue 搜索值
-     * @return 已读用户列表
+     * @param noticeId Announcement ID
+     * @param searchValue Search value
+     * @return Users who have read the announcement
      */
     public List<Map<String, Object>> selectReadUsersByNoticeId(@Param("noticeId") Long noticeId, @Param("searchValue") String searchValue);
 
     /**
-     * 公告删除时清理对应已读记录
+     * Clear corresponding read records when deleting announcements
      *
-     * @param noticeIds 公告ID数组
-     * @return 结果
+     * @param noticeIds Announcement ID array
+     * @return Results
      */
     public int deleteByNoticeIds(@Param("noticeIds") Long[] noticeIds);
 }

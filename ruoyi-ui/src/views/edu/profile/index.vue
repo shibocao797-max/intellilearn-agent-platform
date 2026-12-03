@@ -2,69 +2,69 @@
   <div class="app-container">
     <el-card v-loading="loading">
       <div slot="header">
-        <span>我的学习画像</span>
+        <span>My study portrait</span>
         <el-tag v-if="profile.version > 0" style="margin-left: 12px;" type="success">
-          已更新 {{ profile.dimensionCount }} 个维度
+          updated {{ profile.dimensionCount }} dimensions
         </el-tag>
       </div>
 
       <div v-if="profile.version === 0" class="empty-state">
         <i class="el-icon-user" style="font-size: 48px; color: #ccc;"></i>
-        <p>暂无学习画像数据</p>
-        <p class="tip">开始与 AI 对话后，系统会自动构建你的学习画像</p>
+        <p>No learning portrait data yet</p>
+        <p class="tip">Your learning profile will develop as you study with the AI assistant.</p>
       </div>
 
       <div v-else class="profile-content">
-        <!-- 基础信息 -->
+        <!-- Basic information -->
         <el-row :gutter="20" class="profile-header">
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.dimensionCount || 0 }}</div>
-              <div class="stat-label">画像维度</div>
+              <div class="stat-label">Portrait dimension</div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.version || 0 }}</div>
-              <div class="stat-label">更新次数</div>
+              <div class="stat-label">Update times</div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.lastUpdated ? formatDate(profile.lastUpdated) : '-' }}</div>
-              <div class="stat-label">最近更新</div>
+              <div class="stat-label">Last updated</div>
             </div>
           </el-col>
         </el-row>
 
-        <!-- 维度详情 -->
+        <!-- Profile dimensions -->
         <div class="dimensions-section">
-          <h3>画像维度详情</h3>
+          <h3>Portrait dimension details</h3>
           <el-row :gutter="16">
             <el-col v-for="(dim, key) in dimensions" :key="key" :span="12">
               <div class="dimension-card">
                 <div class="dim-header">
                   <span class="dim-name">{{ getDimensionName(key) }}</span>
                   <el-tag size="mini" :type="getConfidenceType(dim.confidence)">
-                    置信度: {{ (dim.confidence * 100).toFixed(0) }}%
+                    Confidence: {{ (dim.confidence * 100).toFixed(0) }}%
                   </el-tag>
                 </div>
                 <div class="dim-value">{{ formatDimensionValue(dim.value) }}</div>
                 <div v-if="dim.evidence" class="dim-evidence">
-                  <span class="label">依据：</span>{{ dim.evidence }}
+                  <span class="label">Evidence: </span>{{ dim.evidence }}
                 </div>
               </div>
             </el-col>
           </el-row>
           <div v-if="Object.keys(dimensions).length === 0" class="empty-dim">
-            暂无维度数据
+            No dimension data yet
           </div>
         </div>
 
-        <!-- 原始 JSON（可折叠） -->
+        <!-- Original JSON（Foldable） -->
         <div class="raw-json">
           <el-collapse>
-            <el-collapse-item title="查看原始画像 JSON">
+            <el-collapse-item title="View original portrait JSON">
               <pre>{{ formatJson(profile.profileJson) }}</pre>
             </el-collapse-item>
           </el-collapse>
@@ -102,7 +102,7 @@ export default {
         this.profile = res.data || this.profile
         this.dimensions = res.data.dimensions || {}
       } catch (e) {
-        console.error('加载画像失败', e)
+        console.error('Failed to load image', e)
       } finally {
         this.loading = false
       }
@@ -110,15 +110,15 @@ export default {
 
     getDimensionName(key) {
       const nameMap = {
-        knowledgeLevel: '知识水平',
-        cognitiveStyle: '认知风格',
-        learningPace: '学习节奏',
-        weakPoints: '薄弱知识点',
-        interests: '兴趣方向',
-        learningGoal: '学习目标',
-        preferredResourceType: '偏好资源类型',
-        major: '专业',
-        grade: '年级'
+        knowledgeLevel: 'Knowledge level',
+        cognitiveStyle: 'Cognitive style',
+        learningPace: 'Learning rhythm',
+        weakPoints: 'Weak knowledge points',
+        interests: 'Interest direction',
+        learningGoal: 'Learning objectives',
+        preferredResourceType: 'Preferred resource type',
+        major: 'Professional',
+        grade: 'Grade'
       }
       return nameMap[key] || key
     },
@@ -130,7 +130,7 @@ export default {
     },
 
     formatDimensionValue(value) {
-      if (Array.isArray(value)) return value.join('、')
+      if (Array.isArray(value)) return value.join(', ')
       if (typeof value === 'object') return JSON.stringify(value)
       return String(value)
     },

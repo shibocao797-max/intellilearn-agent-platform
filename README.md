@@ -30,7 +30,7 @@ This is a learning aid, not a substitute for a teacher. Model-generated content 
 | Reports and plans | Summary and detailed reports, plan generation, confirmation, updates, and archiving |
 | Administration | RuoYi users, roles, menus, departments, dictionaries, notices, settings, and monitoring |
 
-Feature availability depends on the configured model, storage, and optional media providers. Public documentation and repository seed data are English. The existing application UI and some legacy source comments remain Chinese; this release is not a complete UI localization. English seed scripts do not translate data already stored in an existing database.
+Feature availability depends on the configured model, storage, and optional media providers. Application UI, model instructions, source comments, public documentation, and synthetic seed content are English. Existing multilingual user input, spreadsheet imports, and stored data remain compatible. English seed scripts do not translate data already stored in an existing database.
 
 ## Architecture
 
@@ -247,7 +247,7 @@ npm ci --ignore-scripts
 npm run build
 ```
 
-GitHub Actions checks English documentation and seed scripts, common credential/private-artifact patterns, SQL manifest consistency, Compose configuration, disposable MySQL initialization and compatibility migrations, backend tests and packaging, production Redis Lua/serializer integration, and both frontend builds. `scripts/ci/validate-mysql-init.sh` uses a disposable MySQL container and does not modify an external database. The Redis integration tests require an explicitly opted-in disposable localhost service through `CONVERSATION_TEST_REDIS_PORT`; they use random test keys and never flush a database.
+GitHub Actions checks English source, UI, documentation and seed scripts, common credential/private-artifact patterns, SQL manifest consistency, Compose configuration, disposable MySQL initialization and compatibility migrations, backend tests and packaging, production Redis Lua/serializer integration, frontend regression tests, and both frontend builds. Encoded non-English literals require an exact path and line approval in `scripts/ci/english-compatibility.json`, with a reason for preserving input compatibility or a test fixture. This is not an exemption for translated UI output. `scripts/ci/validate-mysql-init.sh` uses a disposable MySQL container and does not modify an external database. The Redis integration tests require an explicitly opted-in disposable localhost service through `CONVERSATION_TEST_REDIS_PORT`; they use random test keys and never flush a database.
 
 Conversation context uses bounded, versioned Redis lists with durable-history fallback. Failed cache writes or deletions trigger a bounded process-local bypass to avoid stale reads on that instance; this is not a distributed consistency guarantee. Each successful message append also performs a bounded durable-history query.
 
@@ -257,7 +257,7 @@ A successful build does not prove a complete live deployment. Provider-dependent
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and language rules and [SECURITY.md](SECURITY.md) for responsible reporting and deployment precautions.
 
-Keep all repository-facing documentation, SQL seed content, commit messages, pull requests, and GitHub project descriptions in English. Do not commit local secrets, real learner data, database exports, uploaded files, private documents, production logs, or generated build artifacts. Stage reviewed paths explicitly instead of using `git add .`.
+Keep application UI, source comments, model instructions, documentation, SQL seed content, commit messages, pull requests, and GitHub project descriptions in English. Preserve multilingual input and existing data compatibility. Do not commit local secrets, real learner data, database exports, uploaded files, private documents, production logs, or generated build artifacts. Stage reviewed paths explicitly instead of using `git add .`.
 
 ## License and Attribution
 

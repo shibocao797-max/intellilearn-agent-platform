@@ -20,7 +20,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from conversation_history
     </sql>
 
-    <!-- 插入一条对话记录 -->
+    <!-- Insert a conversation record -->
     <insert id="insertHistory" parameterType="ConversationHistory" useGeneratedKeys="true" keyProperty="id">
         insert into conversation_history (
             <if test="userId != null">user_id,</if>
@@ -41,7 +41,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         )
     </insert>
 
-    <!-- 查询指定会话的全部消息（按时间升序，带 user_id 隔离） -->
+    <!-- Query all messages of the specified conversation (ascending by time, with user_id Isolation) -->
     <select id="selectBySession" resultMap="ConversationHistoryResult">
         <include refid="selectHistoryVo"/>
         where user_id = #{userId}
@@ -64,7 +64,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           and session_id = #{sessionId}
     </select>
 
-    <!-- 聚合查询用户的所有会话列表（按最后活跃时间降序） -->
+    <!-- Aggregate query list of all sessions of the user (Sort descending by last active time) -->
     <select id="selectSessionsByUser" parameterType="Long" resultType="java.util.Map">
         select
             session_id                                          as sessionId,
@@ -80,7 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by lastActiveTime desc
     </select>
 
-    <!-- 根据用户 ID 查询最近 N 条消息（供画像抽取等场景） -->
+    <!-- According to User ID Query the latest N messages (For profile extraction and similar workflows) -->
     <select id="selectRecentByUser" resultMap="ConversationHistoryResult">
         <include refid="selectHistoryVo"/>
         where user_id = #{userId}
@@ -88,7 +88,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         limit #{limit}
     </select>
 
-    <!-- 软删除会话（物理删除该 session 下所有消息） -->
+    <!-- Soft-delete a session (Physically delete session all messages) -->
     <delete id="softDeleteSession">
         delete from conversation_history
         where user_id = #{userId}

@@ -15,7 +15,7 @@ import com.ruoyi.system.service.IEduActionPlanService;
 import com.ruoyi.system.service.IEduProfileConfirmationService;
 
 /**
- * 学习画像 Controller
+ * Learner profile controller
  *
  * @author edu-agent
  */
@@ -35,7 +35,7 @@ public class EduProfileController extends BaseController {
     @Autowired
     private IEduProfileConfirmationService profileConfirmationService;
 
-    /** 查询当前用户画像 */
+    /** Query the current learner profile */
     @GetMapping
     public AjaxResult getProfile() {
         Long userId = SecurityUtils.getUserId();
@@ -43,7 +43,7 @@ public class EduProfileController extends BaseController {
         return success(Map.of("userId", userId, "profile", profileJson));
     }
 
-    /** 画像详情（含维度解析） */
+    /** Learner profile details, including dimension analysis */
     @GetMapping("/detail")
     public AjaxResult detail() {
         Long userId = SecurityUtils.getUserId();

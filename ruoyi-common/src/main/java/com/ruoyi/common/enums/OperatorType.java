@@ -1,24 +1,24 @@
 package com.ruoyi.common.enums;
 
 /**
- * 操作人类别
+ * Operator category
  * 
  * @author ruoyi
  */
 public enum OperatorType
 {
     /**
-     * 其它
+     * Others
      */
     OTHER,
 
     /**
-     * 后台用户
+     * Backend user
      */
     MANAGE,
 
     /**
-     * 手机端用户
+     * Mobile users
      */
     MOBILE
 }

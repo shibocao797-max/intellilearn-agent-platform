@@ -1,33 +1,33 @@
 <template>
   <div class="app-container">
-    <h4 class="form-header h4">基本信息</h4>
+    <h4 class="form-header h4">Basic information</h4>
     <el-form ref="form" :model="form" label-width="80px">
       <el-row>
         <el-col :span="8" :offset="2">
-          <el-form-item label="用户昵称" prop="nickName">
+          <el-form-item label="Display name" prop="nickName">
             <el-input v-model="form.nickName" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="8" :offset="2">
-          <el-form-item label="登录账号" prop="userName">
+          <el-form-item label="Login account" prop="userName">
             <el-input v-model="form.userName" disabled />
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
 
-    <h4 class="form-header h4">角色信息</h4>
+    <h4 class="form-header h4">Role information</h4>
     <el-table v-loading="loading" :row-key="getRowKey" @row-click="clickRow" ref="table" @selection-change="handleSelectionChange" :data="roles.slice((pageNum-1)*pageSize,pageNum*pageSize)">
-      <el-table-column label="序号" type="index" align="center">
+      <el-table-column label="No." type="index" align="center">
         <template slot-scope="scope">
           <span>{{ (pageNum - 1) * pageSize + scope.$index + 1 }}</span>
         </template>
       </el-table-column>
       <el-table-column type="selection" :reserve-selection="true" :selectable="checkSelectable" width="55" />
-      <el-table-column label="角色编号" align="center" prop="roleId" />
-      <el-table-column label="角色名称" align="center" prop="roleName" />
-      <el-table-column label="权限字符" align="center" prop="roleKey" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
+      <el-table-column label="role number" align="center" prop="roleId" />
+      <el-table-column label="Character name" align="center" prop="roleName" />
+      <el-table-column label="Permission key" align="center" prop="roleKey" />
+      <el-table-column label="Created at" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
@@ -38,8 +38,8 @@
 
     <el-form label-width="100px">
       <el-form-item style="text-align: center;margin-left:-120px;margin-top:30px;">
-        <el-button type="primary" @click="submitForm()">提交</el-button>
-        <el-button @click="close()">返回</el-button>
+        <el-button type="primary" @click="submitForm()">Submit</el-button>
+        <el-button @click="close()">Return</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -52,17 +52,17 @@ export default {
   name: "AuthRole",
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 分页信息
+      // Pagination information
       total: 0,
       pageNum: 1,
       pageSize: 10,
-      // 选中角色编号
+      // Select character number
       roleIds: [],
-      // 角色信息
+      // Role information
       roles: [],
-      // 用户信息
+      // User information
       form: {}
     }
   },
@@ -86,34 +86,34 @@ export default {
     }
   },
   methods: {
-    /** 单击选中行数据 */
+    /** Click to select row data */
     clickRow(row) {
       if (this.checkSelectable(row)) {
         this.$refs.table.toggleRowSelection(row)
       }
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.roleIds = selection.map((item) => item.roleId)
     },
-    // 保存选中的数据编号
+    // Save the selected data number
     getRowKey(row) {
       return row.roleId
     },
-    // 检查角色状态
+    // Check character status
     checkSelectable(row) {
       return row.status === "0" ? true : false
     },
-    /** 提交按钮 */
+    /** Submit action */
     submitForm() {
       const userId = this.form.userId
       const roleIds = this.roleIds.join(",")
       updateAuthRole({ userId: userId, roleIds: roleIds }).then(() => {
-        this.$modal.msgSuccess("授权成功")
+        this.$modal.msgSuccess("Authorization successful")
         this.close()
       })
     },
-    /** 关闭按钮 */
+    /** Close button */
     close() {
       const obj = { path: "/system/user" }
       this.$tab.closeOpenPage(obj)

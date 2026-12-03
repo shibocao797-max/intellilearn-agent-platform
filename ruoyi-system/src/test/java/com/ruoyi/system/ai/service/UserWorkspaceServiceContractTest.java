@@ -21,26 +21,26 @@ public final class UserWorkspaceServiceContractTest
         require(UserWorkspaceService.DEFAULT_COORDINATOR_NICKNAME.equals(
             service.getWorkspace(1L).get("coordinatorNickname")), "default nickname was not returned");
 
-        service.saveWorkspace(1L, Map.of("coordinatorNickname", "  学习搭子  "));
-        service.saveWorkspace(2L, Map.of("coordinatorNickname", "Java教练"));
-        require("学习搭子".equals(service.getWorkspace(1L).get("coordinatorNickname")),
+        service.saveWorkspace(1L, Map.of("coordinatorNickname", "  \u5b66\u4e60\u642d\u5b50  "));
+        service.saveWorkspace(2L, Map.of("coordinatorNickname", "Java\u6559\u7ec3"));
+        require("\u5b66\u4e60\u642d\u5b50".equals(service.getWorkspace(1L).get("coordinatorNickname")),
             "nickname was not trimmed and persisted");
-        require("Java教练".equals(service.getWorkspace(2L).get("coordinatorNickname")),
+        require("Java\u6559\u7ec3".equals(service.getWorkspace(2L).get("coordinatorNickname")),
             "user-scoped nickname was not isolated");
 
         service.saveWorkspace(1L, Map.of("coordinatorNickname", "   "));
         require(UserWorkspaceService.DEFAULT_COORDINATOR_NICKNAME.equals(
             service.getWorkspace(1L).get("coordinatorNickname")), "blank nickname did not restore the default");
 
-        String twentyCodePoints = "学".repeat(19) + "😀";
+        String twentyCodePoints = "\u5b66".repeat(19) + "😀";
         service.saveWorkspace(1L, Map.of("coordinatorNickname", twentyCodePoints));
         require(twentyCodePoints.equals(service.getWorkspace(1L).get("coordinatorNickname")),
             "20-code-point nickname was rejected");
 
         requireRejected(() -> service.saveWorkspace(1L,
-            Map.of("coordinatorNickname", twentyCodePoints + "习")), "21-code-point nickname was accepted");
+            Map.of("coordinatorNickname", twentyCodePoints + "\u4e60")), "21-code-point nickname was accepted");
         requireRejected(() -> service.saveWorkspace(1L,
-            Map.of("coordinatorNickname", "学习\n搭子")), "control character was accepted");
+            Map.of("coordinatorNickname", "\u5b66\u4e60\n\u642d\u5b50")), "control character was accepted");
     }
 
     private static void inject(Object target, String fieldName, Object value) throws Exception

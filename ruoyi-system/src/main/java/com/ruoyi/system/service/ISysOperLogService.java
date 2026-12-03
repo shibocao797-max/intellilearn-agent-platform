@@ -4,45 +4,45 @@ import java.util.List;
 import com.ruoyi.system.domain.SysOperLog;
 
 /**
- * 操作日志 服务层
- * 
+ * Operation log Service layer
+ *
  * @author ruoyi
  */
 public interface ISysOperLogService
 {
     /**
-     * 新增操作日志
-     * 
-     * @param operLog 操作日志对象
+     * Add operation log
+     *
+     * @param operLog Operation log object
      */
     public void insertOperlog(SysOperLog operLog);
 
     /**
-     * 查询系统操作日志集合
-     * 
-     * @param operLog 操作日志对象
-     * @return 操作日志集合
+     * Query system operation log collection
+     *
+     * @param operLog Operation log object
+     * @return Operation log collection
      */
     public List<SysOperLog> selectOperLogList(SysOperLog operLog);
 
     /**
-     * 批量删除系统操作日志
-     * 
-     * @param operIds 需要删除的操作日志ID
-     * @return 结果
+     * Batch deletion of system operation logs
+     *
+     * @param operIds Operation logs that need to be deleted ID
+     * @return Results
      */
     public int deleteOperLogByIds(Long[] operIds);
 
     /**
-     * 查询操作日志详细
-     * 
-     * @param operId 操作ID
-     * @return 操作日志对象
+     * Query operation log details
+     *
+     * @param operId Operation ID
+     * @return Operation log object
      */
     public SysOperLog selectOperLogById(Long operId);
 
     /**
-     * 清空操作日志
+     * Clear operation log
      */
     public void cleanOperLog();
 }

@@ -7,38 +7,38 @@ import com.ruoyi.system.domain.QuizQuestionQuery;
 import com.ruoyi.system.domain.StudentQuizQuestion;
 
 /**
- * 题库表 Mapper 接口
+ * question bank table Mapper Interface
  *
- * 支持：插入题目、按知识点/难度查询、批量插入。
+ * Support: Insert question, According to knowledge points / Difficulty query, Batch insert.
  *
  * @author edu-agent
  */
 public interface QuizQuestionMapper
 {
     /**
-     * 插入一道题目
+     * Insert a question
      *
-     * @param question 题目实体
-     * @return 插入行数
+     * @param question Question entity
+     * @return Number of rows inserted
      */
     public int insertQuestion(QuizQuestion question);
 
     /**
-     * 根据知识点和难度查询题目
+     * Query questions based on knowledge points and difficulty
      *
-     * @param difficulty 难度（null=不限）
-     * @param limit      最大条数
-     * @return 题目列表
+     * @param difficulty Difficulty (null= No limit)
+     * @param limit Maximum number of results
+     * @return Question list
      */
     public List<QuizQuestion> selectByDifficulty(String difficulty, int limit);
 
     /**
-     * 根据 ID 查询题目
+     * According to ID Query question
      */
     public QuizQuestion selectQuestionById(Long id);
 
     /**
-     * 更新题目正确率（答题后动态调整）
+     * Update question accuracy rate (Dynamic adjustment after answering the question)
      */
     public int updateCorrectRate(Long id, java.math.BigDecimal correctRate);
 

@@ -1,36 +1,36 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="表名称" prop="tableName">
+      <el-form-item label="Table name" prop="tableName">
         <el-input
           v-model="queryParams.tableName"
-          placeholder="请输入表名称"
+          placeholder="Please enter the table name"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="表描述" prop="tableComment">
+      <el-form-item label="Table description" prop="tableComment">
         <el-input
           v-model="queryParams.tableComment"
-          placeholder="请输入表描述"
+          placeholder="Please enter a table description"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="创建时间">
+      <el-form-item label="Created at">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Start date"
+          end-placeholder="End date"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
 
@@ -44,7 +44,7 @@
           :disabled="multiple"
           @click="handleGenTable"
           v-hasPermi="['tool:gen:code']"
-        >生成</el-button>
+        >generate</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -54,7 +54,7 @@
           size="mini"
           @click="openCreateTable"
           v-hasRole="['admin']"
-        >创建</el-button>
+        >Create</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -64,7 +64,7 @@
           size="mini"
           @click="openImportTable"
           v-hasPermi="['tool:gen:import']"
-        >导入</el-button>
+        >Import</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -75,7 +75,7 @@
           :disabled="single"
           @click="handleEditTable"
           v-hasPermi="['tool:gen:edit']"
-        >修改</el-button>
+        >Edit</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,24 +86,24 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['tool:gen:remove']"
-        >删除</el-button>
+        >Delete</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table ref="tables" v-loading="loading" :data="tableList" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" align="center" width="55"></el-table-column>
-      <el-table-column label="序号" type="index" width="50" align="center">
+      <el-table-column label="No." type="index" width="50" align="center">
         <template slot-scope="scope">
           <span>{{(queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="表名称" align="center" prop="tableName" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="表描述" align="center" prop="tableComment" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="实体" align="center" prop="className" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="创建时间" align="center" prop="createTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
-      <el-table-column label="更新时间" align="center" prop="updateTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="Table name" align="center" prop="tableName" :show-overflow-tooltip="true" width="140" />
+      <el-table-column label="Table description" align="center" prop="tableComment" :show-overflow-tooltip="true" width="140" />
+      <el-table-column label="Entity" align="center" prop="className" :show-overflow-tooltip="true" width="140" />
+      <el-table-column label="Created at" align="center" prop="createTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
+      <el-table-column label="Update time" align="center" prop="updateTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
+      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -111,35 +111,35 @@
             icon="el-icon-view"
             @click="handlePreview(scope.row)"
             v-hasPermi="['tool:gen:preview']"
-          >预览</el-button>
+          >Preview</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-edit"
             @click="handleEditTable(scope.row)"
             v-hasPermi="['tool:gen:edit']"
-          >编辑</el-button>
+          >Edit</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['tool:gen:remove']"
-          >删除</el-button>
+          >Delete</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-refresh"
             @click="handleSynchDb(scope.row)"
             v-hasPermi="['tool:gen:edit']"
-          >同步</el-button>
+          >Synchronization</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-download"
             @click="handleGenTable(scope.row)"
             v-hasPermi="['tool:gen:code']"
-          >生成代码</el-button>
+          >Generate code</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -150,7 +150,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
-    <!-- 预览界面 -->
+    <!-- Preview interface -->
     <el-dialog :title="preview.title" :visible.sync="preview.open" width="80%" top="5vh" append-to-body class="scrollbar">
       <el-tabs v-model="preview.activeName">
         <el-tab-pane
@@ -159,7 +159,7 @@
           :name="key.substring(key.lastIndexOf('/')+1,key.indexOf('.vm'))"
           :key="key"
         >
-          <el-link :underline="false" icon="el-icon-document-copy" v-clipboard:copy="value" v-clipboard:success="clipboardSuccess" style="float:right">复制</el-link>
+          <el-link :underline="false" icon="el-icon-document-copy" v-clipboard:copy="value" v-clipboard:success="clipboardSuccess" style="float:right">Copy</el-link>
           <pre><code class="hljs" v-html="highlightedCode(value, key)"></code></pre>
         </el-tab-pane>
       </el-tabs>
@@ -188,39 +188,39 @@ export default {
   components: { importTable, createTable },
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 唯一标识符
+      // unique identifier
       uniqueId: "",
-      // 选中数组
+      // Selected IDs
       ids: [],
-      // 选中表数组
+      // Select table array
       tableNames: [],
-      // 非单个禁用
+      // Disable unless exactly one row is selected
       single: true,
-      // 非多个禁用
+      // Disable when no rows are selected
       multiple: true,
-      // 显示搜索条件
+      // Show search filters
       showSearch: true,
-      // 总条数
+      // Total rows
       total: 0,
-      // 表数据
+      // Table data
       tableList: [],
-      // 日期范围
+      // Date range
       dateRange: "",
-      // 默认排序
+      // Default sorting
       defaultSort: { prop: "createTime", order: "descending" },
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
         tableName: undefined,
         tableComment: undefined
       },
-      // 预览参数
+      // Preview parameters
       preview: {
         open: false,
-        title: "代码预览",
+        title: "Code preview",
         data: {},
         activeName: "domain.java"
       }
@@ -240,7 +240,7 @@ export default {
     }
   },
   methods: {
-    /** 查询表集合 */
+    /** Query table collection */
     getList() {
       this.loading = true
       listTable(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
@@ -250,52 +250,52 @@ export default {
         }
       )
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 生成代码操作 */
+    /** Generate code operations */
     handleGenTable(row) {
       const tableNames = row.tableName || this.tableNames
       if (tableNames == "") {
-        this.$modal.msgError("请选择要生成的数据")
+        this.$modal.msgError("Please select the data to generate")
         return
       }
       if (row.genType === "1") {
         genCode(row.tableName).then(() => {
-          this.$modal.msgSuccess("成功生成到自定义路径：" + row.genPath)
+          this.$modal.msgSuccess("Successfully generated to custom path：" + row.genPath)
         })
       } else {
         const zipName = Array.isArray(tableNames) ? "ruoyi.zip" : tableNames + ".zip"
         this.$download.zip("/tool/gen/batchGenCode?tables=" + tableNames, zipName)
       }
     },
-    /** 同步数据库操作 */
+    /** Synchronous database operations */
     handleSynchDb(row) {
       const tableName = row.tableName
-      this.$modal.confirm('确认要强制同步"' + tableName + '"表结构吗？').then(function() {
+      this.$modal.confirm('Force synchronization of table "' + tableName + '"?').then(function() {
         return synchDb(tableName)
       }).then(() => {
-        this.$modal.msgSuccess("同步成功")
+        this.$modal.msgSuccess("Synchronization successful")
       }).catch(() => {})
     },
-    /** 打开导入表弹窗 */
+    /** Open the import table pop-up window */
     openImportTable() {
       this.$refs.import.show()
     },
-    /** 打开创建表弹窗 */
+    /** Open the create table pop-up window */
     openCreateTable() {
       this.$refs.create.show()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.dateRange = []
       this.resetForm("queryForm")
       this.queryParams.pageNum = 1
       this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
     },
-    /** 预览按钮 */
+    /** Preview button */
     handlePreview(row) {
       previewTable(row.tableId).then(response => {
         this.preview.data = response.data
@@ -303,45 +303,45 @@ export default {
         this.preview.activeName = "domain.java"
       })
     },
-    /** 高亮显示 */
+    /** Highlight */
     highlightedCode(code, key) {
       const vmName = key.substring(key.lastIndexOf("/") + 1, key.indexOf(".vm"))
       var language = vmName.substring(vmName.indexOf(".") + 1, vmName.length)
       const result = hljs.highlight(language, code || "", true)
       return result.value || '&nbsp;'
     },
-    /** 复制代码成功 */
+    /** Copy code successfully */
     clipboardSuccess() {
-      this.$modal.msgSuccess("复制成功")
+      this.$modal.msgSuccess("Copy successful")
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.tableId)
       this.tableNames = selection.map(item => item.tableName)
       this.single = selection.length != 1
       this.multiple = !selection.length
     },
-    /** 排序触发事件 */
+    /** Sorting trigger events */
     handleSortChange(column, prop, order) {
       this.queryParams.orderByColumn = column.prop
       this.queryParams.isAsc = column.order
       this.getList()
     },
-    /** 修改按钮操作 */
+    /** Edit action */
     handleEditTable(row) {
       const tableId = row.tableId || this.ids[0]
       const tableName = row.tableName || this.tableNames[0]
       const params = { pageNum: this.queryParams.pageNum }
-      this.$tab.openPage("修改[" + tableName + "]生成配置", '/tool/gen-edit/index/' + tableId, params)
+      this.$tab.openPage("Edit[" + tableName + "]Generate configuration", '/tool/gen-edit/index/' + tableId, params)
     },
-    /** 删除按钮操作 */
+    /** Delete action */
     handleDelete(row) {
       const tableIds = row.tableId || this.ids
-      this.$modal.confirm('是否确认删除表编号为"' + tableIds + '"的数据项？').then(function() {
+      this.$modal.confirm('Delete generated table records with IDs "' + tableIds + '"?').then(function() {
         return delTable(tableIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("删除成功")
+        this.$modal.msgSuccess("Deleted successfully")
       }).catch(() => {})
     }
   }

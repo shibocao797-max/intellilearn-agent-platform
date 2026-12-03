@@ -1,25 +1,25 @@
 <template>
   <div class="tree-sidebar" :class="{ collapsed: collapsed, resizing: isResizing, 'no-initial-transition': isLoadingFromStorage}" :style="{ width: sidebarWidth + 'px' }">
-    <!-- 右侧拖动条 -->
+    <!-- Right drag bar -->
     <div v-if="!collapsed" class="resize-handle" @mousedown="startResize" @touchstart="startResize" :class="{ active: isResizing }" />
     <div class="tree-header">
       <span class="tree-title" v-show="!collapsed">
         <i :class="titleIconClass"></i> {{ title }}
       </span>
       <div class="tree-actions" v-show="!collapsed">
-        <el-tooltip :content="isExpandedAll ? '收起全部' : '展开全部'" placement="right">
+        <el-tooltip :content="isExpandedAll ? 'Collapse all' : 'Expand all'" placement="right">
           <i class="tree-action-icon" :class="isExpandedAll ? 'el-icon-arrow-down' : 'el-icon-arrow-up'" @click="toggleExpandAll" />
         </el-tooltip>
-        <el-tooltip content="刷新" placement="right">
+        <el-tooltip content="Refresh" placement="right">
           <i class="tree-action-icon el-icon-refresh" @click="handleRefresh" />
         </el-tooltip>
         <slot name="actions"></slot>
       </div>
     </div>
     
-    <!-- 侧边栏展开/收起按钮 -->
+    <!-- Sidebar expansion/Collapse button -->
     <div class="collapse-button-container">
-      <el-tooltip :content="collapsed ? '展开' : '收起'" placement="right">
+      <el-tooltip :content="collapsed ? 'Expand' : 'Close'" placement="right">
         <i class="collapse-button" :class="collapsed ? 'el-icon-d-arrow-right' : 'el-icon-d-arrow-left'" @click="toggleCollapsed" />
       </el-tooltip>
     </div>
@@ -60,37 +60,37 @@
 export default {
   name: "TreeSidebar",
   props: {
-    // 树形数据
+    // Tree data
     treeData: {
       type: Array,
       default: () => []
     },
-    // 标题
+    // Title
     title: {
       type: String,
-      default: '树形结构'
+      default: 'Tree structure'
     },
-    // 标题图标类名
+    // Title icon class name
     titleIconClass: {
       type: String,
       default: 'el-icon-office-building'
     },
-    // 是否显示搜索框
+    // Whether to display the search box
     showSearch: {
       type: Boolean,
       default: true
     },
-    // 搜索框占位符
+    // Search box placeholder
     searchPlaceholder: {
       type: String,
-      default: '请输入名称'
+      default: 'Please enter a name'
     },
-    // 是否默认收起侧边栏
+    // Whether to collapse the sidebar by default
     defaultCollapsed: {
       type: Boolean,
       default: false
     },
-    // 树配置项
+    // Tree configuration items
     treeProps: {
       type: Object,
       default: () => ({
@@ -98,67 +98,67 @@ export default {
         label: "label"
       })
     },
-    // 节点唯一标识字段
+    // Node unique identification field
     nodeKey: {
       type: String,
       default: 'id'
     },
-    // 是否在点击节点时展开或收起
+    // Whether to expand or collapse when clicking on the node
     expandOnClickNode: {
       type: Boolean,
       default: false
     },
-    // 是否显示复选框
+    // Whether to display the check box
     showCheckbox: {
       type: Boolean,
       default: false
     },
-    // 是否严格的遵循父子不互相关联
+    // Whether it is strictly followed that father and son are not related to each other
     checkStrictly: {
       type: Boolean,
       default: false
     },
-    // 是否默认展开所有节点
+    // Whether to expand all nodes by default
     defaultExpandAll: {
       type: Boolean,
       default: false
     },
-    // 默认展开的节点的key数组
+    // Default expanded node key Array
     defaultExpandedKeys: {
       type: Array,
       default: () => []
     },
-    // 默认宽度
+    // Default width
     defaultWidth: {
       type: Number,
       default: 220
     },
-    // 收起时的宽度
+    // The width when collapsed
     collapsedWidth: {
       type: Number,
       default: 20
     },
-    // 最小宽度
+    // minimum width
     minWidth: {
       type: Number,
       default: 180
     },
-    // 最大宽度
+    // Maximum width
     maxWidth: {
       type: Number,
       default: 400
     },
-    // 本地存储的宽度key
+    // The width of local storage key
     storageKey: {
       type: String,
       default: 'tree-sidebar-width'
     },
-    // 是否启用本地存储宽度
+    // Whether to enable local storage width
     enableStorage: {
       type: Boolean,
       default: true
     },
-    // 自定义过滤方法
+    // Custom filtering method
     filterMethod: {
       type: Function,
       default: null
@@ -179,7 +179,7 @@ export default {
     };
   },
   computed: {
-    // 计算当前是否全部展开
+    // Calculate whether all current expansions are
     isExpandedAll: {
       get() {
         return this.expandedAll;
@@ -196,7 +196,7 @@ export default {
         this.$emit("collapsed-change", newVal);
       }
     },
-    // 监听内部展开状态变化，触发实际树的展开/收起
+    // Monitor internal expansion status changes，triggers the expansion of the actual tree/Close
     expandedAll(newVal) {
       this.$nextTick(() => {
         if (newVal) {
@@ -207,7 +207,7 @@ export default {
       });
       this.$emit("expanded-all-change", newVal);
     },
-    // 监听搜索关键词
+    // Monitor search keywords
     searchKeyword(val) {
       if (this.$refs.treeRef) {
         this.$refs.treeRef.filter(val);
@@ -236,7 +236,7 @@ export default {
     this.cleanup();
   },
   methods: {
-    // 节点过滤方法
+    // Node filtering method
     filterNodeMethod(value, data) {
       if (this.filterMethod) {
         return this.filterMethod(value, data);
@@ -244,7 +244,7 @@ export default {
       if (!value) return true;
       return data.label && data.label.indexOf(value) !== -1;
     },
-    // 清理定时器和动画帧
+    // Clean up timers and animation frames
     cleanup() {
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
@@ -255,7 +255,7 @@ export default {
         this.saveWidthTimer = null;
       }
     },
-    // 处理收起/展开状态变化
+    // ProcessCollapse/Expand status changes
     handleCollapseChange(isCollapsed) {
       if (isCollapsed) {
         this.saveWidthToStorage();
@@ -265,7 +265,7 @@ export default {
         this.sidebarWidth = savedWidth !== null ? savedWidth : this.defaultWidth;
       }
     },
-    // 获取保存的宽度
+    // Get the saved width
     getSavedWidth() {
       if (!this.enableStorage) {
         return null;
@@ -283,7 +283,7 @@ export default {
       }
       return null;
     },
-    // 保存宽度到本地存储
+    // Save width to local storage
     saveWidthToStorage() {
       if (this.collapsed || !this.enableStorage) return;
       try {
@@ -292,15 +292,15 @@ export default {
         console.warn(`Failed to save sidebar width to storage with key ${this.storageKey}:`, error);
       }
     },
-    // 切换侧边栏收起/展开状态
+    // Toggle sidebar to collapse/Expanded state
     toggleCollapsed() {
       this.collapsed = !this.collapsed;
     },
-    // 切换展开/折叠所有节点
+    // Toggle expansion/Collapse all nodes
     toggleExpandAll() {
       this.isExpandedAll = !this.isExpandedAll;
     },
-    // 展开所有节点
+    // Expand all nodes
     expandAllNodes() {
       if (!this.$refs.treeRef) return;
       const allNodes = this.getAllNodes(this.$refs.treeRef.root);
@@ -310,7 +310,7 @@ export default {
         }
       });
     },
-    // 获取所有节点
+    // Get all nodes
     getAllNodes(rootNode) {
       const nodes = [];
       const traverse = (node) => {
@@ -323,7 +323,7 @@ export default {
       traverse(rootNode);
       return nodes;
     },
-    // 收起所有节点
+    // Collapse all nodes
     collapseAllNodes() {
       if (!this.$refs.treeRef) return;
       const allNodes = this.getAllNodes(this.$refs.treeRef.root);
@@ -333,82 +333,82 @@ export default {
         }
       });
     },
-    // 处理刷新操作
+    // Handle refresh operations
     handleRefresh() {
       this.$emit("refresh");
     },
-    // 节点点击事件
+    // Node click event
     onNodeClick(data, node, e) {
       this.$emit("node-click", data, node, e);
     },
-    // 复选框选中事件
+    // Checkbox selected event
     onCheck(data, checkedInfo) {
       this.$emit("check", data, checkedInfo);
     },
-    // 节点展开事件
+    // Node expansion event
     onNodeExpand(data, node, e) {
       this.$emit("node-expand", data, node, e);
     },
-    // 节点折叠事件
+    // Node collapse event
     onNodeCollapse(data, node, e) {
       this.$emit("node-collapse", data, node, e);
     },
-    // 搜索处理
+    // Search processing
     onSearch() {
-      // 搜索逻辑已在 watch 中处理
+      // The search logic is already in watch Processed in
     },
-    // 设置当前选中的节点
+    // Set the currently selected node
     setCurrentKey(key) {
       if (this.$refs.treeRef) {
         this.$refs.treeRef.setCurrentKey(key);
       }
     },
-    // 获取当前选中的节点
+    // Get the currently selected node
     getCurrentNode() {
       if (this.$refs.treeRef) {
         return this.$refs.treeRef.getCurrentNode();
       }
       return null;
     },
-    // 获取当前选中的节点的key
+    // Get the currently selected node key
     getCurrentKey() {
       if (this.$refs.treeRef) {
         return this.$refs.treeRef.getCurrentKey();
       }
       return null;
     },
-    // 设置选中的节点keys（复选框）
+    // Set the selected node keys（checkbox）
     setCheckedKeys(keys) {
       if (this.$refs.treeRef && this.showCheckbox) {
         this.$refs.treeRef.setCheckedKeys(keys);
       }
     },
-    // 获取选中的节点keys（复选框）
+    // Get the selected node keys（checkbox）
     getCheckedKeys() {
       if (this.$refs.treeRef && this.showCheckbox) {
         return this.$refs.treeRef.getCheckedKeys();
       }
       return [];
     },
-    // 获取选中的节点（复选框）
+    // Get the selected node（checkbox）
     getCheckedNodes() {
       if (this.$refs.treeRef && this.showCheckbox) {
         return this.$refs.treeRef.getCheckedNodes();
       }
       return [];
     },
-    // 清空搜索
+    // Clear search
     clearSearch() {
       this.searchKeyword = "";
       if (this.$refs.treeRef) {
         this.$refs.treeRef.filter("");
       }
     },
-    // 过滤树
+    // Filter tree
     filter(value) {
       this.searchKeyword = value;
     },
-    // 开始调整大小
+    // Start resizing
     startResize(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -425,7 +425,7 @@ export default {
       }
       this.disableUserSelect();
     },
-    // 处理调整大小移动
+    // Handling resize moves
     handleResizeMove(e) {
       if (!this.isResizing) return;
       if (this.rafId) {
@@ -443,7 +443,7 @@ export default {
         }
       });
     },
-    // 停止调整大小
+    // Stop resizing
     stopResize() {
       if (!this.isResizing) return;
       this.isResizing = false;
@@ -460,30 +460,30 @@ export default {
       this.enableUserSelect();
       this.saveWidthToStorage();
     },
-    // 禁用用户选择
+    // Disable user selection
     disableUserSelect() {
       document.body.style.userSelect = 'none';
       document.body.style.webkitUserSelect = 'none';
       document.body.style.mozUserSelect = 'none';
       document.body.style.msUserSelect = 'none';
     },
-    // 启用用户选择
+    // Enable user selection
     enableUserSelect() {
       document.body.style.userSelect = '';
       document.body.style.webkitUserSelect = '';
       document.body.style.mozUserSelect = '';
       document.body.style.msUserSelect = '';
     },
-    // 重置宽度到默认值
+    // Reset width to default
     resetWidth() {
       this.sidebarWidth = this.defaultWidth;
       this.saveWidthToStorage();
     },
-    // 获取当前宽度
+    // Get the current width
     getCurrentWidth() {
       return this.sidebarWidth;
     },
-    // 设置宽度
+    // Set width
     setWidth(width) {
       if (typeof width === 'number' && width >= this.minWidth && width <= this.maxWidth) {
         this.sidebarWidth = width;

@@ -2,35 +2,35 @@
   <section class="page resources-page">
     <header class="resource-header">
       <div>
-        <span class="resource-eyebrow">学习空间</span>
-        <h2>学习资源</h2>
-        <p>集中查看并继续使用智能体为你生成的学习资料。</p>
+        <span class="resource-eyebrow">Learning space</span>
+        <h2>Learning resources</h2>
+        <p>Your generated resources and learning materials.</p>
       </div>
       <div class="resource-toolbar">
         <label class="resource-search">
           <span class="material-symbols-outlined">search</span>
-          <input ref="resourceSearchInput" v-model.trim="searchKeyword" type="search" placeholder="搜索资源名称或内容" />
+          <input ref="resourceSearchInput" v-model.trim="searchKeyword" type="search" placeholder="Search resource name or content" />
         </label>
         <label class="sort-select">
           <span class="material-symbols-outlined">sort</span>
           <select v-model="sortBy">
-            <option value="newest">最新生成</option>
-            <option value="oldest">最早生成</option>
-            <option value="type">按资源类型</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="type">By resource type</option>
           </select>
         </label>
-        <button class="refresh-button" type="button" :disabled="loading" title="刷新资源" @click="loadResources">
+        <button class="refresh-button" type="button" :disabled="loading" title="Refresh resources" @click="loadResources">
           <span class="material-symbols-outlined" :class="{ spinning: loading }">refresh</span>
         </button>
       </div>
     </header>
 
     <div class="resource-workspace">
-      <aside class="resource-filter-panel" aria-label="资源筛选">
+      <aside class="resource-filter-panel" aria-label="Resource filtering">
         <section class="filter-section">
           <div class="filter-title-row">
-            <h3>资源类型</h3>
-            <button v-if="selectedTypes.length" class="clear-filter" type="button" @click="selectedTypes = []">清除</button>
+            <h3>Resource type</h3>
+            <button v-if="selectedTypes.length" class="clear-filter" type="button" @click="selectedTypes = []">Clear</button>
           </div>
           <label v-for="type in resourceTypes" :key="type.value" class="filter-check">
             <input v-model="selectedTypes" type="checkbox" :value="type.value" />
@@ -42,7 +42,7 @@
         </section>
 
         <section class="filter-section">
-          <h3>资源状态</h3>
+          <h3>Resource status</h3>
           <label v-for="status in resourceStatuses" :key="status.value" class="filter-check">
             <input v-model="selectedStatuses" type="checkbox" :value="status.value" />
             <span class="check-mark"></span>
@@ -53,14 +53,14 @@
         </section>
 
         <section class="filter-section">
-          <h3>生成时间</h3>
+          <h3>Generation time</h3>
           <label class="time-select">
             <span class="material-symbols-outlined">calendar_month</span>
             <select v-model="timeRange">
-              <option value="all">所有时间</option>
-              <option value="today">今天</option>
-              <option value="week">近 7 天</option>
-              <option value="month">近 30 天</option>
+              <option value="all">All time</option>
+              <option value="today">Today</option>
+              <option value="week">Last 7 days</option>
+              <option value="month">Last 30 days</option>
             </select>
           </label>
         </section>
@@ -68,10 +68,10 @@
 
       <div class="resource-results">
         <div class="result-summary">
-          <p>显示 <strong>{{ displayedResources.length }}</strong> 条，共 <strong>{{ filteredResources.length }}</strong> 条资源</p>
+          <p>Show <strong>{{ displayedResources.length }}</strong> , Total <strong>{{ filteredResources.length }}</strong> resources</p>
           <button v-if="hasActiveFilters" class="text-action" type="button" @click="resetFilters">
             <span class="material-symbols-outlined">restart_alt</span>
-            重置筛选
+            Reset filters
           </button>
         </div>
 
@@ -83,9 +83,9 @@
           <div class="resource-empty-state">
             <UiState
               icon="wifi_off"
-              title="资源列表加载失败"
+              title="Resource list loading failed"
               :description="loadError"
-              action-label="重新加载"
+              action-label="Reload"
               action-icon="refresh"
               @action="loadResources"
             />
@@ -96,9 +96,9 @@
           <div class="resource-empty-state">
             <UiState
               icon="inventory_2"
-              title="暂无学习资源"
-              description="开始新的 AI 对话后，系统会在这里沉淀讲义、题库、导图、动画和视频资源。"
-              action-label="前往 AI 对话"
+              title="No learning resources yet"
+              description="Resources generated in your learning conversations will appear here."
+              action-label="Go to AI Chat"
               action-icon="chat"
               @action="$router.push('/chat')"
             />
@@ -108,9 +108,9 @@
         <UiState
           v-else-if="!filteredResources.length"
           icon="search_off"
-          title="没有匹配的资源"
-          description="可以清除筛选条件，或换一个关键词继续查找。"
-          action-label="清除筛选"
+          title="No matching resource"
+          description="Try another keyword or clear your filters."
+          action-label="Clear filterss"
           action-icon="restart_alt"
           @action="resetFilters"
         />
@@ -126,7 +126,7 @@
           class="resource-card-main"
           role="button"
           tabindex="0"
-          :aria-label="`打开资源：${resource.title || resource.displayName || '未命名资源'}`"
+          :aria-label="`Open resource: ${resource.title || resource.displayName || 'Unnamed resources'}`"
           @click="openDetail(resource)"
           @keydown.enter.prevent="openDetail(resource)"
           @keydown.space.prevent="openDetail(resource)"
@@ -152,7 +152,7 @@
               loading="lazy"
               tabindex="-1"
               aria-hidden="true"
-              title="教学动画预览"
+              title="Teaching animation preview"
             ></iframe>
             <img v-else-if="resource.type === 'animation' && cardAnimationPosterUrl(resource)" class="resource-card-image" :src="cardAnimationPosterUrl(resource)" alt="" loading="lazy" />
             <pre v-else-if="resource.type === 'code'" class="code-preview">{{ codePreview(resource) }}</pre>
@@ -161,7 +161,7 @@
               <p>{{ resourceExcerpt(resource) }}</p>
             </div>
             <div v-else-if="resource.type === 'article' || resource.type === 'document'" class="text-preview">
-              <span>正文摘要</span>
+              <span>Abstract</span>
               <p>{{ resourceExcerpt(resource) }}</p>
             </div>
             <div v-else class="preview-unavailable">
@@ -172,12 +172,12 @@
           </div>
 
           <div v-if="isProcessing(resource)" class="progress-line">
-            <span :style="{ width: resource.mediaStatus === 'processing' ? '82%' : '36%' }"></span>
+            <span :style="{ width: resource.mediaStatus === 'processing' ?'82%' : '36%' }"></span>
           </div>
         </div>
 
           <div class="resource-body">
-            <h3>{{ resource.title || resource.displayName || '未命名资源' }}</h3>
+            <h3>{{ resource.title || resource.displayName || 'Unnamed resources' }}</h3>
 
             <p>{{ resourceSummary(resource) }}</p>
 
@@ -191,17 +191,17 @@
           class="resource-delete-button"
           type="button"
           :disabled="deletingResourceId === resource.id"
-          :aria-label="`删除资源：${resource.title || resource.displayName || '未命名资源'}`"
-          :title="deletingResourceId === resource.id ? '正在删除' : '删除资源'"
+          :aria-label="`Delete resource: ${resource.title || resource.displayName || 'Unnamed resources'}`"
+          :title="deletingResourceId === resource.id ?'Deleting' : 'Delete resource'"
           @click="requestDelete(resource, $event.currentTarget)"
         >
-          <span class="material-symbols-outlined" :class="{ spinning: deletingResourceId === resource.id }">{{ deletingResourceId === resource.id ? 'progress_activity' : 'delete_outline' }}</span>
+          <span class="material-symbols-outlined" :class="{ spinning: deletingResourceId === resource.id }">{{ deletingResourceId === resource.id ?'progress_activity' : 'delete_outline' }}</span>
         </button>
       </article>
         </div>
 
         <div v-if="filteredResources.length > filters.pageSize" class="pager">
-          <button class="page-button" type="button" :disabled="filters.pageNum <= 1" aria-label="上一页" @click="turnPage(-1)">
+          <button class="page-button" type="button" :disabled="filters.pageNum <= 1" aria-label="Previous page" @click="turnPage(-1)">
             <span class="material-symbols-outlined">chevron_left</span>
           </button>
           <button
@@ -214,7 +214,7 @@
           >
             {{ page }}
           </button>
-          <button class="page-button" type="button" :disabled="filters.pageNum >= pageCount" aria-label="下一页" @click="turnPage(1)">
+          <button class="page-button" type="button" :disabled="filters.pageNum >= pageCount" aria-label="Next page" @click="turnPage(1)">
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         </div>
@@ -232,9 +232,9 @@
                 {{ resourceStateLabel(selected) }}
               </span>
             </div>
-            <h3 id="resource-detail-title">{{ selected.title || '资源详情' }}</h3>
+            <h3 id="resource-detail-title">{{ selected.title || 'Resource details' }}</h3>
           </div>
-          <button ref="detailCloseButton" class="icon-button" type="button" aria-label="关闭资源详情" title="关闭资源详情" @click="closeDetail">
+          <button ref="detailCloseButton" class="icon-button" type="button" aria-label="Close resource details" title="Close resource details" @click="closeDetail">
             <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </header>
@@ -246,28 +246,28 @@
         <UiState
           v-else-if="detailError"
           icon="error_outline"
-          title="资源详情加载失败"
+          title="Failed to load resource details"
           :description="detailError"
-          action-label="重新加载"
+          action-label="Reload"
           action-icon="refresh"
           @action="retryDetail"
         />
 
         <div v-else class="detail-body">
-          <iframe v-if="animationUrl" :src="animationUrl" class="animation-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="教学动画"></iframe>
+          <iframe v-if="animationUrl" :src="animationUrl" class="animation-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Learning animation"></iframe>
           <img v-else-if="previewImageUrl" :src="previewImageUrl" class="detail-image" alt="" />
           <video v-else-if="previewVideoUrl" class="detail-video" :src="previewVideoUrl" controls playsinline></video>
 
           <div v-else-if="selected.sourceUrl" class="external-resource">
             <span class="material-symbols-outlined">{{ resourceIcon(selected.type) }}</span>
-            <p>该资源包含外部链接，可以在新窗口中打开。</p>
-            <a class="primary-button" :href="selected.sourceUrl" target="_blank" rel="noopener noreferrer">打开资源</a>
+            <p>This resource contains external links, can be opened in a new window.</p>
+            <a class="primary-button" :href="selected.sourceUrl" target="_blank" rel="noopener noreferrer">Open resource</a>
           </div>
 
-          <pre v-else class="resource-content">{{ detailDisplayText(selected) || '暂无正文内容' }}</pre>
+          <pre v-else class="resource-content">{{ detailDisplayText(selected) || 'No text content yet' }}</pre>
 
           <div v-if="selected.videoId" class="video-status">
-            <button class="ghost-button" type="button" @click="refreshVideoStatus">查询视频状态</button>
+            <button class="ghost-button" type="button" @click="refreshVideoStatus">Query video status</button>
             <span>{{ mediaStatus || readableVideoStatus(selected.mediaStatus) }}</span>
           </div>
         </div>
@@ -277,13 +277,13 @@
     <div v-if="deleteCandidate" class="resource-delete-scrim" role="presentation" @click.self="cancelDelete">
       <section ref="deleteDialog" class="resource-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-delete-title" aria-describedby="resource-delete-description" tabindex="-1" @keydown="handleDeleteDialogKeydown">
         <span class="material-symbols-outlined resource-delete-dialog-icon" aria-hidden="true">delete_outline</span>
-        <h3 id="resource-delete-title">删除这条资源？</h3>
-        <p id="resource-delete-description">“{{ deleteCandidate.title || deleteCandidate.displayName || '未命名资源' }}”将从你的学习资源中移除。</p>
+        <h3 id="resource-delete-title">Delete this resource?</h3>
+        <p id="resource-delete-description">“{{ deleteCandidate.title || deleteCandidate.displayName || 'Unnamed resources' }}”will be removed from your learning resources.</p>
         <p v-if="deleteError" class="resource-delete-error" role="alert">{{ deleteError }}</p>
         <div class="resource-delete-actions">
-          <button class="ghost-button" type="button" :disabled="Boolean(deletingResourceId)" @click="cancelDelete">取消</button>
+          <button class="ghost-button" type="button" :disabled="Boolean(deletingResourceId)" @click="cancelDelete">Cancel</button>
           <button ref="deleteConfirmButton" class="danger-button" type="button" :disabled="Boolean(deletingResourceId)" @click="confirmDelete">
-            {{ deletingResourceId ? '正在删除' : '删除资源' }}
+            {{ deletingResourceId ?'Deleting' : 'Delete resource' }}
           </button>
         </div>
       </section>
@@ -369,19 +369,19 @@ const filters = reactive({
 })
 
 const resourceTypes = [
-  { value: 'article', label: '学习文档', icon: 'article' },
-  { value: 'quiz', label: '练习题', icon: 'quiz' },
-  { value: 'mindmap', label: '思维导图', icon: 'account_tree' },
-  { value: 'code', label: '代码案例', icon: 'code_blocks' },
-  { value: 'image', label: '教学配图', icon: 'image' },
-  { value: 'video', label: '教学视频', icon: 'smart_display' },
-  { value: 'animation', label: '教学动画', icon: 'animation' }
+  { value: 'article', label: 'Learning document', icon: 'article' },
+  { value: 'quiz', label: 'Practice questions', icon: 'quiz' },
+  { value: 'mindmap', label: 'Mind map', icon: 'account_tree' },
+  { value: 'code', label: 'Code examples', icon: 'code_blocks' },
+  { value: 'image', label: 'Teaching pictures', icon: 'image' },
+  { value: 'video', label: 'Teaching video', icon: 'smart_display' },
+  { value: 'animation', label: 'Learning animation', icon: 'animation' }
 ]
 
 const resourceStatuses = [
-  { value: 'published', label: '已发布' },
-  { value: 'reviewing', label: '审核中' },
-  { value: 'processing', label: '处理中' }
+  { value: 'published', label: 'Published' },
+  { value: 'reviewing', label: 'Under review' },
+  { value: 'processing', label: 'Processing' }
 ]
 
 function normalizeFilterUserId(value) {
@@ -535,7 +535,7 @@ function isProcessing(resource) {
 }
 
 function resourceStatus(resource) {
-  const backendStatus = String(resource?.status ?? '').trim().toLowerCase()
+  const backendStatus = String(resource?.status ??'').trim().toLowerCase()
   const mediaStatus = String(resource?.mediaStatus || resource?.statusText || '').trim().toLowerCase()
   const reviewStatus = backendStatus && RESOURCE_STATUS_ALIASES[backendStatus]
   if (resourceGenerationFailed(resource)) return 'failed'
@@ -600,12 +600,12 @@ function resetFilters() {
 
 function readableVideoStatus(status) {
   const normalized = String(status || '').toLowerCase()
-  if (normalized === 'completed') return '已完成'
-  if (normalized === 'failed') return '暂不可用'
-  if (normalized === 'processing') return '生成中'
-  if (normalized === 'pending') return '排队中'
-  if (normalized === 'submitted') return '已提交'
-  return normalized || '等待生成'
+  if (normalized === 'completed') return 'Completed'
+  if (normalized === 'failed') return 'Unavailable'
+  if (normalized === 'processing') return 'Generating'
+  if (normalized === 'pending') return 'Queuing'
+  if (normalized === 'submitted') return 'Submitted'
+  return normalized || 'Waiting for generation'
 }
 
 function cardImageUrl(resource) {
@@ -642,31 +642,31 @@ function hasAnimationHtml(resource) {
 function resourceExcerpt(resource) {
   if (resource?.type === 'animation') {
     if (hasAnimationHtml(resource) && prefersReducedMotion.value) {
-      return '动画内容已就绪，点击卡片进入播放。'
+      return 'Animation content is ready, Click on the card to play.'
     }
     return cardAnimationHtml(resource)
-      ? '自包含 HTML 动画，点击卡片即可播放。'
-      : '动画内容暂不可用，可进入详情查看资源状态。'
+      ?'Self-contained HTML Animation, Click on the card to play.'
+      : 'Animation content is temporarily unavailable, Open details to view resource status.'
   }
   const excerpt = cleanAiDisplayText(resource.description || resource.content || '', {
     singleLine: true,
     maxLength: 128,
     keepCodeBlocks: false
   })
-  return excerpt || '暂无可用摘要'
+  return excerpt || 'No abstract available yet'
 }
 
 function quizTypeLabel(resource) {
   const value = resource.questionType || resource.quizType || resource.questionKind || resource.metadata?.questionType
   const labels = {
-    single_choice: '单选题',
-    multi_choice: '多选题',
-    fill_blank: '填空题',
-    short_answer: '简答题',
-    code: '代码题'
+    single_choice: 'Single choice',
+    multi_choice: 'Multiple choice',
+    fill_blank: 'Fill in the blank',
+    short_answer: 'Short answer',
+    code: 'Code question'
   }
   const normalized = String(value || '').trim().toLowerCase()
-  return labels[normalized] || (value ? String(value) : '打开查看练习题')
+  return labels[normalized] || (value ? String(value) : 'Open to view exercises')
 }
 
 function unavailablePreviewIcon(type) {
@@ -674,28 +674,28 @@ function unavailablePreviewIcon(type) {
 }
 
 function unavailablePreviewTitle(type) {
-  return ({ video: '视频预览暂不可用', animation: '动画预览暂不可用', mindmap: '导图预览暂不可用', image: '图片预览暂不可用' })[type] || '资源预览暂不可用'
+  return ({ video: 'Video preview is not available yet', animation: 'Animation preview is not available yet', mindmap: 'Map preview is currently unavailable', image: 'Image preview is not available yet' })[type] || 'Resource preview is not available yet'
 }
 
 function unavailablePreviewMessage(resource) {
-  if (isProcessing(resource)) return '资源仍在生成，完成后会在这里显示预览。'
+  if (isProcessing(resource)) return 'Resources are still being generated, A preview will be shown here when completed.'
   if (resource?.type === 'animation' && hasAnimationHtml(resource) && prefersReducedMotion.value) {
-    return '已根据系统动效偏好关闭自动播放，点击卡片进入动画。'
+    return 'Autoplay has been turned off based on system animation preferences, Click on the card to enter the animation.'
   }
   const status = resourceStatus(resource)
-  if (status === 'reviewing') return '资源正在审核，审核通过后即可使用。'
-  if (status === 'failed') return '该资源当前不可用，已从资源列表隐藏。'
-  return '当前资源没有可用于卡片预览的内容或地址。'
+  if (status === 'reviewing') return 'The resource is under review, It can be used after passing the review.'
+  if (status === 'failed') return 'This resource is currently unavailable, Hidden from resource list.'
+  return 'The current resource has no content or address available for card preview.'
 }
 
 function resourceSummary(resource) {
   if (resource?.type === 'animation') {
     if (hasAnimationHtml(resource) && prefersReducedMotion.value) {
-      return '动画内容已就绪，点击卡片播放完整动画。'
+      return 'Animation content is ready, Click on the card to play the full animation.'
     }
     return cardAnimationHtml(resource) || cardAnimationPosterUrl(resource)
-      ? '动态预览已就绪，可点击播放完整动画。'
-      : '动画内容暂不可用，可进入详情查看资源状态。'
+      ?'Dynamic preview is ready, Click to play the full animation.'
+      : 'Animation content is temporarily unavailable, Open details to view resource status.'
   }
   const raw = cleanAiDisplayText(resource.description || resource.content || '', {
     singleLine: true,
@@ -705,32 +705,32 @@ function resourceSummary(resource) {
   if (raw) return raw
 
   const fallback = {
-    mindmap: cardImageUrl(resource) ? '导图预览已就绪，可点击查看完整内容。' : '导图预览地址暂不可用，可进入详情查看资源状态。',
-    code: '代码正文暂不可用，可进入详情查看资源状态。',
-    quiz: '练习题摘要暂不可用，可进入详情查看。',
-    video: isProcessing(resource) ? '视频仍在生成，完成后会显示预览。' : (cardVideoUrl(resource) ? '视频预览已就绪，可点击查看。' : '视频预览地址暂不可用，可在详情中查询状态。'),
+    mindmap: cardImageUrl(resource) ?'Map preview is ready, Click to view the complete content.' : 'The map preview address is temporarily unavailable, Open details to view resource status.',
+    code: 'Code text is temporarily unavailable, Open details to view resource status.',
+    quiz: 'Exercise summary is not available yet, You can enter the details to view.',
+    video: isProcessing(resource) ?'Video is still being generated, A preview will be displayed when completed.' : (cardVideoUrl(resource) ?'Video preview is ready, Click to view.' : 'The video preview address is temporarily unavailable, You can check the status in the details.'),
     animation: cardAnimationHtml(resource) || cardAnimationPosterUrl(resource)
-      ? '动态预览已就绪，可点击播放完整动画。'
-      : '动画内容暂不可用，可进入详情查看资源状态。',
-    article: '文档摘要暂不可用，可进入详情查看完整内容。',
-    document: '文档摘要暂不可用，可进入详情查看完整内容。',
-    image: cardImageUrl(resource) ? '图片预览已就绪，可点击放大查看。' : '图片预览地址暂不可用，可进入详情查看资源状态。'
+      ?'Dynamic preview is ready, Click to play the full animation.'
+      : 'Animation content is temporarily unavailable, Open details to view resource status.',
+    article: 'Document summary is not available yet, You can enter the details to view the complete content.',
+    document: 'Document summary is not available yet, You can enter the details to view the complete content.',
+    image: cardImageUrl(resource) ?'Image preview is ready, Click to enlarge the view.' : 'The image preview address is temporarily unavailable, Open details to view resource status.'
   }
 
-  return fallback[resource.type] || '该资源可点击进入查看详情。'
+  return fallback[resource.type] || 'This resource can be clicked to view details.'
 }
 
 function resourceStateLabel(resource) {
   const status = resourceStatus(resource)
   if (status === 'replaced') return ''
   const label = resourceStatuses.find(item => item.value === status)?.label
-  return label || '已发布'
+  return label || 'Published'
 }
 
 function codePreview(resource) {
   const content = String(resource.content || resource.description || '').trim()
   if (!content) {
-    return '代码正文未生成'
+    return 'The code body is not generated'
   }
 
   const cleaned = content
@@ -742,7 +742,7 @@ function codePreview(resource) {
     .slice(0, 4)
     .join('\n')
 
-  return cleaned || '代码正文未生成'
+  return cleaned || 'The code body is not generated'
 }
 
 function detailDisplayText(resource) {
@@ -778,9 +778,9 @@ async function loadResources() {
       .flatMap(result => normalizeRows(rowsOf(result)))
       .filter((item, index, list) => list.findIndex(entry => String(entry.id) === String(item.id)) === index)
   } catch (error) {
-    console.warn('资源列表加载失败', error)
+    console.warn('Resource list loading failed', error)
     resourceSource.value = []
-    loadError.value = '资源列表暂时无法加载，请检查网络或重新刷新。'
+    loadError.value = 'The resource list cannot be loaded temporarily., Please check the network or refresh again.'
   } finally {
     loading.value = false
   }
@@ -861,7 +861,7 @@ async function confirmDelete() {
     else resourceSearchInput.value?.focus()
     lastDeleteTrigger = null
   } catch (error) {
-    deleteError.value = error?.message || '删除失败，请稍后重试。'
+    deleteError.value = error?.message || 'Delete failed, Please try again later.'
   } finally {
     deletingResourceId.value = null
   }
@@ -897,8 +897,8 @@ async function openDetail(resource, preserveTriggerFocus = false) {
       startVideoPolling()
     }
   } catch (error) {
-    console.warn('资源详情加载失败', error)
-    detailError.value = '暂时无法获取这条资源的完整内容，请稍后重试。'
+    console.warn('Failed to load resource details', error)
+    detailError.value = 'The complete content of this resource is temporarily unavailable, Please try again later.'
   } finally {
     detailLoading.value = false
   }
@@ -980,7 +980,7 @@ async function refreshVideoStatus() {
       stopVideoPolling()
     }
   } catch (error) {
-    mediaStatus.value = error.message || '查询失败'
+    mediaStatus.value = error.message || 'Query failed'
   }
 }
 

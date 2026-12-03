@@ -9,10 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * 拓展阅读 Agent — 生成分层阅读材料、链接和阅读顺序。
+ * Further-reading agent: generates tiered reading materials, links, and reading order.
  *
  * @author edu-agent
  */
@@ -33,9 +34,9 @@ public class ReadingExpandAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "readingExpand"; }
     @Override public String resourceType() { return "reading"; }
-    @Override public String displayName() { return "拓展阅读"; }
-    @Override public String agentRole() { return "围绕学习主题推荐文章、论文、官方文档和阅读顺序"; }
-    @Override public String[] capabilities() { return new String[]{"资料推荐", "阅读路径", "难度分层", "可信来源标注"}; }
+    @Override public String displayName() { return "Further reading"; }
+    @Override public String agentRole() { return "Recommend articles, papers, official documentation, and a reading order for the topic"; }
+    @Override public String[] capabilities() { return new String[]{"Resource recommendations", "Reading path", "Difficulty levels", "Trusted source attribution"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "KnowledgeTool", "ResourceTool"}; }
 
     @Override
@@ -47,39 +48,40 @@ public class ReadingExpandAgent implements ResourceGenAgent {
     public String buildSystemPrompt(EducationState state) {
         String evidence = knowledgeTool.retrieveForPrompt(state.userMessage() + "\n" + state.entitiesJson(), 5);
         return String.format("""
-            你是教育资源策展专家。请根据学生画像，为主题设计拓展阅读清单。
+            You are an expert curator of educational resources. Design a further-reading list for the topic based on the student profile.
+            Write all generated prose in English.
 
-            ## 学生画像
+            ## Student profile
             %s
 
-            ## 可信依据片段
+            ## Trusted evidence excerpts
             %s
 
-            ## 输出要求
-            使用 Markdown，必须包含以下栏目：
-            ### 阅读目标
-            ### 阅读顺序
-            用 1、2、3 编号说明先读什么、为什么。
-            ### 推荐材料
-            每条包含：标题、类型（官方文档/教材章节/论文/博客/实践手册）、适合程度、预计时间、链接。
-            如果不确定真实链接，必须写“待核验”，不要编造看似真实的 URL。
-            ### 知识库依据
-            列出推荐顺序参考了哪些知识库片段；如果知识库未命中，明确说明“知识库未命中，外部链接需人工核验”。
-            ### 阅读检查点
-            ### 延伸问题
+            ## Output requirements
+            Use Markdown and include the following sections:
+            ### Reading objectives
+            ### Reading order
+            Use numbered items (1, 2, 3) to explain what to read first and why.
+            ### Recommended materials
+            Each entry must include a title, type (official documentation, textbook chapter, paper, blog, or practical guide), suitability, estimated time, and link.
+            If the real link is uncertain, write Unverified. Do not invent a plausible-looking URL.
+            ### Knowledge-base evidence
+            List the knowledge-base excerpts supporting the reading order. If none match, state: No knowledge-base match; external links require human verification.
+            ### Reading checkpoints
+            ### Follow-up questions
 
-            推荐材料要覆盖入门、进阶、实战三个层次，并说明与画像哪一维有关。
+            Cover introductory, advanced, and practical material, and explain the relevant profile dimension.
             """, state.profileJson(), evidence);
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
-        return String.format("请为「%s」生成拓展阅读材料和阅读顺序。", extractTopic(state));
+        return String.format("Generate further-reading material and a reading order for %s.", extractTopic(state));
     }
 
     @Override
     public String generate(EducationState state) {
-        log.info("ReadingExpandAgent 开始生成拓展阅读...");
+        log.info("ReadingExpandAgent Starting further-reading generation...");
         return chatModel.chat(List.of(
                 dev.langchain4j.data.message.SystemMessage.from(buildSystemPrompt(state)),
                 dev.langchain4j.data.message.UserMessage.from(buildUserPrompt(state))
@@ -89,23 +91,25 @@ public class ReadingExpandAgent implements ResourceGenAgent {
     @Override
     public String persist(EducationState state, String result) {
         Long resourceId = resourceTool.saveResource(
-                extractTopic(state) + " - 拓展阅读",
+                extractTopic(state) + " - Further reading",
                 result,
                 "article",
-                "拓展阅读,reading",
+                "Further reading,reading",
                 state.userId());
-        log.info("ReadingExpandAgent 已持久化: id={}, userId={}", resourceId, state.userId());
+        log.info("ReadingExpandAgent Persisted: id={}, userId={}", resourceId, state.userId());
         return "reading:" + resourceId;
     }
 
     @Override
     public double validate(String result) {
         if (result == null || result.isBlank()) return 0.0;
+        String normalized = result.toLowerCase(Locale.ROOT);
         double score = 0.2;
         if (result.length() >= 500) score += 0.25;
-        if (result.contains("阅读顺序")) score += 0.25;
-        if (result.contains("适合程度") || result.contains("预计时间")) score += 0.15;
-        if (URL_PATTERN.matcher(result).find() || result.contains("待核验")) score += 0.15;
+        if (normalized.contains("reading order") || normalized.contains("\u9605\u8bfb\u987a\u5e8f")) score += 0.25;
+        if (normalized.contains("suitability") || normalized.contains("\u9002\u5408\u7a0b\u5ea6")
+                || normalized.contains("estimated time") || normalized.contains("\u9884\u8ba1\u65f6\u95f4")) score += 0.15;
+        if (URL_PATTERN.matcher(result).find() || normalized.contains("unverified") || normalized.contains("\u5f85\u6838\u9a8c")) score += 0.15;
         return Math.min(1.0, score);
     }
 

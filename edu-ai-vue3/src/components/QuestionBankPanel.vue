@@ -2,44 +2,44 @@
   <section class="bank-panel" aria-labelledby="bank-title">
     <header class="panel-header">
       <div>
-        <p class="section-kicker">题库</p>
-        <h1 id="bank-title">按需要选题，再开始本轮练习</h1>
-        <p>题库只展示作答前需要的信息。答案和解析会在提交后才出现。</p>
+        <p class="section-kicker">Question bank</p>
+        <h1 id="bank-title">Choose questions to practice</h1>
+        <p>Answers and explanations are available after submission.</p>
       </div>
       <button class="ghost-button compact" type="button" @click="$emit('reset')">
         <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-        清除筛选
+        Clear filters
       </button>
     </header>
 
     <form class="filter-bar" @submit.prevent="search">
       <label class="search-field" for="question-keyword">
-        <span class="sr-only">搜索题目</span>
+        <span class="sr-only">Search topic</span>
         <span class="material-symbols-outlined" aria-hidden="true">search</span>
-        <input id="question-keyword" v-model.trim="draft.keyword" type="search" placeholder="搜索题干或知识点">
+        <input id="question-keyword" v-model.trim="draft.keyword" type="search" placeholder="Search for question stems or knowledge points">
       </label>
       <label>
-        <span>题型</span>
+        <span>Question type</span>
         <select v-model="draft.questionType">
-          <option value="">全部题型</option>
+          <option value="">All question types</option>
           <option v-for="item in facets.questionTypes || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
       <label>
-        <span>难度</span>
+        <span>Difficulty</span>
         <select v-model="draft.difficulty">
-          <option value="">全部难度</option>
+          <option value="">All difficulties</option>
           <option v-for="item in facets.difficulties || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
       <label>
-        <span>知识点</span>
+        <span>Knowledge points</span>
         <select v-model="draft.knowledgePoint">
-          <option value="">全部知识点</option>
+          <option value="">All knowledge points</option>
           <option v-for="item in facets.knowledgePoints || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
-      <button class="primary-button filter-submit" type="submit" :disabled="loading">筛选题目</button>
+      <button class="primary-button filter-submit" type="submit" :disabled="loading">Filter questions</button>
     </form>
 
     <div v-if="loading" class="question-list loading-list" aria-busy="true" aria-live="polite">
@@ -48,26 +48,26 @@
 
     <p v-else-if="error" class="panel-message error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('retry')">重试</button>
+      <button type="button" @click="$emit('retry')">Retry</button>
     </p>
 
     <div v-else-if="!rows.length" class="empty-state">
       <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-      <h2>没有找到符合条件的题目</h2>
-      <p>换一个筛选条件，或清除当前筛选后重新查看。</p>
-      <button class="ghost-button compact" type="button" @click="$emit('reset')">清除筛选</button>
+      <h2>No matching questions found</h2>
+      <p>Try different filters or clear your current selection.</p>
+      <button class="ghost-button compact" type="button" @click="$emit('reset')">Clear filters</button>
     </div>
 
     <template v-else>
       <div class="list-toolbar">
-        <span>共 {{ total }} 题</span>
-        <span>选择题目后即可创建一轮练习</span>
+        <span>Total {{ total }} questions</span>
+        <span>Select questions for your session</span>
       </div>
-      <div class="question-list" aria-label="题目列表">
+      <div class="question-list" aria-label="Question list">
         <article v-for="question in rows" :key="question.id" class="question-row" :class="{ selected: selectedIds.includes(question.id) }">
           <label class="row-selector">
             <input :checked="selectedIds.includes(question.id)" type="checkbox" :value="question.id" @change="$emit('toggle', question.id)">
-            <span class="sr-only">选择这道题</span>
+            <span class="sr-only">Select this question</span>
           </label>
           <div class="row-main">
             <div class="row-meta">
@@ -75,38 +75,38 @@
               <span>{{ difficultyLabel(question.difficulty) }}</span>
               <span v-for="tag in tagsOf(question)" :key="tag">{{ tag }}</span>
             </div>
-            <h2>{{ question.stem || '题干暂不可用' }}</h2>
+            <h2>{{ question.stem || 'Question unavailable' }}</h2>
           </div>
           <button class="row-add" type="button" :aria-pressed="selectedIds.includes(question.id)" @click="$emit('toggle', question.id)">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ? 'check_circle' : 'add_circle' }}</span>
-            {{ selectedIds.includes(question.id) ? '已选' : '加入' }}
+            <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ?'check_circle' : 'add_circle' }}</span>
+            {{ selectedIds.includes(question.id) ?'Selected' : 'Add' }}
           </button>
         </article>
       </div>
 
-      <nav v-if="total > pageSize" class="pagination" aria-label="题库分页">
-        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">上一页</button>
-        <span>第 {{ pageNum }} / {{ pageCount }} 页</span>
-        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">下一页</button>
+      <nav v-if="total > pageSize" class="pagination" aria-label="Question bank paging">
+        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">Previous page</button>
+        <span>Page {{ pageNum }} of {{ pageCount }}</span>
+        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">Next page</button>
       </nav>
     </template>
 
-    <aside v-if="selectedIds.length" class="selection-basket" aria-label="已选题目">
+    <aside v-if="selectedIds.length" class="selection-basket" aria-label="Selected questions">
       <div>
-        <strong>已选 {{ selectedIds.length }} 题</strong>
-        <span>开始后会创建一轮可恢复的练习</span>
+        <strong>Selected {{ selectedIds.length }} questions</strong>
+        <span>Your progress will be saved.</span>
       </div>
       <p v-if="activeSession?.id || !canCreate" class="session-guard" :class="{ error: creationError }" role="status">
-        <span v-if="activeSession?.id">已有未完成练习，可继续或开始新一轮。</span>
-        <span v-else-if="creationChecking">正在确认练习状态。</span>
-        <span v-else>{{ creationError || '当前不能创建练习。' }}</span>
-        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">继续练习</button>
-        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">重试</button>
+        <span v-if="activeSession?.id">An unfinished practice session is available.</span>
+        <span v-else-if="creationChecking">Checking practice status.</span>
+        <span v-else>{{ creationError || 'A practice session cannot be created right now.' }}</span>
+        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
+        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
       </p>
       <div>
-        <button class="text-action" type="button" @click="$emit('clear-selection')">清空</button>
-        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ? '开始新一轮' : '开始练习'">
-          {{ starting ? '正在创建' : activeSession?.id ? '开始新一轮' : '开始练习' }}
+        <button class="text-action" type="button" @click="$emit('clear-selection')">Clear</button>
+        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?'Start new practice' : 'Start practice'">
+          {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Start practice' }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
@@ -144,12 +144,12 @@ watch(() => props.filters, value => { draft.value = { ...value } }, { deep: true
 function search() { emit('search', { ...draft.value }) }
 function requestStart() {
   const selected = [...props.selectedIds]
-  emit(props.activeSession?.id ? 'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'BANK' } : selected)
+  emit(props.activeSession?.id ?'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'BANK' } : selected)
 }
-function facetValue(item) { return typeof item === 'object' ? String(item.value ?? item.code ?? item.name ?? '') : String(item) }
-function facetLabel(item) { return typeof item === 'object' ? String(item.label ?? item.name ?? item.value ?? '') : String(item) }
-function typeLabel(value) { return ({ single_choice: '单选题', multi_choice: '多选题', fill_blank: '填空题', short_answer: '简答题', code: '代码题' }[String(value || '').toLowerCase()] || '练习题') }
-function difficultyLabel(value) { return ({ easy: '基础', medium: '进阶', hard: '挑战' }[String(value || '').toLowerCase()] || '未分级') }
+function facetValue(item) { return typeof item === 'object' ? String(item.value ?? item.code ?? item.name ??'') : String(item) }
+function facetLabel(item) { return typeof item === 'object' ? String(item.label ?? item.name ?? item.value ??'') : String(item) }
+function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
+function difficultyLabel(value) { return ({ easy: 'Basics', medium: 'Advanced', hard: 'Challenge' }[String(value || '').toLowerCase()] || 'Not rated') }
 function tagsOf(question) { const tags = safeJson(question.knowledgePoints, []); return Array.isArray(tags) ? tags.slice(0, 2) : [] }
 </script>
 

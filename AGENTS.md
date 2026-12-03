@@ -10,7 +10,7 @@ IntelliLearn is an education AI multi-agent platform extending RuoYi-Vue 3.9.2. 
 - Preserve unrelated local changes. Never stage private documents, real user data, uploads, database exports, logs, secrets, or generated build output.
 - Fetch and inspect the latest remote state before editing. Do not overwrite newer remote code with an older local copy.
 - Before replacing files on a deployment server, inspect its deployment manifest or index and build and validate the updated files locally.
-- Keep public documentation, seeded business content, commit messages, pull requests, and GitHub metadata in English. Existing multilingual application support must not be removed as a shortcut.
+- Keep application UI, source comments, model instructions, public documentation, seeded business content, commit messages, pull requests, and GitHub metadata in English. Existing multilingual input and stored-data compatibility must not be removed as a shortcut. Encoded compatibility literals require exact reviewed entries in `scripts/ci/english-compatibility.json`.
 - Do not rewrite Git history or migrate an existing database without explicit authorization.
 
 ## Technology

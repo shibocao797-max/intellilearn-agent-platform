@@ -8,7 +8,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 自定义注解防止表单重复提交
+ * Custom annotations prevent repeated submission of forms
  * 
  * @author ruoyi
  *
@@ -20,12 +20,12 @@ import java.lang.annotation.Target;
 public @interface RepeatSubmit
 {
     /**
-     * 间隔时间(ms)，小于此时间视为重复提交
+     * The interval is (ms). If it is less than this time, it will be considered as a duplicate submission.
      */
     public int interval() default 5000;
 
     /**
-     * 提示消息
+     * Prompt message
      */
-    public String message() default "不允许重复提交，请稍候再试";
+    public String message() default "Duplicate submissions are not allowed. Please try again later";
 }

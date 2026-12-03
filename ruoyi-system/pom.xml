@@ -12,19 +12,19 @@
     <artifactId>ruoyi-system</artifactId>
 
     <description>
-        system系统模块
+        System module
     </description>
 
     <dependencies>
 
-        <!-- JUnit 5：执行 src/test/java 中的可执行契约测试 -->
+        <!-- JUnit 5: Execute executable contract tests in src/test/java -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- 通用工具-->
+        <!-- General tools -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-common</artifactId>
@@ -39,13 +39,13 @@
             <version>2.0.30</version>
         </dependency>
 
-        <!-- ========== LangGraph4j 多智能体编排 ========== -->
-        <!-- 核心编排引擎 -->
+        <!-- ========== LangGraph4j Multi-agent orchestration ========== -->
+        <!-- Core orchestration engine -->
         <dependency>
             <groupId>org.bsc.langgraph4j</groupId>
             <artifactId>langgraph4j-core</artifactId>
         </dependency>
-        <!-- LangChain4j 集成桥接 -->
+        <!-- LangChain4j Integrated bridging -->
         <dependency>
             <groupId>org.bsc.langgraph4j</groupId>
             <artifactId>langgraph4j-langchain4j</artifactId>
@@ -55,25 +55,25 @@
             <groupId>org.bsc.langgraph4j</groupId>
             <artifactId>langgraph4j-agent-executor</artifactId>
         </dependency>
-        <!-- Checkpoint 持久化到 MySQL -->
+        <!-- Checkpoint persist to MySQL -->
         <dependency>
             <groupId>org.bsc.langgraph4j</groupId>
             <artifactId>langgraph4j-mysql-saver</artifactId>
         </dependency>
 
-        <!-- ========== LangChain4j LLM 调用 ========== -->
-        <!-- DeepSeek 通过 OpenAI 兼容协议对接 -->
+        <!-- ========== LangChain4j LLM call ========== -->
+        <!-- DeepSeek through OpenAI Compatible protocol docking -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-open-ai</artifactId>
         </dependency>
-        <!-- 轻量内置 Embedding (无需外部向量数据库) -->
+        <!-- Lightweight built-in Embedding (None requires an external vector database) -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
         </dependency>
 
-        <!-- PlantUML — 服务端渲染思维导图为 PNG 图片 -->
+        <!-- PlantUML — Server-side rendering mind map for PNG image -->
         <dependency>
             <groupId>net.sourceforge.plantuml</groupId>
             <artifactId>plantuml</artifactId>

@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 用户端题库 Controller — 练习/考试/提交/记录
+ * Client question bank Controller - Practice / exam / and submit / records
  *
  * @author edu-agent
  */
@@ -53,7 +53,7 @@ public class EduQuizController extends BaseController {
     private ConversationService conversationService;
 
     /**
-     * 按 ID 列表批量获取题目
+     * Get questions in batches according to ID list
      */
     @GetMapping("/user/list")
     public AjaxResult userList(@RequestParam(required = false) String ids) {
@@ -66,7 +66,7 @@ public class EduQuizController extends BaseController {
                 } catch (NumberFormatException ignored) {}
             }
         }
-        // 无 ids 则返回最近 20 道题
+        // If there is no ids, the most recent 20 question will be returned.
         if (questions.isEmpty() && (ids == null || ids.isEmpty())) {
             questions = quizQuestionMapper.selectByDifficulty(null, 20);
         }
@@ -77,29 +77,29 @@ public class EduQuizController extends BaseController {
         return success(result);
     }
 
-    /** 单题详情 */
+    /** Single question details */
     @GetMapping("/detail/{id}")
     public AjaxResult detail(@PathVariable Long id) {
         QuizQuestion q = quizQuestionMapper.selectQuestionById(id);
         if (q != null && "0".equals(q.getStatus())) {
             return success(toUserQuestion(q));
         }
-        return error("题目不存在");
+        return error("Question not found");
     }
 
-    /** 提交答案并批改 */
+    /** Submit and grade an answer */
     @PostMapping("/submit")
     public AjaxResult submit(@RequestBody Map<String, Object> body) {
         Long userId = SecurityUtils.getUserId();
         if (body == null || body.get("questionId") == null) {
-            return error("题目不能为空");
+            return error("A question is required");
         }
 
         Long questionId;
         try {
             questionId = Long.valueOf(body.get("questionId").toString());
         } catch (NumberFormatException e) {
-            return error("题目编号无效");
+            return error("Invalid question ID");
         }
         String userAnswer = (String) body.getOrDefault("userAnswer", "");
         String sessionId = (String) body.getOrDefault("sessionId", "");
@@ -111,15 +111,15 @@ public class EduQuizController extends BaseController {
         }
 
         QuizQuestion question = quizQuestionMapper.selectQuestionById(questionId);
-        if (question == null || !"0".equals(question.getStatus())) return error("题目不存在");
+        if (question == null || !"0".equals(question.getStatus())) return error("Question not found");
 
-        // 批改：比较标准答案（忽略空格大小写）
+        // Correction: Compare standard answers (ignoring spaces and case)
         String correctAnswer = question.getAnswer();
         boolean pendingReview = !OBJECTIVE_QUESTION_TYPES.contains(question.getQuestionType());
         Boolean isCorrect = pendingReview ? null
             : cleanAnswer(userAnswer).equalsIgnoreCase(cleanAnswer(correctAnswer));
 
-        // 写入答题记录
+        // Write answer record
         QuizRecord record = new QuizRecord();
         record.setUserId(userId);
         record.setQuestionId(questionId);
@@ -132,13 +132,13 @@ public class EduQuizController extends BaseController {
         record.setAnswerTime(new Date());
         quizRecordMapper.insertRecord(record);
 
-        // 记录答题行为（静默记录，失败不影响主流程）
+        // Record answering behavior (record silently, failure does not affect the main process)
         try {
             if (behaviorTool != null) {
                 behaviorTool.logBehavior(userId, "ANSWER_QUIZ", "quiz",
                         questionId, sessionId, timeSpent);
             }
-        } catch (Exception ignore) { /* 行为记录失败不阻塞 */ }
+        } catch (Exception ignore) { /* rowas Recordfaileddoes not block */ }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("isCorrect", isCorrect);
@@ -149,28 +149,28 @@ public class EduQuizController extends BaseController {
         return success(result);
     }
 
-    /** 答题记录 */
+    /** Answer record */
     @GetMapping("/records")
     public AjaxResult records(@RequestParam(defaultValue = "50") int limit) {
         int safeLimit = Math.max(1, Math.min(100, limit));
         return success(quizRecordMapper.selectByUser(SecurityUtils.getUserId(), safeLimit));
     }
 
-    /** 答题统计 */
+    /** Answer statistics */
     @GetMapping("/stats")
     public AjaxResult stats() {
         return success(quizRecordMapper.selectStats(SecurityUtils.getUserId()));
     }
 
     // ================================================================
-    // AI 引导式讲解
+    // AI Guided explanation
     // ================================================================
 
-    /** 学习行为追踪工具 — 记录答题行为 */
+    /** Learning Behavior Tracking Tool – Record answering behavior */
     @Autowired(required = false)
     private com.ruoyi.system.ai.tool.BehaviorTool behaviorTool;
 
-    /** AI 引导式讲解 */
+    /** AI Guided explanation */
     @PostMapping("/ai-explain")
     public AjaxResult aiExplain(@RequestBody Map<String, Object> body) {
         Long questionId = Long.valueOf(body.get("questionId").toString());
@@ -183,16 +183,17 @@ public class EduQuizController extends BaseController {
             return error("Question not found");
         }
         if (practiceSessionId == null || practiceSessionId.isBlank()) {
-            return error("请在练习会话中提交本题答案后再请求讲解");
+            return error("Submit an answer in the practice session before requesting an explanation");
         }
         quizPracticeService.requireSubmittedQuestion(userId, practiceSessionId, questionId);
         String prompt = String.format("""
-            教学引导式讲解，先问学生一个思考问题，再给提示，最后才给出完整解答（不要在第一句就直接给出答案）。
-            题干: %s
-            正确选项/答案: %s
+            Provide a guided educational explanation: first ask the student a question to think about,
+            then give a hint, and only then provide the full solution. Do not reveal the answer in the first sentence.
+            Question: %s
+            Correct option or answer: %s
             """, q.getStem(), q.getAnswer());
 
-        String explanation = chatModel != null ? chatModel.chat(prompt) : "AI 服务暂不可用";
+        String explanation = chatModel != null ? chatModel.chat(prompt) : "AI service is temporarily unavailable";
         return success(Map.of("explanation", explanation));
     }
 
@@ -216,7 +217,7 @@ public class EduQuizController extends BaseController {
     }
 
     /**
-     * 客户端按秒上报用时；允许缺省值以兼容旧客户端，但拒绝负数、非整数和异常长的记录。
+     * The client reports the elapsed time in seconds; default values are allowed to be compatible with old clients, but negative numbers, non-integers, and unusually long records are rejected.
      */
     private int parseTimeSpent(Object rawTimeSpent) {
         if (rawTimeSpent == null) {
@@ -227,11 +228,11 @@ public class EduQuizController extends BaseController {
         try {
             seconds = new BigDecimal(rawTimeSpent.toString()).intValueExact();
         } catch (NumberFormatException | ArithmeticException e) {
-            throw new IllegalArgumentException("答题用时必须为整数秒");
+            throw new IllegalArgumentException("Answer duration must be an integer number of seconds");
         }
 
         if (seconds < 0 || seconds > MAX_TIME_SPENT_SECONDS) {
-            throw new IllegalArgumentException("答题用时必须介于 0 和 " + MAX_TIME_SPENT_SECONDS + " 秒之间");
+            throw new IllegalArgumentException("Answer duration must be between 0 and " + MAX_TIME_SPENT_SECONDS + " seconds");
         }
         return seconds;
     }

@@ -9,104 +9,104 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 教育场景的共享状态 — LangGraph4j AgentState 子类
+ * Shared education state extending LangGraph4j AgentState.
  *
- * 所有 Agent (Node) 通过此状态共享数据。
- * 画像 (PROFILE_JSON) 是持续更新的全局上下文，不是前置步骤。
+ * All agents (nodes) share data through this state.
+ * The profile (PROFILE_JSON) is continuously updated global context, not a prerequisite step.
  *
  * @author edu-agent
  */
 public class EducationState extends AgentState {
 
-    // ===== 输入通道 =====
-    /** 用户当前消息 */
+    // ===== Input channels =====
+    /** Current user message */
     public static final String USER_MESSAGE   = "user_message";
-    /** 用户 ID */
+    /** User ID */
     public static final String USER_ID        = "user_id";
-    /** 会话 ID (UUID) */
+    /** Session ID (UUID) */
     public static final String SESSION_ID     = "session_id";
-    /** 本轮多智能体协作轨迹 ID */
+    /** Multi-agent collaboration trace ID for this turn */
     public static final String RUN_TRACE_ID   = "run_trace_id";
     /** Server-validated, untrusted attachment excerpts. Never contains storage URLs. */
     public static final String ATTACHMENT_CONTEXT = "attachment_context";
 
-    // ===== 意图分析 =====
-    /** 意图类型: RESOURCE_GEN/QUIZ_REQUEST/GENERAL_CHAT */
+    // ===== Intent analysis =====
+    /** Intent type: RESOURCE_GEN/QUIZ_REQUEST/GENERAL_CHAT */
     public static final String INTENT            = "intent";
-    /** 抽取的实体 JSON */
+    /** Extracted entities as JSON */
     public static final String ENTITIES          = "entities";
-    /** 是否推荐资源 */
+    /** Whether to recommend resources */
     public static final String SHOULD_RECOMMEND  = "should_recommend";
-    /** 推荐理由 */
+    /** Recommendation reason */
     public static final String RECOMMEND_REASON  = "recommend_reason";
 
-    // ===== 画像（持续更新，所有 Node 共享） =====
-    /** 学习画像完整 JSON */
+    // ===== Profile (continuously updated and shared by all nodes) =====
+    /** Complete learner profile JSON */
     public static final String PROFILE_JSON = "profile_json";
 
-    // ===== 对话消息（Appender 累积） =====
-    /** 对话消息列表 */
+    // ===== Conversation messages (accumulated by Appender) =====
+    /** Conversation message list */
     public static final String MESSAGES = "messages";
 
-    // ===== 生成结果（Appender 累积） =====
-    /** 生成的资源列表 */
+    // ===== Generated results (accumulated by Appender) =====
+    /** Generated resource list */
     public static final String GENERATED_RESOURCES = "generated_resources";
-    /** 经过审核纠偏后的活跃资源列表，后续学习路径和推荐以此为准 */
+    /** Active resources after review and correction; subsequent paths and recommendations use this list. */
     public static final String ACTIVE_RESOURCES = "active_resources";
-    /** 生成状态: IDLE/PENDING/RUNNING/DONE */
+    /** Generation status: IDLE/PENDING/RUNNING/DONE */
     public static final String GENERATION_STATUS   = "generation_status";
 
-    // ===== 质量评估 =====
-    /** 各 Agent 质量分 Map */
+    // ===== Quality evaluation =====
+    /** Quality scores by agent */
     public static final String QUALITY_SCORES = "quality_scores";
-    /** 评估结果 JSON */
+    /** Evaluation result JSON */
     public static final String EVAL_RESULT    = "eval_result";
-    /** 审核 Agent 输出的逐资源审核结果 */
+    /** Per-resource review results from the review agent */
     public static final String REVIEW_RESULTS = "review_results";
-    /** 审核 Agent 触发的纠偏记录 */
+    /** Correction records triggered by the review agent */
     public static final String QUALITY_CORRECTIONS = "quality_corrections";
-    /** 路径 Agent 输出的个性化学习路径 */
+    /** Personalized learning path produced by the path agent */
     public static final String LEARNING_PATH  = "learning_path";
-    /** 资源规划 Agent 输出的推荐顺序与打包策略 */
+    /** Recommended order and packaging strategy from the resource planner */
     public static final String RESOURCE_PLAN  = "resource_plan";
-    /** 最终学习建议，面向前端/接口直接展示 */
+    /** Final learning recommendation for direct frontend/API display */
     public static final String FINAL_RECOMMENDATIONS = "final_recommendations";
-    /** Agent 间显式消息总线，记录任务分发、资源提交、审核打回、纠偏响应等交互 */
+    /** Explicit inter-agent message bus recording assignments, submissions, review returns, and correction responses */
     public static final String AGENT_MESSAGES = "agent_messages";
-    /** 可回放的多 Agent 协作轨迹，由 agent_messages 派生汇总 */
+    /** Replayable multi-agent collaboration trace derived from agent_messages */
     public static final String COORDINATION_TRACE = "coordination_trace";
-    /** Agent 运行状态快照 */
+    /** Agent runtime state snapshot */
     public static final String AGENT_STATUSES = "agent_statuses";
 
-    // ===== 控制流 =====
-    /** 下一步节点名 */
+    // ===== Control flow =====
+    /** Next node name */
     public static final String NEXT_NODE   = "next_node";
-    /** 错误信息 */
+    /** Error information */
     public static final String ERROR       = "error";
-    /** 重试计数 */
+    /** Retry count */
     public static final String RETRY_COUNT = "retry_count";
 
-    // ===== 调度官输出（新增） =====
-    /** 调度官选中的 Agent 名称列表，如 ["textReply","quizGen","mindmapGen"] */
+    // ===== Dispatcher output (new) =====
+    /** Agent names selected by the dispatcher, such as ["textReply","quizGen","mindmapGen"] */
     public static final String SELECTED_AGENTS = "selected_agents";
-    /** 文本回复内容（TextReplyAgent 输出） */
+    /** Text reply content from TextReplyAgent */
     public static final String TEXT_REPLY = "text_reply";
-    /** 进度事件（每个Agent完成时推送） */
+    /** Progress events emitted when each agent completes */
     public static final String PROGRESS_EVENT = "progress_event";
-    /** 当前阶段标识（前端展示用） */
+    /** Current phase identifier for frontend display */
     public static final String CURRENT_PHASE = "current_phase";
 
     /**
-     * Schema 定义 — 每个字段的合并策略
-     * Channel.Default: 新值覆盖旧值
-     * Channel.Appender: 新值追加到列表末尾
+     * Schema definition and merge strategy for each field
+     * Channel.Default: New values replace old values
+     * Channel.Appender: New values append to the list
      */
     @SuppressWarnings("unchecked")
     public static final Map<String, Channel<?>> SCHEMA;
 
     static {
         SCHEMA = Map.<String, Channel<?>>ofEntries(
-            // === 默认值（覆盖）通道 ===
+            // === Default-value replacement channels ===
             Map.entry(USER_MESSAGE,        Channels.base(() -> "")),
             Map.entry(USER_ID,             Channels.base(() -> 0L)),
             Map.entry(SESSION_ID,          Channels.base(() -> "")),
@@ -131,12 +131,12 @@ public class EducationState extends AgentState {
             Map.entry(NEXT_NODE,           Channels.base(() -> "START")),
             Map.entry(ERROR,               Channels.base(() -> "")),
             Map.entry(RETRY_COUNT,         Channels.base(() -> 0)),
-            // === 调度官新增字段 ===
+            // === New dispatcher fields ===
             Map.entry(SELECTED_AGENTS,    Channels.base(() -> List.of())),
             Map.entry(TEXT_REPLY,         Channels.base(() -> "")),
             Map.entry(PROGRESS_EVENT,     Channels.base(() -> Map.of())),
             Map.entry(CURRENT_PHASE,      Channels.base(() -> "START")),
-            // === 追加通道（累积） ===
+            // === Appending accumulation channels ===
             Map.entry(MESSAGES,            Channels.appender(ArrayList::new)),
             Map.entry(GENERATED_RESOURCES, Channels.appender(ArrayList::new)),
             Map.entry(AGENT_MESSAGES,      Channels.appender(ArrayList::new))
@@ -144,30 +144,30 @@ public class EducationState extends AgentState {
     }
 
     /**
-     * 构造器
+     * Constructor
      */
     public EducationState(Map<String, Object> initData) {
         super(initData);
     }
 
-    // ===== 类型安全访问器 =====
+    // ===== Type-safe accessors =====
 
-    /** 用户消息 */
+    /** User message */
     public String userMessage() {
         return this.<String>value(USER_MESSAGE).orElse("");
     }
 
-    /** 用户 ID */
+    /** User ID */
     public Long userId() {
         return this.<Long>value(USER_ID).orElse(0L);
     }
 
-    /** 会话 ID */
+    /** Session ID */
     public String sessionId() {
         return this.<String>value(SESSION_ID).orElse("");
     }
 
-    /** 本轮多智能体协作轨迹 ID */
+    /** Multi-agent collaboration trace ID for this turn */
     public String runTraceId() {
         return this.<String>value(RUN_TRACE_ID).orElse("");
     }
@@ -176,83 +176,83 @@ public class EducationState extends AgentState {
         return this.<String>value(ATTACHMENT_CONTEXT).orElse("");
     }
 
-    /** 意图类型 */
+    /** Intent type */
     public String intent() {
         return this.<String>value(INTENT).orElse("GENERAL_CHAT");
     }
 
-    /** 实体 JSON */
+    /** Entities JSON */
     public String entitiesJson() {
         return this.<String>value(ENTITIES).orElse("{}");
     }
 
-    /** 推荐理由 */
+    /** Recommendation reason */
     public String recommendReason() {
         return this.<String>value(RECOMMEND_REASON).orElse("");
     }
 
-    /** 学习画像 JSON */
+    /** Learner profile JSON */
     public String profileJson() {
         return this.<String>value(PROFILE_JSON).orElse("{}");
     }
 
-    /** 调度官选中的 Agent 列表 */
+    /** Agent list selected by the dispatcher */
     @SuppressWarnings("unchecked")
     public List<String> selectedAgents() {
         return this.<List<String>>value(SELECTED_AGENTS).orElse(List.of());
     }
 
-    /** 文本回复内容 */
+    /** Text reply content */
     public String textReply() {
         return this.<String>value(TEXT_REPLY).orElse("");
     }
 
-    /** 当前阶段标识 */
+    /** Current phase identifier */
     public String currentPhase() {
         return this.<String>value(CURRENT_PHASE).orElse("START");
     }
 
-    /** 审核结果 */
+    /** Review results */
     public List<Map<String, Object>> reviewResults() {
         return this.<List<Map<String, Object>>>value(REVIEW_RESULTS).orElse(List.of());
     }
 
-    /** 经过审核纠偏后的活跃资源 */
+    /** Active resources after review and correction */
     public List<Map<String, Object>> activeResources() {
         return this.<List<Map<String, Object>>>value(ACTIVE_RESOURCES).orElse(List.of());
     }
 
-    /** 审核纠偏记录 */
+    /** Review correction records */
     public List<Map<String, Object>> qualityCorrections() {
         return this.<List<Map<String, Object>>>value(QUALITY_CORRECTIONS).orElse(List.of());
     }
 
-    /** 学习路径 */
+    /** Learning path */
     public Map<String, Object> learningPath() {
         return this.<Map<String, Object>>value(LEARNING_PATH).orElse(Map.of());
     }
 
-    /** 资源规划 */
+    /** Resource planning */
     public Map<String, Object> resourcePlan() {
         return this.<Map<String, Object>>value(RESOURCE_PLAN).orElse(Map.of());
     }
 
-    /** 最终学习建议 */
+    /** Final learning recommendation */
     public Map<String, Object> finalRecommendations() {
         return this.<Map<String, Object>>value(FINAL_RECOMMENDATIONS).orElse(Map.of());
     }
 
-    /** Agent 间显式消息 */
+    /** Explicit inter-agent messages */
     public List<Map<String, Object>> agentMessages() {
         return this.<List<Map<String, Object>>>value(AGENT_MESSAGES).orElse(List.of());
     }
 
-    /** 多 Agent 协作轨迹 */
+    /** Multi-agent collaboration trace */
     public List<Map<String, Object>> coordinationTrace() {
         return this.<List<Map<String, Object>>>value(COORDINATION_TRACE).orElse(List.of());
     }
 
-    /** Agent 状态 */
+    /** Agent status */
     public Map<String, Object> agentStatuses() {
         return this.<Map<String, Object>>value(AGENT_STATUSES).orElse(Map.of());
     }

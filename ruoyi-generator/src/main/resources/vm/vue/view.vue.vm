@@ -1,7 +1,7 @@
 <template>
-  <el-drawer title="${functionName}详情" :visible.sync="visible" direction="rtl" size="60%" append-to-body :before-close="handleClose" custom-class="detail-drawer">
+  <el-drawer title="${functionName} details" :visible.sync="visible" direction="rtl" size="60%" append-to-body :before-close="handleClose" custom-class="detail-drawer">
     <div v-loading="loading" class="drawer-content">
-      <h4 class="section-header">基本信息</h4>
+      <h4 class="section-header">Basic information</h4>
 #set($i = 0)
 #foreach($column in $columns)
 #if(!$column.pk && $column.list)

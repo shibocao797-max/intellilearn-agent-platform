@@ -5,7 +5,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 /**
- * 教育知识库切片表 edu_knowledge_chunk
+ * Educational knowledge chunk table edu_knowledge_chunk
  *
  * @author edu-agent
  */
@@ -13,43 +13,43 @@ public class EduKnowledgeChunk extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /** Primary key ID */
     private Long id;
 
-    /** 知识标题 */
+    /** Knowledge Title */
     private String title;
 
-    /** 学科 */
+    /** Discipline */
     private String subject;
 
-    /** 适用层次 */
+    /** Applicable level */
     private String gradeLevel;
 
-    /** 来源类型: textbook/official_doc/course_note/manual */
+    /** SourceType: textbook/official_doc/course_note/manual */
     private String sourceType;
 
-    /** 来源名称 */
+    /** Source Name */
     private String sourceName;
 
-    /** 来源链接 */
+    /** SourceLink */
     private String sourceUrl;
 
-    /** 切片正文 */
+    /** Chunk content */
     private String chunkText;
 
-    /** 切片序号 */
+    /** Chunk index */
     private Integer chunkIndex;
 
-    /** 标签 */
+    /** Tags */
     private String tags;
 
-    /** 可信等级: high/medium/low */
+    /** Trust level: high/medium/low */
     private String trustLevel;
 
-    /** 内容哈希 */
+    /** Content Hash */
     private String contentHash;
 
-    /** 状态: 0=启用 1=停用 */
+    /** Status: 0= Enabled 1= Disabled */
     private String enabled;
 
     public Long getId()

@@ -1,9 +1,9 @@
 /**
-* 通用css样式布局处理
+* General css Style layout processing
 * Copyright (c) 2019 ruoyi
 */
 
-/** 基础通用 **/
+/** Basic general **/
 .pt5 {
   padding-top: 5px;
 }
@@ -110,7 +110,7 @@
   }
 }
 
-/** 表单布局 **/
+/** Form layout **/
 .form-header {
   font-size: 15px;
   color: #6379bb;
@@ -119,7 +119,7 @@
   padding-bottom: 5px
 }
 
-/** 表格布局 **/
+/** Table layout **/
 .pagination-container {
   display: flex;
   justify-content: flex-end;
@@ -159,7 +159,7 @@
   width: inherit;
 }
 
-/** 表格更多操作下拉样式 */
+/** Table more operations drop-down style */
 .el-table .el-dropdown-link,.el-table .el-dropdown-selfdefine {
 	cursor: pointer;
 	margin-left: 5px;
@@ -232,7 +232,7 @@
   color: #FFFFFF;
 }
 
-/** 详细卡片样式 */
+/** Detailed card style */
 .detail-drawer {
   .el-drawer__header {
     margin-bottom: 6px;
@@ -468,7 +468,7 @@
   overflow: hidden;
 }
 
-/* 拖拽列样式 */
+/* Drag column style */
 .allowDrag { cursor: grab; }
 .allowDrag:active { cursor: grabbing; }
 

@@ -1,66 +1,66 @@
 module.exports = {
   /**
-   * 网页标题
+   * Web page title
    */
   title: process.env.VUE_APP_TITLE,
 
   /**
-   * 侧边栏主题 深色主题theme-dark，浅色主题theme-light
+   * Sidebar theme Dark theme theme-dark，Light theme theme-light
    */
   sideTheme: 'theme-dark',
 
   /**
-   * 系统布局配置
+   * System layout configuration
    */
   showSettings: true,
 
   /**
-   * 菜单导航模式 1、纯左侧 2、混合（左侧+顶部） 3、纯顶部
+   * Menu navigation mode 1、Pure left 2、Mix（Left+top） 3、Pure top
    */
   navType: 1,
 
   /**
-   * 是否显示 tagsView
+   * Whether to display tagsView
    */
   tagsView: true,
 
   /**
-   * 持久化标签页
+   * Persistence tab
    */
   tagsViewPersist: false,
 
   /**
-   * 显示页签图标
+   * Show tab icon
    */
   tagsIcon: false,
 
   /**
-   * 标签页样式：card 卡片（默认）、chrome 谷歌浏览器风格
+   * Tab style：card Card（Default）、chrome Google Chrome style
    */
   tagsViewStyle: 'card',
 
   /**
-   * 是否固定头部
+   * Whether to fix the head
    */
   fixedHeader: true,
 
   /**
-   * 是否显示logo
+   * Whether to display logo
    */
   sidebarLogo: true,
 
   /**
-   * 是否显示动态标题
+   * Whether to display dynamic titles
    */
   dynamicTitle: false,
 
   /**
-   * 是否显示底部版权
+   * Whether to display the bottom copyright
    */
   footerVisible: false,
 
   /**
-   * 底部版权文本内容
+   * Copyright text content at the bottom
    */
-  footerContent: '© 2026 智学协同教育智能体平台'
+  footerContent: '© 2026 IntelliLearn Agent Platform'
 }

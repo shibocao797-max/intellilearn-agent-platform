@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * 读取项目相关配置
+ * Read project related configuration
  * 
  * @author ruoyi
  */
@@ -13,37 +13,37 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "ruoyi")
 public class RuoYiConfig
 {
-    /** 项目名称 */
+    /** Project name */
     private String name;
 
-    /** 版本 */
+    /** version */
     private String version;
 
-    /** 版权年份 */
+    /** Copyright year */
     private String copyrightYear;
 
-    /** 上传路径 */
+    /** Upload path */
     private static String profile;
 
-    /** 获取地址开关 */
+    /** Get address switch */
     private static boolean addressEnabled;
 
-    /** 验证码类型 */
+    /** Verification code type */
     private static String captchaType;
 
-    /** 文件存储类型 local / minio */
+    /** File storage type local / minio */
     private static String storageType;
 
-    /** MinIO 端点 */
+    /** MinIO endpoint */
     private static String minioEndpoint;
 
-    /** MinIO 访问密钥 */
+    /** MinIO access key */
     private static String minioAccessKey;
 
-    /** MinIO 秘密密钥 */
+    /** MinIO secret key */
     private static String minioSecretKey;
 
-    /** MinIO 存储桶 */
+    /** MinIO bucket */
     private static String minioBucket;
 
     public String getName()
@@ -150,7 +150,7 @@ public class RuoYiConfig
     }
 
     /**
-     * 获取导入上传路径
+     * Get the import upload path
      */
     public static String getImportPath()
     {
@@ -158,7 +158,7 @@ public class RuoYiConfig
     }
 
     /**
-     * 获取头像上传路径
+     * Get the avatar upload path
      */
     public static String getAvatarPath()
     {
@@ -166,7 +166,7 @@ public class RuoYiConfig
     }
 
     /**
-     * 获取下载路径
+     * Get download path
      */
     public static String getDownloadPath()
     {
@@ -174,7 +174,7 @@ public class RuoYiConfig
     }
 
     /**
-     * 获取上传路径
+     * Get upload path
      */
     public static String getUploadPath()
     {

@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
 /**
- * 获取学习总览
+ * Get a learning overview
  */
 export function getReportSummary() {
   return request({
@@ -11,7 +11,7 @@ export function getReportSummary() {
 }
 
 /**
- * 获取详细报告
+ * Get detailed report
  */
 export function getReportDetailed() {
   return request({

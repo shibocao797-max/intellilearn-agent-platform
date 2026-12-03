@@ -8,8 +8,8 @@ import com.ruoyi.system.mapper.SysOperLogMapper;
 import com.ruoyi.system.service.ISysOperLogService;
 
 /**
- * 操作日志 服务层处理
- * 
+ * Operation log Service layer processing
+ *
  * @author ruoyi
  */
 @Service
@@ -19,9 +19,9 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     private SysOperLogMapper operLogMapper;
 
     /**
-     * 新增操作日志
-     * 
-     * @param operLog 操作日志对象
+     * Add operation log
+     *
+     * @param operLog Operation log object
      */
     @Override
     public void insertOperlog(SysOperLog operLog)
@@ -30,10 +30,10 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     }
 
     /**
-     * 查询系统操作日志集合
-     * 
-     * @param operLog 操作日志对象
-     * @return 操作日志集合
+     * Query system operation log collection
+     *
+     * @param operLog Operation log object
+     * @return Operation log collection
      */
     @Override
     public List<SysOperLog> selectOperLogList(SysOperLog operLog)
@@ -42,10 +42,10 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     }
 
     /**
-     * 批量删除系统操作日志
-     * 
-     * @param operIds 需要删除的操作日志ID
-     * @return 结果
+     * Batch deletion of system operation logs
+     *
+     * @param operIds Operation logs that need to be deleted ID
+     * @return Results
      */
     @Override
     public int deleteOperLogByIds(Long[] operIds)
@@ -54,10 +54,10 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     }
 
     /**
-     * 查询操作日志详细
-     * 
-     * @param operId 操作ID
-     * @return 操作日志对象
+     * Query operation log details
+     *
+     * @param operId Operation ID
+     * @return Operation log object
      */
     @Override
     public SysOperLog selectOperLogById(Long operId)
@@ -66,7 +66,7 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     }
 
     /**
-     * 清空操作日志
+     * Clear operation log
      */
     @Override
     public void cleanOperLog()

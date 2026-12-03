@@ -7,8 +7,8 @@ import com.ruoyi.common.annotation.Excel.ColumnType;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 系统访问记录表 sys_logininfor
- * 
+ * System access record table sys_logininfor
+ *
  * @author ruoyi
  */
 public class SysLogininfor extends BaseEntity
@@ -16,40 +16,40 @@ public class SysLogininfor extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** ID */
-    @Excel(name = "序号", cellType = ColumnType.NUMERIC)
+    @Excel(importNames = {"\u5e8f\u53f7"}, name = "ID", cellType = ColumnType.NUMERIC)
     private Long infoId;
 
-    /** 用户账号 */
-    @Excel(name = "用户账号")
+    /** User account */
+    @Excel(importNames = {"\u7528\u6237\u8d26\u53f7"}, name = "User account")
     private String userName;
 
-    /** 登录状态 0成功 1失败 */
-    @Excel(name = "登录状态", readConverterExp = "0=成功,1=失败")
+    /** Login status 0 Success 1 failed */
+    @Excel(importNames = {"\u767b\u5f55\u72b6\u6001"}, importConverterExp = "0=\u6210\u529f,1=\u5931\u8d25", name = "Login status", readConverterExp = "0=Success,1=Failure")
     private String status;
 
-    /** 登录IP地址 */
-    @Excel(name = "登录地址")
+    /** Login IP Address */
+    @Excel(importNames = {"\u767b\u5f55\u5730\u5740"}, name = "Login address")
     private String ipaddr;
 
-    /** 登录地点 */
-    @Excel(name = "登录地点")
+    /** Login location */
+    @Excel(importNames = {"\u767b\u5f55\u5730\u70b9"}, name = "Login location")
     private String loginLocation;
 
-    /** 浏览器类型 */
-    @Excel(name = "浏览器")
+    /** Browser Type */
+    @Excel(importNames = {"\u6d4f\u89c8\u5668"}, name = "Browser")
     private String browser;
 
-    /** 操作系统 */
-    @Excel(name = "操作系统")
+    /** Operating system */
+    @Excel(importNames = {"\u64cd\u4f5c\u7cfb\u7edf"}, name = "Operating system")
     private String os;
 
-    /** 提示消息 */
-    @Excel(name = "提示消息")
+    /** Prompt message */
+    @Excel(importNames = {"\u63d0\u793a\u6d88\u606f"}, name = "Message")
     private String msg;
 
-    /** 访问时间 */
+    /** Access time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "访问时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(importNames = {"\u8bbf\u95ee\u65f6\u95f4"}, name = "Access time", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date loginTime;
 
     public Long getInfoId()

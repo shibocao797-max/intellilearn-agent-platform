@@ -81,10 +81,12 @@ jobs:
         working-directory: ruoyi-ui
         run: |
           npm ci --ignore-scripts
+          node --test tests/*.test.cjs
           npm run build:prod
 
       - name: Build student frontend
         working-directory: edu-ai-vue3
         run: |
           npm ci --ignore-scripts
+          node --test tests/*.test.js
           npm run build

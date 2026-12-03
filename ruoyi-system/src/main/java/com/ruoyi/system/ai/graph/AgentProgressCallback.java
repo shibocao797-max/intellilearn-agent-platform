@@ -4,66 +4,66 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Agent 执行进度回调接口 — 定义在 ruoyi-system 模块，避免对 Spring MVC (SseEmitter) 的依赖
+ * Agent Execution progress callback defined in ruoyi-system to avoid a dependency on Spring MVC (SseEmitter).
  *
- * 由 ruoyi-admin 模块的 ProgressEventEmitter 实现，通过 SseEmitter 将事件推送到前端。
- * Graph 层只依赖此接口，不感知 SSE 传输细节。
+ * Implemented by ruoyi-admin's ProgressEventEmitter to push events through SseEmitter.
+ * The graph layer depends only on this interface, not SSE transport details.
  *
  * @author edu-agent
  */
 public interface AgentProgressCallback {
 
-    /** 阶段进度 */
+    /** Phase progress */
     void onPhase(String phase);
 
-    /** 意图识别结果 */
+    /** Intent recognition result */
     void onIntent(String intent, String reason);
 
-    /** 调度官选中的 Agent 列表 */
+    /** Agent list selected by the dispatcher */
     void onSelectedAgents(List<String> agentNames);
 
-    /** 单个 Agent 的进度更新（开始/完成/失败） */
+    /** Per-agent progress update (started/completed/failed) */
     void onAgentProgress(String agentName, String displayName, String status, Long durationMs);
 
-    /** 单个生成的资源卡片 */
+    /** A generated resource card */
     void onResource(Map<String, Object> resourceData);
 
-    /** Agent 间显式消息（任务分发、审核请求、纠偏响应、规划交接等） */
+    /** Explicit inter-agent messages(assignments, review requests, correction responses, and planning handoffs) */
     default void onAgentMessage(Map<String, Object> messageData) {}
 
-    /** 审核结果 */
+    /** Review results */
     default void onReview(Map<String, Object> reviewData) {}
 
-    /** 审核触发的资源纠偏开始 */
+    /** Start of review-triggered resource correction */
     default void onRevisionStart(Map<String, Object> revisionData) {}
 
-    /** 纠偏后生成的新资源 */
+    /** New resource generated after correction */
     default void onRevisionResource(Map<String, Object> resourceData) {}
 
-    /** 资源纠偏完成 */
+    /** Resource correction completed */
     default void onRevisionDone(Map<String, Object> revisionSummary) {}
 
-    /** 个性化学习路径 */
+    /** Personalized learning path */
     default void onLearningPath(Map<String, Object> pathData) {}
 
-    /** 资源推荐规划 */
+    /** Resource recommendation plan */
     default void onResourcePlan(Map<String, Object> planData) {}
 
-    /** 最终推荐结果 */
+    /** Final recommendation result */
     default void onFinalRecommendations(Map<String, Object> recommendationData) {}
 
-    /** 流式文本 token */
+    /** Streaming text token */
     void onToken(String token);
 
-    /** 文本流结束 */
+    /** Text stream ended */
     void onTokenDone();
 
-    /** 流结束 */
+    /** Stream ended */
     void onDone();
 
-    /** 错误信息 */
+    /** Error information */
     void onError(String msg);
 
-    /** 是否已断开（客户端断开或超时） */
+    /** Whether disconnected (client disconnect or timeout) */
     boolean isDisconnected();
 }

@@ -10,7 +10,7 @@ import com.ruoyi.system.mapper.SysNoticeReadMapper;
 import com.ruoyi.system.service.ISysNoticeReadService;
 
 /**
- * 公告已读记录 服务层实现
+ * Announcement read record Service layer implementation
  *
  * @author ruoyi
  */
@@ -21,7 +21,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     private SysNoticeReadMapper noticeReadMapper;
 
     /**
-     * 标记已读
+     * Mark as read
      */
     @Override
     public void markRead(Long noticeId, Long userId)
@@ -33,7 +33,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 查询某用户未读公告数量
+     * Query unread announcement count for a user
      */
     @Override
     public int selectUnreadCount(Long userId)
@@ -42,7 +42,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 查询公告列表并标记当前用户已读状态
+     * Query the announcement list and mark the current users read status
      */
     @Override
     public List<SysNotice> selectNoticeListWithReadStatus(Long userId, int limit)
@@ -51,7 +51,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 批量标记已读
+     * Batch mark as read
      */
     @Override
     public void markReadBatch(Long userId, Long[] noticeIds)
@@ -64,7 +64,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 仅隐藏当前用户的一条公告，不删除系统公告。
+     * Hide only one announcement from the current user, Do not delete system announcements.
      */
     @Override
     public boolean hideNoticeForUser(Long noticeId, Long userId)
@@ -73,7 +73,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 查询已阅读某公告的用户列表
+     * Query has been reading User list of a certain announcement
      */
     @Override
     public List<Map<String, Object>> selectReadUsersByNoticeId(Long noticeId, String searchValue)
@@ -82,7 +82,7 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     }
 
     /**
-     * 删除公告时清理对应已读记录
+     * Clear corresponding read records when deleting announcements
      */
     @Override
     public void deleteByNoticeIds(Long[] noticeIds)

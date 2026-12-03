@@ -14,14 +14,14 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.system.service.ISysUserService;
 
 /**
- * 首页
+ * Home page
  *
  * @author ruoyi
  */
 @RestController
 public class SysIndexController
 {
-    /** 系统基础配置 */
+    /** System basic configuration */
     @Autowired
     private RuoYiConfig ruoyiConfig;
 
@@ -29,16 +29,16 @@ public class SysIndexController
     private ISysUserService userService;
 
     /**
-     * 访问首页，提示语
+     * Visit the home page, prompts
      */
     @RequestMapping("/")
     public String index()
     {
-        return StringUtils.format("欢迎使用{}后台管理框架，当前版本：v{}，请通过前端地址访问。", ruoyiConfig.getName(), ruoyiConfig.getVersion());
+        return StringUtils.format("Welcome to {}. Current version: v{}. Open the frontend address to use the administration system.", ruoyiConfig.getName(), ruoyiConfig.getVersion());
     }
 
     /**
-     * 解锁屏幕
+     * Unlock screen
      */
     @PostMapping("/unlockscreen")
     public AjaxResult unlockScreen(@RequestBody Map<String, String> body)
@@ -46,19 +46,19 @@ public class SysIndexController
         String password = body.get("password");
         if (StringUtils.isEmpty(password))
         {
-            return AjaxResult.error("密码不能为空");
+            return AjaxResult.error("A password is required");
         }
         String username = SecurityUtils.getUsername();
         SysUser user = userService.selectUserByUserName(username);
         if (user == null)
         {
-            return AjaxResult.error("服务器超时，请重新登录");
+            return AjaxResult.error("Server timeout. Please sign in again");
         }
         if (!SecurityUtils.matchesPassword(password, user.getPassword()))
         {
-            return AjaxResult.error("密码错误，请重新输入");
+            return AjaxResult.error("Incorrect password. Please try again");
         }
 
-        return AjaxResult.success("解锁成功");
+        return AjaxResult.success("Account unlocked");
     }
 }

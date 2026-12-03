@@ -1,9 +1,9 @@
 /**
- * API 类型统一导出
+ * API type unified export
  */
 ....
 
-// 防止覆盖，需手动追加下面代码到index.ts文件中，追加好后此文件可删除
+// To prevent overwriting, you need to manually append the following code to the index.ts file. After appending, the file can be deleted.
 
-// ${moduleName} 模块
+// ${moduleName} module
 export * from "./${moduleName}/${businessName}";

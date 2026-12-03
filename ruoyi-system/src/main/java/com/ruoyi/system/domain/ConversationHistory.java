@@ -7,10 +7,10 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 对话历史表 conversation_history 实体
+ * Conversation history table conversation_history Entity
  *
- * 用于全量持久化用户与 AI 的对话记录，每条消息（user/assistant #) 各存一条。
- * 隔离策略：所有查询必须带 user_id 条件，防止跨用户数据泄露。
+ * For full persistence of users and AI conversation history, per message (user/assistant #) Save one of each.
+ * Isolation strategy: All queries must include user_id Conditions, Prevent cross-user data leakage.
  *
  * @author edu-agent
  */
@@ -18,28 +18,28 @@ public class ConversationHistory extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /** Primary key ID */
     private Long id;
 
-    /** 用户ID（关联 sys_user） */
+    /** User ID (Association sys_user) */
     private Long userId;
 
-    /** 会话ID（UUID） */
+    /** session ID (UUID) */
     private String sessionId;
 
-    /** 角色: user / assistant / system */
+    /** Role: user / assistant / system */
     private String role;
 
-    /** 消息内容（完整文本） */
+    /** Message content (complete text) */
     private String content;
 
-    /** 意图类型（RESOURCE_GEN / GENERAL_CHAT 等） */
+    /** Intent type (RESOURCE_GEN / GENERAL_CHAT etc.) */
     private String intentType;
 
-    /** 扩展元数据 JSON（实体、置信度等） */
+    /** extension Metadata JSON (Entity, Confidence, etc.) */
     private String metadataJson;
 
-    /** 创建时间（消息时间） */
+    /** Creation time (Message time) */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createTime;
 

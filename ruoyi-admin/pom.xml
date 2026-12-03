@@ -12,7 +12,7 @@
     <artifactId>ruoyi-admin</artifactId>
 
     <description>
-        web服务入口
+        Web application entry point
     </description>
 
     <dependencies>
@@ -27,7 +27,7 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
-            <optional>true</optional> <!-- 表示依赖不会传递 -->
+            <optional>true</optional> <!-- This dependency is not transitive -->
         </dependency>
 
         <!-- spring-doc -->
@@ -36,55 +36,55 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         </dependency>
 
-         <!-- Mysql驱动包 -->
+         <!-- Mysql driver package -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
 
-        <!-- 核心模块-->
+        <!-- core module-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-framework</artifactId>
         </dependency>
 
-        <!-- 系统业务模块：Controller 直接使用 AI Agent、资源、Mapper 等 system 包类型 -->
+        <!-- System business module: Controller directly uses AI, Agent, resources, Mapper and other system package types -->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-system</artifactId>
         </dependency>
 
-        <!-- 定时任务-->
+        <!-- scheduled tasks-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-quartz</artifactId>
         </dependency>
 
-        <!-- 代码生成-->
+        <!-- code generation-->
         <dependency>
             <groupId>com.ruoyi</groupId>
             <artifactId>ruoyi-generator</artifactId>
         </dependency>
 
-        <!-- MinIO 对象存储 SDK（直接依赖：确保运行时 classpath 包含该 JAR，避免 4 层传递丢失） -->
+        <!-- Direct dependency keeps the MinIO SDK on the runtime classpath. -->
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
         </dependency>
 
-        <!-- PlantUML 服务端思维导图渲染 — 直接依赖确保运行时 classpath 包含 -->
+        <!-- Direct dependency for server-side PlantUML mind map rendering. -->
         <dependency>
             <groupId>net.sourceforge.plantuml</groupId>
             <artifactId>plantuml</artifactId>
         </dependency>
 
-        <!-- MinIO SDK 运行时传递依赖（显式声明，参考 management_platform_api 工作配置） -->
+        <!-- MinIO SDK runtime transitive dependency (explicit declaration, refer to management_platform_api working configuration) -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
         </dependency>
 
-        <!-- ========== LangGraph4j Studio 可视化调试（开发环境，生产可移除） ========== -->
+        <!-- ========== LangGraph4j Studio Visual debugging (development environment, removable in production) ========== -->
         <dependency>
             <groupId>org.bsc.langgraph4j</groupId>
             <artifactId>langgraph4j-studio-springboot</artifactId>

@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * 流式输出工具类 — StreamingChatModel 回调封装
+ * Streaming output utility wrapping StreamingChatModel callbacks.
  *
  * @author edu-agent
  */
@@ -31,7 +31,7 @@ public class SseUtil {
     public interface ErrorCallback { void onError(Throwable error); }
 
     /**
-     * 通过 StreamingChatModel 异步流式生成
+     * Generate asynchronously through StreamingChatModel.
      */
     public static void streamAsync(
             StreamingChatModel streamingModel,

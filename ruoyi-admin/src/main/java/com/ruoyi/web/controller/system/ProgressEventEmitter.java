@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 线程安全的 SSE 事件发射器 — 封装 SseEmitter，供多 Agent 并发推送事件使用
+ * Thread-safe SSE event emitter - encapsulates SseEmitter for use by multiple Agent concurrent push events
  *
- * 实现 AgentProgressCallback 接口，所有 on* 方法通过 synchronized(sendLock) 保证线程安全，
- * 捕获 IOException 后设置 clientDisconnected 标志，调用方可据此提前终止。
+ * Implement the AgentProgressCallback interface, and all on* methods ensure thread safety through synchronized(sendLock).
+ * After capturing IOException, the clientDisconnected flag is set so that the caller can terminate early.
  *
  * @author edu-agent
  */
@@ -25,15 +25,15 @@ public class ProgressEventEmitter implements AgentProgressCallback {
 
     private final SseEmitter emitter;
     private final Object sendLock = new Object();
-    /** 客户端是否已断开 — 由各 send* 方法在捕获 IOException 后设置 */
+    /** Whether the client is disconnected - set by each send* method after capturing IOException */
     private volatile boolean clientDisconnected = false;
 
     /**
-     * 构造器 — 拷贝原 SseEmitter 的 timeout/error 回调
+     * Constructor - timeout/error callback that copies the original SseEmitter
      */
     public ProgressEventEmitter(SseEmitter emitter) {
         this.emitter = emitter;
-        // 将原 emitter 的回调转接到本包装器的断开检测
+        // Redirect the callback of the original emitter to the disconnection detection of this wrapper
         emitter.onTimeout(() -> {
             this.clientDisconnected = true;
             log.debug("SSE timeout, clientDisconnected=true");
@@ -44,7 +44,7 @@ public class ProgressEventEmitter implements AgentProgressCallback {
         });
     }
 
-    // ===== AgentProgressCallback 接口实现（全部线程安全） =====
+    // ===== AgentProgressCallback interface implementation (all thread-safe) =====
 
     @Override
     public void onPhase(String phase) {
@@ -138,7 +138,7 @@ public class ProgressEventEmitter implements AgentProgressCallback {
 
     @Override
     public void onError(String msg) {
-        sendEvent("error", msg != null ? msg : "未知错误");
+        sendEvent("error", msg != null ? msg : "Unknown error");
     }
 
     @Override
@@ -147,26 +147,26 @@ public class ProgressEventEmitter implements AgentProgressCallback {
         return false;
     }
 
-    // ===== 便捷方法 =====
+    // ===== Convenient method =====
 
-    /** 完成 SSE 流 */
+    /** Complete SSE flow */
     public void complete() {
         emitter.complete();
     }
 
-    /** 以错误结束 SSE 流 */
+    /** SSE stream ended with error */
     public void completeWithError(Throwable error) {
         emitter.completeWithError(error);
     }
 
-    // ===== 内部实现 =====
+    // ===== internal implementation =====
 
     /**
-     * 所有事件的底层发送入口，synchronized 保证线程安全
+     * The bottom sending entry for all events, synchronized ensures thread safety
      */
     private void sendEvent(String eventName, Object data) {
         if (clientDisconnected) {
-            // 客户端已断开，不再尝试发送，避免重复 IOException
+            // The client has been disconnected and will no longer try to send to avoid duplication IOException
             return;
         }
         synchronized (sendLock) {
@@ -177,9 +177,9 @@ public class ProgressEventEmitter implements AgentProgressCallback {
                 emitter.send(SseEmitter.event().name(eventName)
                         .data(UserFacingTextSanitizer.sanitizeValue(data)));
             } catch (IOException e) {
-                // 客户端断开连接是正常情况（如中途关闭页面），记录 debug 级别日志
+                // It is normal for the client to disconnect (such as closing the page midway), and record debug level logs
                 clientDisconnected = true;
-                log.debug("SSE 发送事件 [{}] 失败，客户端已断开: {}", eventName, e.getMessage());
+                log.debug("Failed to send SSE event [{}]; client disconnected: {}", eventName, e.getMessage());
             }
         }
     }

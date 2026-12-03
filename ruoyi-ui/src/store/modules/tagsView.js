@@ -258,7 +258,7 @@ const actions = {
       resolve([...state.visitedViews])
     })
   },
-  // 恢复持久化的 tags
+  // Restore persistent tags
   loadPersistedViews({ commit }) {
     const views = loadVisitedViews()
     views.forEach(view => {

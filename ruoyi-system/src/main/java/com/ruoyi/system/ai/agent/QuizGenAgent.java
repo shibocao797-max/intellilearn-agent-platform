@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * 题库生成 Agent — 生成选择题、填空题、简答题、代码题
+ * Quiz generation agent: creates multiple-choice, fill-in-the-blank, short-answer, and coding questions.
  *
  * @author edu-agent
  */
@@ -27,14 +27,14 @@ public class QuizGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "quizGen"; }
     @Override public String resourceType() { return "quiz"; }
-    @Override public String displayName() { return "练习题"; }
-    @Override public String agentRole() { return "生成多样练习题目（选择/填空/简答/代码），适配学习者薄弱点"; }
-    @Override public String[] capabilities() { return new String[]{"题目生成", "难度适配", "答案解析", "薄弱点覆盖"}; }
+    @Override public String displayName() { return "Exercises"; }
+    @Override public String agentRole() { return "Generate varied exercises (multiple choice, fill-in-the-blank, short answer, and code) adapted to weak points"; }
+    @Override public String[] capabilities() { return new String[]{"Question generation", "Difficulty adaptation", "Answer explanation", "Weak-point coverage"}; }
     @Override public String[] tools() { return new String[]{"ChatModel"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
-        // 练习适用于大多数学习场景
+        // Practice suits most learning scenarios.
         return true;
     }
 
@@ -43,37 +43,38 @@ public class QuizGenAgent implements ResourceGenAgent {
         String weakPoints = extractWeakPoints(state);
         String level = extractKnowledgeLevel(state);
         return String.format("""
-            你是题库设计专家。根据学习者的知识水平和薄弱点出题。
+            You are an expert quiz designer. Create questions based on the learner's knowledge level and weak points.
+            Write all question text, options, and explanations in English.
 
-            输出格式（严格JSON数组，不要包含其他文字）:
+            Output format (strict JSON array, no other text):
             [{
               "type": "single_choice",
-              "stem": "题干文本",
-              "options": ["A. 选项A", "B. 选项B", "C. 选项C", "D. 选项D"],
+              "stem": "Question text",
+              "options": ["A. Option A", "B. Option B", "C. Option C", "D. Option D"],
               "answer": "A",
-              "explanation": "详细解析，说明为什么选A以及为什么不选其他选项",
+              "explanation": "Explain in detail why A is correct and why the other choices are not",
               "difficulty": "easy",
-              "knowledgePoints": ["知识点1"]
+              "knowledgePoints": ["Concept 1"]
             }]
 
-            要求:
-            - 重点覆盖学习者的薄弱知识点: %s
-            - 难度匹配学习者水平: %s
-            - 选择题选项要有干扰性（不能一看就知道答案）
-            - 解析要详细、有教育意义
-            - 题型比例: 选择题:简答题:代码题 = 5:3:2
+            Requirements:
+            - Focus on the learner's weak topics: %s
+            - Match difficulty to the learner's level: %s
+            - Use plausible distractors so the correct answer is not obvious
+            - Provide detailed, educational explanations
+            - Question type ratio: multiple choice:short answer:code = 5:3:2
             """, weakPoints, level);
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
         String topic = extractTopic(state);
-        return String.format("请为「%s」生成10道练习题。", topic);
+        return String.format("Generate 10 exercises about %s.", topic);
     }
 
     @Override
     public String generate(EducationState state) {
-        log.info("QuizGenAgent 开始生成题目...");
+        log.info("QuizGenAgent Starting question generation...");
         String systemPrompt = buildSystemPrompt(state);
         String userPrompt = buildUserPrompt(state);
 
@@ -87,17 +88,17 @@ public class QuizGenAgent implements ResourceGenAgent {
     public String persist(EducationState state, String result) {
         List<Long> savedIds = quizTool.saveQuestionsAndReturnIds(result);
         String ids = savedIds.stream().map(String::valueOf).collect(Collectors.joining(","));
-        log.info("QuizGenAgent 题目已持久化: count={}, ids={}", savedIds.size(), ids);
+        log.info("QuizGenAgent Questions persisted: count={}, ids={}", savedIds.size(), ids);
         return "quiz:" + ids;
     }
 
     @Override
     public double validate(String result) {
-        // 验证：必须能解析为JSON数组，且每题有必填字段
-        // 容错处理：LLM 返回可能被 ```json...``` 包裹混入多余文本
+        // Validation: parse as a JSON array and check each question's required fields.
+        // Tolerate LLM responses wrapped in ```json...``` or containing extra text.
         try {
             String cleaned = result.trim();
-            // 去掉 markdown 代码块包裹
+            // Remove Markdown code fences.
             if (cleaned.startsWith("```")) {
                 int start = cleaned.indexOf("\n") + 1;
                 int end = cleaned.lastIndexOf("```");
@@ -105,7 +106,7 @@ public class QuizGenAgent implements ResourceGenAgent {
                     cleaned = cleaned.substring(start, end).trim();
                 }
             }
-            // 提取第一个 [ 到最后一个 ] 之间的 JSON 数组
+            // Extract the JSON array from the first [ through the last ].
             int arrStart = cleaned.indexOf('[');
             int arrEnd = cleaned.lastIndexOf(']');
             if (arrStart >= 0 && arrEnd > arrStart) {
@@ -120,15 +121,15 @@ public class QuizGenAgent implements ResourceGenAgent {
                     validCount++;
                 }
             }
-            // 至少一半题目合法即通过
+            // Accept when at least half the questions are valid.
             return validCount > 0 ? (double) validCount / questions.size() : 0.0;
         } catch (Exception e) {
-            log.warn("QuizGenAgent JSON 验证失败: {}", e.getMessage());
+            log.warn("QuizGenAgent JSON Validation failed: {}", e.getMessage());
             return 0.0;
         }
     }
 
-    // === 辅助方法 ===
+    // === Helper methods ===
     private String extractTopic(EducationState state) {
         try {
             String entities = state.entitiesJson();
@@ -138,9 +139,9 @@ public class QuizGenAgent implements ResourceGenAgent {
 
     private String extractKnowledgeLevel(EducationState state) {
         String profile = state.profileJson();
-        if (profile != null && profile.contains("beginner")) return "入门";
-        if (profile != null && profile.contains("advanced")) return "进阶";
-        return "中等";
+        if (profile != null && profile.contains("beginner")) return "Beginner";
+        if (profile != null && profile.contains("advanced")) return "Advanced";
+        return "Intermediate";
     }
 
     private String extractWeakPoints(EducationState state) {
@@ -156,6 +157,6 @@ public class QuizGenAgent implements ResourceGenAgent {
                 }
             } catch (Exception ignored) {}
         }
-        return "待发现";
+        return "To be identified";
     }
 }

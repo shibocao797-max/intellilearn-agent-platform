@@ -9,7 +9,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * 业务表 gen_table
+ * Business table gen_table
  * 
  * @author ruoyi
  */
@@ -17,91 +17,91 @@ public class GenTable extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 编号 */
+    /** No. */
     private Long tableId;
 
-    /** 表名称 */
-    @NotBlank(message = "表名称不能为空")
+    /** table name */
+    @NotBlank(message = "Table name is required")
     private String tableName;
 
-    /** 表描述 */
-    @NotBlank(message = "表描述不能为空")
+    /** Table description */
+    @NotBlank(message = "Table description is required")
     private String tableComment;
 
-    /** 关联父表的表名 */
+    /** The table name of the related parent table */
     private String subTableName;
 
-    /** 本表关联父表的外键名 */
+    /** The foreign key name of the parent table associated with this table */
     private String subTableFkName;
 
-    /** 实体类名称(首字母大写) */
-    @NotBlank(message = "实体类名称不能为空")
+    /** The first letter of the entity class name ( is capitalized ) */
+    @NotBlank(message = "Entity class name is required")
     private String className;
 
-    /** 使用的模板（crud单表操作 tree树表操作 sub主子表操作） */
+    /** Template used (crud single table operation tree tree table operation sub main subtable operation) */
     private String tplCategory;
 
-    /** 前端类型（element-ui模版 element-plus模版 element-plus-typescript模版） */
+    /** Front-end type (element-ui template element-plus template element-plus-typescript template) */
     private String tplWebType;
 
-    /** 生成包路径 */
-    @NotBlank(message = "生成包路径不能为空")
+    /** Generate package path */
+    @NotBlank(message = "Generated package path is required")
     private String packageName;
 
-    /** 生成模块名 */
-    @NotBlank(message = "生成模块名不能为空")
+    /** Generate module name */
+    @NotBlank(message = "Generated module name is required")
     private String moduleName;
 
-    /** 生成业务名 */
-    @NotBlank(message = "生成业务名不能为空")
+    /** Generate business name */
+    @NotBlank(message = "Generated business name is required")
     private String businessName;
 
-    /** 生成功能名 */
-    @NotBlank(message = "生成功能名不能为空")
+    /** Generate function name */
+    @NotBlank(message = "Generated feature name is required")
     private String functionName;
 
-    /** 生成作者 */
-    @NotBlank(message = "作者不能为空")
+    /** Generate author */
+    @NotBlank(message = "Author is required")
     private String functionAuthor;
 
-    /** 表单布局（单列 双列 三列） */
+    /** Form layout (single column, double column, three column) */
     private Integer formColNum;
 
-    /** 生成代码方式（0zip压缩包 1自定义路径） */
+    /** Code generation method (0zip compressed package 1 custom path) */
     private String genType;
 
-    /** 生成路径（不填默认项目路径） */
+    /** Generate path (leave blank the default project path) */
     private String genPath;
 
-    /** 主键信息 */
+    /** primary key information */
     private GenTableColumn pkColumn;
 
-    /** 子表信息 */
+    /** Subtable information */
     private GenTable subTable;
 
-    /** 表列信息 */
+    /** Tabular information */
     @Valid
     private List<GenTableColumn> columns;
 
-    /** 其它生成选项 */
+    /** Other build options */
     private String options;
 
-    /** 树编码字段 */
+    /** tree encoding field */
     private String treeCode;
 
-    /** 树父编码字段 */
+    /** tree parent encoding field */
     private String treeParentCode;
 
-    /** 树名称字段 */
+    /** tree name field */
     private String treeName;
 
-    /** 上级菜单ID字段 */
+    /** Upper level menu ID field */
     private Long parentMenuId;
 
-    /** 上级菜单名称字段 */
+    /** Parent menu name field */
     private String parentMenuName;
 
-    /** 是否生成详情页 */
+    /** Whether to generate a details page */
     private boolean isView;
 
     public Long getTableId()

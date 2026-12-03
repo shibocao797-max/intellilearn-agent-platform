@@ -4,31 +4,31 @@
       <el-col :xs="24" :sm="8">
         <div class="stat-box">
           <div class="stat-value">{{ quizStats.total || 0 }}</div>
-          <div class="stat-label">累计答题</div>
+          <div class="stat-label">Cumulative answers</div>
         </div>
       </el-col>
       <el-col :xs="24" :sm="8">
         <div class="stat-box success">
           <div class="stat-value">{{ quizStats.correct || 0 }}</div>
-          <div class="stat-label">回答正确</div>
+          <div class="stat-label">The answer is correct</div>
         </div>
       </el-col>
       <el-col :xs="24" :sm="8">
         <div class="stat-box warning">
           <div class="stat-value">{{ formatSeconds(quizStats.avgTimeSec) }}</div>
-          <div class="stat-label">平均用时</div>
+          <div class="stat-label">Average time</div>
         </div>
       </el-col>
     </el-row>
 
     <el-row :gutter="20">
-      <!-- 左侧题目列表 -->
+      <!-- Question list on the left -->
       <el-col :xs="24" :md="8">
         <el-card>
           <div slot="header">
-            <span>题目列表</span>
+            <span>Question list</span>
             <el-button style="float: right; padding: 3px 0" type="text" @click="loadQuestions">
-              刷新
+              Refresh
             </el-button>
           </div>
           <div class="question-list">
@@ -50,12 +50,12 @@
                 </el-tag>
               </div>
             </div>
-            <div v-if="questions.length === 0" class="empty-tip">暂无题目</div>
+            <div v-if="questions.length === 0" class="empty-tip">No title yet</div>
           </div>
         </el-card>
       </el-col>
 
-      <!-- 右侧答题区域 -->
+      <!-- Answer area on the right -->
       <el-col :xs="24" :md="16">
         <el-card v-if="currentQuestion" v-loading="questionLoading">
           <div slot="header">
@@ -64,11 +64,11 @@
               {{ getDifficultyName(currentQuestion.difficulty) }}
             </el-tag>
             <span v-if="currentQuestion.correctRate !== null && currentQuestion.correctRate !== undefined" class="correct-rate">
-              历史正确率 {{ formatRate(currentQuestion.correctRate) }}
+              Historical accuracy {{ formatRate(currentQuestion.correctRate) }}
             </span>
           </div>
 
-          <!-- 题干 -->
+          <!-- Question -->
           <div class="question-stem">{{ currentQuestion.stem }}</div>
           <div v-if="parseKnowledgePoints(currentQuestion.knowledgePoints).length" class="knowledge-points">
             <el-tag
@@ -81,7 +81,7 @@
             </el-tag>
           </div>
 
-          <!-- 选项（选择题） -->
+          <!-- Options（Multiple choice questions） -->
           <div v-if="isChoiceType(currentQuestion.questionType)" class="options">
             <el-radio-group v-if="isSingleChoice(currentQuestion.questionType)" v-model="userAnswer">
               <el-radio
@@ -108,47 +108,47 @@
             </el-checkbox-group>
           </div>
 
-          <!-- 填空题/简答题 -->
+          <!-- Fill in the blank/Short answer -->
           <div v-else class="text-answer">
             <el-input
               v-model="userAnswer"
               type="textarea"
               :rows="3"
-              placeholder="请输入你的答案..."
+              placeholder="Please enter your answer..."
             />
           </div>
 
-          <!-- 提交按钮 -->
+          <!-- Submit action -->
           <div class="action-bar">
             <el-button type="primary" :loading="submitting" @click="handleSubmit">
-              提交答案
+              Submit answer
             </el-button>
-            <el-button @click="handleReset">重置</el-button>
+            <el-button @click="handleReset">Reset</el-button>
           </div>
 
-          <!-- 答题结果 -->
+          <!-- Answer results -->
           <div v-if="showResult" class="result-section">
             <el-alert
-              :title="result.isCorrect ? '回答正确！' : '回答错误'"
+              :title="result.isCorrect ? 'The answer is correct！' : 'Wrong answer'"
               :type="result.isCorrect ? 'success' : 'error'"
               show-icon
               :closable="false"
             />
             <div class="result-detail">
               <div class="result-item">
-                <span class="label">正确答案：</span>
+                <span class="label">Correct answer: </span>
                 <span class="value correct">{{ result.correctAnswer }}</span>
               </div>
               <div v-if="result.explanation" class="result-item">
-                <span class="label">解析：</span>
+                <span class="label">Explanation: </span>
                 <span class="value">{{ result.explanation }}</span>
               </div>
             </div>
 
-            <!-- AI 引导式讲解 -->
+            <!-- AI Guided explanation -->
             <div v-if="aiExplanation" class="ai-explanation">
               <div class="ai-header">
-                <span>🤖 AI 引导式讲解</span>
+                <span>🤖 AI Guided explanation</span>
               </div>
               <div class="ai-content">{{ aiExplanation }}</div>
             </div>
@@ -159,7 +159,7 @@
               :loading="loadingExplanation"
               @click="loadAiExplanation"
             >
-              获取 AI 讲解
+              Get AI Explain
             </el-button>
           </div>
         </el-card>
@@ -167,7 +167,7 @@
         <el-card v-else>
           <div class="empty-state">
             <i class="el-icon-edit-outline" style="font-size: 48px; color: #ccc;"></i>
-            <p>请从左侧选择题目开始练习</p>
+            <p>Please select a question from the left to start practicing</p>
           </div>
         </el-card>
       </el-col>
@@ -175,22 +175,22 @@
 
     <el-card class="record-card" v-loading="recordsLoading">
       <div slot="header">
-        <span>最近答题记录</span>
-        <el-button style="float: right; padding: 3px 0" type="text" @click="loadRecords">刷新</el-button>
+        <span>Recent answer records</span>
+        <el-button style="float: right; padding: 3px 0" type="text" @click="loadRecords">Refresh</el-button>
       </div>
       <el-table :data="records" size="small" border>
-        <el-table-column prop="answerTime" label="答题时间" min-width="160" />
-        <el-table-column prop="questionId" label="题目 ID" width="100" />
-        <el-table-column prop="userAnswer" label="我的答案" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="isCorrect" label="结果" width="100">
+        <el-table-column prop="answerTime" label="Answer time" min-width="160" />
+        <el-table-column prop="questionId" label="Question ID" width="100" />
+        <el-table-column prop="userAnswer" label="My answer" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="isCorrect" label="Results" width="100">
           <template slot-scope="scope">
             <el-tag size="mini" :type="scope.row.isCorrect ? 'success' : 'danger'">
-              {{ scope.row.isCorrect ? '正确' : '错误' }}
+              {{ scope.row.isCorrect ? 'Correct' : 'Error' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="score" label="得分" width="90" />
-        <el-table-column prop="timeSpentSec" label="用时" width="100">
+        <el-table-column prop="score" label="Score" width="90" />
+        <el-table-column prop="timeSpentSec" label="Time used" width="100">
           <template slot-scope="scope">{{ formatSeconds(scope.row.timeSpentSec) }}</template>
         </el-table-column>
       </el-table>
@@ -231,7 +231,7 @@ export default {
         const res = await getQuizList()
         this.questions = res.data || []
       } catch (e) {
-        console.error('加载题目失败', e)
+        console.error('Failed to load questions', e)
       }
     },
 
@@ -247,7 +247,7 @@ export default {
         const res = await getQuizDetail(q.id)
         this.currentQuestion = res.data || q
       } catch (e) {
-        this.$message.error('加载题目详情失败')
+        this.$message.error('Failed to load question details')
       } finally {
         this.questionLoading = false
       }
@@ -317,7 +317,7 @@ export default {
         : this.userAnswer
 
       if (!answer) {
-        this.$message.warning('请输入答案')
+        this.$message.warning('Please enter your answer')
         return
       }
 
@@ -331,7 +331,7 @@ export default {
         this.showResult = true
         await Promise.all([this.loadStats(), this.loadRecords()])
       } catch (e) {
-        this.$message.error('提交失败')
+        this.$message.error('Submission failed')
       } finally {
         this.submitting = false
       }
@@ -353,7 +353,7 @@ export default {
         })
         this.aiExplanation = res.data.explanation
       } catch (e) {
-        this.$message.error('获取讲解失败')
+        this.$message.error('Failed to obtain explanation')
       } finally {
         this.loadingExplanation = false
       }
@@ -364,7 +364,7 @@ export default {
         const res = await getQuizStats()
         this.quizStats = res.data || {}
       } catch (e) {
-        console.error('加载题库统计失败', e)
+        console.error('Failed to load question bank statistics', e)
       }
     },
 
@@ -374,7 +374,7 @@ export default {
         const res = await getQuizRecords({ limit: 20 })
         this.records = res.data || []
       } catch (e) {
-        console.error('加载答题记录失败', e)
+        console.error('Failed to load answer records', e)
       } finally {
         this.recordsLoading = false
       }
@@ -392,8 +392,8 @@ export default {
 
     formatSeconds(value) {
       if (!value) return '-'
-      if (value < 60) return Math.round(value) + '秒'
-      return Math.round(value / 60) + '分钟'
+      if (value < 60) return Math.round(value) + 'seconds'
+      return Math.round(value / 60) + ' minutes'
     },
 
     formatRate(value) {
@@ -405,11 +405,11 @@ export default {
     getTypeName(type) {
       const normalized = this.normalizeQuestionType(type)
       const map = {
-        single_choice: '单选题',
-        multi_choice: '多选题',
-        fill_blank: '填空题',
-        short_answer: '简答题',
-        code: '编程题'
+        single_choice: 'Single choice',
+        multi_choice: 'Multiple choice',
+        fill_blank: 'Fill in the blank',
+        short_answer: 'Short answer',
+        code: 'Programming questions'
       }
       return map[normalized] || type
     },
@@ -427,7 +427,7 @@ export default {
     },
 
     getDifficultyName(diff) {
-      const map = { easy: '简单', medium: '中等', hard: '困难' }
+      const map = { easy: 'Simple', medium: 'Medium', hard: 'Difficulty' }
       return map[diff] || diff
     },
 

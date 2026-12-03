@@ -1,24 +1,24 @@
 <template>
   <div class="app-container">
-    <!-- 筛选条件 -->
+    <!-- Filter conditions -->
     <el-form :inline="true" :model="queryParams" class="filter-form">
-      <el-form-item label="资源类型">
-        <el-select v-model="queryParams.type" placeholder="全部类型" clearable size="small">
-          <el-option label="全部" value="" />
-          <el-option label="学习文档" value="document" />
-          <el-option label="思维导图" value="mindmap" />
-          <el-option label="代码案例" value="code" />
-          <el-option label="题库" value="quiz" />
-          <el-option label="教学动画" value="animation" />
-          <el-option label="视频" value="video" />
+      <el-form-item label="Resource type">
+        <el-select v-model="queryParams.type" placeholder="All types" clearable size="small">
+          <el-option label="All" value="" />
+          <el-option label="Learning document" value="document" />
+          <el-option label="Mind map" value="mindmap" />
+          <el-option label="Code examples" value="code" />
+          <el-option label="Question bank" value="quiz" />
+          <el-option label="Learning animation" value="animation" />
+          <el-option label="Video" value="video" />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">搜索</el-button>
+        <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">Search</el-button>
       </el-form-item>
     </el-form>
 
-    <!-- 资源列表 -->
+    <!-- Resource list -->
     <el-row :gutter="16">
       <el-col v-for="item in resourceList" :key="item.id" :xs="24" :sm="12" :md="8" :lg="6">
         <div class="resource-card" @click="handleDetail(item)">
@@ -27,7 +27,7 @@
           </div>
           <div class="card-body">
             <div class="card-title">{{ item.title }}</div>
-            <div class="card-desc">{{ item.description || '暂无描述' }}</div>
+            <div class="card-desc">{{ item.description || 'No description yet' }}</div>
             <div class="card-footer">
               <el-tag size="mini" :type="getTagType(item.type)">
                 {{ getResourceTypeName(item.type) }}
@@ -41,11 +41,11 @@
 
     <div v-if="resourceList.length === 0" class="empty-state">
       <i class="el-icon-folder-open" style="font-size: 48px; color: #ccc;"></i>
-      <p>暂无学习资源</p>
-      <p class="tip">在对话中让 AI 为你生成学习资源</p>
+      <p>No learning resources yet</p>
+      <p class="tip">in conversation let AI Generate learning resources for you</p>
     </div>
 
-    <!-- 分页 -->
+    <!-- Pagination -->
     <el-pagination
       v-if="total > 0"
       layout="total, sizes, prev, pager, next"
@@ -57,14 +57,14 @@
       @current-change="handleCurrentChange"
     />
 
-    <!-- 资源详情弹窗 -->
+    <!-- Resource details pop-up window -->
     <el-dialog :title="detail.title" :visible.sync="detailVisible" width="80%" top="5vh" @closed="releaseAnimationFrame">
       <div class="resource-detail" v-loading="detailLoading">
         <div class="detail-header">
           <el-tag :type="getTagType(detail.type)">{{ getResourceTypeName(detail.type) }}</el-tag>
           <span class="detail-time">{{ detail.createTime }}</span>
         </div>
-        <!-- 教学动画 -->
+        <!-- Learning animation -->
         <div v-if="detail.type === 'animation'" class="detail-animation">
           <iframe
             v-if="animationFrameUrl"
@@ -72,13 +72,13 @@
             sandbox="allow-scripts"
             frameborder="0"
           ></iframe>
-          <el-empty v-else description="动画资源暂无可播放内容" />
+          <el-empty v-else description="Animation resources currently have no content to play." />
         </div>
-        <!-- 思维导图图片 -->
+        <!-- Mind map pictures -->
         <div v-else-if="detail.type === 'mindmap' && isMindmapImageTag(detail.tag)" class="detail-image">
-          <img :src="detail.sourceUrl || detail.coverUrl || detail.content" alt="思维导图" style="max-width: 100%;" />
+          <img :src="detail.sourceUrl || detail.coverUrl || detail.content" alt="Mind map" style="max-width: 100%;" />
         </div>
-        <!-- 其他类型内容 -->
+        <!-- Other types of content -->
         <div v-else class="detail-content markdown-body" v-html="renderContent(detail)"></div>
       </div>
     </el-dialog>
@@ -89,11 +89,11 @@
 import { fetchAnimationHtml, getResourceDetail, getResourceList } from '@/api/edu/resource'
 import { sanitizeHtml } from '@/utils/sanitize'
 
-// 使用 require 导入 marked（兼容 webpack 4）
+// Use require Import marked（Compatible webpack 4）
 const markedLib = require('marked')
 const markedParser = markedLib.marked || markedLib.parse || markedLib
 
-// 配置 marked
+// Configuration marked
 const setMarkedOptions = markedParser.setOptions || markedLib.setOptions
 if (setMarkedOptions) setMarkedOptions.call(markedParser, {
   breaks: true,
@@ -127,7 +127,7 @@ export default {
         this.resourceList = res.rows || []
         this.total = res.total || 0
       } catch (e) {
-        console.error('加载资源失败', e)
+        console.error('Failed to load resources', e)
       }
     },
 
@@ -160,7 +160,7 @@ export default {
           this.animationFrameUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         }
       } catch (e) {
-        this.$message.error(e.message || '加载资源详情失败')
+        this.$message.error(e.message || 'Failed to load resource details')
       } finally {
         this.detailLoading = false
       }
@@ -187,12 +187,12 @@ export default {
 
     getResourceTypeName(type) {
       const typeMap = {
-        document: '学习文档',
-        quiz: '题库',
-        mindmap: '思维导图',
-        code: '代码案例',
-        animation: '教学动画',
-        video: '视频'
+        document: 'Learning document',
+        quiz: 'Question bank',
+        mindmap: 'Mind map',
+        code: 'Code examples',
+        animation: 'Learning animation',
+        video: 'Video'
       }
       return typeMap[type] || type
     },
@@ -216,16 +216,16 @@ export default {
 
     renderContent(detail) {
       if (!detail || !detail.content) return ''
-      // 思维导图 Base64 图片
+      // Mind map Base64 Pictures
       if (detail.type === 'mindmap' && this.isMindmapImageTag(detail.tag)) {
         const src = detail.sourceUrl || detail.coverUrl || detail.content
-        return `<img src="${src}" alt="思维导图" style="max-width:100%;" />`
+        return `<img src="${src}" alt="Mind map" style="max-width:100%;" />`
       }
-      // 代码类型
+      // Code type
       if (detail.type === 'code') {
         return `<pre><code>${this.escapeHtml(detail.content)}</code></pre>`
       }
-      // 默认 Markdown 渲染
+      // Default Markdown Rendering
       return this.renderMarkdown(detail.content)
     },
 
@@ -247,7 +247,7 @@ export default {
         const html = typeof markedParser === 'function' ? markedParser(text) : String(text)
         return sanitizeHtml(html)
       } catch (e) {
-        console.error('Markdown 渲染失败:', e)
+        console.error('Markdown Rendering failed:', e)
         return sanitizeHtml(String(text).replace(/\n/g, '<br>'))
       }
     }

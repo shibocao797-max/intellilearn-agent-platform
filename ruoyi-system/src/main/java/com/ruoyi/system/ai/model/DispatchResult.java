@@ -4,49 +4,49 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 调度官（IntentAnalysis）输出结果模型
+ * Dispatcher (IntentAnalysis) output model.
  *
- * 包含意图类型 + 选中的Agent列表 + 推理理由，
- * 用于 dispatchAgents 节点按需并行执行。
+ * Contains intent type, selected agents, and reasoning;
+ * used by dispatchAgents for on-demand parallel execution.
  *
  * @author edu-agent
  */
 public class DispatchResult {
 
-    /** 意图类型: RESOURCE_GEN/QUIZ_REQUEST/GENERAL_CHAT */
+    /** Intent type: RESOURCE_GEN/QUIZ_REQUEST/GENERAL_CHAT */
     private String intent;
 
-    /** 调度官选中的 Agent 名称列表，如 ["textReply","quizGen","mindmapGen"] */
+    /** Agent names selected by the dispatcher, such as ["textReply","quizGen","mindmapGen"] */
     private List<String> selectedAgents;
 
-    /** 抽取的实体 JSON */
+    /** Extracted entities as JSON */
     private String entitiesJson;
 
-    /** 推荐理由 */
+    /** Recommendation reason */
     private String reason;
 
-    /** 置信度 */
+    /** Confidence */
     private double confidence;
 
-    // === 静态工厂 ===
+    // === Static factories ===
 
-    /** JSON 解析失败时的安全兜底 — 至少启动文本回复Agent */
+    /** Safe fallback on JSON parsing failure: activate at least Text Reply Agent. */
     public static DispatchResult fallback() {
         DispatchResult r = new DispatchResult();
         r.intent = "GENERAL_CHAT";
         r.selectedAgents = List.of("textReply");
         r.entitiesJson = "{}";
-        r.reason = "调度分析失败，默认启动文本回复";
+        r.reason = "Dispatch analysis failed; activating the text reply agent by default";
         r.confidence = 0.0;
         return r;
     }
 
     /**
-     * 从 LLM 返回的 JSON 解析为 DispatchResult
+     * Parse LLM response JSON into DispatchResult.
      */
     public static DispatchResult fromJson(String jsonStr) {
         try {
-            // 清理 markdown 代码块包裹
+            // Remove Markdown code fences.
             String cleaned = jsonStr.trim();
             if (cleaned.startsWith("```")) {
                 int start = cleaned.indexOf("\n") + 1;
@@ -63,12 +63,12 @@ public class DispatchResult {
                 r.intent = "GENERAL_CHAT";
             }
 
-            // selectedAgents — 必须是 List<String>
+            // selectedAgents — Must be a List<String>
             var agentsArr = json.getJSONArray("selectedAgents");
             if (agentsArr != null && !agentsArr.isEmpty()) {
                 r.selectedAgents = agentsArr.toJavaList(String.class);
             } else {
-                // 兜底：至少启动 textReply
+                // Fallback: activate at least textReply.
                 r.selectedAgents = List.of("textReply");
             }
 

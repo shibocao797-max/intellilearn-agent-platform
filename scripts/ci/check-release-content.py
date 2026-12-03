@@ -2,6 +2,7 @@
 """Check public-facing English content and reject common private artifacts."""
 
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -15,6 +16,16 @@ DOCUMENT_PATHS = {
 }
 DOCUMENT_PREFIXES = ("docs/",)
 SEED_PREFIXES = ("sql/",)
+SOURCE_SUFFIXES = {
+    ".java", ".xml", ".yml", ".yaml", ".json", ".js", ".ts", ".vue",
+    ".html", ".css", ".scss", ".svg", ".properties", ".txt", ".vm",
+    ".sh", ".bat", ".ps1", ".py", ".md",
+}
+ENCODED_CODEPOINT = re.compile(
+    r"\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})"
+    r"|&#[xX]([0-9a-fA-F]+);|&#([0-9]+);"
+)
+COMPATIBILITY_FILE = "scripts/ci/english-compatibility.json"
 TRACKED_ENV_ALLOWLIST = {
     ".env.example",
     "edu-ai-vue3/.env.development",
@@ -45,6 +56,8 @@ def is_public_english_content(path):
     return (
         path in DOCUMENT_PATHS
         or path.lower().endswith(".md")
+        or Path(path).suffix.lower() in SOURCE_SUFFIXES
+        or Path(path).name.startswith(".env.")
         or path.startswith(DOCUMENT_PREFIXES)
         or path.startswith(SEED_PREFIXES) and path.lower().endswith(".sql")
     )
@@ -64,8 +77,27 @@ def private_path(path):
     return Path(name).suffix in PRIVATE_SUFFIXES
 
 
+def contains_encoded_han(line):
+    for match in ENCODED_CODEPOINT.finditer(line):
+        value = next(group for group in match.groups() if group is not None)
+        codepoint = int(value, 10 if match.group(5) is not None else 16)
+        if codepoint <= 0x10FFFF and HAN.search(chr(codepoint)):
+            return True
+    return False
+
+
+def approved_compatibility_lines():
+    path = Path(__file__).with_name("english-compatibility.json")
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        name: {entry["line"].strip() for entry in approved if entry["reason"].strip()}
+        for name, approved in entries.items()
+    }
+
+
 def inspect_files(root, paths):
     violations = []
+    compatibility = approved_compatibility_lines()
     for relative in paths:
         normalized = str(relative).replace("\\", "/")
         path = root / relative
@@ -81,6 +113,11 @@ def inspect_files(root, paths):
 
         if is_public_english_content(normalized) and HAN.search(content):
             violations.append(f"{normalized}: non-English characters found in public content")
+        if is_public_english_content(normalized) and normalized != COMPATIBILITY_FILE:
+            approved = compatibility.get(normalized, set())
+            for number, line in enumerate(content.splitlines(), 1):
+                if contains_encoded_han(line) and line.strip() not in approved:
+                    violations.append(f"{normalized}:{number}: escaped non-English text is not an approved compatibility literal")
         for pattern in SECRET_PATTERNS:
             if pattern.search(content):
                 violations.append(f"{normalized}: possible credential material detected")

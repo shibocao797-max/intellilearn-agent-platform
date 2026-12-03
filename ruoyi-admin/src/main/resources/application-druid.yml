@@ -1,40 +1,40 @@
-# 数据源配置
+# Data source configuration
 spring:
     datasource:
         type: com.alibaba.druid.pool.DruidDataSource
         driverClassName: com.mysql.cj.jdbc.Driver
         druid:
-            # 主库数据源
+            # Main database data source
             master:
                 url: ${edu.mysql.url:${MYSQL_URL:jdbc:mysql://localhost:3308/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8}}&allowPublicKeyRetrieval=true
                 username: ${edu.mysql.username:${MYSQL_USERNAME:root}}
                 password: ${edu.mysql.password:${MYSQL_PASSWORD:}}
-            # 从库数据源
+            # From database data source
             slave:
-                # 从数据源开关/默认关闭
+                # From the data source switch / is turned off by default
                 enabled: false
                 url: 
                 username: 
                 password: 
-            # 初始连接数
+            # Initial number of connections
             initialSize: 5
-            # 最小连接池数量
+            # Minimum number of connection pools
             minIdle: 10
-            # 最大连接池数量
+            # Maximum number of connection pools
             maxActive: 20
-            # 配置获取连接等待超时的时间
+            # Configure the timeout to wait for a connection
             maxWait: 60000
-            # 配置连接超时时间
+            # Configure connection timeout
             connectTimeout: 30000
-            # 配置网络超时时间
+            # Configure network timeout
             socketTimeout: 60000
-            # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+            # Configure the interval between detection and detection of idle connections that need to be closed. The unit is milliseconds.
             timeBetweenEvictionRunsMillis: 60000
-            # 配置一个连接在池中最小生存的时间，单位是毫秒
+            # Configure the minimum survival time of a connection in the pool, in milliseconds
             minEvictableIdleTimeMillis: 300000
-            # 配置一个连接在池中最大生存的时间，单位是毫秒
+            # Configure the maximum survival time of a connection in the pool, in milliseconds
             maxEvictableIdleTimeMillis: 900000
-            # 配置检测连接是否有效
+            # Configure to check whether the connection is valid
             validationQuery: SELECT 1 FROM DUAL
             testWhileIdle: true
             testOnBorrow: false
@@ -43,16 +43,16 @@ spring:
                 enabled: ${DRUID_ENABLED:false}
             statViewServlet:
                 enabled: ${DRUID_ENABLED:false}
-                # 设置白名单，不填则允许所有访问
+                # Set a whitelist, leave it blank to allow all access
                 allow:
                 url-pattern: /druid/*
-                # 控制台管理用户名和密码
+                # Console management username and password
                 login-username: ${DRUID_LOGIN_USERNAME:ruoyi}
                 login-password: ${DRUID_LOGIN_PASSWORD:}
             filter:
                 stat:
                     enabled: true
-                    # 慢SQL记录
+                    # Slow SQL record
                     log-slow-sql: true
                     slow-sql-millis: 1000
                     merge-sql: true

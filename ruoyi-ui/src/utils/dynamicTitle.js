@@ -2,7 +2,7 @@ import store from '@/store'
 import defaultSettings from '@/settings'
 
 /**
- * 动态修改标题
+ * Dynamically modify the title
  */
 export function useDynamicTitle() {
   if (store.state.settings.dynamicTitle) {

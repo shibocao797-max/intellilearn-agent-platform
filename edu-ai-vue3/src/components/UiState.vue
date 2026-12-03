@@ -1,5 +1,5 @@
 <template>
-  <div class="ui-state" :class="compact ? 'compact' : ''">
+  <div class="ui-state" :class="compact ?'compact' : ''">
     <div class="ui-state-visual">
       <span class="material-symbols-outlined">{{ icon }}</span>
     </div>

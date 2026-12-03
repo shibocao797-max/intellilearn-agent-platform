@@ -5,67 +5,67 @@ import java.util.Map;
 import com.ruoyi.system.domain.SysNotice;
 
 /**
- * 公告已读记录 服务层
+ * Announcement read record Service layer
  *
  * @author ruoyi
  */
 public interface ISysNoticeReadService
 {
     /**
-     * 标记已读（幂等，重复调用不报错）
+     * Mark as read (Idempotent, No error will be reported if called repeatedly)
      *
-     * @param noticeId 公告ID
-     * @param userId   用户ID
+     * @param noticeId Announcement ID
+     * @param userId User ID
      */
     public void markRead(Long noticeId, Long userId);
 
     /**
-     * 查询某用户未读公告数量
+     * Query unread announcement count for a user
      *
-     * @param userId 用户ID
-     * @return 未读数量
+     * @param userId User ID
+     * @return Unread count
      */
     public int selectUnreadCount(Long userId);
 
     /**
-     * 查询公告列表并标记当前用户已读状态（用于首页展示）
+     * Query the announcement list and mark the current users read status (Used for home page display)
      *
-     * @param userId 用户ID
-     * @param limit  最多返回条数
-     * @return 带 isRead 标记的公告列表
+     * @param userId User ID
+     * @param limit most Number of results
+     * @return with isRead List of tagged announcements
      */
     public List<SysNotice> selectNoticeListWithReadStatus(Long userId, int limit);
 
     /**
-     * 批量标记已读
+     * Batch mark as read
      *
-     * @param userId    用户ID
-     * @param noticeIds 公告ID数组
+     * @param userId User ID
+     * @param noticeIds Announcement ID array
      */
     public void markReadBatch(Long userId, Long[] noticeIds);
 
     /**
-     * 仅隐藏当前用户的一条公告。
+     * Hide only one announcement from the current user.
      *
-     * @param noticeId 公告ID
-     * @param userId 用户ID
-     * @return 是否成功隐藏
+     * @param noticeId Announcement ID
+     * @param userId User ID
+     * @return Whether hidden successfully
      */
     public boolean hideNoticeForUser(Long noticeId, Long userId);
 
     /**
-     * 查询已阅读某公告的用户列表
+     * Query has been reading User list of a certain announcement
      *
-     * @param noticeId  公告ID
-     * @param searchValue 搜索值
-     * @return 已读用户列表
+     * @param noticeId Announcement ID
+     * @param searchValue Search value
+     * @return Read user list
      */
     public List<Map<String, Object>> selectReadUsersByNoticeId(Long noticeId, String searchValue);
 
     /**
-     * 删除公告时清理对应已读记录
+     * Clear corresponding read records when deleting announcements
      *
-     * @param noticeIds 公告ID数组
+     * @param noticeIds Announcement ID array
      */
     public void deleteByNoticeIds(Long[] noticeIds);
 }

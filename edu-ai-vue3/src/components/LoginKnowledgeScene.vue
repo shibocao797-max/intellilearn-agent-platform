@@ -77,7 +77,7 @@ function drawConnection(ctx, from, to, progress, color, muted) {
   ctx.beginPath()
   ctx.moveTo(from.x, from.y)
   ctx.lineTo(to.x, to.y)
-  ctx.strokeStyle = muted ? 'rgba(82, 96, 90, 0.16)' : color
+  ctx.strokeStyle = muted ?'rgba(82, 96, 90, 0.16)' : color
   ctx.lineWidth = 1
   ctx.setLineDash(muted ? [] : [3, 13])
   ctx.lineDashOffset = -progress * 30
@@ -109,7 +109,7 @@ function drawNode(ctx, point, node, color, surface, muted, timestamp, index) {
   ctx.globalAlpha = muted ? 0.6 : 0.76
   ctx.fill()
   ctx.lineWidth = 1
-  ctx.strokeStyle = muted ? 'rgba(82, 96, 90, 0.32)' : surface
+  ctx.strokeStyle = muted ?'rgba(82, 96, 90, 0.32)' : surface
   ctx.stroke()
   ctx.restore()
 }

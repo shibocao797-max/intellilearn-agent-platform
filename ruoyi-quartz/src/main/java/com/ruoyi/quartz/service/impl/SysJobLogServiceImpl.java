@@ -8,7 +8,7 @@ import com.ruoyi.quartz.mapper.SysJobLogMapper;
 import com.ruoyi.quartz.service.ISysJobLogService;
 
 /**
- * 定时任务调度日志信息 服务层
+ * Scheduled task scheduling log information service layer
  * 
  * @author ruoyi
  */
@@ -19,10 +19,10 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     private SysJobLogMapper jobLogMapper;
 
     /**
-     * 获取quartz调度器日志的计划任务
+     * Get the scheduled task of the quartz scheduler log
      * 
-     * @param jobLog 调度日志信息
-     * @return 调度任务日志集合
+     * @param jobLog Scheduling log information
+     * @return Scheduling task log collection
      */
     @Override
     public List<SysJobLog> selectJobLogList(SysJobLog jobLog)
@@ -31,10 +31,10 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     }
 
     /**
-     * 通过调度任务日志ID查询调度信息
+     * Query scheduling information through scheduling task log ID
      * 
-     * @param jobLogId 调度任务日志ID
-     * @return 调度任务日志对象信息
+     * @param jobLogId Scheduling task log ID
+     * @return Scheduling task log object information
      */
     @Override
     public SysJobLog selectJobLogById(Long jobLogId)
@@ -43,9 +43,9 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     }
 
     /**
-     * 新增任务日志
+     * Added task log
      * 
-     * @param jobLog 调度日志信息
+     * @param jobLog Scheduling log information
      */
     @Override
     public void addJobLog(SysJobLog jobLog)
@@ -54,10 +54,10 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     }
 
     /**
-     * 批量删除调度日志信息
+     * Delete scheduling log information in batches
      * 
-     * @param logIds 需要删除的数据ID
-     * @return 结果
+     * @param logIds Data to be deleted ID
+     * @return result
      */
     @Override
     public int deleteJobLogByIds(Long[] logIds)
@@ -66,9 +66,9 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     }
 
     /**
-     * 删除任务日志
+     * Delete task log
      * 
-     * @param jobId 调度日志ID
+     * @param jobId Scheduling log ID
      */
     @Override
     public int deleteJobLogById(Long jobId)
@@ -77,7 +77,7 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     }
 
     /**
-     * 清空任务日志
+     * Clear task log
      */
     @Override
     public void cleanJobLog()

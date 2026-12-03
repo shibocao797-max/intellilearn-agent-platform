@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
 /**
- * 获取当前用户画像
+ * Get the current user portrait
  */
 export function getProfile() {
   return request({
@@ -11,7 +11,7 @@ export function getProfile() {
 }
 
 /**
- * 画像详情（含维度解析）
+ * Portrait details（Contains dimension analysis）
  */
 export function getProfileDetail() {
   return request({

@@ -29,7 +29,7 @@ import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.service.ISysUserService;
 
 /**
- * 个人信息 业务处理
+ * Personal information business processing
  * 
  * @author ruoyi
  */
@@ -52,7 +52,7 @@ public class SysProfileController extends BaseController
     private FileStorageService fileStorageService;
 
     /**
-     * 个人信息
+     * personal information
      */
     @GetMapping
     public AjaxResult profile()
@@ -66,9 +66,9 @@ public class SysProfileController extends BaseController
     }
 
     /**
-     * 修改用户
+     * Modify user
      */
-    @Log(title = "个人信息", businessType = BusinessType.UPDATE)
+    @Log(title = "Personal information", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult updateProfile(@RequestBody SysUser user)
     {
@@ -80,25 +80,25 @@ public class SysProfileController extends BaseController
         currentUser.setSex(user.getSex());
         if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser))
         {
-            return error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
+            return error("Cannot update user '" + loginUser.getUsername() + "': the phone number already exists");
         }
         if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser))
         {
-            return error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
+            return error("Cannot update user '" + loginUser.getUsername() + "': the email address already exists");
         }
         if (userService.updateUserProfile(currentUser) > 0)
         {
-            // 更新缓存用户信息
+            // Update cached user information
             tokenService.setLoginUser(loginUser);
             return success();
         }
-        return error("修改个人信息异常，请联系管理员");
+        return error("Failed to update personal information. Please contact the administrator");
     }
 
     /**
-     * 重置密码
+     * reset password
      */
-    @Log(title = "个人信息", businessType = BusinessType.UPDATE)
+    @Log(title = "Personal information", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public AjaxResult updatePwd(@RequestBody Map<String, String> params)
     {
@@ -110,43 +110,43 @@ public class SysProfileController extends BaseController
         String password = user.getPassword();
         if (!SecurityUtils.matchesPassword(oldPassword, password))
         {
-            return error("修改密码失败，旧密码错误");
+            return error("Failed to update password: the current password is incorrect");
         }
         if (SecurityUtils.matchesPassword(newPassword, password))
         {
-            return error("新密码不能与旧密码相同");
+            return error("The new password must differ from the current password");
         }
         newPassword = SecurityUtils.encryptPassword(newPassword);
         if (userService.resetUserPwd(userId, newPassword) > 0)
         {
-            // 更新缓存用户密码&密码最后更新时间
+            // Update cached user password & password last updated time
             loginUser.getUser().setPwdUpdateDate(DateUtils.getNowDate());
             loginUser.getUser().setPassword(newPassword);
             tokenService.setLoginUser(loginUser);
             return success();
         }
-        return error("修改密码异常，请联系管理员");
+        return error("Failed to update password. Please contact the administrator");
     }
 
     /**
-     * 头像上传
+     * Avatar upload
      */
-    @Log(title = "用户头像", businessType = BusinessType.UPDATE)
+    @Log(title = "User avatar", businessType = BusinessType.UPDATE)
     @PostMapping("/avatar")
     public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception
     {
         if (file == null || file.isEmpty())
         {
-            return error("请选择头像图片后再上传");
+            return error("Select an avatar image to upload");
         }
         if (file.getSize() > MAX_AVATAR_SIZE)
         {
-            return error("头像图片不能超过 5 MB");
+            return error("The avatar image must not exceed 5 MB");
         }
         String extension = FileUploadUtils.getExtension(file);
         if (!FileUploadUtils.isAllowedExtension(extension, AVATAR_ALLOWED_EXTENSIONS))
         {
-            return error("头像仅支持 JPG、PNG 或 GIF 图片");
+            return error("Avatars support JPG, PNG and GIF images only");
         }
 
         BufferedImage image;
@@ -156,11 +156,11 @@ public class SysProfileController extends BaseController
         }
         if (image == null)
         {
-            return error("头像文件不是有效图片");
+            return error("The avatar file is not a valid image");
         }
         if ((long) image.getWidth() * image.getHeight() > MAX_AVATAR_PIXELS)
         {
-            return error("头像图片分辨率不能超过 1600 万像素");
+            return error("Avatar resolution must not exceed 16 megapixels");
         }
 
         byte[] safeAvatar;
@@ -168,13 +168,13 @@ public class SysProfileController extends BaseController
         {
             if (!ImageIO.write(image, "png", output))
             {
-                return error("头像图片格式无法处理");
+                return error("The avatar image format cannot be processed");
             }
             safeAvatar = output.toByteArray();
         }
 
         LoginUser loginUser = getLoginUser();
-        // 头像可被公开读取：先解码、再转码为 PNG，杜绝 SVG 和伪装扩展名内容。
+        // The avatar can be publicly read: first decode and then transcode to PNG to eliminate SVG and disguised extension content.
         String avatar = fileStorageService.uploadBytes(
                 AVATAR_STORAGE_DIRECTORY,
                 "avatar-" + UUID.randomUUID() + ".png",
@@ -193,6 +193,6 @@ public class SysProfileController extends BaseController
             tokenService.setLoginUser(loginUser);
             return ajax;
         }
-        return error("上传图片异常，请联系管理员");
+        return error("Failed to upload image. Please contact the administrator");
     }
 }

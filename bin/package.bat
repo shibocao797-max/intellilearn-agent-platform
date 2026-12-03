@@ -1,6 +1,6 @@
 @echo off
 echo.
-echo [信息] 打包Web工程，生成war/jar包文件。
+echo [INFO] Package the web application as WAR/JAR files.
 echo.
 
 %~d0

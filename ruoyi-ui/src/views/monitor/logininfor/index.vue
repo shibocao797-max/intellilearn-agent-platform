@@ -1,28 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="登录地址" prop="ipaddr">
+      <el-form-item label="Login address" prop="ipaddr">
         <el-input
           v-model="queryParams.ipaddr"
-          placeholder="请输入登录地址"
+          placeholder="Please enter the login address"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="用户名称" prop="userName">
+      <el-form-item label="Username" prop="userName">
         <el-input
           v-model="queryParams.userName"
-          placeholder="请输入用户名称"
+          placeholder="Enter username"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <el-form-item label="Status" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="登录状态"
+          placeholder="Login status"
           clearable
           style="width: 240px"
         >
@@ -34,21 +34,21 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="登录时间">
+      <el-form-item label="Login time">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd HH:mm:ss"
           type="daterange"
           range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          start-placeholder="Start date"
+          end-placeholder="End date"
           :default-time="['00:00:00', '23:59:59']"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
 
@@ -62,7 +62,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:logininfor:remove']"
-        >删除</el-button>
+        >Delete</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -72,7 +72,7 @@
           size="mini"
           @click="handleClean"
           v-hasPermi="['monitor:logininfor:remove']"
-        >清空</el-button>
+        >Clear</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -83,7 +83,7 @@
           :disabled="single"
           @click="handleUnlock"
           v-hasPermi="['monitor:logininfor:unlock']"
-        >解锁</el-button>
+        >Unlock</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -93,26 +93,26 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:logininfor:export']"
-        >导出</el-button>
+        >Export</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="访问编号" align="center" prop="infoId" />
-      <el-table-column label="用户名称" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
-      <el-table-column label="登录地址" align="center" prop="ipaddr" width="130" :show-overflow-tooltip="true" />
-      <el-table-column label="登录地点" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
-      <el-table-column label="浏览器" align="center" prop="browser" :show-overflow-tooltip="true" />
-      <el-table-column label="操作系统" align="center" prop="os" />
-      <el-table-column label="登录状态" align="center" prop="status">
+      <el-table-column label="Access number" align="center" prop="infoId" />
+      <el-table-column label="Username" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
+      <el-table-column label="Login address" align="center" prop="ipaddr" width="130" :show-overflow-tooltip="true" />
+      <el-table-column label="Login location" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
+      <el-table-column label="Browser" align="center" prop="browser" :show-overflow-tooltip="true" />
+      <el-table-column label="Operating system" align="center" prop="os" />
+      <el-table-column label="Login status" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作信息" align="center" prop="msg" :show-overflow-tooltip="true" />
-      <el-table-column label="登录日期" align="center" prop="loginTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="180">
+      <el-table-column label="Operation information" align="center" prop="msg" :show-overflow-tooltip="true" />
+      <el-table-column label="Login date" align="center" prop="loginTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.loginTime) }}</span>
         </template>
@@ -137,27 +137,27 @@ export default {
   dicts: ['sys_common_status'],
   data() {
     return {
-      // 遮罩层
+      // Overlay
       loading: true,
-      // 选中数组
+      // Selected IDs
       ids: [],
-      // 非单个禁用
+      // Disable unless exactly one row is selected
       single: true,
-      // 非多个禁用
+      // Disable when no rows are selected
       multiple: true,
-      // 选择用户名
+      // Select username
       selectName: "",
-      // 显示搜索条件
+      // Show search filters
       showSearch: true,
-      // 总条数
+      // Total rows
       total: 0,
-      // 表格数据
+      // Tabular data
       list: [],
-      // 日期范围
+      // Date range
       dateRange: [],
-      // 默认排序
+      // Default sorting
       defaultSort: { prop: "loginTime", order: "descending" },
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -171,7 +171,7 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询登录日志列表 */
+    /** Query login log list */
     getList() {
       this.loading = true
       list(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
@@ -181,60 +181,60 @@ export default {
         }
       )
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.dateRange = []
       this.resetForm("queryForm")
       this.queryParams.pageNum = 1
       this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
     },
-    /** 多选框选中数据 */
+    /** Selected rows */
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.infoId)
       this.single = selection.length!=1
       this.multiple = !selection.length
       this.selectName = selection.map(item => item.userName)
     },
-    /** 排序触发事件 */
+    /** Sorting trigger events */
     handleSortChange(column, prop, order) {
       this.queryParams.orderByColumn = column.prop
       this.queryParams.isAsc = column.order
       this.getList()
     },
-    /** 删除按钮操作 */
+    /** Delete action */
     handleDelete(row) {
       const infoIds = row.infoId || this.ids
-      this.$modal.confirm('是否确认删除访问编号为"' + infoIds + '"的数据项？').then(function() {
+      this.$modal.confirm('Delete sign-in logs with IDs "' + infoIds + '"?').then(function() {
         return delLogininfor(infoIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("删除成功")
+        this.$modal.msgSuccess("Deleted successfully")
       }).catch(() => {})
     },
-    /** 清空按钮操作 */
+    /** Clear button operation */
     handleClean() {
-      this.$modal.confirm('是否确认清空所有登录日志数据项？').then(function() {
+      this.$modal.confirm('Clear all sign-in logs?').then(function() {
         return cleanLogininfor()
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("清空成功")
+        this.$modal.msgSuccess("Cleared successfully")
       }).catch(() => {})
     },
-    /** 解锁按钮操作 */
+    /** Unlock button operation */
     handleUnlock() {
       const username = this.selectName
-      this.$modal.confirm('是否确认解锁用户"' + username + '"数据项?').then(function() {
+      this.$modal.confirm('Unlock user "' + username + '"?').then(function() {
         return unlockLogininfor(username)
       }).then(() => {
-        this.$modal.msgSuccess("用户" + username + "解锁成功")
+        this.$modal.msgSuccess("User" + username + "Unlocked successfully")
       }).catch(() => {})
     },
-    /** 导出按钮操作 */
+    /** Export action */
     handleExport() {
       this.download('monitor/logininfor/export', {
         ...this.queryParams

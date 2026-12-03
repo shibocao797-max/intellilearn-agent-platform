@@ -5,7 +5,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 附件管理表 sys_attachment
+ * Attachment management table sys_attachment
  *
  * @author edu-agent
  */
@@ -13,28 +13,28 @@ public class SysAttachment extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 附件ID */
+    /** Attachment ID */
     private Long id;
 
-    /** 原始文件名 */
+    /** Original file name */
     private String fileName;
 
-    /** 存储路径/URL */
+    /** Storage path /URL */
     private String filePath;
 
-    /** 文件大小(字节) */
+    /** File size (bytes) */
     private Long fileSize;
 
-    /** MIME类型 */
+    /** MIMEType */
     private String mimeType;
 
-    /** 文件扩展名 */
+    /** File extension name */
     private String extension;
 
-    /** 关联实体类型 */
+    /** Related entities Type */
     private String entityType;
 
-    /** 关联实体ID */
+    /** Related entities ID */
     private Long entityId;
 
     public Long getId()

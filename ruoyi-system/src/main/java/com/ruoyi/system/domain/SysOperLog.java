@@ -7,84 +7,84 @@ import com.ruoyi.common.annotation.Excel.ColumnType;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 操作日志记录表 oper_log
- * 
+ * Operation log record table oper_log
+ *
  * @author ruoyi
  */
 public class SysOperLog extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 日志主键 */
-    @Excel(name = "操作序号", cellType = ColumnType.NUMERIC)
+    /** Log primary key */
+    @Excel(importNames = {"\u64cd\u4f5c\u5e8f\u53f7"}, name = "Operation ID", cellType = ColumnType.NUMERIC)
     private Long operId;
 
-    /** 操作模块 */
-    @Excel(name = "操作模块")
+    /** Operation module */
+    @Excel(importNames = {"\u64cd\u4f5c\u6a21\u5757"}, name = "Operation module")
     private String title;
 
-    /** 业务类型（0其它 1新增 2修改 3删除） */
-    @Excel(name = "业务类型", readConverterExp = "0=其它,1=新增,2=修改,3=删除,4=授权,5=导出,6=导入,7=强退,8=生成代码,9=清空数据")
+    /** Business Type (0 Others 1 New 2 Modify 3 Delete) */
+    @Excel(importNames = {"\u4e1a\u52a1\u7c7b\u578b"}, importConverterExp = "0=\u5176\u5b83,1=\u65b0\u589e,2=\u4fee\u6539,3=\u5220\u9664,4=\u6388\u6743,5=\u5bfc\u51fa,6=\u5bfc\u5165,7=\u5f3a\u9000,8=\u751f\u6210\u4ee3\u7801,9=\u6e05\u7a7a\u6570\u636e", name = "Business type", readConverterExp = "0=Other,1=Create,2=Update,3=Delete,4=Authorize,5=Export,6=Import,7=Force logout,8=Generate code,9=Clear data")
     private Integer businessType;
 
-    /** 业务类型数组 */
+    /** Business Type array */
     private Integer[] businessTypes;
 
-    /** 请求方法 */
-    @Excel(name = "请求方法")
+    /** Request method */
+    @Excel(importNames = {"\u8bf7\u6c42\u65b9\u6cd5"}, name = "Request method")
     private String method;
 
-    /** 请求方式 */
-    @Excel(name = "请求方式")
+    /** Request method */
+    @Excel(importNames = {"\u8bf7\u6c42\u65b9\u5f0f"}, name = "Request type")
     private String requestMethod;
 
-    /** 操作类别（0其它 1后台用户 2手机端用户） */
-    @Excel(name = "操作类别", readConverterExp = "0=其它,1=后台用户,2=手机端用户")
+    /** Operation category (0 Others 1 Backend user 2 Mobile users) */
+    @Excel(importNames = {"\u64cd\u4f5c\u7c7b\u522b"}, importConverterExp = "0=\u5176\u5b83,1=\u540e\u53f0\u7528\u6237,2=\u624b\u673a\u7aef\u7528\u6237", name = "Operator category", readConverterExp = "0=Other,1=Admin user,2=Mobile user")
     private Integer operatorType;
 
-    /** 操作人员 */
-    @Excel(name = "操作人员")
+    /** Operator */
+    @Excel(importNames = {"\u64cd\u4f5c\u4eba\u5458"}, name = "Operator")
     private String operName;
 
-    /** 部门名称 */
-    @Excel(name = "部门名称")
+    /** Department name */
+    @Excel(importNames = {"\u90e8\u95e8\u540d\u79f0"}, name = "Department name")
     private String deptName;
 
-    /** 请求url */
-    @Excel(name = "请求地址")
+    /** Request url */
+    @Excel(importNames = {"\u8bf7\u6c42\u5730\u5740"}, name = "Request URL")
     private String operUrl;
 
-    /** 操作地址 */
-    @Excel(name = "操作地址")
+    /** Operation address */
+    @Excel(importNames = {"\u64cd\u4f5c\u5730\u5740"}, name = "Operation address")
     private String operIp;
 
-    /** 操作地点 */
-    @Excel(name = "操作地点")
+    /** Operating location */
+    @Excel(importNames = {"\u64cd\u4f5c\u5730\u70b9"}, name = "Operation location")
     private String operLocation;
 
-    /** 请求参数 */
-    @Excel(name = "请求参数")
+    /** Request parameters */
+    @Excel(importNames = {"\u8bf7\u6c42\u53c2\u6570"}, name = "Request parameters")
     private String operParam;
 
-    /** 返回参数 */
-    @Excel(name = "返回参数")
+    /** Return parameters */
+    @Excel(importNames = {"\u8fd4\u56de\u53c2\u6570"}, name = "Response parameters")
     private String jsonResult;
 
-    /** 操作状态（0正常 1异常） */
-    @Excel(name = "状态", readConverterExp = "0=正常,1=异常")
+    /** Operation status (0 Active 1 Exception) */
+    @Excel(importNames = {"\u72b6\u6001"}, importConverterExp = "0=\u6b63\u5e38,1=\u5f02\u5e38", name = "Status", readConverterExp = "0=Normal,1=Error")
     private Integer status;
 
-    /** 错误消息 */
-    @Excel(name = "错误消息")
+    /** Error message */
+    @Excel(importNames = {"\u9519\u8bef\u6d88\u606f"}, name = "Error message")
     private String errorMsg;
 
-    /** 操作时间 */
+    /** Operation time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    @Excel(name = "操作时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(importNames = {"\u64cd\u4f5c\u65f6\u95f4"}, name = "Operation time", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date operTime;
 
-    /** 消耗时间 */
-    @Excel(name = "消耗时间", suffix = "毫秒")
+    /** Elapsed time */
+    @Excel(importNames = {"\u6d88\u8017\u65f6\u95f4"}, name = "Elapsed time", suffix = "ms")
     private Long costTime;
 
     public Long getOperId()

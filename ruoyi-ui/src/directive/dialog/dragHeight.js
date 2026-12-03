@@ -1,5 +1,5 @@
 /**
- * v-dialogDragWidth 可拖动弹窗高度（右下角）
+ * v-dialogDragWidth Draggable pop-up window height（Lower right corner）
  * Copyright (c) 2019 ruoyi
  */
 
@@ -10,15 +10,15 @@ export default {
     lineEl.style = 'width: 6px; background: inherit; height: 10px; position: absolute; right: 0; bottom: 0; margin: auto; z-index: 1; cursor: nwse-resize;'
     lineEl.addEventListener('mousedown',
       function(e) {
-        // 鼠标按下，计算当前元素距离可视区的距离
+        // Mouse press，Calculate the distance of the current element from the visible area
         const disX = e.clientX - el.offsetLeft
         const disY = e.clientY - el.offsetTop
-        // 当前宽度 高度
+        // Current width height
         const curWidth = dragDom.offsetWidth
         const curHeight = dragDom.offsetHeight
         document.onmousemove = function(e) {
-          e.preventDefault() // 移动时禁用默认事件
-          // 通过事件委托，计算移动的距离
+          e.preventDefault() // Disable default events when moving
+          // Via event delegation，Calculate the distance moved
           const xl = e.clientX - disX
           const yl = e.clientY - disY
           dragDom.style.width = `${curWidth + xl}px`

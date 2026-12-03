@@ -3,40 +3,40 @@
     <div class="transfer-shell panel">
       <div class="transfer-head">
         <div>
-          <p class="transfer-kicker">工作区迁移</p>
-          <h1>工作区迁移</h1>
+          <p class="transfer-kicker">Workspace migration</p>
+          <h1>Workspace migration</h1>
           <p class="transfer-copy">
-            工作区导入必须绑定当前登录账号，并同步到该账号的工作区；旧 JSON 可手动粘贴后导入。
+            Import a workspace into your signed-in account. Paste JSON exported from your previous workspace to transfer it.
           </p>
         </div>
         <div class="transfer-origin">
-          <span>当前地址</span>
+          <span>Current address</span>
           <strong>{{ currentOrigin }}</strong>
         </div>
       </div>
 
       <div class="transfer-actions">
         <button class="primary-button transfer-button" type="button" @click="loadCurrentWorkspace">
-          读取当前工作区
+          Load current workspace
         </button>
         <button class="ghost-button transfer-button" type="button" @click="copyWorkspace">
-          复制内容
+          Copy content
         </button>
         <button class="ghost-button transfer-button" type="button" @click="importWorkspace">
-          导入到当前地址
+          Import workspace
         </button>
         <button class="ghost-button transfer-button" type="button" @click="openChat">
-          返回聊天页
+          Return to chat
         </button>
       </div>
 
       <label class="field transfer-field">
-        <span>工作区 JSON</span>
+        <span>Workspace JSON</span>
         <textarea
           v-model="workspacePayload"
           class="transfer-textarea"
           spellcheck="false"
-          placeholder="先读取当前工作区，或把旧地址导出的 JSON 粘贴到这里。"
+          placeholder="Load the current workspace or paste workspace JSON exported from a previous address."
         ></textarea>
       </label>
 
@@ -45,8 +45,8 @@
       </div>
 
       <div class="transfer-notes">
-        <p>会恢复：项目分组、项目名、会话别名、当前选中项。</p>
-      <p>不会恢复：后端不存在的会话；导入不会修改登录态，只会更新当前账号的工作区。</p>
+        <p>Includes project groups, names, session aliases, and your current selection.</p>
+        <p>Missing sessions are not restored. Import updates this account's workspace without changing your sign-in status.</p>
       </div>
     </div>
   </section>
@@ -60,7 +60,7 @@ import { getToken, setAuthProfile } from '@/services/storage'
 const ACCOUNT_STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
 
 const workspacePayload = ref('')
-const statusText = ref('准备就绪。可以先读取当前工作区，或粘贴旧地址导出的 JSON。')
+const statusText = ref('Ready. Load the current workspace or paste previously exported workspace JSON.')
 const statusTone = ref('neutral')
 const currentOrigin = computed(() => window.location.origin)
 
@@ -69,38 +69,38 @@ async function loadCurrentWorkspace() {
   if (!token) {
     workspacePayload.value = ''
     statusTone.value = 'error'
-    statusText.value = '请先登录账号，再读取当前账号工作区。旧 JSON 可手动粘贴到下方文本框。'
+    statusText.value = 'Sign in to load your workspace. You can also paste previously exported JSON below.'
     return
   }
   const account = await resolveCurrentAccount()
   if (!account || account.token !== getToken()) {
     statusTone.value = 'error'
-    statusText.value = '当前登录身份无法验证，请重新登录后再读取工作区。'
+    statusText.value = 'Your account could not be verified. Sign in again before loading the workspace.'
     return
   }
 
   const raw = localStorage.getItem(storageKeyForUser(account.userId)) || ''
   workspacePayload.value = raw
-  statusTone.value = raw ? 'success' : 'neutral'
+  statusTone.value = raw ?'success' : 'neutral'
   statusText.value = raw
-    ? `已读取当前账号的本地工作区缓存，长度 ${raw.length}。`
-    : '当前账号没有本地工作区缓存。'
+    ?`Loaded this account's local workspace cache (${raw.length} characters).`
+    : 'There is no local workspace cache for the current account.'
 }
 
 async function copyWorkspace() {
   if (!workspacePayload.value) {
     statusTone.value = 'error'
-    statusText.value = '没有可复制的工作区内容。'
+    statusText.value = 'No workspace content to copy.'
     return
   }
 
   try {
     await navigator.clipboard.writeText(workspacePayload.value)
     statusTone.value = 'success'
-    statusText.value = '已复制到剪贴板。'
+    statusText.value = 'Copied to clipboard.'
   } catch {
     statusTone.value = 'error'
-    statusText.value = '复制失败，请手动选中文本复制。'
+    statusText.value = 'Copy failed. Select the text and copy it manually.'
   }
 }
 
@@ -108,36 +108,36 @@ async function importWorkspace() {
   const raw = workspacePayload.value.trim()
   if (!raw) {
     statusTone.value = 'error'
-    statusText.value = '请先粘贴工作区 JSON。'
+    statusText.value = 'Paste workspace JSON first.'
     return
   }
 
   try {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed?.projects)) {
-      throw new Error('缺少 projects 数组')
+      throw new Error('The projects array is missing')
     }
 
     const account = await resolveCurrentAccount()
     const requestToken = getToken()
     if (!account || account.token !== requestToken) {
       statusTone.value = 'error'
-      statusText.value = '请先登录要接收工作区的账号，再执行导入。'
+      statusText.value = 'Sign in to the destination account, then import the workspace again.'
       return
     }
 
     await eduApi.saveWorkspace(parsed)
     if (getToken() !== requestToken) {
       statusTone.value = 'error'
-      statusText.value = '登录账号已切换，本次导入结果未写入本地缓存。'
+      statusText.value = 'The signed-in account changed. The import result was not saved to the local cache.'
       return
     }
     localStorage.setItem(storageKeyForUser(account.userId), JSON.stringify(parsed))
     statusTone.value = 'success'
-    statusText.value = '已导入并同步到当前账号。回到聊天页后刷新即可看到恢复结果。'
+    statusText.value = 'Workspace imported and synced to your account. Return to chat and refresh to see it.'
   } catch (error) {
     statusTone.value = 'error'
-    statusText.value = `导入失败：${error?.message || 'JSON 格式不正确'}`
+    statusText.value = `Import failed: ${error?.message || 'Invalid JSON format'}`
   }
 }
 

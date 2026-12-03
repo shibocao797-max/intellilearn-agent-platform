@@ -1,35 +1,35 @@
 <template>
-  <!-- 导入表 -->
-  <el-dialog title="导入表" :visible.sync="visible" width="800px" top="5vh" append-to-body>
+  <!-- Import table -->
+  <el-dialog title="Import table" :visible.sync="visible" width="800px" top="5vh" append-to-body>
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true">
-      <el-form-item label="表名称" prop="tableName">
+      <el-form-item label="Table name" prop="tableName">
         <el-input
           v-model="queryParams.tableName"
-          placeholder="请输入表名称"
+          placeholder="Please enter the table name"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="表描述" prop="tableComment">
+      <el-form-item label="Table description" prop="tableComment">
         <el-input
           v-model="queryParams.tableComment"
-          placeholder="请输入表描述"
+          placeholder="Please enter a table description"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
       </el-form-item>
     </el-form>
     <el-row>
       <el-table @row-click="clickRow" ref="table" :data="dbTableList" @selection-change="handleSelectionChange" height="260px">
         <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column prop="tableName" label="表名称" :show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="tableComment" label="表描述" :show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="createTime" label="创建时间"></el-table-column>
-        <el-table-column prop="updateTime" label="更新时间"></el-table-column>
+        <el-table-column prop="tableName" label="Table name" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="tableComment" label="Table description" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="createTime" label="Created at"></el-table-column>
+        <el-table-column prop="updateTime" label="Update time"></el-table-column>
       </el-table>
       <pagination
         v-show="total>0"
@@ -40,8 +40,8 @@
       />
     </el-row>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleImportTable">确 定</el-button>
-      <el-button @click="visible = false">取 消</el-button>
+      <el-button type="primary" @click="handleImportTable">Confirm </el-button>
+      <el-button @click="visible = false">Cancel </el-button>
     </div>
   </el-dialog>
 </template>
@@ -51,15 +51,15 @@ import { listDbTable, importTable } from "@/api/tool/gen"
 export default {
   data() {
     return {
-      // 遮罩层
+      // Overlay
       visible: false,
-      // 选中数组值
+      // Select array value
       tables: [],
-      // 总条数
+      // Total rows
       total: 0,
-      // 表数据
+      // Table data
       dbTableList: [],
-      // 查询参数
+      // Query parameters
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -69,7 +69,7 @@ export default {
     }
   },
   methods: {
-    // 显示弹框
+    // Show pop-up box
     show() {
       this.getList()
       this.visible = true
@@ -77,11 +77,11 @@ export default {
     clickRow(row) {
       this.$refs.table.toggleRowSelection(row)
     },
-    // 多选框选中数据
+    // Selected rows
     handleSelectionChange(selection) {
       this.tables = selection.map(item => item.tableName)
     },
-    // 查询表数据
+    // Query table data
     getList() {
       listDbTable(this.queryParams).then(res => {
         if (res.code === 200) {
@@ -90,21 +90,21 @@ export default {
         }
       })
     },
-    /** 搜索按钮操作 */
+    /** Search action */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.getList()
     },
-    /** 重置按钮操作 */
+    /** Reset search */
     resetQuery() {
       this.resetForm("queryForm")
       this.handleQuery()
     },
-    /** 导入按钮操作 */
+    /** Import button operations */
     handleImportTable() {
       const tableNames = this.tables.join(",")
       if (tableNames == "") {
-        this.$modal.msgError("请选择要导入的表")
+        this.$modal.msgError("Please select the table to import")
         return
       }
       importTable({ tables: tableNames, tplWebType: 'element-ui' }).then(res => {

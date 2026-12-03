@@ -20,7 +20,7 @@ import com.ruoyi.framework.security.handle.AuthenticationEntryPointImpl;
 import com.ruoyi.framework.security.handle.LogoutSuccessHandlerImpl;
 
 /**
- * spring security配置
+ * spring security configuration
  * 
  * @author ruoyi
  */
@@ -29,37 +29,37 @@ import com.ruoyi.framework.security.handle.LogoutSuccessHandlerImpl;
 public class SecurityConfig
 {
     /**
-     * 认证失败处理类
+     * Authentication failure handling class
      */
     @Autowired
     private AuthenticationEntryPointImpl unauthorizedHandler;
 
     /**
-     * 退出处理类
+     * Exit processing class
      */
     @Autowired
     private LogoutSuccessHandlerImpl logoutSuccessHandler;
 
     /**
-     * token认证过滤器
+     * token certified filter
      */
     @Autowired
     private JwtAuthenticationTokenFilter authenticationTokenFilter;
     
     /**
-     * 跨域过滤器
+     * Cross domain filter
      */
     @Autowired
     private CorsFilter corsFilter;
 
     /**
-     * 允许匿名访问的地址
+     * Addresses that allow anonymous access
      */
     @Autowired
     private PermitAllUrlProperties permitAllUrl;
 
 	/**
-	 * 身份验证实现
+	 * Authentication implementation
 	 */
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception 
@@ -68,62 +68,62 @@ public class SecurityConfig
 	}
 
     /**
-     * anyRequest          |   匹配所有请求路径
-     * access              |   SpringEl表达式结果为true时可以访问
-     * anonymous           |   匿名可以访问
-     * denyAll             |   用户不能访问
-     * fullyAuthenticated  |   用户完全认证可以访问（非remember-me下自动登录）
-     * hasAnyAuthority     |   如果有参数，参数表示权限，则其中任何一个权限可以访问
-     * hasAnyRole          |   如果有参数，参数表示角色，则其中任何一个角色可以访问
-     * hasAuthority        |   如果有参数，参数表示权限，则其权限可以访问
-     * hasIpAddress        |   如果有参数，参数表示IP地址，如果用户IP和参数匹配，则可以访问
-     * hasRole             |   如果有参数，参数表示角色，则其角色可以访问
-     * permitAll           |   用户可以任意访问
-     * rememberMe          |   允许通过remember-me登录的用户访问
-     * authenticated       |   用户登录后可访问
+     * anyRequest | matches all request paths
+     * access | SpringEl can be accessed when the expression result is true
+     * anonymous | can be accessed anonymously
+     * denyAll | User cannot access
+     * fullyAuthenticated | users are fully authenticated and can access (automatic login for non-remember-me)
+     * hasAnyAuthority | If there are parameters and the parameters represent permissions, any one of them can be accessed
+     * hasAnyRole | If there are parameters and the parameters represent roles, any one of the roles can access
+     * hasAuthority | If there are parameters and the parameters represent permissions, then their permissions can be accessed
+     * hasIpAddress | If there are parameters, the parameters represent the IP address. If the user IP matches the parameters, it can be accessed
+     * hasRole | If there are parameters and the parameters represent roles, then their roles can access
+     * permitAll | Users can access at will
+     * rememberMe | allows access to users logged in through remember-me
+     * authenticated | Users can access after logging in
      */
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception
     {
         return httpSecurity
-            // CSRF禁用，因为不使用session
+            // CSRF is disabled because session is not used
             .csrf(csrf -> csrf.disable())
-            // 禁用HTTP响应标头
+            // Disable HTTP response header
             .headers((headersCustomizer) -> {
                 headersCustomizer.cacheControl(cache -> cache.disable()).frameOptions(options -> options.sameOrigin());
             })
-            // 认证失败处理类
+            // Authentication failure handling class
             .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-            // 基于token，所以不需要session
+            // Based on token, so no need for session
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // 注解标记允许匿名访问的url
+            // Annotation tag url allows anonymous access
             .authorizeHttpRequests((requests) -> {
                 // Private chat attachments must never be exposed through static resource URLs.
                 requests.requestMatchers("/profile/edu-chat/**").denyAll();
                 permitAllUrl.getUrls().forEach(url -> requests.requestMatchers(url).permitAll());
-                // 对于登录login 注册register 验证码captchaImage 允许匿名访问
+                // For login login Register register Verification code captchaImage Allow anonymous access
                 requests.requestMatchers("/login", "/register", "/captchaImage").permitAll()
-                    // 静态资源，可匿名访问
+                    // Static resources, accessible anonymously
                     .requestMatchers(HttpMethod.GET, "/", "/*.html", "/**.html", "/**.css", "/**.js",
                         "/profile/ai-generated/**").permitAll()
                     .requestMatchers("/swagger-ui.html", "/v3/api-docs/**", "/swagger-ui/**", "/druid/**").authenticated()
-                    // SSE 流式端点也必须在建立连接时完成 JWT 鉴权
+                    // The SSE streaming endpoint must also complete JWT authentication when establishing the connection
                     .requestMatchers("/edu/ai/chat/stream").authenticated()
-                    // 除上面外的所有请求全部需要鉴权认证
+                    // All requests except the above require authentication and authentication
                     .anyRequest().authenticated();
             })
-            // 添加Logout filter
+            // Add Logout filter
             .logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
-            // 添加JWT filter
+            // Add JWT filter
             .addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class)
-            // 添加CORS filter
+            // Add CORS filter
             .addFilterBefore(corsFilter, JwtAuthenticationTokenFilter.class)
             .addFilterBefore(corsFilter, LogoutFilter.class)
             .build();
     }
 
     /**
-     * 强散列哈希加密实现
+     * Strong hash encryption implementation
      */
     @Bean
     public BCryptPasswordEncoder bCryptPasswordEncoder()

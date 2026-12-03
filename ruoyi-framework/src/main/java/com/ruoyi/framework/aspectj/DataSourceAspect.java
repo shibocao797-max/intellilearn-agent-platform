@@ -16,7 +16,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.datasource.DynamicDataSourceContextHolder;
 
 /**
- * 多数据源处理
+ * Multiple data source processing
  * 
  * @author ruoyi
  */
@@ -50,13 +50,13 @@ public class DataSourceAspect
         }
         finally
         {
-            // 销毁数据源 在执行方法之后
+            // Destroy the data source after executing the method
             DynamicDataSourceContextHolder.clearDataSourceType();
         }
     }
 
     /**
-     * 获取需要切换的数据源
+     * Get the data source that needs to be switched
      */
     public DataSource getDataSource(ProceedingJoinPoint point)
     {

@@ -11,9 +11,9 @@
         <section class="auth-form-panel" aria-labelledby="login-title">
         <div class="auth-form-content">
           <header class="auth-form-head">
-            <span class="auth-kicker">欢迎回来</span>
-            <h1 id="login-title">继续学习</h1>
-            <p>登录后，接着上次的内容继续。</p>
+            <span class="auth-kicker">Welcome back</span>
+            <h1 id="login-title">Continue learning</h1>
+            <p>Pick up where you left off.</p>
           </header>
 
           <div v-if="error" id="login-error" class="login-alert" role="alert" aria-live="polite">
@@ -28,52 +28,52 @@
 
           <form class="login-form" @submit.prevent="submit">
             <label class="field">
-              <span>账号</span>
+              <span>Username</span>
               <input
                 v-model.trim="form.username"
                 class="control standalone-control"
                 required
                 autocomplete="username"
-                placeholder="输入账号"
-                :aria-describedby="error ? 'login-error' : undefined"
+                placeholder="Enter username"
+                :aria-describedby="error ?'login-error' : undefined"
                 :aria-invalid="Boolean(error)"
               />
             </label>
 
             <label class="field">
-              <span>密码</span>
+              <span>Password</span>
               <div class="input-with-icon password-control">
                 <input
                   v-model="form.password"
                   class="control"
                   required
                   autocomplete="current-password"
-                  :type="showPassword ? 'text' : 'password'"
-                  placeholder="输入密码"
-                  :aria-describedby="error ? 'login-error' : undefined"
+                  :type="showPassword ?'text' : 'password'"
+                  placeholder="Enter password"
+                  :aria-describedby="error ?'login-error' : undefined"
                   :aria-invalid="Boolean(error)"
                 />
-                <button class="password-toggle" type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
-                  <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                <button class="password-toggle" type="button" :aria-label="showPassword ?'Hide password' : 'Show password'" @click="showPassword = !showPassword">
+                  <span class="material-symbols-outlined" aria-hidden="true">{{ showPassword ?'visibility_off' : 'visibility' }}</span>
                 </button>
               </div>
             </label>
 
             <label v-if="captchaEnabled" class="field">
-              <span>验证码</span>
+              <span>Verification code</span>
               <div class="captcha-row">
-                <button class="captcha-box" type="button" title="刷新验证码" aria-label="刷新验证码" @click="loadCaptcha">
-                  <img v-if="captchaImg" :src="captchaImg" alt="验证码" />
+                <button class="captcha-box" type="button" title="Refresh verification code" aria-label="Refresh verification code" @click="loadCaptcha">
+                  <img v-if="captchaImg" :src="captchaImg" alt="Verification code" />
                   <span v-else class="material-symbols-outlined" aria-hidden="true">refresh</span>
                 </button>
-                <input v-model.trim="form.code" class="control captcha-input" required autocomplete="one-time-code" inputmode="numeric" placeholder="输入验证码" :aria-describedby="error ? 'login-error' : undefined" :aria-invalid="Boolean(error)" />
+                <input v-model.trim="form.code" class="control captcha-input" required autocomplete="one-time-code" inputmode="numeric" placeholder="Enter verification code" :aria-describedby="error ?'login-error' : undefined" :aria-invalid="Boolean(error)" />
               </div>
             </label>
 
             <button class="primary-button auth-submit login-submit" type="submit" :disabled="loading">
               <span v-if="loading" class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
               <span v-else class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-              {{ loading ? '验证中' : '登录' }}
+              {{ loading ?'Signing in.' : 'Sign in' }}
             </button>
           </form>
         </div>
@@ -112,7 +112,7 @@ async function loadCaptcha() {
     const res = await authApi.captcha()
     captchaEnabled.value = res.captchaEnabled !== false
     form.uuid = res.uuid || ''
-    captchaImg.value = res.img ? `data:image/gif;base64,${res.img}` : ''
+    captchaImg.value = res.img ?`data:image/gif;base64,${res.img}` : ''
   } catch {
     captchaEnabled.value = false
   }
@@ -132,7 +132,7 @@ async function submit() {
     })
     if (!info?.user?.userId) {
       removeToken()
-      throw new Error('登录身份校验失败，请重试。')
+      throw new Error('Unable to verify your identity. Please sign in again.')
     }
     setAuthProfile({
       userId: info.user.userId,
@@ -145,7 +145,7 @@ async function submit() {
 
     router.replace(route.query.redirect || '/chat')
   } catch (e) {
-    error.value = e.message || '请检查账号、密码和验证码'
+    error.value = e.message || 'Check your username, password, and verification code.'
     if (captchaEnabled.value) await loadCaptcha()
   } finally {
     loading.value = false
@@ -154,7 +154,7 @@ async function submit() {
 
 onMounted(() => {
   form.username = String(route.query.username || '').trim()
-  successMessage.value = route.query.registered === '1' ? '注册完成，现在可以登录。' : ''
+  successMessage.value = route.query.registered === '1' ?'Your account is ready. You can sign in now.' : ''
   loadCaptcha()
 })
 </script>

@@ -9,7 +9,7 @@ export function normalizeResourceFilterType(type) {
 }
 
 export function parseResourceRef(value) {
-  const raw = value === undefined || value === null ? '' : String(value).trim()
+  const raw = value === undefined || value === null ?'' : String(value).trim()
   if (!raw) {
     return {
       raw: '',
@@ -52,7 +52,7 @@ export function parseResourceRef(value) {
     primaryId,
     numericId: toNumericId(primaryId),
     resourceType: normalizedType,
-    kind: normalizedType === 'quiz' ? 'quiz' : 'resource'
+    kind: normalizedType === 'quiz' ?'quiz' : 'resource'
   }
 }
 
@@ -133,7 +133,7 @@ export function normalizeResourcePayload(payload) {
 
   return {
     ...displayPayload,
-    id: numericId ?? displayPayload.id ?? '',
+    id: numericId ?? displayPayload.id ??'',
     type,
     resourceType: type,
     title: displayPayload.title || displayPayload.displayName || '',

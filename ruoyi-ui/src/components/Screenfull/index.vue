@@ -23,7 +23,7 @@ export default {
   methods: {
     click() {
       if (!screenfull.isEnabled) {
-        this.$message({ message: '你的浏览器不支持全屏', type: 'warning' })
+        this.$message({ message: 'Your browser does not support full screen', type: 'warning' })
         return false
       }
       screenfull.toggle()

@@ -3,50 +3,50 @@
     <div class="drawer-wrap">
       <div v-if="loading" class="drawer-loading">
         <i class="el-icon-loading"></i>
-        <span>加载中...</span>
+        <span>Loading...</span>
       </div>
       <div v-else-if="!dataList.length" class="drawer-empty">
         <i class="el-icon-document"></i>
-        <div>暂无字典数据</div>
+        <div>No dictionary data yet</div>
       </div>
       <template v-else>
         <el-row :gutter="12" class="stat-row">
           <el-col :span="disabledCount > 0 ? 8 : 12">
             <div class="stat-card">
               <div class="stat-num">{{ dataList.length }}</div>
-              <div class="stat-label">共计条目</div>
+              <div class="stat-label">Total entries</div>
             </div>
           </el-col>
           <el-col :span="disabledCount > 0 ? 8 : 12">
             <div class="stat-card">
               <div class="stat-num success">{{ normalCount }}</div>
-              <div class="stat-label">正常</div>
+              <div class="stat-label">Active</div>
             </div>
           </el-col>
           <el-col :span="8" v-if="disabledCount > 0">
             <div class="stat-card">
               <div class="stat-num danger">{{ disabledCount }}</div>
-              <div class="stat-label">停用</div>
+              <div class="stat-label">Disabled</div>
             </div>
           </el-col>
         </el-row>
         <div v-for="item in dataList" :key="item.dictCode" class="dict-item">
           <div class="dict-cell">
-            <div class="dict-cell-key">标签</div>
+            <div class="dict-cell-key">tag</div>
             <div class="dict-cell-val">
               <el-tag v-if="item.listClass && item.listClass !== 'default'" :type="item.listClass === 'primary' ? '' : item.listClass" size="small">{{ item.dictLabel }}</el-tag>
               <span v-else>{{ item.dictLabel }}</span>
             </div>
           </div>
           <div class="dict-cell">
-            <div class="dict-cell-key">键值</div>
+            <div class="dict-cell-key">key value</div>
             <div class="dict-cell-val">{{ item.dictValue }}</div>
           </div>
           <div class="dict-cell">
-            <div class="dict-cell-key">状态</div>
+            <div class="dict-cell-key">Status</div>
             <div class="dict-cell-val">
               <el-tag :type="item.status === '0' ? 'success' : 'danger'" size="small">
-                {{ item.status === '0' ? '正常' : '停用' }}
+                {{ item.status === '0' ? 'Active' : 'Disabled' }}
               </el-tag>
             </div>
           </div>

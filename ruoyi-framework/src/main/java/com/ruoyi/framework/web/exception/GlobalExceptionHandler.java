@@ -20,7 +20,7 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.html.EscapeUtil;
 
 /**
- * 全局异常处理器
+ * Global exception handler
  * 
  * @author ruoyi
  */
@@ -30,30 +30,30 @@ public class GlobalExceptionHandler
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
-     * 权限校验异常
+     * Permission verification exception
      */
     @ExceptionHandler(AccessDeniedException.class)
     public AjaxResult handleAccessDeniedException(AccessDeniedException e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',权限校验失败'{}'", requestURI, e.getMessage());
-        return AjaxResult.error(HttpStatus.FORBIDDEN, "没有权限，请联系管理员授权");
+        log.error("Request '{}', permission check failed: '{}'", requestURI, e.getMessage());
+        return AjaxResult.error(HttpStatus.FORBIDDEN, "Permission denied. Ask the administrator to grant access");
     }
 
     /**
-     * 请求方式不支持
+     * The request method is not supported
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public AjaxResult handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e,
             HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
+        log.error("Request '{}' does not support the '{}' method", requestURI, e.getMethod());
         return AjaxResult.error(e.getMessage());
     }
 
     /**
-     * 业务异常
+     * Handle business exceptions
      */
     @ExceptionHandler(ServiceException.class)
     public AjaxResult handleServiceException(ServiceException e, HttpServletRequest request)
@@ -64,18 +64,18 @@ public class GlobalExceptionHandler
     }
 
     /**
-     * 请求路径中缺少必需的路径变量
+     * A required path variable is missing from the request path
      */
     @ExceptionHandler(MissingPathVariableException.class)
     public AjaxResult handleMissingPathVariableException(MissingPathVariableException e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求路径中缺少必需的路径变量'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error(String.format("请求路径中缺少必需的路径变量[%s]", e.getVariableName()));
+        log.error("Required path variable missing for request '{}': system exception", requestURI, e);
+        return AjaxResult.error(String.format("Required path variable [%s] is missing", e.getVariableName()));
     }
 
     /**
-     * 请求参数类型不匹配
+     * Request parameter type mismatch
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public AjaxResult handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e, HttpServletRequest request)
@@ -86,34 +86,34 @@ public class GlobalExceptionHandler
         {
             value = EscapeUtil.clean(value);
         }
-        log.error("请求参数类型不匹配'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), value));
+        log.error("Request parameter type mismatch for '{}': system exception", requestURI, e);
+        return AjaxResult.error(String.format("Request parameter [%s] requires type '%s', but the supplied value is '%s'", e.getName(), e.getRequiredType().getName(), value));
     }
 
     /**
-     * 拦截未知的运行时异常
+     * Intercept unknown runtime exceptions
      */
     @ExceptionHandler(RuntimeException.class)
     public AjaxResult handleRuntimeException(RuntimeException e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return AjaxResult.error("系统处理失败，请稍后重试");
+        log.error("Unknown error for request '{}'", requestURI, e);
+        return AjaxResult.error("The request could not be processed. Please try again later");
     }
 
     /**
-     * 系统异常
+     * System exception
      */
     @ExceptionHandler(Exception.class)
     public AjaxResult handleException(Exception e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',发生系统异常.", requestURI, e);
-        return AjaxResult.error("系统处理失败，请稍后重试");
+        log.error("System error for request '{}'", requestURI, e);
+        return AjaxResult.error("The request could not be processed. Please try again later");
     }
 
     /**
-     * 自定义验证异常
+     * Custom validation exception
      */
     @ExceptionHandler(BindException.class)
     public AjaxResult handleBindException(BindException e)
@@ -124,7 +124,7 @@ public class GlobalExceptionHandler
     }
 
     /**
-     * 自定义验证异常
+     * Custom validation exception
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Object handleMethodArgumentNotValidException(MethodArgumentNotValidException e)
@@ -135,11 +135,11 @@ public class GlobalExceptionHandler
     }
 
     /**
-     * 演示模式异常
+     * Demo mode exception
      */
     @ExceptionHandler(DemoModeException.class)
     public AjaxResult handleDemoModeException(DemoModeException e)
     {
-        return AjaxResult.error("演示模式，不允许操作");
+        return AjaxResult.error("This operation is unavailable in demo mode");
     }
 }

@@ -30,7 +30,7 @@ import com.ruoyi.system.domain.SysAttachment;
 import com.ruoyi.system.mapper.SysAttachmentMapper;
 
 /**
- * 通用请求处理
+ * Generic request handling
  * 
  * @author ruoyi
  */
@@ -53,10 +53,10 @@ public class CommonController
     private static final String FILE_DELIMITER = ",";
 
     /**
-     * 通用下载请求
+     * Universal download request
      * 
-     * @param fileName 文件名称
-     * @param delete 是否删除
+     * @param fileName File name
+     * @param delete Whether to delete
      */
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/download")
@@ -67,12 +67,12 @@ public class CommonController
             assertDownloadAuthorized(fileName, Boolean.TRUE.equals(delete));
             if (!FileUtils.checkAllowDownload(fileName))
             {
-                throw new Exception(StringUtils.format("文件名称({})非法，不允许下载。 ", fileName));
+                throw new Exception(StringUtils.format("Invalid file name ({}); download is not permitted.", fileName));
             }
             String realFileName = System.currentTimeMillis() + fileName.substring(fileName.indexOf("_") + 1);
             response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
             FileUtils.setAttachmentResponseHeader(response, realFileName);
-            // 通过 FileStorageService 下载（本地 / MinIO 自动切换）
+            // Download via FileStorageService (local / MinIO automatic switching)
             fileStorageService.download(fileName, response);
             if (Boolean.TRUE.equals(delete))
             {
@@ -81,12 +81,12 @@ public class CommonController
         }
         catch (Exception e)
         {
-            log.error("下载文件失败", e);
+            log.error("Failed to download file", e);
         }
     }
 
     /**
-     * 通用上传请求（单个）
+     * Universal upload request (single)
      */
     @RateLimiter(time = 60, count = 20, limitType = LimitType.IP)
     @PostMapping("/upload")
@@ -99,12 +99,12 @@ public class CommonController
         }
         try
         {
-            // 通过 FileStorageService 上传（本地 / MinIO 自动切换）
+            // Upload via FileStorageService (local / MinIO automatic switching)
             String fileName = fileStorageService.upload(RuoYiConfig.getUploadPath(), file, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
             try
             {
                 recordAttachment(file, fileName, "COMMON_UPLOAD", null);
-                // MinIO 返回完整 HTTP URL，本地返回 /profile/... 相对路径
+                // MinIO returns the complete HTTP URL, and locally returns the relative path of /profile/...
                 String url = fileName.startsWith("http") ? fileName : serverConfig.getUrl() + fileName;
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("url", url);
@@ -121,13 +121,13 @@ public class CommonController
         }
         catch (Exception e)
         {
-            log.error("上传文件失败", e);
-            return AjaxResult.error("文件上传失败，请稍后重试");
+            log.error("Failed to upload file", e);
+            return AjaxResult.error("File upload failed. Please try again later");
         }
     }
 
     /**
-     * 通用上传请求（多个）
+     * Universal upload request (multiple)
      */
     @RateLimiter(time = 60, count = 5, limitType = LimitType.IP)
     @PostMapping("/uploads")
@@ -135,11 +135,11 @@ public class CommonController
     {
         if (files == null || files.isEmpty())
         {
-            return AjaxResult.error("请选择要上传的文件");
+            return AjaxResult.error("Select files to upload");
         }
         if (files.size() > MAX_BATCH_UPLOAD_FILES)
         {
-            return AjaxResult.error("批量上传最多支持" + MAX_BATCH_UPLOAD_FILES + "个文件");
+            return AjaxResult.error("Batch uploads support at most " + MAX_BATCH_UPLOAD_FILES + " files");
         }
         for (MultipartFile file : files)
         {
@@ -153,18 +153,18 @@ public class CommonController
         List<String> fileNames = new ArrayList<String>();
         try
         {
-            // 上传文件路径
+            // Upload file path
             String filePath = RuoYiConfig.getUploadPath();
             List<String> urls = new ArrayList<String>();
             List<String> newFileNames = new ArrayList<String>();
             List<String> originalFilenames = new ArrayList<String>();
             for (MultipartFile file : files)
             {
-                // 通过 FileStorageService 上传
+                // Upload via FileStorageService
                 String fileName = fileStorageService.upload(filePath, file, MimeTypeUtils.DEFAULT_ALLOWED_EXTENSION);
                 fileNames.add(fileName);
                 recordAttachment(file, fileName, "COMMON_UPLOAD", null);
-                // MinIO 返回完整 HTTP URL，本地返回 /profile/... 相对路径
+                // MinIO returns the complete HTTP URL, and locally returns the relative path of /profile/...
                 String url = fileName.startsWith("http") ? fileName : serverConfig.getUrl() + fileName;
                 urls.add(url);
                 newFileNames.add(FileUtils.getName(fileName));
@@ -180,8 +180,8 @@ public class CommonController
         catch (Exception e)
         {
             cleanupUploadedFiles(fileNames);
-            log.error("批量上传文件失败", e);
-            return AjaxResult.error("文件上传失败，请稍后重试");
+            log.error("Failed to upload batch of files", e);
+            return AjaxResult.error("File upload failed. Please try again later");
         }
     }
 
@@ -189,12 +189,12 @@ public class CommonController
     {
         if (file == null || file.isEmpty())
         {
-            return "上传文件不能为空";
+            return "An uploaded file is required";
         }
         if (file.getSize() > FileUploadUtils.DEFAULT_MAX_SIZE)
         {
             long maxSizeMb = FileUploadUtils.DEFAULT_MAX_SIZE / 1024 / 1024;
-            return StringUtils.format("单个文件不能超过 {} MB", maxSizeMb);
+            return StringUtils.format("Each file must not exceed {} MB", maxSizeMb);
         }
         return null;
     }
@@ -229,7 +229,7 @@ public class CommonController
     }
 
     /**
-     * 本地资源通用下载
+     * Universal download of local resources
      */
     @GetMapping("/download/resource")
     @PreAuthorize("isAuthenticated()")
@@ -241,18 +241,18 @@ public class CommonController
             assertDownloadAuthorized(resource, false);
             if (!FileUtils.checkAllowDownload(resource))
             {
-                throw new Exception(StringUtils.format("资源文件({})非法，不允许下载。 ", resource));
+                throw new Exception(StringUtils.format("Invalid resource file ({}); download is not permitted.", resource));
             }
-            // 下载名称
+            // Download name
             String downloadName = StringUtils.substringAfterLast(resource, "/");
             response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
             FileUtils.setAttachmentResponseHeader(response, downloadName);
-            // 通过 FileStorageService 下载（本地 / MinIO 自动切换）
+            // Download via FileStorageService (local / MinIO automatic switching)
             fileStorageService.download(resource, response);
         }
         catch (Exception e)
         {
-            log.error("下载文件失败", e);
+            log.error("Failed to download file", e);
         }
     }
 
@@ -300,7 +300,7 @@ public class CommonController
     }
 
     /**
-     * 通用文件删除请求
+     * Generic file deletion request
      */
     @PreAuthorize("@ss.hasPermi('system:attachment:list')")
     @DeleteMapping("/file")
@@ -310,7 +310,7 @@ public class CommonController
         {
             if (!FileUtils.checkAllowDownload(fileName))
             {
-                return AjaxResult.error(StringUtils.format("文件名称({})非法，不允许删除。", fileName));
+                return AjaxResult.error(StringUtils.format("Invalid file name ({}); deletion is not permitted.", fileName));
             }
             boolean deleted = fileStorageService.delete(fileName);
             if (deleted)
@@ -321,12 +321,12 @@ public class CommonController
                 }
                 return AjaxResult.success();
             }
-            return AjaxResult.error("删除文件失败");
+            return AjaxResult.error("Failed to delete file");
         }
         catch (Exception e)
         {
-            log.error("删除文件失败", e);
-            return AjaxResult.error("文件删除失败，请稍后重试");
+            log.error("Failed to delete file", e);
+            return AjaxResult.error("File deletion failed. Please try again later");
         }
     }
 }

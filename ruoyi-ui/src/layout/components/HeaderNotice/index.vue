@@ -2,15 +2,15 @@
   <div>
     <el-popover ref="noticePopover" placement="bottom-end" width="320" trigger="manual" :value="noticeVisible" popper-class="notice-popover">
       <div class="notice-header">
-        <span class="notice-title">通知公告</span>
-        <span class="notice-mark-all" @click="markAllRead">全部已读</span>
+        <span class="notice-title">Notices and Announcements</span>
+        <span class="notice-mark-all" @click="markAllRead">All read</span>
       </div>
-      <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> 加载中...</div>
-      <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>暂无公告</div>
+      <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> Loading...</div>
+      <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>No announcement yet</div>
       <div v-else>
         <div v-for="item in noticeList" :key="item.noticeId" class="notice-item" :class="{ 'is-read': item.isRead }" @click="previewNotice(item)">
           <el-tag size="mini" :type="item.noticeType === '1' ? 'warning' : 'success'" class="notice-tag">
-            {{ item.noticeType === '1' ? '通知' : '公告' }}
+            {{ item.noticeType === '1' ? 'Notifications' : 'Announcement' }}
           </el-tag>
           <span class="notice-item-title">{{ item.noticeTitle }}</span>
           <span class="notice-item-date">{{ item.createTime }}</span>
@@ -36,18 +36,18 @@ export default {
   components: { NoticeDetailView },
   data() {
     return {
-      noticeList: [], // 通知列表
-      unreadCount: 0, // 未读数量
-      noticeLoading: false, // 加载状态
-      noticeVisible: false, // 弹出层显示状态
-      noticeLeaveTimer: null // 鼠标离开计时器
+      noticeList: [], // Notification list
+      unreadCount: 0, // Unread quantity
+      noticeLoading: false, // Loading status
+      noticeVisible: false, // Pop-up layer display status
+      noticeLeaveTimer: null // Mouse away timer
     }
   },
   mounted() {
     this.loadNoticeTop()
   },
   methods: {
-    // 鼠标移入铃铛区域
+    // Move the mouse into the bell area
     onNoticeEnter() {
       clearTimeout(this.noticeLeaveTimer)
       this.noticeVisible = true
@@ -62,11 +62,11 @@ export default {
         }
       })
     },
-    // 鼠标离开铃铛区域
+    // The mouse leaves the bell area
     onNoticeLeave() {
       this.noticeLeaveTimer = setTimeout(() => { this.noticeVisible = false }, 150)
     },
-    // 加载顶部公告列表
+    // Load top announcement list
     loadNoticeTop() {
       this.noticeLoading = true
       listNoticeTop().then(res => {
@@ -76,7 +76,7 @@ export default {
         this.noticeLoading = false
       })
     },
-    // 预览公告详情
+    // Preview announcement details
     previewNotice(item) {
       if (!item.isRead) {
         markNoticeRead(item.noticeId).catch(() => {})
@@ -87,7 +87,7 @@ export default {
       }
       this.$refs.noticeViewRef.open(item.noticeId)
     },
-    // 全部已读
+    // All read
     markAllRead() {
       const ids = this.noticeList.map(n => n.noticeId).join(',')
       if (!ids) return

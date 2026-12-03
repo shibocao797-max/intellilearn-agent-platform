@@ -2,7 +2,7 @@
 
 ## Scope and Language
 
-Use English for README files, developer documentation, SQL seed content, issue and pull request text, commit messages, release notes, and GitHub project metadata. Do not translate stable identifiers, permission strings, API field names, or enum codes as part of a prose change. Existing multilingual input handling and UI localization are separate concerns.
+Use English for application UI, model instructions, source comments, README files, developer documentation, SQL seed content, issue and pull request text, commit messages, release notes, and GitHub project metadata. Do not translate stable identifiers, permission strings, API field names, or enum codes as part of a prose change. Preserve multilingual input and existing spreadsheet/data compatibility. Add a narrowly reviewed exact path and line entry to `scripts/ci/english-compatibility.json` for any required encoded compatibility literal; never encode UI prose to bypass the language check.
 
 ## Development Workflow
 

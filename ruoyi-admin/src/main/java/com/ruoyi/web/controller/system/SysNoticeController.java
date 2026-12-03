@@ -24,7 +24,7 @@ import com.ruoyi.system.service.ISysNoticeReadService;
 import com.ruoyi.system.service.ISysNoticeService;
 
 /**
- * 公告 信息操作处理
+ * Announcement Information Operation and Processing
  * 
  * @author ruoyi
  */
@@ -39,7 +39,7 @@ public class SysNoticeController extends BaseController
     private ISysNoticeReadService noticeReadService;
 
     /**
-     * 获取通知公告列表
+     * Get notification announcement list
      */
     @PreAuthorize("@ss.hasPermi('system:notice:list')")
     @GetMapping("/list")
@@ -51,7 +51,7 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 根据通知公告编号获取详细信息
+     * Get detailed information based on the notification announcement number
      */
     @GetMapping(value = "/{noticeId}")
     public AjaxResult getInfo(@PathVariable Long noticeId)
@@ -60,10 +60,10 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 新增通知公告
+     * New notification announcement
      */
     @PreAuthorize("@ss.hasPermi('system:notice:add')")
-    @Log(title = "通知公告", businessType = BusinessType.INSERT)
+    @Log(title = "Announcements", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysNotice notice)
     {
@@ -72,10 +72,10 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 修改通知公告
+     * Modification Notice Announcement
      */
     @PreAuthorize("@ss.hasPermi('system:notice:edit')")
-    @Log(title = "通知公告", businessType = BusinessType.UPDATE)
+    @Log(title = "Announcements", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysNotice notice)
     {
@@ -84,7 +84,7 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 首页顶部公告列表（返回全部正常公告，带当前用户已读标记，最多5条）
+     * Announcement list at the top of the home page (returns to all normal announcements, marked as read by the current user, up to 5)
      */
     @GetMapping("/listTop")
     @ResponseBody
@@ -99,7 +99,7 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 标记公告已读
+     * Mark announcement as read
      */
     @PostMapping("/markRead")
     @ResponseBody
@@ -111,7 +111,7 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 批量标记已读
+     * Batch mark as read
      */
     @PostMapping("/markReadAll")
     @ResponseBody
@@ -124,7 +124,7 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 仅从当前用户的最近通知中移除，不删除系统公告。
+     * Only removes recent notifications from the current user and does not delete system announcements.
      */
     @PostMapping("/hide")
     @ResponseBody
@@ -132,17 +132,17 @@ public class SysNoticeController extends BaseController
     {
         if (noticeId == null)
         {
-            return error("通知编号不能为空");
+            return error("A notification ID is required");
         }
         if (!noticeReadService.hideNoticeForUser(noticeId, getUserId()))
         {
-            return error("通知不存在或已不可见");
+            return error("Notification not found or no longer visible");
         }
         return success();
     }
 
     /**
-     * 已读用户列表数据
+     * Read user list data
      */
     @PreAuthorize("@ss.hasPermi('system:notice:list')")
     @GetMapping("/readUsers/list")
@@ -155,10 +155,10 @@ public class SysNoticeController extends BaseController
     }
 
     /**
-     * 删除通知公告
+     * Delete notification announcement
      */
     @PreAuthorize("@ss.hasPermi('system:notice:remove')")
-    @Log(title = "通知公告", businessType = BusinessType.DELETE)
+    @Log(title = "Announcements", businessType = BusinessType.DELETE)
     @DeleteMapping("/{noticeIds}")
     public AjaxResult remove(@PathVariable Long[] noticeIds)
     {

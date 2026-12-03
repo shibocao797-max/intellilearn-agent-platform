@@ -2,7 +2,7 @@
   <div class="chat-page" :class="{ 'trace-collapsed': traceCollapsed, 'trace-resizing': traceDragging }" :style="chatLayoutStyle">
     <section class="chat-stage">
       <div ref="chatScrollRef" class="chat-scroll" @scroll.passive="handleChatScroll">
-        <div class="date-pill">今天</div>
+        <div class="date-pill">Today</div>
 
         <div v-if="loadingHistory" class="history-loading">
           <SkeletonBlock height="120px" />
@@ -16,10 +16,10 @@
           <div class="message-stack">
             <div v-if="message.role !== 'user'" class="message-meta">
               <strong>{{ displayMessageAgent(message) }}</strong>
-              <span>系统</span>
+              <span>System</span>
             </div>
             <div class="message-bubble">
-              <p>{{ displayMessageContent(message) || '正在生成回复...' }}</p>
+              <p>{{ displayMessageContent(message) || 'Generating reply.' }}</p>
               <div v-if="message.attachments?.length" class="message-attachments">
                 <div v-for="attachment in message.attachments" :key="attachment.attachmentId || attachment.id || attachment.localId" class="message-attachment">
                   <span class="material-symbols-outlined">{{ attachmentIcon(attachment) }}</span>
@@ -30,18 +30,18 @@
                     class="attachment-download"
                     type="button"
                     :disabled="downloadingAttachmentIds.has(String(attachment.attachmentId))"
-                    :aria-label="`下载附件：${attachment.name}`"
-                    :title="downloadingAttachmentIds.has(String(attachment.attachmentId)) ? '正在下载' : '下载附件'"
+                    :aria-label="`Download attachment: ${attachment.name}`"
+                    :title="downloadingAttachmentIds.has(String(attachment.attachmentId)) ?'Downloading' : 'Download attachment'"
                     @click="downloadMessageAttachment(attachment)"
                   >
-                    <span class="material-symbols-outlined">{{ downloadingAttachmentIds.has(String(attachment.attachmentId)) ? 'progress_activity' : 'download' }}</span>
+                    <span class="material-symbols-outlined">{{ downloadingAttachmentIds.has(String(attachment.attachmentId)) ?'progress_activity' : 'download' }}</span>
                   </button>
                 </div>
               </div>
               <div v-if="visibleMessageResources(message).length" class="embedded-resources">
                 <div class="resource-heading">
                   <span class="material-symbols-outlined">auto_awesome</span>
-                  已生成资源
+                  Generated resources
                 </div>
                 <div class="embedded-grid">
                   <button
@@ -63,7 +63,7 @@
                         v-if="resourceImage(resource)"
                         class="embedded-thumb"
                         :src="resourceImage(resource)"
-                        :alt="resource.displayName || resource.title || '生成图片'"
+                        :alt="resource.displayName || resource.title || 'Generated image'"
                       />
                       <div v-else class="embedded-card-placeholder" :class="`placeholder-${resourceTypeOf(resource)}`">
                         <div class="embedded-placeholder-top">
@@ -78,22 +78,22 @@
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'quiz'">
                             <div class="embedded-quiz-preview">
-                              <span>选择题</span>
-                              <span>判断题</span>
-                              <span>简答题</span>
+                              <span>Multiple choice questions</span>
+                              <span>True or false</span>
+                              <span>Short answer</span>
                             </div>
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'video'">
                             <div class="embedded-video-preview">
                               <span class="material-symbols-outlined">play_circle</span>
-                              <strong>{{ isResourceProcessing(resource) ? '视频生成中' : '可点击播放' }}</strong>
+                              <strong>{{ isResourceProcessing(resource) ?'Generating video' : 'Click to play' }}</strong>
                               <small>{{ embeddedSummary(resource) }}</small>
                             </div>
                           </template>
                           <template v-else-if="resourceTypeOf(resource) === 'animation'">
                             <div class="embedded-animation-preview">
                               <span class="material-symbols-outlined">animation</span>
-                              <strong>{{ isResourceProcessing(resource) ? '动画生成中' : '交互动画' }}</strong>
+                              <strong>{{ isResourceProcessing(resource) ?'Generating animation' : 'Interactive animation' }}</strong>
                               <small>{{ embeddedSummary(resource) }}</small>
                             </div>
                           </template>
@@ -143,9 +143,9 @@
           <UiState
             compact
             icon="cloud_off"
-            title="会话记录暂时无法加载"
+            title="Session history could not be loaded"
             :description="historyError"
-            action-label="重新加载"
+            action-label="Reload"
             action-icon="refresh"
             @action="loadConversation(activeSessionId)"
           />
@@ -161,7 +161,7 @@
             action-icon="auto_awesome"
             @action="sendQuick"
           />
-          <div class="chat-quick-suggestions" aria-label="快捷提问建议">
+          <div class="chat-quick-suggestions" aria-label="Quick questions and suggestions">
             <button
               v-for="suggestion in chatGuide.suggestions"
               :key="suggestion"
@@ -195,8 +195,8 @@
                 v-if="attachment.status === 'error'"
                 type="button"
                 class="attachment-action"
-                :title="attachment.errorAction === 'delete' ? '重试移除' : '重新上传'"
-                :aria-label="attachment.errorAction === 'delete' ? '重试移除' : '重新上传'"
+                :title="attachment.errorAction === 'delete' ?'Retry removal' : 'Reupload'"
+                :aria-label="attachment.errorAction === 'delete' ?'Retry removal' : 'Reupload'"
                 :disabled="streaming"
                 @click="retryAttachment(attachment)"
               >
@@ -205,8 +205,8 @@
               <button
                 type="button"
                 class="attachment-action"
-                title="移除附件"
-                aria-label="移除附件"
+                title="Remove attachment"
+                aria-label="Remove attachment"
                 :disabled="streaming || attachment.status === 'removing'"
                 @click="removeAttachment(attachment)"
               >
@@ -225,8 +225,8 @@
               <button
                 type="button"
                 class="icon-button"
-                title="添加附件"
-                aria-label="添加附件"
+                title="Add attachment"
+                aria-label="Add attachment"
                 :disabled="streaming || speechProcessing"
                 @click="openAttachmentPicker"
               >
@@ -237,11 +237,11 @@
                 class="icon-button speech-button"
                 :class="{ recording: speechRecording, processing: speechProcessing }"
                 :disabled="streaming || speechProcessing"
-                :title="speechRecording ? '结束录音' : '语音输入'"
-                :aria-label="speechRecording ? '结束录音' : '语音输入'"
+                :title="speechRecording ?'End recording' : 'Voice input'"
+                :aria-label="speechRecording ?'End recording' : 'Voice input'"
                 @click="toggleSpeechRecording"
               >
-                <span class="material-symbols-outlined">{{ speechRecording ? 'stop_circle' : 'mic' }}</span>
+                <span class="material-symbols-outlined">{{ speechRecording ?'stop_circle' : 'mic' }}</span>
               </button>
               <span v-if="speechStatusText" class="composer-speech-status" :class="{ recording: speechRecording, processing: speechProcessing }">
                 <i></i>
@@ -254,18 +254,18 @@
               type="button"
               :class="{ cancelling: taskCancellationPending }"
               :disabled="taskCancellationPending"
-              :title="taskCancellationPending ? '正在停止任务' : '停止当前任务'"
-              :aria-label="taskCancellationPending ? '正在停止任务' : '停止当前任务'"
+              :title="taskCancellationPending ?'Stopping task' : 'Stop the current task'"
+              :aria-label="taskCancellationPending ?'Stopping task' : 'Stop the current task'"
               @click="cancelActiveTask"
             >
-              <span class="material-symbols-outlined" :class="{ rotating: taskCancellationPending }">{{ taskCancellationPending ? 'progress_activity' : 'stop' }}</span>
+              <span class="material-symbols-outlined" :class="{ rotating: taskCancellationPending }">{{ taskCancellationPending ?'progress_activity' : 'stop' }}</span>
             </button>
             <button
               v-else
               class="send-button"
               type="submit"
               :disabled="!canSend || speechRecording || speechProcessing || attachmentSendBlocked"
-              aria-label="发送消息"
+              aria-label="Send message"
             >
               <span class="material-symbols-outlined">send</span>
             </button>
@@ -280,8 +280,8 @@
       ref="traceTriggerRef"
       class="edge-restore-button edge-restore-right"
       type="button"
-      aria-label="查看生成过程"
-      title="查看生成过程"
+      aria-label="View the generation process"
+      title="View the generation process"
       aria-controls="chat-agent-trace"
       :aria-expanded="!traceCollapsed"
       @click="expandTrace"
@@ -294,7 +294,7 @@
       class="trace-resize-handle"
       role="separator"
       aria-orientation="vertical"
-      aria-label="调整右侧栏宽度"
+      aria-label="Adjust the width of the right column"
       @pointerdown.prevent.stop="startTraceResize"
     ></div>
 
@@ -304,24 +304,24 @@
       class="agent-trace"
       :class="{ collapsed: traceCollapsed }"
       tabindex="-1"
-      :inert="traceCollapsed ? '' : undefined"
-      :aria-hidden="traceCollapsed ? 'true' : 'false'"
+      :inert="traceCollapsed ?'' : undefined"
+      :aria-hidden="traceCollapsed ?'true' : 'false'"
     >
       <header class="trace-header">
         <button
           class="panel-toggle-button"
           type="button"
-          aria-label="右侧栏操作"
-          title="右侧栏操作"
+          aria-label="Toggle agent details panel"
+          title="Toggle agent details panel"
           @click="handleTraceHeaderToggle"
         >
           <span class="material-symbols-outlined">
-            {{ rightPanelMode === 'monitor' ? 'chevron_right' : 'view_sidebar' }}
+            {{ rightPanelMode === 'monitor' ?'chevron_right' : 'view_sidebar' }}
           </span>
         </button>
         <div class="trace-heading">
           <h2>
-            <span class="material-symbols-outlined">{{ rightPanelMode === 'monitor' ? 'psychology' : 'memory' }}</span>
+            <span class="material-symbols-outlined">{{ rightPanelMode === 'monitor' ?'psychology' : 'memory' }}</span>
             {{ rightPanelTitle }}
           </h2>
           <small>{{ rightPanelHint }}</small>
@@ -330,13 +330,13 @@
 
       <div class="trace-panel-tabs">
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'trace' }" @click="setRightPanelMode('trace')">
-          生成过程
+          Generation process
         </button>
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'monitor' }" @click="setRightPanelMode('monitor')">
-          调用详情
+          Call details
         </button>
         <button type="button" class="trace-tab" :class="{ active: rightPanelMode === 'split' }" @click="setRightPanelMode('split')">
-          完整详情
+          Full details
         </button>
       </div>
 
@@ -344,10 +344,10 @@
         <section v-if="showMonitorPanel" class="trace-section monitor-section">
           <div class="trace-section-head">
             <div>
-              <strong>智能体监控</strong>
+              <strong>Agent monitoring</strong>
               <small>{{ monitorSummary }}</small>
             </div>
-            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ? '运行中' : '待命' }}</span>
+            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?'Running' : 'Idle' }}</span>
           </div>
 
           <div class="monitor-groups">
@@ -373,10 +373,10 @@
         <section v-if="showTracePanel" class="trace-section trace-section-panel">
           <div class="trace-status">
             <div>
-              <span>当前阶段</span>
+              <span>Current stage</span>
               <strong>{{ currentPhaseLabel }}</strong>
             </div>
-            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ? '调度中' : '就绪' }}</span>
+            <span class="status-pill ai" :class="{ pulse: streaming }">{{ streaming ?'Scheduling' : 'Ready' }}</span>
           </div>
 
           <div class="trace-list">
@@ -410,9 +410,9 @@
         <header>
           <div>
             <span class="status-pill primary">{{ resourceTypeLabel(previewResource.resourceType || previewResource.type) }}</span>
-            <h3 id="resource-preview-title">{{ previewResource.displayName || previewResource.title || '生成资源' }}</h3>
+            <h3 id="resource-preview-title">{{ previewResource.displayName || previewResource.title || 'Generated resource' }}</h3>
           </div>
-          <button ref="resourcePreviewCloseRef" class="icon-button" type="button" aria-label="关闭预览" title="关闭预览" @click="closeResourcePreview">
+          <button ref="resourcePreviewCloseRef" class="icon-button" type="button" aria-label="Close preview" title="Close preview" @click="closeResourcePreview">
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
@@ -420,13 +420,13 @@
           <img
             v-if="resourceImage(previewResource)"
             :src="resourceImage(previewResource)"
-            :alt="previewResource.displayName || previewResource.title || '生成图片'"
+            :alt="previewResource.displayName || previewResource.title || 'Generated image'"
           />
           <iframe
             v-else-if="previewAnimationUrl"
             :src="previewAnimationUrl"
             class="preview-animation-frame"
-            title="动画预览"
+            title="Animation preview"
             sandbox="allow-scripts"
           ></iframe>
           <video
@@ -438,7 +438,7 @@
           ></video>
           <pre v-else-if="previewResourceText" class="preview-text-block">{{ previewResourceText }}</pre>
           <div v-else class="preview-status">
-            <span class="material-symbols-outlined">{{ isVideoResource(previewResource) ? 'movie' : resourceIcon(previewResource.resourceType || previewResource.type) }}</span>
+            <span class="material-symbols-outlined">{{ isVideoResource(previewResource) ?'movie' : resourceIcon(previewResource.resourceType || previewResource.type) }}</span>
             <p>{{ previewStatusText(previewResource) }}</p>
           </div>
         </div>
@@ -478,12 +478,12 @@ const workspace = useWorkspaceStore()
 const taskRuntime = useTaskRuntimeStore()
 
 const chatGuide = Object.freeze({
-  emptyTitle: '从一个知识点开始学习',
-  emptyDescription: '提出困惑、获得分步讲解，再继续完成练习和复盘。',
-  primaryAction: '开始示例学习',
-  inputPlaceholder: '输入想弄懂的知识点、困惑或练习需求...',
-  quickPrompt: '请用高中生能理解的方式解释量子物理中的叠加态，并生成思维导图和练习题。',
-  suggestions: ['先讲清核心概念', '给我一道分层练习题', '帮我制定下一步学习计划']
+  emptyTitle: 'Start with a topic',
+  emptyDescription: 'Ask a question, explore an explanation, or practice what you have learned.',
+  primaryAction: 'Start learning from examples',
+  inputPlaceholder: 'Ask about a topic or request practice questions.',
+  quickPrompt: 'Explain quantum superposition for a high school student, and generate a mind map and practice questions.',
+  suggestions: ['Explain the core concepts first', 'Give me a step-by-step practice question', 'Help me plan my next study session']
 })
 
 const messages = ref([])
@@ -529,16 +529,16 @@ const runtimeAnnouncement = computed(() => {
   const task = activeRuntimeTask.value
   if (!task) return ''
   const status = String(task.status || '').toUpperCase()
-  if (status === 'CANCELLING') return '正在停止当前任务。'
-  if (status === 'CANCELLED') return '当前任务已停止。'
-  if (status === 'FAILED') return `当前任务执行失败。${task.error || ''}`
-  if (status === 'SUCCEEDED') return '当前任务已完成，结果已经保存到会话。'
+  if (status === 'CANCELLING') return 'Stopping current task.'
+  if (status === 'CANCELLED') return 'The current task has been stopped.'
+  if (status === 'FAILED') return `Current task execution failed. ${task.error || ''}`
+  if (status === 'SUCCEEDED') return 'The task is complete. Results have been saved to the session.'
   const runningCount = Object.values(task.progressByAgent || {})
     .filter(progress => ['RUNNING', 'GENERATING', 'PROCESSING', 'REVISING', 'IN_PROGRESS'].includes(String(progress?.status || '').toUpperCase()))
     .length
   return runningCount
-    ? `任务正在后台执行，当前有 ${runningCount} 个智能体运行。${phaseLabel(task.currentPhase)}`
-    : `任务正在后台执行。${phaseLabel(task.currentPhase)}`
+    ?`The task is running in the background. Active agents: ${runningCount}. ${phaseLabel(task.currentPhase)}`
+    : `The task is executing in the background. ${phaseLabel(task.currentPhase)}`
 })
 const attachmentSendBlocked = computed(() => attachments.value.some(attachment => attachment.status !== 'ready'))
 const readyAttachmentIds = computed(() => attachments.value
@@ -577,37 +577,37 @@ const ACTIVE_TASK_STATUSES = new Set(['CREATED', 'ACCEPTED', 'PENDING', 'QUEUED'
 let failedTaskSubmission = null
 
 const monitorDefinitions = [
-  { key: 'textReply', description: '负责直接回答问题与对话讲解。', fixed: false },
-  { key: 'docGen', description: '负责生成系统化学习文档。', fixed: false },
-  { key: 'quizGen', description: '负责生成练习题与测验题库。', fixed: false },
-  { key: 'mindmapGen', description: '负责生成知识结构与思维导图。', fixed: false },
-  { key: 'codeGen', description: '负责生成代码案例与编程示例。', fixed: false },
-  { key: 'readingExpand', description: '负责补充阅读资料与拓展内容。', fixed: false },
-  { key: 'imageGen', description: '负责生成图片、配图与图解。', fixed: false },
-  { key: 'videoGen', description: '负责生成教学视频资源。', fixed: false },
-  { key: 'animationGen', description: '负责生成可播放教学动画。', fixed: false },
-  { key: 'profileUpdate', description: '负责更新学习画像。', fixed: true },
-  { key: 'qualityReview', description: '负责审核生成内容质量。', fixed: true },
-  { key: 'learningPath', description: '负责整理阶段化学习路径。', fixed: true },
-  { key: 'resourcePlanner', description: '负责汇总资源排序与推荐。', fixed: true }
+  { key: 'textReply', description: 'Answer questions and explain key concepts.', fixed: false },
+  { key: 'docGen', description: 'Generate structured learning documents.', fixed: false },
+  { key: 'quizGen', description: 'Generate practice and test questions.', fixed: false },
+  { key: 'mindmapGen', description: 'Organize knowledge into mind maps.', fixed: false },
+  { key: 'codeGen', description: 'Generate code examples.', fixed: false },
+  { key: 'readingExpand', description: 'Provide supplementary reading materials.', fixed: false },
+  { key: 'imageGen', description: 'Generate educational images and illustrations.', fixed: false },
+  { key: 'videoGen', description: 'Generate teaching videos.', fixed: false },
+  { key: 'animationGen', description: 'Generate interactive teaching animations.', fixed: false },
+  { key: 'profileUpdate', description: 'Update learner profiles.', fixed: true },
+  { key: 'qualityReview', description: 'Review generated content quality.', fixed: true },
+  { key: 'learningPath', description: 'Organize staged learning paths.', fixed: true },
+  { key: 'resourcePlanner', description: 'Recommend learning resources and their order.', fixed: true }
 ]
 
 const currentPhaseLabel = computed(() => phaseLabel(currentPhase.value))
 const rightPanelTitle = computed(() => {
-  if (rightPanelMode.value === 'monitor') return '调用详情'
-  if (rightPanelMode.value === 'split') return '完整执行详情'
-  return '生成过程'
+  if (rightPanelMode.value === 'monitor') return 'Call details'
+  if (rightPanelMode.value === 'split') return 'Full task details'
+  return 'Generation process'
 })
 const rightPanelHint = computed(() => {
-  if (rightPanelMode.value === 'monitor') return '按需查看本轮实际参与的 Agent 与执行状态。'
-  if (rightPanelMode.value === 'split') return '同时查看学习任务推进和本轮调用明细。'
-  return '仅在需要时查看本轮学习任务的处理进度。'
+  if (rightPanelMode.value === 'monitor') return 'Participating agents and their execution status.'
+  if (rightPanelMode.value === 'split') return 'Task progress and agent activity.'
+  return 'Progress through the current learning task.'
 })
 const monitorItems = computed(() => monitorDefinitions.map(definition => {
   const progress = agentProgressMap.value[definition.key] || null
   const selected = selectedAgents.value.includes(definition.key)
   const active = selected || Boolean(progress)
-  const status = String(progress?.status || (selected ? 'selected' : definition.fixed ? 'standby' : 'idle')).toLowerCase()
+  const status = String(progress?.status || (selected ?'selected' : definition.fixed ?'standby' : 'idle')).toLowerCase()
   return {
     key: definition.key,
     label: agentLabel(definition.key),
@@ -617,30 +617,30 @@ const monitorItems = computed(() => monitorDefinitions.map(definition => {
     statusLabel: monitorStatusLabel(status),
     tone: monitorTone(status, active),
     meta: progress?.durationMs
-      ? `耗时 ${formatDuration(progress.durationMs)}`
+      ?`Duration: ${formatDuration(progress.durationMs)}`
       : definition.fixed
-        ? '等待服务端流程调度'
+        ?'Waiting for the next workflow stage'
         : selected
-          ? '已加入本轮调度'
-          : '本轮未调用'
+          ?'Selected for this task'
+          : 'Not called this round'
   }
 }))
 const monitorSummary = computed(() => {
   const activeCount = monitorItems.value.filter(item => item.active).length
   const completedCount = monitorItems.value.filter(item => item.status === 'completed' || item.status === 'revised').length
-  return `本轮已调用 ${activeCount} 个，已完成 ${completedCount} 个`
+  return `Participating: ${activeCount} · Completed: ${completedCount}`
 })
 const monitorGroups = computed(() => ([
   {
     key: 'selected',
-    title: '本轮已调用',
-    subtitle: '当前会话实际参与的智能体',
+    title: 'Called this round',
+    subtitle: 'Agents actually participating in the current session',
     items: monitorItems.value.filter(item => item.active)
   },
   {
     key: 'available',
-    title: '可调用智能体',
-    subtitle: '当前系统可用，但本轮未参与',
+    title: 'Available agents',
+    subtitle: 'Available but not participating in this task',
     items: monitorItems.value.filter(item => !item.active)
   }
 ]))
@@ -662,11 +662,11 @@ const traceSteps = computed(() => {
   }
   const doneIndex = phaseOrder[currentPhase.value] ?? -1
   const specs = [
-    ['intent', '意图分析', '识别当前问题的学习目标与资源需求。'],
-    ['profile', '画像更新', '加载并更新当前学习者画像。'],
-    ['dispatch', '智能体调度', selectedAgents.value.length ? selectedAgents.value.map(agentLabel).join('、') : '根据问题自动选择合适的智能体。'],
-    ['review', '质量审核', '审核生成内容并决定是否修订。'],
-    ['path', '学习路径', '整理下一步建议和资源组合。']
+    ['intent', 'Intent analysis', 'Identify the learning objectives and resource requirements of the current problem.'],
+    ['profile', 'Profile update', 'Load and update the current learner profile.'],
+    ['dispatch', 'Agent scheduling', selectedAgents.value.length ? selectedAgents.value.map(agentLabel).join(', ') : 'Automatically select the appropriate agent based on the problem.'],
+    ['review', 'Quality review', 'Review the generated content and decide whether to revise it.'],
+    ['path', 'Learning path', 'Organize next step suggestions and resource combinations.']
   ]
   return specs.map((item, index) => {
     const running = streaming.value && index === Math.max(0, Math.min(specs.length - 1, doneIndex < 0 ? 0 : doneIndex))
@@ -675,8 +675,8 @@ const traceSteps = computed(() => {
       key: item[0],
       title: item[1],
       description: item[2],
-      status: done ? 'done' : running ? 'running' : 'pending',
-      statusText: done ? '完成' : running ? '运行中' : '待处理'
+      status: done ?'done' : running ?'running' : 'pending',
+      statusText: done ?'Complete' : running ?'Running' : 'Pending'
     }
   })
 })
@@ -693,54 +693,54 @@ const previewResourceText = computed(() => {
   if (content) return cleanAiDisplayText(content, { keepCodeBlocks: false })
   if (description) return cleanAiDisplayText(description, { keepCodeBlocks: false })
   if (type === 'quiz') {
-    return title ? `题库资源：${title}\n\n该题库已经保留在当前会话中，可继续在会话上下文里查看与追问。` : '该题库资源已生成。'
+    return title ?`Question bank: ${title}\n\nThis question bank is saved in the current session. Continue the conversation to ask follow-up questions.` : 'The question bank has been generated.'
   }
   return ''
 })
 
 function displayMessageContent(message) {
-  if (message?.role === 'user' && !message?.content && message?.attachments?.length) return '已发送附件'
+  if (message?.role === 'user' && !message?.content && message?.attachments?.length) return 'Attachment sent'
   if (message?.role !== 'user' && !message?.content && message?.statusMessage) return message.statusMessage
-  if (message?.role !== 'user' && !message?.content && message?.taskStatus === 'SUCCEEDED') return '任务已完成，但没有返回可展示内容。'
+  if (message?.role !== 'user' && !message?.content && message?.taskStatus === 'SUCCEEDED') return 'The task completed without displayable content.'
   return cleanAiDisplayText(message?.content || '', { keepCodeBlocks: true })
 }
 
 function phaseLabel(phase) {
   const map = {
-    START: '开始分析',
-    PROFILE_LOADED: '画像加载',
-    PROFILE_UPDATED: '画像更新',
-    INTENT_ANALYZED: '意图分析完成',
-    QUALITY_REVIEWING: '质量审核',
-    QUALITY_CORRECTING: '内容修订',
-    QUALITY_REVIEWED: '质量审核完成',
-    LEARNING_PATH_PLANNING: '学习路径规划',
-    LEARNING_PATH_READY: '学习路径已就绪',
-    LEARNING_PATH_SKIPPED: '跳过学习路径',
-    RESOURCE_PLANNING: '资源规划',
-    RESOURCE_PLAN_READY: '资源规划已就绪',
-    RESOURCE_PLAN_SKIPPED: '跳过资源规划',
-    AGENTS_DONE: '智能体完成',
-    DONE: '已完成',
-    FAILED: '执行失败',
-    CANCELLED: '已停止'
+    START: 'Start analysis',
+    PROFILE_LOADED: 'Profile loading',
+    PROFILE_UPDATED: 'Profile update',
+    INTENT_ANALYZED: 'Intent analysis completed',
+    QUALITY_REVIEWING: 'Quality review',
+    QUALITY_CORRECTING: 'Content revision',
+    QUALITY_REVIEWED: 'Quality review completed',
+    LEARNING_PATH_PLANNING: 'Learning path planning',
+    LEARNING_PATH_READY: 'Learning path is ready',
+    LEARNING_PATH_SKIPPED: 'Learning path skipped',
+    RESOURCE_PLANNING: 'Resource planning',
+    RESOURCE_PLAN_READY: 'Resource plan ready',
+    RESOURCE_PLAN_SKIPPED: 'Resource planning skipped',
+    AGENTS_DONE: 'Content generation completed',
+    DONE: 'Completed',
+    FAILED: 'Failed',
+    CANCELLED: 'Stopped'
   }
-  return map[String(phase || '').trim()] || '等待输入'
+  return map[String(phase || '').trim()] || 'Waiting for input'
 }
 
 function monitorStatusLabel(status) {
   const map = {
-    idle: '未调用',
-    standby: '待命',
-    selected: '已调度',
-    running: '运行中',
-    completed: '已完成',
-    revising: '修订中',
-    revised: '已修订',
-    failed: '失败',
-    revision_failed: '修订失败'
+    idle: 'not called',
+    standby: 'Idle',
+    selected: 'Scheduled',
+    running: 'Running',
+    completed: 'Completed',
+    revising: 'Under revision',
+    revised: 'Revised',
+    failed: 'failed',
+    revision_failed: 'Revision failed'
   }
-  return map[status] || '待命'
+  return map[status] || 'Idle'
 }
 
 function monitorTone(status, active) {
@@ -814,9 +814,9 @@ function isCoordinatorAgent(value) {
     'coordinator',
     'orchestrator',
     'maincoordinator',
-    '主协调agent',
-    '主协调智能体',
-    '协调智能体'
+    'Main coordinator agent',
+    'Main coordination agent',
+    'Coordinating agents'
   ].includes(normalized)
 }
 
@@ -926,7 +926,7 @@ async function loadConversation(targetSessionId = activeSessionId.value) {
     scrollToBottom('auto')
   } catch (error) {
     if (requestId !== latestConversationRequest) return
-    historyError.value = error?.message || '请检查网络连接或稍后重试。'
+    historyError.value = error?.message || 'Please check your network connection or try again later.'
   } finally {
     if (requestId === latestConversationRequest) {
       loadingHistory.value = false
@@ -967,7 +967,7 @@ async function handleAttachmentSelection(event) {
   try {
     if (!activeSessionId.value) await createSession()
   } catch (error) {
-    window.alert(error?.message || '创建会话失败，暂时无法上传附件。')
+    window.alert(error?.message || 'Could not create a session. Attachments cannot be uploaded yet.')
     return
   }
 
@@ -975,7 +975,7 @@ async function handleAttachmentSelection(event) {
   const newAttachments = files.map(file => ({
     localId: `attachment-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     file,
-    name: file.name || '未命名文件',
+    name: file.name || 'Unnamed file',
     size: file.size,
     type: file.type,
     status: 'uploading',
@@ -1007,7 +1007,7 @@ async function uploadAttachment(attachment) {
     const payload = response?.data || response || {}
     const attachmentId = payload.attachmentId ?? payload.id
     if (attachmentId === undefined || attachmentId === null || attachmentId === '') {
-      throw new Error('附件上传接口未返回附件编号')
+      throw new Error('The upload response did not include an attachment ID.')
     }
     const pending = attachments.value.find(item => item.localId === attachment.localId)
     if (!pending) return
@@ -1020,7 +1020,7 @@ async function uploadAttachment(attachment) {
     const pending = attachments.value.find(item => item.localId === attachment.localId)
     if (!pending || controller.signal.aborted || error?.name === 'AbortError') return
     pending.status = 'error'
-    pending.error = error?.message || '上传失败，请重试。'
+    pending.error = error?.message || 'Upload failed. Please retry.'
     pending.controller = null
     pending.errorAction = 'upload'
   }
@@ -1036,7 +1036,7 @@ async function retryAttachment(attachment) {
     try {
       await createSession()
     } catch (error) {
-      attachment.error = error?.message || '创建会话失败，无法重新上传。'
+      attachment.error = error?.message || 'Could not create a session. The attachment could not be uploaded again.'
       return
     }
   }
@@ -1061,7 +1061,7 @@ async function removeAttachment(attachment) {
     attachments.value = attachments.value.filter(item => item.localId !== attachment.localId)
   } catch (error) {
     attachment.status = 'error'
-    attachment.error = error?.message || '移除附件失败，请重试。'
+    attachment.error = error?.message || 'Failed to remove the attachment. Please retry.'
     attachment.errorAction = 'delete'
   }
 }
@@ -1071,7 +1071,7 @@ function normalizeMessageAttachment(attachment) {
   const attachmentId = attachment.attachmentId ?? attachment.id
   return {
     attachmentId,
-    name: attachment.name || attachment.fileName || '附件',
+    name: attachment.name || attachment.fileName || 'Attachment',
     size: Number(attachment.size ?? attachment.fileSize ?? 0),
     type: attachment.type || attachment.contentType || ''
   }
@@ -1093,7 +1093,7 @@ async function downloadMessageAttachment(attachment) {
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
   } catch (error) {
-    window.alert(error?.message || '附件下载失败，请稍后重试。')
+    window.alert(error?.message || 'Attachment download failed. Please try again later.')
   } finally {
     const next = new Set(downloadingAttachmentIds.value)
     next.delete(key)
@@ -1113,11 +1113,11 @@ function attachmentIcon(attachment) {
 }
 
 function attachmentStatusLabel(attachment) {
-  if (attachment.status === 'uploading') return '上传中'
-  if (attachment.status === 'removing') return '正在移除'
-  if (attachment.status === 'ready' && attachment.serverStatus === 'READY_IMAGE') return '图片已上传，当前对话不读取图片内容'
-  if (attachment.status === 'ready') return '已附加'
-  return attachment.error || '上传失败'
+  if (attachment.status === 'uploading') return 'Uploading'
+  if (attachment.status === 'removing') return 'Removing'
+  if (attachment.status === 'ready' && attachment.serverStatus === 'READY_IMAGE') return 'Image uploaded; image contents are not read in this conversation'
+  if (attachment.status === 'ready') return 'attached'
+  return attachment.error || 'Upload failed'
 }
 
 function formatAttachmentSize(size) {
@@ -1140,13 +1140,13 @@ async function toggleSpeechRecording() {
 async function startSpeechRecording() {
   if (!navigator.mediaDevices?.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) {
     speechStatusText.value = ''
-    window.alert('当前浏览器不支持语音输入，请使用最新版 Chrome 或 Edge。')
+    window.alert('Voice input is unavailable in this browser. Try a current version of Chrome or Edge.')
     return
   }
 
   speechChunks.value = []
   speechProcessing.value = true
-  speechStatusText.value = '正在准备麦克风...'
+  speechStatusText.value = 'Preparing microphone.'
   const requestVersion = ++speechRequestVersion
   try {
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext
@@ -1181,7 +1181,7 @@ async function startSpeechRecording() {
     speechSource.value = source
     speechProcessor.value = processor
     speechRecording.value = true
-    speechStatusText.value = '正在录音，点击麦克风结束'
+    speechStatusText.value = 'Recording; select the microphone to stop'
     speechStopTimer = window.setTimeout(() => {
       if (speechRecording.value) stopSpeechRecording({ timedOut: true })
     }, MAX_SPEECH_RECORDING_MS)
@@ -1190,8 +1190,8 @@ async function startSpeechRecording() {
     cleanupSpeechAudio()
     speechStatusText.value = ''
     window.alert(error?.name === 'NotAllowedError'
-      ? '麦克风权限未开启，请在浏览器地址栏允许使用麦克风后重试。'
-      : (error?.message || '启动语音输入失败，请检查麦克风。'))
+      ?'Microphone access is blocked. Allow microphone access in your browser and try again.'
+      : (error?.message || 'Could not start voice input. Check your microphone.'))
   } finally {
     if (requestVersion === speechRequestVersion) speechProcessing.value = false
   }
@@ -1209,12 +1209,12 @@ async function stopSpeechRecording({ timedOut = false } = {}) {
 
   if (!chunks.length) {
     speechStatusText.value = ''
-    window.alert('没有采集到语音，请重新录制。')
+    window.alert('No audio was recorded. Please try again.')
     return
   }
 
   speechProcessing.value = true
-  speechStatusText.value = timedOut ? '录音达到上限，正在识别语音...' : '录音已结束，正在识别语音...'
+  speechStatusText.value = timedOut ?'Recording limit reached. Transcribing audio.' : 'Recording ended. Transcribing audio.'
   const requestVersion = ++speechRequestVersion
   speechAbortController?.abort()
   speechAbortController = new AbortController()
@@ -1228,14 +1228,14 @@ async function stopSpeechRecording({ timedOut = false } = {}) {
     if (speechDisposed || requestVersion !== speechRequestVersion) return
     const text = String(response?.data?.text || '').trim()
     if (!text) {
-      throw new Error('未识别到有效语音内容')
+      throw new Error('No speech was recognized')
     }
-    input.value = input.value ? `${input.value} ${text}` : text
-    speechStatusText.value = '语音已转成文字，可直接发送'
+    input.value = input.value ?`${input.value} ${text}` : text
+    speechStatusText.value = 'Transcription ready to send'
   } catch (error) {
     if (speechDisposed || requestVersion !== speechRequestVersion || error?.name === 'AbortError') return
     speechStatusText.value = ''
-    window.alert(error?.message || '语音识别失败，请重试。')
+    window.alert(error?.message || 'Speech recognition failed. Please retry.')
   } finally {
     if (requestVersion === speechRequestVersion) {
       speechProcessing.value = false
@@ -1384,7 +1384,7 @@ async function send() {
     }
     assistant.pendingTask = false
     streaming.value = false
-    streamError.value = error?.message || '任务创建失败，请稍后重试。'
+    streamError.value = error?.message || 'Task creation failed. Please try again later.'
     currentPhase.value = 'FAILED'
     assistant.content = streamError.value
     input.value = text
@@ -1411,8 +1411,8 @@ async function cancelActiveTask() {
     await taskRuntime.cancelTask(task.taskId)
   } catch (error) {
     const assistant = messages.value.find(message => message.taskId === task.taskId)
-    if (assistant && !assistant.content) assistant.statusMessage = error?.message || '停止任务失败，请稍后重试。'
-    streamError.value = error?.message || '停止任务失败，请稍后重试。'
+    if (assistant && !assistant.content) assistant.statusMessage = error?.message || 'Could not stop the task. Please try again later.'
+    streamError.value = error?.message || 'Could not stop the task. Please try again later.'
   }
 }
 
@@ -1426,7 +1426,7 @@ function syncRuntimeTask(task) {
 
   const status = String(task.status || '').toUpperCase()
   streaming.value = ACTIVE_TASK_STATUSES.has(status)
-  currentPhase.value = task.currentPhase || (status === 'SUCCEEDED' ? 'DONE' : status === 'FAILED' ? 'FAILED' : status === 'CANCELLED' ? 'CANCELLED' : currentPhase.value)
+  currentPhase.value = task.currentPhase || (status === 'SUCCEEDED' ?'DONE' : status === 'FAILED' ?'FAILED' : status === 'CANCELLED' ?'CANCELLED' : currentPhase.value)
   selectedAgents.value = Array.isArray(task.selectedAgents) ? [...task.selectedAgents] : []
   agentProgressMap.value = task.progressByAgent && typeof task.progressByAgent === 'object' ? { ...task.progressByAgent } : {}
   eventLog.value = Array.isArray(task.events)
@@ -1453,7 +1453,7 @@ function syncRuntimeTask(task) {
     const runtimeResources = Array.isArray(task.resources) ? task.resources : []
     runtimeResources.forEach(resource => appendResource(assistant, resource))
     if (status === 'FAILED' && streamError.value && !assistant.content) assistant.content = streamError.value
-    if (status === 'CANCELLED' && !assistant.content) assistant.content = '本轮任务已停止。'
+    if (status === 'CANCELLED' && !assistant.content) assistant.content = 'Learning task has been stopped.'
   }
 
   if (!ACTIVE_TASK_STATUSES.has(status) && task.taskId && !reloadedTerminalTasks.has(task.taskId)) {
@@ -1569,8 +1569,8 @@ function resourceReviewStatus(resource) {
 
 function resourceReviewLabel(resource) {
   const labels = {
-    published: '已发布',
-    reviewing: '审核中'
+    published: 'Published',
+    reviewing: 'Under review'
   }
   return labels[resourceReviewStatus(resource)] || ''
 }
@@ -1595,12 +1595,12 @@ function isResourceProcessing(resource) {
 
 function readableResourceStatus(status) {
   const normalized = String(status || '').toLowerCase()
-  if (normalized === 'completed') return '已完成'
-  if (normalized === 'failed') return '暂不可用'
-  if (normalized === 'processing') return '生成中'
-  if (normalized === 'pending') return '排队中'
-  if (normalized === 'submitted') return '已提交'
-  return normalized || '等待生成'
+  if (normalized === 'completed') return 'Completed'
+  if (normalized === 'failed') return 'Unavailable'
+  if (normalized === 'processing') return 'Generating'
+  if (normalized === 'pending') return 'Queuing'
+  if (normalized === 'submitted') return 'Submitted'
+  return normalized || 'Waiting for generation'
 }
 
 function embeddedSummary(resource) {
@@ -1613,47 +1613,47 @@ function embeddedSummary(resource) {
 
   const type = resourceTypeOf(resource)
   const fallback = {
-    mindmap: '已生成结构化知识梳理，可点击查看导图详情。',
-    code: '包含可运行代码与关键实现说明。',
-    quiz: '已整理练习题与答案解析，可进入查看。',
-    video: isResourceProcessing(resource) ? '视频正在生成中，稍后可播放。' : '视频资源已生成，可进入播放查看。',
-    animation: isResourceProcessing(resource) ? '动画正在生成中，稍后可交互预览。' : '可播放教学动画已准备完成。',
-    article: '已生成拓展阅读内容，可进入查看完整文本。',
-    document: '已生成学习文档，可进入查看完整内容。',
-    image: '已生成教学配图，可进入放大查看。'
+    mindmap: 'A structured knowledge map is ready to explore.',
+    code: 'Contains runnable code and key implementation instructions.',
+    quiz: 'Practice questions and answer explanations are ready.',
+    video: isResourceProcessing(resource) ?'The video is being generated. Playback will be available when it is ready.' : 'The teaching video is ready to play.',
+    animation: isResourceProcessing(resource) ?'The animation is being generated. An interactive preview will be available when it is ready.' : 'The interactive teaching animation is ready.',
+    article: 'Further reading is ready to open.',
+    document: 'The learning document is ready to read.',
+    image: 'The educational image is ready to open at full size.'
   }
 
-  return fallback[type] || '该资源可点击进入查看详情。'
+  return fallback[type] || 'Open this resource to view its details.'
 }
 
 function embeddedFooterLabel(resource) {
-  if (resourceGenerationFailed(resource)) return '暂不可用'
+  if (resourceGenerationFailed(resource)) return 'Unavailable'
   if (isResourceProcessing(resource)) return readableResourceStatus(resource?.mediaStatus || resource?.statusText)
   const reviewLabel = resourceReviewLabel(resource)
   if (reviewLabel) return reviewLabel
   if (resource?.duration) return resource.duration
   if (resource?.tag) return sanitizeDisplayText(resource.tag)
-  if (isVideoResource(resource) && resourceVideo(resource)) return '可播放'
-  if (isAnimationResource(resource)) return '可交互'
-  return 'AI 生成'
+  if (isVideoResource(resource) && resourceVideo(resource)) return 'Playable'
+  if (isAnimationResource(resource)) return 'Interactive'
+  return 'AI generate'
 }
 
 function embeddedStateLabel(resource) {
-  if (resourceGenerationFailed(resource)) return '暂不可用'
+  if (resourceGenerationFailed(resource)) return 'Unavailable'
   if (isResourceProcessing(resource)) return readableResourceStatus(resource?.mediaStatus || resource?.statusText)
   const reviewLabel = resourceReviewLabel(resource)
   if (reviewLabel) return reviewLabel
-  if (isVideoResource(resource)) return resourceVideo(resource) ? '视频资源' : '等待预览'
-  if (isAnimationResource(resource)) return '动态演示'
-  if (resourceTypeOf(resource) === 'quiz') return '练习资源'
-  if (resourceTypeOf(resource) === 'code') return '示例代码'
-  return '可查看'
+  if (isVideoResource(resource)) return resourceVideo(resource) ?'Video resources' : 'Waiting for preview'
+  if (isAnimationResource(resource)) return 'Dynamic demonstration'
+  if (resourceTypeOf(resource) === 'quiz') return 'Practice resources'
+  if (resourceTypeOf(resource) === 'code') return 'Sample code'
+  return 'Ready to view'
 }
 
 function embeddedCodePreview(resource) {
   const content = String(resource?.content || resource?.description || '').trim()
   if (!content) {
-    return 'def solve():\n    pass\n\n# 点击查看完整示例'
+    return 'def solve():\n    pass\n\n# Click to view the complete example'
   }
 
   const cleaned = content
@@ -1665,7 +1665,7 @@ function embeddedCodePreview(resource) {
     .slice(0, 4)
     .join('\n')
 
-  return cleaned || 'def solve():\n    pass\n\n# 点击查看完整示例'
+  return cleaned || 'def solve():\n    pass\n\n# Click to view the complete example'
 }
 
 function embeddedPlaceholderLineWidths(resource) {
@@ -1683,27 +1683,27 @@ function embeddedPlaceholderLineWidths(resource) {
 }
 
 function embeddedProgressWidth(resource) {
-  return String(resource?.mediaStatus || '').toLowerCase() === 'processing' ? '82%' : '36%'
+  return String(resource?.mediaStatus || '').toLowerCase() === 'processing' ?'82%' : '36%'
 }
 
 function videoStatusLabel(resource) {
   const status = String(resource?.mediaStatus || '').toLowerCase()
-  if (status === 'completed' && resourceVideo(resource)) return '可播放'
-  if (status === 'failed') return '暂不可用'
-  if (status === 'processing' || status === 'pending') return '生成中'
-  if (status === 'submitted') return '已提交'
-  return resourceVideo(resource) ? '点击播放' : '等待生成'
+  if (status === 'completed' && resourceVideo(resource)) return 'Playable'
+  if (status === 'failed') return 'Unavailable'
+  if (status === 'processing' || status === 'pending') return 'Generating'
+  if (status === 'submitted') return 'Submitted'
+  return resourceVideo(resource) ?'Click to play' : 'Waiting for generation'
 }
 
 function previewStatusText(resource) {
-  if (!resource) return '资源预览不可用'
+  if (!resource) return 'Resource preview is not available'
   if (isVideoResource(resource)) {
-    return `视频正在生成，当前状态：${videoStatusLabel(resource)}`
+    return `The video is being generated. Current status: ${videoStatusLabel(resource)}`
   }
   if (isAnimationResource(resource)) {
-    return isResourceProcessing(resource) ? `动画正在生成，当前状态：${readableResourceStatus(resource?.mediaStatus || resource?.statusText)}` : '该动画预览正在准备中，请稍后再次打开。'
+    return isResourceProcessing(resource) ?`The animation is being generated. Current status: ${readableResourceStatus(resource?.mediaStatus || resource?.statusText)}` : 'The animation preview is not ready. Please try again later.'
   }
-  return '该资源暂时没有可展示的预览内容。'
+  return 'This resource currently has no preview content to display.'
 }
 
 function upsertMessageResource(targetMessage, resource) {
@@ -1998,7 +1998,7 @@ function pauseAttachmentUploads() {
     attachment.controller?.abort()
     attachment.controller = null
     attachment.status = 'error'
-    attachment.error = '页面已离开，附件上传已暂停，请重新上传。'
+    attachment.error = 'Upload paused when you left this page. Please upload the attachment again.'
     attachment.errorAction = 'upload'
   })
 }

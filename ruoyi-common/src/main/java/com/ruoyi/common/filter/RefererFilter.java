@@ -13,14 +13,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 防盗链过滤器
+ * Anti-hotlink filter
  * 
  * @author ruoyi
  */
 public class RefererFilter implements Filter
 {
     /**
-     * 允许的域名列表
+     * List of allowed domain names
      */
     public List<String> allowedDomains;
 
@@ -40,14 +40,14 @@ public class RefererFilter implements Filter
 
         String referer = req.getHeader("Referer");
 
-        // 如果Referer为空，拒绝访问
+        // If Referer is empty, access is denied
         if (referer == null || referer.isEmpty())
         {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied: Referer header is required");
             return;
         }
 
-        // 检查Referer是否在允许的域名列表中
+        // Check if Referer is in the allowed domain name list
         boolean allowed = false;
         for (String domain : allowedDomains)
         {
@@ -58,7 +58,7 @@ public class RefererFilter implements Filter
             }
         }
 
-        // 根据检查结果决定是否放行
+        // Determine whether to release based on the inspection results
         if (allowed)
         {
             chain.doFilter(request, response);

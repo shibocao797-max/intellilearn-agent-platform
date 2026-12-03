@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /**
- * 学习报告 Controller — 聚合多数据源生成真实学习报告
+ * Learning Report Controller - Aggregate multiple data sources to generate real learning reports
  *
  * @author edu-agent
  */
@@ -22,10 +22,10 @@ public class EduReportController extends BaseController {
     private IEduReportService eduReportService;
 
     /**
-     * 学习总览 — 供用户首页统计卡片 + 图表使用
+     * Learning Overview - For use by the statistics card + chart on the user homepage
      *
      * GET /edu/report/summary
-     * 返回: todayMinutes, masteredConcepts, quizTotal, quizCorrectRate,
+     * Return : todayMinutes, masteredConcepts, quizTotal, quizCorrectRate,
      *       consecutiveDays, totalStudyHours, completedNodes, radarData, dailyDuration
      */
     @GetMapping("/summary")
@@ -36,7 +36,7 @@ public class EduReportController extends BaseController {
     }
 
     /**
-     * 详细报告 — 含行为日志、答题记录、学习路径等信息
+     * Detailed reports - including behavior logs, answer records, learning paths and other information
      *
      * GET /edu/report/detailed
      */

@@ -18,12 +18,12 @@ const lock = {
     }
   },
   actions: {
-    // 锁定屏幕，同时记录当前路径
+    // Lock screen，Also record the current path
     lockScreen({ commit }, currentPath) {
       commit('SET_LOCK_PATH', currentPath || '/index')
       commit('SET_LOCK', true)
     },
-    // 解锁屏幕，清除路径
+    // Unlock screen，Clear path
     unlockScreen({ commit }) {
       commit('SET_LOCK', false)
       commit('SET_LOCK_PATH', '/index')

@@ -30,7 +30,7 @@ import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 
 /**
- * 角色信息
+ * role information
  * 
  * @author ruoyi
  */
@@ -62,18 +62,18 @@ public class SysRoleController extends BaseController
         return getDataTable(list);
     }
 
-    @Log(title = "角色管理", businessType = BusinessType.EXPORT)
+    @Log(title = "Role management", businessType = BusinessType.EXPORT)
     @PreAuthorize("@ss.hasPermi('system:role:export')")
     @PostMapping("/export")
     public void export(HttpServletResponse response, SysRole role)
     {
         List<SysRole> list = roleService.selectRoleList(role);
         ExcelUtil<SysRole> util = new ExcelUtil<SysRole>(SysRole.class);
-        util.exportExcel(response, list, "角色数据");
+        util.exportExcel(response, list, "Role data");
     }
 
     /**
-     * 根据角色编号获取详细信息
+     * Get detailed information based on role number
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/{roleId}")
@@ -84,20 +84,20 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 新增角色
+     * Add new role
      */
     @PreAuthorize("@ss.hasPermi('system:role:add')")
-    @Log(title = "角色管理", businessType = BusinessType.INSERT)
+    @Log(title = "Role management", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysRole role)
     {
         if (!roleService.checkRoleNameUnique(role))
         {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error("Cannot add role '" + role.getRoleName() + "': the role name already exists");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error("Cannot add role '" + role.getRoleName() + "': the role permission already exists");
         }
         role.setCreateBy(getUsername());
         return toAjax(roleService.insertRole(role));
@@ -105,10 +105,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 修改保存角色
+     * Modify saved role
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "Role management", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody SysRole role)
     {
@@ -116,28 +116,28 @@ public class SysRoleController extends BaseController
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role))
         {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+            return error("Cannot update role '" + role.getRoleName() + "': the role name already exists");
         }
         else if (!roleService.checkRoleKeyUnique(role))
         {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+            return error("Cannot update role '" + role.getRoleName() + "': the role permission already exists");
         }
         role.setUpdateBy(getUsername());
         
         if (roleService.updateRole(role) > 0)
         {
-            // 刷新所有持有该角色的在线用户权限
+            // Refresh the permissions of all online users holding this role
             tokenService.refreshPermissionByRoleId(role.getRoleId(), permissionService);
             return success();
         }
-        return error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+        return error("Cannot update role '" + role.getRoleName() + "': the operation failed. Please contact the administrator");
     }
 
     /**
-     * 修改保存数据权限
+     * Modify save data permissions
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "Role management", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
     public AjaxResult dataScope(@RequestBody SysRole role)
     {
@@ -147,10 +147,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 状态修改
+     * Status modification
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.UPDATE)
+    @Log(title = "Role management", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
     public AjaxResult changeStatus(@RequestBody SysRole role)
     {
@@ -161,10 +161,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 删除角色
+     * Delete role
      */
     @PreAuthorize("@ss.hasPermi('system:role:remove')")
-    @Log(title = "角色管理", businessType = BusinessType.DELETE)
+    @Log(title = "Role management", businessType = BusinessType.DELETE)
     @DeleteMapping("/{roleIds}")
     public AjaxResult remove(@PathVariable Long[] roleIds)
     {
@@ -172,7 +172,7 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 获取角色选择框列表
+     * Get the role selection box list
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping("/optionselect")
@@ -182,7 +182,7 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 查询已分配用户角色列表
+     * Query the list of assigned user roles
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/allocatedList")
@@ -194,7 +194,7 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 查询未分配用户角色列表
+     * Query the list of unassigned user roles
      */
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/authUser/unallocatedList")
@@ -206,10 +206,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 取消授权用户
+     * Unauthorize user
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "Role management", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
     public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole)
     {
@@ -217,10 +217,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 批量取消授权用户
+     * Unauthorize users in batches
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "Role management", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancelAll")
     public AjaxResult cancelAuthUserAll(Long roleId, Long[] userIds)
     {
@@ -228,10 +228,10 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 批量选择用户授权
+     * Select user authorization in batches
      */
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
-    @Log(title = "角色管理", businessType = BusinessType.GRANT)
+    @Log(title = "Role management", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/selectAll")
     public AjaxResult selectAuthUserAll(Long roleId, Long[] userIds)
     {
@@ -240,7 +240,7 @@ public class SysRoleController extends BaseController
     }
 
     /**
-     * 获取对应角色部门树列表
+     * Get the corresponding role department tree list
      */
     @PreAuthorize("@ss.hasPermi('system:role:query')")
     @GetMapping(value = "/deptTree/{roleId}")

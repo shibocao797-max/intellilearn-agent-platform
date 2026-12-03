@@ -5,59 +5,59 @@ import java.util.Map;
 import com.ruoyi.system.domain.LearningBehaviorLog;
 
 /**
- * 学习行为日志 Mapper 接口
+ * Data access for learning activity records.
  *
  * @author edu-agent
  */
 public interface LearningBehaviorLogMapper {
 
-    /** 插入一条行为记录 */
+    /** Insert a learning activity record. */
     int insertLog(LearningBehaviorLog log);
 
     /**
-     * 查询用户最近 N 条行为记录
+     * Load the user's most recent activity records.
      *
-     * @param userId 用户 ID
-     * @param limit  返回条数上限
+     * @param userId User ID
+     * @param limit Maximum number of results
      */
     List<LearningBehaviorLog> selectRecentByUser(Long userId, int limit);
 
-    /** 查询指定统计范围内的近期行为。 */
+    /** Query the recent behavior within the specified statistical range. */
     List<LearningBehaviorLog> selectRecentByUserAndDays(Long userId, int days, int limit);
 
     /**
-     * 按行为类型查询用户统计（指定天数内）
+     * Aggregate user activity statistics within the specified number of days.
      *
-     * @param userId 用户 ID
-     * @param days   最近天数（如 1=今日, 7=近一周, 30=近一月）
-     * @return 聚合统计 Map，含 key: totalCount, uniqueDates 等
+     * @param userId User ID
+     * @param days Number of recent days, including today
+     * @return Aggregated statistics including totalCount and uniqueDates
      */
     Map<String, Object> selectStatsByDays(Long userId, int days);
 
     /**
-     * 查询用户最近 N 天的各类行为次数分布
+     * Count each activity type within the user's recent reporting period.
      *
-     * @param userId 用户 ID
-     * @param days   最近天数
-     * @return 每行为类型的 count，如 [{actionType:"VIEW_RESOURCE", cnt:15}, ...]
+     * @param userId User ID
+     * @param days Recent days
+     * @return Counts by activity type, such as [{actionType:"VIEW_RESOURCE", cnt:15},...]
      */
     List<Map<String, Object>> selectActionDistribution(Long userId, int days);
 
     /**
-     * 查询用户最近 N 天的每日学习时长（按日期聚合）
+     * Aggregate the user's daily study duration over the recent reporting period.
      *
-     * @param userId 用户 ID
-     * @param days   最近天数
-     * @return 每日学习分钟数，如 [{date:"2026-06-05", minutes:85}, ...]
+     * @param userId User ID
+     * @param days Recent days
+     * @return Daily study minutes, such as [{date:"2026-06-05", minutes:85},...]
      */
     List<Map<String, Object>> selectDailyDuration(Long userId, int days);
 
     /**
-     * 查询最近活跃日期列表 — 返回日期字符串如 "2026-06-06"
-     * 供 Java 层计算连续学习天数（从今天往前，中断即停）
+     * Load recent active dates as strings such as "2026-06-06".
+     * The service counts consecutive study days backward from today until the first gap.
      *
-     * @param userId 用户 ID
-     * @return 活跃日期集合（已去重，降序排列）
+     * @param userId User ID
+     * @return Unique active dates in descending order
      */
     List<String> selectConsecutiveDays(Long userId);
 }

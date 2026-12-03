@@ -9,12 +9,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * 画像更新 Agent — 6维学习画像
+ * Profile update agent: six-dimensional learner profiles.
  *
- * 从对话历史中增量抽取学习特征：
+ * Incrementally extract learning characteristics from conversation history:
  *   knowledgeLevel, cognitiveStyle, weakPoints, strengths, learningGoal, preferredResourceType
  *
- * 含冷却期和意图过滤，避免高频 LLM 调用。
+ * Apply cooldown and intent filtering to avoid excessive LLM calls.
  *
  * @author edu-agent
  */
@@ -33,61 +33,61 @@ public class ProfileUpdateAgent implements EduAgent {
     private com.ruoyi.system.ai.service.ConversationService conversationService;
 
     @Override public String agentName() { return "profileUpdate"; }
-    @Override public String displayName() { return "画像更新Agent"; }
-    @Override public String agentRole() { return "从对话中增量抽取6维学习特征，构建动态学习画像"; }
-    @Override public String[] capabilities() { return new String[]{"特征抽取", "画像构建"}; }
+    @Override public String displayName() { return "Profile Update Agent"; }
+    @Override public String agentRole() { return "Incrementally extract six learning dimensions from conversations to build a dynamic learner profile"; }
+    @Override public String[] capabilities() { return new String[]{"Feature extraction", "Profile construction"}; }
     @Override public String[] tools() { return new String[]{"ChatModel", "ProfileTool", "ConversationService"}; }
 
     /**
-     * 执行画像更新 — 带冷却期过滤 + 意图过滤
+     * Update the profile with cooldown and intent filtering.
      */
     public String execute(EducationState state, String currentIntent) {
         Long uid = state.userId();
 
-        // === 条件 1: 闲聊不更新画像 ===
+        // === Condition 1: casual conversation does not update the profile. ===
         if ("GENERAL_CHAT".equals(currentIntent)) {
-            log.debug("ProfileUpdateAgent 跳过更新: 意图为 GENERAL_CHAT");
+            log.debug("ProfileUpdateAgent Skipping update: intent is GENERAL_CHAT");
             return profileTool.loadProfile(uid);
         }
 
-        // === 条件 2: 画像查询不更新 ===
+        // === Condition 2: profile inquiries do not update the profile. ===
         if ("PROFILE_INQUIRY".equals(currentIntent)) {
-            log.debug("ProfileUpdateAgent 跳过更新: 意图为 PROFILE_INQUIRY");
+            log.debug("ProfileUpdateAgent Skipping update: intent is PROFILE_INQUIRY");
             return profileTool.loadProfile(uid);
         }
 
-        // === 条件 3: 冷却期检查（默认 5 分钟） ===
+        // === Condition 3: check the cooldown (default: 5 minutes). ===
         String existProfile = profileTool.loadProfile(uid);
         if (profileTool.isInCooldown(uid, 5)) {
-            log.debug("ProfileUpdateAgent 跳过更新: 在冷却期内（5分钟）");
+            log.debug("ProfileUpdateAgent Skipping update: within the 5-minute cooldown");
             return existProfile;
         }
 
-        log.info("ProfileUpdateAgent 开始更新画像: userId={}, intent={}", uid, currentIntent);
+        log.info("ProfileUpdateAgent Starting profile update: userId={}, intent={}", uid, currentIntent);
 
         try {
-            // 1. 获取最近对话历史
+            // 1. Load recent conversation history
             String recentContext = conversationService.getRecentContext(uid, 10);
 
-            // 2. LLM 增量抽取新特征
+            // 2. LLM Incrementally extract new characteristics
             String extractionPrompt = buildExtractionPrompt(existProfile, recentContext);
             String extractedFeatures = chatModel.chat(extractionPrompt);
 
             // 3. Only meaningful, schema-valid differences create a new profile version.
             ProfileTool.ProfileUpdateResult result = profileTool.applyProfileUpdate(
                     uid, extractedFeatures, state.sessionId(), state.userMessage());
-            log.info("ProfileUpdateAgent 画像处理完成: userId={}, changed={}, reason={}",
+            log.info("ProfileUpdateAgent Profile processing completed: userId={}, changed={}, reason={}",
                     uid, result.changed(), result.reason());
             return result.profileJson();
 
         } catch (Exception e) {
-            log.error("ProfileUpdateAgent 画像更新失败: userId={}, error={}", uid, e.getMessage(), e);
+            log.error("ProfileUpdateAgent Profile update failed: userId={}, error={}", uid, e.getMessage(), e);
             return profileTool.loadProfile(uid);
         }
     }
 
     /**
-     * 兼容旧签名 — 无意图参数时调用
+     * Backward-compatible signature for calls without an intent parameter.
      */
     @Deprecated
     public String execute(EducationState state) {
@@ -95,33 +95,34 @@ public class ProfileUpdateAgent implements EduAgent {
     }
 
     /**
-     * 构建画像抽取 Prompt — 6维度模型
+     * Build the extraction prompt for the six-dimensional profile model.
      */
     private String buildExtractionPrompt(String existProfile, String recentContext) {
         return String.format("""
-            你是学习特征分析专家。从对话中增量抽取学习者特征。
+            You are an expert learning-profile analyst. Incrementally extract learner characteristics from the conversation.
+            Write extracted descriptions and evidence explanations in English. Preserve the specified JSON keys and enum values.
 
-            ## 已有画像
+            ## Existing profile
             %s
 
-            ## 最近对话
+            ## Recent conversation
             %s
 
-            ## 抽取维度（6个）
-            - knowledgeLevel: 知识基础分级（入门/基础/中等/进阶/专家）
-            - cognitiveStyle: 认知风格（视觉型/听觉型/动手型/综合型）
-            - weakPoints: 薄弱知识点 [{topic, errorCount}]
-            - strengths: 优势知识点 [{topic, mastery, evidence}]
-            - learningGoal: 学习目标
-            - preferredResourceType: 偏好资源类型 [{type, score:0-1}]
+            ## Extraction dimensions (6)
+            - knowledgeLevel: Knowledge level (beginner/basic/intermediate/advanced/expert)
+            - cognitiveStyle: Cognitive style (visual/auditory/hands-on/mixed)
+            - weakPoints: Weak topics [{topic, errorCount}]
+            - strengths: Strong topics [{topic, mastery, evidence}]
+            - learningGoal: Learning objectives
+            - preferredResourceType: Preferred resource types [{type, score:0-1}]
 
-            ## 要求
-            - 只提取本轮对话中新出现的特征
-            - 每条特征须提供 evidence（从对话中引用的原文或推断依据）
-            - confidence 取值 0.0-1.0
-            - 没有新发现时输出 {}
-            - 输出纯 JSON（不要包含 ```json 包裹）
-            {"dimensions":{"维度名":{"value":...,"confidence":0.8,"evidence":"..."}}}
+            ## Requirements
+            - Extract only characteristics newly observed in this conversation
+            - Provide evidence for every characteristic, quoting the conversation or explaining the inference
+            - confidence must be between 0.0 and 1.0
+            - Output {} when there are no new findings
+            - Output plain JSON without a ```json wrapper
+            {"dimensions":{"dimensionName":{"value":...,"confidence":0.8,"evidence":"..."}}}
             """, existProfile, recentContext);
     }
 }

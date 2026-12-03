@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * 画像工具 — 学习画像的加载、保存、合并
+ * Profile tool for loading, saving, and merging learner profiles.
  *
  * @author edu-agent
  */
@@ -44,14 +44,14 @@ public class ProfileTool {
     private LearnerProfileConfirmationMapper confirmationMapper;
 
     /**
-     * 加载用户的学习画像（从 MySQL 查询）
+     * Load a user's learner profile from MySQL.
      */
     public String loadProfile(Long userId) {
         LearnerProfile lp = learnerProfileMapper.selectProfileByUserId(userId);
         if (lp == null || lp.getProfileJson() == null) {
             return "{}";
         }
-        log.debug("画像已加载: userId={}, version={}", userId, lp.getVersion());
+        log.debug("Profile loaded: userId={}, version={}", userId, lp.getVersion());
         return effectiveProfileJson(userId, lp);
     }
 
@@ -71,7 +71,7 @@ public class ProfileTool {
         JSONObject extracted = parseJson(extractedFeatures);
         JSONObject incoming = extracted == null ? null : extracted.getJSONObject("dimensions");
         if (incoming == null || incoming.isEmpty()) {
-            return ProfileUpdateResult.unchanged(loadProfile(userId), "本次对话未产生新的画像证据");
+            return ProfileUpdateResult.unchanged(loadProfile(userId), "This conversation produced no new profile evidence");
         }
 
         LearnerProfile current = learnerProfileMapper.selectProfileByUserId(userId);
@@ -96,7 +96,7 @@ public class ProfileTool {
             }
         }
         if (changedKeys.isEmpty()) {
-            return ProfileUpdateResult.unchanged(profile.toJSONString(), "提取结果未带来可持久化差异");
+            return ProfileUpdateResult.unchanged(profile.toJSONString(), "The extraction produced no persistable changes");
         }
 
         int version = current == null ? 1 : Math.max(0, current.getVersion() == null ? 0 : current.getVersion()) + 1;
@@ -120,7 +120,7 @@ public class ProfileTool {
         snapshot.setProfileId(persisted.getId());
         snapshot.setVersion(version);
         snapshot.setProfileJson(profileJson);
-        snapshot.setChangeSummary("更新维度：" + String.join("、", changedKeys));
+        snapshot.setChangeSummary("Updated dimensions：" + String.join("、", changedKeys));
         snapshotMapper.insertSnapshot(snapshot);
 
         for (Map.Entry<String, JSONObject> entry : changedDimensions.entrySet()) {
@@ -144,7 +144,7 @@ public class ProfileTool {
     public ProfileUpdateResult applyVerifiedMastery(Long userId, String topic, int sampleCount,
                                                     int correctCount, String sessionId) {
         if (userId == null || userId <= 0 || topic == null || topic.isBlank() || sampleCount < 1) {
-            return ProfileUpdateResult.unchanged(loadProfile(userId), "练习验证数据不完整");
+            return ProfileUpdateResult.unchanged(loadProfile(userId), "Practice verification data is incomplete");
         }
         int boundedCorrect = Math.max(0, Math.min(sampleCount, correctCount));
         double score = Math.round(boundedCorrect * 1000.0 / sampleCount) / 10.0;
@@ -163,10 +163,10 @@ public class ProfileTool {
         mastery.put("sampleCount", sampleCount);
         mastery.put("topic", trimText(topic, 120));
         mastery.put("confidence", BigDecimal.ONE);
-        mastery.put("evidence", "完成“" + trimText(topic, 120) + "”同主题客观练习 "
-                + sampleCount + " 道，答对 " + boundedCorrect + " 道。");
+        mastery.put("evidence", "Completed " + trimText(topic, 120) + " objective exercises on the topic "
+                + sampleCount + "; correct answers: " + boundedCorrect + ".");
         if (JSON.toJSONString(dimensions.get("knowledgeMastery")).equals(mastery.toJSONString())) {
-            return ProfileUpdateResult.unchanged(profile.toJSONString(), "练习验证结果未发生变化");
+            return ProfileUpdateResult.unchanged(profile.toJSONString(), "Practice verification results have not changed");
         }
         dimensions.put("knowledgeMastery", mastery);
 
@@ -191,7 +191,7 @@ public class ProfileTool {
         snapshot.setProfileId(persisted.getId());
         snapshot.setVersion(version);
         snapshot.setProfileJson(profileJson);
-        snapshot.setChangeSummary("练习验证：" + trimText(topic, 120));
+        snapshot.setChangeSummary("Practice verification：" + trimText(topic, 120));
         snapshotMapper.insertSnapshot(snapshot);
 
         LearnerProfileEvidence evidence = new LearnerProfileEvidence();
@@ -209,24 +209,24 @@ public class ProfileTool {
     }
 
     /**
-     * 保存学习画像到 MySQL
+     * Save the learner profile to MySQL.
      */
     @Deprecated
     public void saveProfile(Long userId, String profileJson) {
-        log.warn("已拒绝无证据的画像保存: userId={}; 请调用 applyProfileUpdate", userId);
+        log.warn("Rejected profile save without evidence: userId={}; Use applyProfileUpdate", userId);
     }
 
     /**
-     * 合并画像 — 新特征覆盖旧特征，不丢失旧信息
+     * Merge profiles: new characteristics replace previous values without losing unrelated information.
      */
     @Deprecated
     public String mergeProfile(String oldProfile, String newFeatures) {
-        log.warn("已拒绝未验证的画像合并；请调用 applyProfileUpdate");
+        log.warn("Rejected unverified profile merge; use applyProfileUpdate");
         return oldProfile;
     }
 
     /**
-     * 检查画像是否在冷却期内（避免高频 LLM 调用更新画像）
+     * Check the profile-update cooldown to avoid excessive LLM calls.
      */
     public boolean isInCooldown(String profileJson, int cooldownMinutes) {
         if (profileJson == null || profileJson.equals("{}")) {
@@ -240,7 +240,7 @@ public class ProfileTool {
             var cooldownThreshold = LocalDateTime.now().minusMinutes(cooldownMinutes);
             return lastUpdate.isAfter(cooldownThreshold);
         } catch (Exception e) {
-            log.debug("冷却期检查失败（默认不冷却）: {}", e.getMessage());
+            log.debug("Cooldown check failed (defaulting to no cooldown): {}", e.getMessage());
             return false;
         }
     }
@@ -330,31 +330,31 @@ public class ProfileTool {
         if (metrics.isEmpty() && evidence.isEmpty() && inferences.isEmpty()) {
             overallStatus = "INSUFFICIENT_EVIDENCE";
             summary.put("status", "INSUFFICIENT_EVIDENCE");
-            summary.put("text", "尚未积累足够的可验证学习证据。偏好和推断不会被当作能力评分。");
+            summary.put("text", "There is not enough verifiable learning evidence yet. Preferences and inferences are not treated as ability scores.");
         } else if (pendingCount > 0 && (confirmedCount > 0 || rejectedCount > 0)) {
             overallStatus = "PARTIALLY_CONFIRMED";
             summary.put("status", overallStatus);
-            summary.put("text", "当前画像包含 " + evidence.size() + " 条可追溯证据；部分推断已处理，仍有结论等待确认。");
+            summary.put("text", "The current profile includes " + evidence.size() + " traceable evidence records. Some inferences have been processed; others await confirmation.");
         } else if (pendingCount > 0) {
             overallStatus = "PENDING_CONFIRMATION";
             summary.put("status", overallStatus);
-            summary.put("text", "当前画像包含 " + evidence.size() + " 条可追溯证据；待确认结论需要由你确认或通过练习进一步验证。");
+            summary.put("text", "The current profile includes " + evidence.size() + " traceable evidence records. Pending conclusions require your confirmation or further practice verification.");
         } else if (!inferences.isEmpty() && rejectedCount == inferences.size() && metrics.isEmpty()) {
             overallStatus = "REJECTED";
             summary.put("status", overallStatus);
-            summary.put("text", "当前推断均已标记为不符合，请通过新的学习记录重新建立画像。");
+            summary.put("text", "All current inferences were marked inaccurate. Rebuild the profile through new learning activity.");
         } else if (rejectedCount > 0) {
             overallStatus = "PARTIALLY_CONFIRMED";
             summary.put("status", overallStatus);
-            summary.put("text", "当前画像包含已处理的推断和练习验证结果；被标记不符的结论不会用于后续推荐。");
+            summary.put("text", "The profile includes processed inferences and practice verification results. Rejected conclusions will not inform future recommendations.");
         } else if (!inferences.isEmpty() && confirmedCount == inferences.size()) {
             overallStatus = "CONFIRMED";
             summary.put("status", overallStatus);
-            summary.put("text", "当前画像推断已由你确认；可量化能力仍以练习结果为准。");
+            summary.put("text", "You have confirmed the profile inferences. Quantifiable ability still depends on practice results.");
         } else {
             overallStatus = metrics.isEmpty() ? "PENDING_CONFIRMATION" : "VERIFIED";
             summary.put("status", overallStatus);
-            summary.put("text", metrics.isEmpty() ? "当前画像暂无可确认的非空推断。" : "当前画像包含已通过练习数据验证的可量化指标。");
+            summary.put("text", metrics.isEmpty() ? "The profile has no nonempty inferences available for confirmation." : "The profile contains quantifiable metrics verified by practice data.");
         }
         summary.put("generatedAt", new Date());
         Map<String, Object> overview = new LinkedHashMap<>();
@@ -396,17 +396,17 @@ public class ProfileTool {
         List<?> inferences = effectiveInferences((List<?>) view.get("inferences"));
         List<Map<String, String>> steps = new ArrayList<>();
         if (evidence == null || evidence.isEmpty()) {
-            steps.add(planStep("完成主题诊断", "先完成至少 5 道同主题练习，建立可量化的学习证据。"));
-            steps.add(planStep("补充学习目标", "在 AI 对话中说明目标、已有基础和偏好的学习方式。"));
-            steps.add(planStep("确认画像推断", "待系统收集到依据后，确认或修正其中的学习偏好与待巩固点。"));
-            return Map.of("status", "NEEDS_EVIDENCE", "title", "画像完善计划", "summary", "当前证据不足，先完成以下步骤再生成个性化计划。", "steps", steps);
+            steps.add(planStep("Complete a topic diagnosis", "Complete at least five exercises on the same topic to establish measurable learning evidence."));
+            steps.add(planStep("Add learning goals", "Describe your goal, existing knowledge, and preferred learning approach in the AI conversation."));
+            steps.add(planStep("Confirm profile inferences", "After evidence is collected, confirm or correct the inferred preferences and topics needing reinforcement."));
+            return Map.of("status", "NEEDS_EVIDENCE", "title", "Profile development plan", "summary", "Evidence is insufficient. Complete these steps before generating a personalized plan.", "steps", steps);
         }
-        String focus = firstDimensionValue(inferences, "待确认结论");
-        String goal = firstDimensionValue(preferences, "当前学习目标");
-        steps.add(planStep("确认当前画像", "先确认“" + focus + "”是否符合实际学习情况，避免基于错误推断安排学习。"));
-        steps.add(planStep("完成针对性练习", "围绕“" + goal + "”完成一组练习，并保留答题结果作为后续依据。"));
-        steps.add(planStep("复盘并更新", "完成练习后查看新增证据与画像变化，再安排下一阶段学习。"));
-        return Map.of("status", "PENDING_CONFIRMATION", "title", "基于当前证据的学习计划", "summary", "计划仅使用已记录证据；待确认推断不会被当作确定能力结论。", "steps", steps);
+        String focus = firstDimensionValue(inferences, "Pending conclusion");
+        String goal = firstDimensionValue(preferences, "Current learning goal");
+        steps.add(planStep("Confirm the current profile", "First confirm whether " + focus + " reflects your actual learning situation, to avoid planning based on incorrect inferences."));
+        steps.add(planStep("Complete targeted practice", "Focus on " + goal + " while completing a set of exercises, and retain the results as future evidence."));
+        steps.add(planStep("Review and update", "After practice, review new evidence and profile changes before planning the next stage."));
+        return Map.of("status", "PENDING_CONFIRMATION", "title", "Learning plan based on current evidence", "summary", "The plan uses recorded evidence only. Pending inferences are not treated as confirmed ability findings.", "steps", steps);
     }
 
     private String effectiveProfileJson(Long userId, LearnerProfile profile) {
@@ -538,33 +538,33 @@ public class ProfileTool {
                     labels.add(resourceLabel(String.valueOf(item)));
                 }
             }
-            return labels.isEmpty() ? "暂未记录" : String.join("、", new LinkedHashSet<>(labels));
+            return labels.isEmpty() ? "Not recorded yet" : String.join("、", new LinkedHashSet<>(labels));
         }
         if (value instanceof JSONObject object) {
             String topic = object.getString("topic");
             String name = object.getString("name");
-            return topic != null && !topic.isBlank() ? topic : name != null && !name.isBlank() ? name : "待确认";
+            return topic != null && !topic.isBlank() ? topic : name != null && !name.isBlank() ? name : "Pending confirmation";
         }
         return String.valueOf(value);
     }
 
     private static String resourceLabel(String type) {
-        if (type == null || type.isBlank()) return "学习资源";
+        if (type == null || type.isBlank()) return "learning resources";
         return Map.ofEntries(
-                Map.entry("video_resource", "教学视频"), Map.entry("video", "教学视频"),
-                Map.entry("html_animation", "互动动画"), Map.entry("animation", "互动动画"),
-                Map.entry("teaching_image", "教学配图"), Map.entry("image", "教学配图"),
-                Map.entry("study_document", "学习文档"), Map.entry("document", "学习文档"),
-                Map.entry("quiz", "练习题"), Map.entry("mindmap", "思维导图"), Map.entry("code", "代码案例")
+                Map.entry("video_resource", "Educational video"), Map.entry("video", "Educational video"),
+                Map.entry("html_animation", "Interactive animation"), Map.entry("animation", "Interactive animation"),
+                Map.entry("teaching_image", "Educational illustration"), Map.entry("image", "Educational illustration"),
+                Map.entry("study_document", "Learning document"), Map.entry("document", "Learning document"),
+                Map.entry("quiz", "Exercises"), Map.entry("mindmap", "mind map"), Map.entry("code", "Code examples")
         ).getOrDefault(type, type);
     }
 
     private static String labelOf(String key) {
         return Map.of(
-                "knowledgeMastery", "知识掌握度", "knowledgeLevel", "知识基础", "cognitiveStyle", "认知风格",
-                "weakPoints", "待巩固知识点", "strengths", "优势知识点", "learningGoal", "学习目标",
-                "preferredResourceType", "资源偏好", "knowledgeDepthPreference", "知识深度偏好",
-                "learningStrategyMode", "学习策略", "selfDrivenLearning", "自主学习习惯"
+                "knowledgeMastery", "Knowledge mastery", "knowledgeLevel", "Knowledge foundation", "cognitiveStyle", "Cognitive style",
+                "weakPoints", "Topics needing reinforcement", "strengths", "Strong topics", "learningGoal", "Learning objectives",
+                "preferredResourceType", "Resource preference", "knowledgeDepthPreference", "Preferred knowledge depth",
+                "learningStrategyMode", "Learning strategy", "selfDrivenLearning", "Self-directed learning habits"
         ).getOrDefault(key, key);
     }
 
@@ -573,7 +573,7 @@ public class ProfileTool {
             return new ProfileUpdateResult(profileJson, false, null, Set.of(), reason);
         }
         static ProfileUpdateResult changed(String profileJson, int version, Set<String> keys) {
-            return new ProfileUpdateResult(profileJson, true, version, Set.copyOf(keys), "画像已更新");
+            return new ProfileUpdateResult(profileJson, true, version, Set.copyOf(keys), "Profile updated");
         }
     }
 }

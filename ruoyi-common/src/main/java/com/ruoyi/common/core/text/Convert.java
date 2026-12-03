@@ -10,20 +10,20 @@ import java.util.Set;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * 类型转换器
+ * type converter
  *
  * @author ruoyi
  */
 public class Convert
 {
     /**
-     * 转换为字符串<br>
-     * 如果给定的值为null，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to string <br>
+     * If the given value is null, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static String toStr(Object value, String defaultValue)
     {
@@ -39,12 +39,12 @@ public class Convert
     }
 
     /**
-     * 转换为字符串<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to string <br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static String toStr(Object value)
     {
@@ -52,13 +52,13 @@ public class Convert
     }
 
     /**
-     * 转换为字符<br>
-     * 如果给定的值为null，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to character <br>
+     * If the given value is null, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Character toChar(Object value, Character defaultValue)
     {
@@ -76,12 +76,12 @@ public class Convert
     }
 
     /**
-     * 转换为字符<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to character <br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Character toChar(Object value)
     {
@@ -89,13 +89,13 @@ public class Convert
     }
 
     /**
-     * 转换为byte<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to byte<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Byte toByte(Object value, Byte defaultValue)
     {
@@ -127,12 +127,12 @@ public class Convert
     }
 
     /**
-     * 转换为byte<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to byte<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Byte toByte(Object value)
     {
@@ -140,13 +140,13 @@ public class Convert
     }
 
     /**
-     * 转换为Short<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to Short<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Short toShort(Object value, Short defaultValue)
     {
@@ -178,12 +178,12 @@ public class Convert
     }
 
     /**
-     * 转换为Short<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to Short<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Short toShort(Object value)
     {
@@ -191,13 +191,13 @@ public class Convert
     }
 
     /**
-     * 转换为Number<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to Number<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Number toNumber(Object value, Number defaultValue)
     {
@@ -225,12 +225,12 @@ public class Convert
     }
 
     /**
-     * 转换为Number<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to Number<br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Number toNumber(Object value)
     {
@@ -238,13 +238,13 @@ public class Convert
     }
 
     /**
-     * 转换为int<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to int<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Integer toInt(Object value, Integer defaultValue)
     {
@@ -276,12 +276,12 @@ public class Convert
     }
 
     /**
-     * 转换为int<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to int<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Integer toInt(Object value)
     {
@@ -289,10 +289,10 @@ public class Convert
     }
 
     /**
-     * 转换为Integer数组<br>
+     * Convert to Integer array <br>
      *
-     * @param str 被转换的值
-     * @return 结果
+     * @param str the value being converted
+     * @return result
      */
     public static Integer[] toIntArray(String str)
     {
@@ -300,10 +300,10 @@ public class Convert
     }
 
     /**
-     * 转换为Long数组<br>
+     * Convert to Long array <br>
      *
-     * @param str 被转换的值
-     * @return 结果
+     * @param str the value being converted
+     * @return result
      */
     public static Long[] toLongArray(String str)
     {
@@ -311,11 +311,11 @@ public class Convert
     }
 
     /**
-     * 转换为Integer数组<br>
+     * Convert to Integer array <br>
      *
-     * @param split 分隔符
-     * @param split 被转换的值
-     * @return 结果
+     * @param split delimiter
+     * @param split the value being converted
+     * @return result
      */
     public static Integer[] toIntArray(String split, String str)
     {
@@ -334,11 +334,11 @@ public class Convert
     }
 
     /**
-     * 转换为Long数组<br>
+     * Convert to Long array <br>
      *
-     * @param split 分隔符
-     * @param str 被转换的值
-     * @return 结果
+     * @param split delimiter
+     * @param str the value being converted
+     * @return result
      */
     public static Long[] toLongArray(String split, String str)
     {
@@ -357,10 +357,10 @@ public class Convert
     }
 
     /**
-     * 转换为String数组<br>
+     * Convert to String array <br>
      *
-     * @param str 被转换的值
-     * @return 结果
+     * @param str the value being converted
+     * @return result
      */
     public static String[] toStrArray(String str)
     {
@@ -372,11 +372,11 @@ public class Convert
     }
 
     /**
-     * 转换为String数组<br>
+     * Convert to String array <br>
      *
-     * @param split 分隔符
-     * @param split 被转换的值
-     * @return 结果
+     * @param split delimiter
+     * @param split the value being converted
+     * @return result
      */
     public static String[] toStrArray(String split, String str)
     {
@@ -384,13 +384,13 @@ public class Convert
     }
 
     /**
-     * 转换为long<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to long<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Long toLong(Object value, Long defaultValue)
     {
@@ -413,7 +413,7 @@ public class Convert
         }
         try
         {
-            // 支持科学计数法
+            // Support scientific notation
             return new BigDecimal(valueStr.trim()).longValue();
         }
         catch (Exception e)
@@ -423,12 +423,12 @@ public class Convert
     }
 
     /**
-     * 转换为long<br>
-     * 如果给定的值为<code>null</code>，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to long<br>
+     * If the given value is <code>null</code>, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Long toLong(Object value)
     {
@@ -436,13 +436,13 @@ public class Convert
     }
 
     /**
-     * 转换为double<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to double<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Double toDouble(Object value, Double defaultValue)
     {
@@ -465,7 +465,7 @@ public class Convert
         }
         try
         {
-            // 支持科学计数法
+            // Support scientific notation
             return new BigDecimal(valueStr.trim()).doubleValue();
         }
         catch (Exception e)
@@ -475,12 +475,12 @@ public class Convert
     }
 
     /**
-     * 转换为double<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to double<br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Double toDouble(Object value)
     {
@@ -488,13 +488,13 @@ public class Convert
     }
 
     /**
-     * 转换为Float<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to Float<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Float toFloat(Object value, Float defaultValue)
     {
@@ -526,12 +526,12 @@ public class Convert
     }
 
     /**
-     * 转换为Float<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to Float<br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Float toFloat(Object value)
     {
@@ -539,13 +539,14 @@ public class Convert
     }
 
     /**
-     * 转换为boolean<br>
-     * String支持的值为：true、false、yes、ok、no、1、0、是、否, 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to boolean<br>
+     * Accepts true, false, yes, ok, no, 1, 0 and the legacy Chinese yes/no aliases.
+     * Returns the default value if the input is empty or conversion fails.<br>
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static Boolean toBool(Object value, Boolean defaultValue)
     {
@@ -569,12 +570,12 @@ public class Convert
             case "yes":
             case "ok":
             case "1":
-            case "是":
+            case "\u662f":
                 return true;
             case "false":
             case "no":
             case "0":
-            case "否":
+            case "\u5426":
                 return false;
             default:
                 return defaultValue;
@@ -582,12 +583,12 @@ public class Convert
     }
 
     /**
-     * 转换为boolean<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to boolean<br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static Boolean toBool(Object value)
     {
@@ -595,12 +596,12 @@ public class Convert
     }
 
     /**
-     * 转换为Enum对象<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
+     * Convert to Enum object <br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
      *
-     * @param clazz Enum的Class
-     * @param value 值
-     * @param defaultValue 默认值
+     * @param clazz Class of Enum
+     * @param value value
+     * @param defaultValue Default value
      * @return Enum
      */
     public static <E extends Enum<E>> E toEnum(Class<E> clazz, Object value, E defaultValue)
@@ -631,11 +632,11 @@ public class Convert
     }
 
     /**
-     * 转换为Enum对象<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
+     * Convert to Enum object <br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
      *
-     * @param clazz Enum的Class
-     * @param value 值
+     * @param clazz Class of Enum
+     * @param value value
      * @return Enum
      */
     public static <E extends Enum<E>> E toEnum(Class<E> clazz, Object value)
@@ -644,13 +645,13 @@ public class Convert
     }
 
     /**
-     * 转换为BigInteger<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to BigInteger<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static BigInteger toBigInteger(Object value, BigInteger defaultValue)
     {
@@ -682,12 +683,12 @@ public class Convert
     }
 
     /**
-     * 转换为BigInteger<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<code>null</code><br>
-     * 转换失败不会报错
+     * Convert to BigInteger<br>
+     * If the given value is empty, or the conversion fails, the default value <code>null</code><br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static BigInteger toBigInteger(Object value)
     {
@@ -695,13 +696,13 @@ public class Convert
     }
 
     /**
-     * 转换为BigDecimal<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to BigDecimal<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @param defaultValue 转换错误时的默认值
-     * @return 结果
+     * @param value the value being converted
+     * @param defaultValue Default value on conversion error
+     * @return result
      */
     public static BigDecimal toBigDecimal(Object value, BigDecimal defaultValue)
     {
@@ -741,12 +742,12 @@ public class Convert
     }
 
     /**
-     * 转换为BigDecimal<br>
-     * 如果给定的值为空，或者转换失败，返回默认值<br>
-     * 转换失败不会报错
+     * Convert to BigDecimal<br>
+     * If the given value is empty, or the conversion fails, the default value <br> is returned.
+     * No error will be reported if conversion fails
      *
-     * @param value 被转换的值
-     * @return 结果
+     * @param value the value being converted
+     * @return result
      */
     public static BigDecimal toBigDecimal(Object value)
     {
@@ -754,11 +755,11 @@ public class Convert
     }
 
     /**
-     * 将对象转为字符串<br>
-     * 1、Byte数组和ByteBuffer会被转换为对应字符串的数组 2、对象数组会调用Arrays.toString方法
+     * Convert object to string <br>
+     * 1, Byte arrays and ByteBuffer will be converted into arrays of corresponding strings. 2 and object arrays will call the Arrays.toString method.
      *
-     * @param obj 对象
-     * @return 字符串
+     * @param obj object
+     * @return string
      */
     public static String utf8Str(Object obj)
     {
@@ -766,12 +767,12 @@ public class Convert
     }
 
     /**
-     * 将对象转为字符串<br>
-     * 1、Byte数组和ByteBuffer会被转换为对应字符串的数组 2、对象数组会调用Arrays.toString方法
+     * Convert object to string <br>
+     * 1, Byte arrays and ByteBuffer will be converted into arrays of corresponding strings. 2 and object arrays will call the Arrays.toString method.
      *
-     * @param obj 对象
-     * @param charsetName 字符集
-     * @return 字符串
+     * @param obj object
+     * @param charsetName character set
+     * @return string
      */
     public static String str(Object obj, String charsetName)
     {
@@ -779,12 +780,12 @@ public class Convert
     }
 
     /**
-     * 将对象转为字符串<br>
-     * 1、Byte数组和ByteBuffer会被转换为对应字符串的数组 2、对象数组会调用Arrays.toString方法
+     * Convert object to string <br>
+     * 1, Byte arrays and ByteBuffer will be converted into arrays of corresponding strings. 2 and object arrays will call the Arrays.toString method.
      *
-     * @param obj 对象
-     * @param charset 字符集
-     * @return 字符串
+     * @param obj object
+     * @param charset character set
+     * @return string
      */
     public static String str(Object obj, Charset charset)
     {
@@ -823,11 +824,11 @@ public class Convert
     }
 
     /**
-     * 将byte数组转为字符串
+     * Convert byte array to string
      *
-     * @param bytes byte数组
-     * @param charset 字符集
-     * @return 字符串
+     * @param bytes byte array
+     * @param charset character set
+     * @return string
      */
     public static String str(byte[] bytes, String charset)
     {
@@ -835,11 +836,11 @@ public class Convert
     }
 
     /**
-     * 解码字节码
+     * Decode bytecode
      *
-     * @param data 字符串
-     * @param charset 字符集，如果此字段为空，则解码的结果取决于平台
-     * @return 解码后的字符串
+     * @param data string
+     * @param charset Character set, if this field is empty, the result of decoding depends on the platform
+     * @return decoded string
      */
     public static String str(byte[] data, Charset charset)
     {
@@ -856,11 +857,11 @@ public class Convert
     }
 
     /**
-     * 将编码的byteBuffer数据转换为字符串
+     * Convert encoded byteBuffer data to string
      *
-     * @param data 数据
-     * @param charset 字符集，如果为空使用当前系统字符集
-     * @return 字符串
+     * @param data data
+     * @param charset Character set, if empty uses the current system character set
+     * @return string
      */
     public static String str(ByteBuffer data, String charset)
     {
@@ -873,11 +874,11 @@ public class Convert
     }
 
     /**
-     * 将编码的byteBuffer数据转换为字符串
+     * Convert encoded byteBuffer data to string
      *
-     * @param data 数据
-     * @param charset 字符集，如果为空使用当前系统字符集
-     * @return 字符串
+     * @param data data
+     * @param charset Character set, if empty uses the current system character set
+     * @return string
      */
     public static String str(ByteBuffer data, Charset charset)
     {
@@ -888,12 +889,12 @@ public class Convert
         return charset.decode(data).toString();
     }
 
-    // ----------------------------------------------------------------------- 全角半角转换
+    // ----------------------------------------------------------------------- full-width and half-width conversion
     /**
-     * 半角转全角
+     * Half-width to full-width
      *
      * @param input String.
-     * @return 全角字符串.
+     * @return Full-width string .
      */
     public static String toSBC(String input)
     {
@@ -901,11 +902,11 @@ public class Convert
     }
 
     /**
-     * 半角转全角
+     * Half-width to full-width
      *
      * @param input String
-     * @param notConvertSet 不替换的字符集合
-     * @return 全角字符串.
+     * @param notConvertSet A set of characters that are not replaced
+     * @return Full-width string .
      */
     public static String toSBC(String input, Set<Character> notConvertSet)
     {
@@ -914,7 +915,7 @@ public class Convert
         {
             if (null != notConvertSet && notConvertSet.contains(c[i]))
             {
-                // 跳过不替换的字符
+                // Skip characters without replacement
                 continue;
             }
 
@@ -932,10 +933,10 @@ public class Convert
     }
 
     /**
-     * 全角转半角
+     * Full angle to half angle
      *
      * @param input String.
-     * @return 半角字符串
+     * @return Half-width string
      */
     public static String toDBC(String input)
     {
@@ -943,11 +944,11 @@ public class Convert
     }
 
     /**
-     * 替换全角为半角
+     * Replace full-width with half-width
      *
-     * @param text 文本
-     * @param notConvertSet 不替换的字符集合
-     * @return 替换后的字符
+     * @param text text
+     * @param notConvertSet A set of characters that are not replaced
+     * @return Replaced characters
      */
     public static String toDBC(String text, Set<Character> notConvertSet)
     {
@@ -956,7 +957,7 @@ public class Convert
         {
             if (null != notConvertSet && notConvertSet.contains(c[i]))
             {
-                // 跳过不替换的字符
+                // Skip characters without replacement
                 continue;
             }
 
@@ -973,33 +974,33 @@ public class Convert
     }
 
     /**
-     * 数字金额大写转换 先写个完整的然后将如零拾替换成零
+     * To convert a numerical amount to uppercase, write the complete number first and then replace the amount with zero.
      *
-     * @param n 数字
-     * @return 中文大写数字
+     * @param n numbers
+     * @return Chinese uppercase numbers
      */
     public static String digitUppercase(double n)
     {
-        String[] fraction = { "角", "分" };
-        String[] digit = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
-        String[][] unit = { { "元", "万", "亿" }, { "", "拾", "佰", "仟" } };
+        String[] fraction = { "\u89d2", "\u5206" };
+        String[] digit = { "\u96f6", "\u58f9", "\u8d30", "\u53c1", "\u8086", "\u4f0d", "\u9646", "\u67d2", "\u634c", "\u7396" };
+        String[][] unit = { { "\u5143", "\u4e07", "\u4ebf" }, { "", "\u62fe", "\u4f70", "\u4edf" } };
 
-        String head = n < 0 ? "负" : "";
+        String head = n < 0 ? "\u8d1f" : "";
         n = Math.abs(n);
 
         String s = "";
         for (int i = 0; i < fraction.length; i++)
         {
-            // 优化double计算精度丢失问题
+            // Optimize the problem of double calculation accuracy loss
             BigDecimal nNum = new BigDecimal(n);
             BigDecimal decimal = new BigDecimal(10);
             BigDecimal scale = nNum.multiply(decimal).setScale(2, RoundingMode.HALF_EVEN);
             double d = scale.doubleValue();
-            s += (digit[(int) (Math.floor(d * Math.pow(10, i)) % 10)] + fraction[i]).replaceAll("(零.)+", "");
+            s += (digit[(int) (Math.floor(d * Math.pow(10, i)) % 10)] + fraction[i]).replaceAll("(\u96f6.)+", "");
         }
         if (s.length() < 1)
         {
-            s = "整";
+            s = "\u6574";
         }
         int integerPart = (int) Math.floor(n);
 
@@ -1011,8 +1012,8 @@ public class Convert
                 p = digit[integerPart % 10] + unit[1][j] + p;
                 integerPart = integerPart / 10;
             }
-            s = p.replaceAll("(零.)*零$", "").replaceAll("^$", "零") + unit[0][i] + s;
+            s = p.replaceAll("(\u96f6.)*\u96f6$", "").replaceAll("^$", "\u96f6") + unit[0][i] + s;
         }
-        return head + s.replaceAll("(零.)*零元", "元").replaceFirst("(零.)+", "").replaceAll("(零.)+", "零").replaceAll("^整$", "零元整");
+        return head + s.replaceAll("(\u96f6.)*\u96f6\u5143", "\u5143").replaceFirst("(\u96f6.)+", "").replaceAll("(\u96f6.)+", "\u96f6").replaceAll("^\u6574$", "\u96f6\u5143\u6574");
     }
 }

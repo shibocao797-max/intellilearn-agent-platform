@@ -4,69 +4,69 @@
 
     <div v-else-if="error" class="result-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('retry')">重试</button>
+      <button type="button" @click="$emit('retry')">Retry</button>
     </div>
 
     <template v-else>
       <header class="result-hero">
         <div>
           <span class="result-icon material-symbols-outlined" aria-hidden="true">fact_check</span>
-          <p class="section-kicker">本轮结果</p>
+          <p class="section-kicker">Session results</p>
           <h1 id="result-title">{{ resultTitle }}</h1>
           <p>{{ resultSummary }}</p>
         </div>
       </header>
 
-      <section class="result-facts" aria-label="本轮练习统计">
-        <div><span>已提交</span><strong>{{ submittedCount }}</strong><small>/ {{ totalCount }} 题</small></div>
-        <div v-if="hasObjectiveScore"><span>客观题答对</span><strong>{{ objectiveCorrectCount }}</strong><small>/ {{ objectiveSubmittedCount }} 题</small></div>
-        <div v-if="hasObjectiveScore"><span>客观题正确率</span><strong>{{ objectiveCorrectRate }}%</strong></div>
-        <div v-if="pendingReviewCount"><span>待评阅</span><strong>{{ pendingReviewCount }}</strong><small>题</small></div>
+      <section class="result-facts" aria-label="Practice statistics for this round">
+        <div><span>Submitted</span><strong>{{ submittedCount }}</strong><small>/ {{ totalCount }} questions</small></div>
+        <div v-if="hasObjectiveScore"><span>Correct objective answers</span><strong>{{ objectiveCorrectCount }}</strong><small>/ {{ objectiveSubmittedCount }} questions</small></div>
+        <div v-if="hasObjectiveScore"><span>Objective accuracy</span><strong>{{ objectiveCorrectRate }}%</strong></div>
+        <div v-if="pendingReviewCount"><span>Awaiting review</span><strong>{{ pendingReviewCount }}</strong><small>questions</small></div>
       </section>
 
       <section class="review-section" aria-labelledby="review-title">
         <header>
           <div>
-            <p class="section-kicker">作答回顾</p>
-            <h2 id="review-title">{{ wrongItems.length ? '待订正题目' : '本轮没有需要立即订正的客观题' }}</h2>
+            <p class="section-kicker">Answer review</p>
+            <h2 id="review-title">{{ wrongItems.length ?'Questions to review' : 'No objective questions to review' }}</h2>
           </div>
-          <button v-if="wrongItems.length" class="primary-button retry-button" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestWrongRetry" :aria-label="activeSession?.id ? '用这些错题开始新一轮' : '错题再练'">
-            {{ starting ? '正在创建' : activeSession?.id ? '开始新一轮' : '错题再练' }}
+          <button v-if="wrongItems.length" class="primary-button retry-button" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestWrongRetry" :aria-label="activeSession?.id ?'Start a new round with these wrong questions' : 'Review mistakes'">
+            {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Review mistakes' }}
             <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           </button>
         </header>
 
         <p v-if="wrongItems.length && (activeSession?.id || !canCreate)" class="session-guard" :class="{ error: creationError }" role="status">
-          <span v-if="activeSession?.id">已有未完成练习，可继续或开始新一轮。</span>
-          <span v-else-if="creationChecking">正在确认练习状态。</span>
-          <span v-else>{{ creationError || '当前不能创建错题复习。' }}</span>
-          <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">继续练习</button>
-          <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">重试</button>
+          <span v-if="activeSession?.id">An unfinished practice session is available.</span>
+          <span v-else-if="creationChecking">Checking practice status.</span>
+          <span v-else>{{ creationError || 'A review session cannot be created right now.' }}</span>
+          <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
+          <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
         </p>
         <div v-if="wrongItems.length" class="review-list">
           <article v-for="item in wrongItems" :key="itemKey(item)" class="review-row">
             <span class="material-symbols-outlined" aria-hidden="true">priority_high</span>
             <div>
-              <p>第 {{ questionPosition(item) }} 题</p>
+              <p>Question {{ questionPosition(item) }}</p>
               <h3>{{ questionStem(item) }}</h3>
             </div>
           </article>
         </div>
-        <p v-else class="review-empty">简答和代码题如需评阅，会单独显示为待评阅，不计入客观题正确率。</p>
+        <p v-else class="review-empty">Short-answer and code responses awaiting review are not included in objective accuracy.</p>
       </section>
 
       <footer class="result-actions">
         <button v-if="activeSession?.id" class="ghost-button result-action" type="button" @click="$emit('new-round', { source: 'BANK' })">
           <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-          开始新一轮
+          Start new practice
         </button>
         <button class="ghost-button result-action" type="button" @click="$emit('open-bank')">
           <span class="material-symbols-outlined" aria-hidden="true">library_books</span>
-          回到题库
+          Return to question bank
         </button>
         <button class="primary-button result-action" type="button" @click="$emit('open-wrong')">
           <span class="material-symbols-outlined" aria-hidden="true">history_edu</span>
-          查看错题复习
+          Review mistakes
         </button>
       </footer>
     </template>
@@ -100,14 +100,14 @@ const wrongItems = computed(() => items.value.filter(item => item.isCorrect === 
 const wrongIds = computed(() => wrongItems.value.map(itemKey).filter(Boolean))
 function requestWrongRetry() {
   const ids = [...wrongIds.value]
-  emit(props.activeSession?.id ? 'new-round' : 'retry-wrong', props.activeSession?.id ? { questionIds: ids, source: 'WRONG' } : ids)
+  emit(props.activeSession?.id ?'new-round' : 'retry-wrong', props.activeSession?.id ? { questionIds: ids, source: 'WRONG' } : ids)
 }
-const resultTitle = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ? '本轮练习已完成' : '本轮练习已保存')
-const resultSummary = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ? '可以先订正错题，也可以回题库开始下一轮。' : `已提交 ${submittedCount.value} 题，未提交的题目没有被当作完成。`)
+const resultTitle = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?'Practice complete' : 'Practice saved')
+const resultSummary = computed(() => submittedCount.value === totalCount.value && totalCount.value > 0 ?'Review your mistakes or return to the question bank for another session.' : `Answers submitted: ${submittedCount.value}. Questions without a submitted answer are not marked complete.`)
 function submitted(item) { return Boolean(item.submittedAt || item.submittedAnswer || item.state === 'SUBMITTED') }
-function itemKey(item) { return String(item?.questionId ?? item?.question?.id ?? item?.id ?? '') }
+function itemKey(item) { return String(item?.questionId ?? item?.question?.id ?? item?.id ??'') }
 function questionPosition(item) { return Number(item.position || 1) }
-function questionStem(item) { return item?.question?.stem || item?.stem || '题干暂不可用' }
+function questionStem(item) { return item?.question?.stem || item?.stem || 'Question unavailable' }
 </script>
 
 <style scoped>

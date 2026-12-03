@@ -1,7 +1,7 @@
 package com.ruoyi.common.enums;
 
 /**
- * 操作状态
+ * operating status
  * 
  * @author ruoyi
  *
@@ -9,12 +9,12 @@ package com.ruoyi.common.enums;
 public enum BusinessStatus
 {
     /**
-     * 成功
+     * success
      */
     SUCCESS,
 
     /**
-     * 失败
+     * failed
      */
     FAIL,
 }

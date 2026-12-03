@@ -22,17 +22,17 @@
       <i class="el-icon-plus"></i>
     </el-upload>
 
-    <!-- 上传提示 -->
+    <!-- Upload tips -->
     <div class="el-upload__tip" slot="tip" v-if="showTip && !disabled">
-      请上传
-      <template v-if="fileSize"> 大小不超过 <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-      <template v-if="fileType"> 格式为 <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
-      的文件
+      Upload requirements:
+      <template v-if="fileSize"> Maximum size: <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
+      <template v-if="fileType"> Accepted formats: <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+      files
     </div>
 
     <el-dialog
       :visible.sync="dialogVisible"
-      title="预览"
+      title="Preview"
       width="800"
       append-to-body
     >
@@ -52,41 +52,41 @@ import Sortable from 'sortablejs'
 export default {
   props: {
     value: [String, Object, Array],
-    // 上传接口地址
+    // Upload interface address
     action: {
       type: String,
       default: "/common/upload"
     },
-    // 上传携带的参数
+    // Upload the parameters carried
     data: {
       type: Object
     },
-    // 图片数量限制
+    // Image quantity limit
     limit: {
       type: Number,
       default: 5
     },
-    // 大小限制(MB)
+    // Size limit(MB)
     fileSize: {
        type: Number,
       default: 5
     },
-    // 文件类型, 例如['png', 'jpg', 'jpeg']
+    // File Type, e.g.['png', 'jpg', 'jpeg']
     fileType: {
       type: Array,
       default: () => ["png", "jpg", "jpeg"]
     },
-    // 是否显示提示
+    // Whether to display prompts
     isShowTip: {
       type: Boolean,
       default: true
     },
-    // 禁用组件（仅查看图片）
+    // Disable components（View pictures only）
     disabled: {
       type: Boolean,
       default: false
     },
-    // 拖动排序
+    // Drag sort
     drag: {
       type: Boolean,
       default: true
@@ -100,7 +100,7 @@ export default {
       dialogVisible: false,
       hideUpload: false,
       baseUrl: process.env.VUE_APP_BASE_API,
-      uploadImgUrl: process.env.VUE_APP_BASE_API + this.action, // 上传的图片服务器地址
+      uploadImgUrl: process.env.VUE_APP_BASE_API + this.action, // Uploaded image server address
       headers: {
         Authorization: "Bearer " + getToken(),
       },
@@ -125,9 +125,9 @@ export default {
     value: {
       handler(val) {
         if (val) {
-          // 首先将值转为数组
+          // First convert the value into an array
           const list = Array.isArray(val) ? val : this.value.split(',')
-          // 然后将数组转为对象数组
+          // Then convert the array into an object array
           this.fileList = list.map(item => {
             if (typeof item === "string") {
               if (item.indexOf(this.baseUrl) === -1 && !isExternal(item)) {
@@ -148,13 +148,13 @@ export default {
     }
   },
   computed: {
-    // 是否显示提示
+    // Whether to display prompts
     showTip() {
       return this.isShowTip && (this.fileType || this.fileSize)
     },
   },
   methods: {
-    // 上传前loading加载
+    // Before uploading loading Load
     handleBeforeUpload(file) {
       let isImg = false
       if (this.fileType.length) {
@@ -172,28 +172,28 @@ export default {
       }
 
       if (!isImg) {
-        this.$modal.msgError(`文件格式不正确，请上传${this.fileType.join("/")}图片格式文件!`)
+        this.$modal.msgError(`Unsupported image type. Upload a ${this.fileType.join("/")} image.`)
         return false
       }
       if (file.name.includes(',')) {
-        this.$modal.msgError('文件名不正确，不能包含英文逗号!')
+        this.$modal.msgError('File names cannot contain commas.')
         return false
       }
       if (this.fileSize) {
         const isLt = file.size / 1024 / 1024 < this.fileSize
         if (!isLt) {
-          this.$modal.msgError(`上传头像图片大小不能超过 ${this.fileSize} MB!`)
+          this.$modal.msgError(`The size of the uploaded avatar image cannot exceed ${this.fileSize} MB!`)
           return false
         }
       }
-      this.$modal.loading("正在上传图片，请稍候...")
+      this.$modal.loading("Uploading image...")
       this.number++
     },
-    // 文件个数超出
+    // Number of files exceeded
     handleExceed() {
-      this.$modal.msgError(`上传文件数量不能超过 ${this.limit} 个!`)
+      this.$modal.msgError(`The number of uploaded files cannot exceed ${this.limit} !`)
     },
-    // 上传成功回调
+    // Upload success callback
     handleUploadSuccess(res, file) {
       if (res.code === 200) {
         this.uploadList.push({ name: res.fileName, url: res.fileName })
@@ -206,7 +206,7 @@ export default {
         this.uploadedSuccessfully()
       }
     },
-    // 删除图片
+    // Delete picture
     handleDelete(file) {
       const findex = this.fileList.map(f => f.name).indexOf(file.name)
       if (findex > -1) {
@@ -214,12 +214,12 @@ export default {
         this.$emit("input", this.listToString(this.fileList))
       }
     },
-    // 上传失败
+    // Upload failed
     handleUploadError() {
-      this.$modal.msgError("上传图片失败，请重试")
+      this.$modal.msgError("Image upload failed. Try again.")
       this.$modal.closeLoading()
     },
-    // 上传结束处理
+    // Upload end processing
     uploadedSuccessfully() {
       if (this.number > 0 && this.uploadList.length === this.number) {
         this.fileList = this.fileList.concat(this.uploadList)
@@ -229,12 +229,12 @@ export default {
         this.$modal.closeLoading()
       }
     },
-    // 预览
+    // Preview
     handlePictureCardPreview(file) {
       this.dialogImageUrl = file.url
       this.dialogVisible = true
     },
-    // 对象转成指定字符串分隔
+    // The object is converted into specified string delimiters
     listToString(list, separator) {
       let strs = ""
       separator = separator || ","
@@ -249,7 +249,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-// .el-upload--picture-card 控制加号部分
+// .el-upload--picture-card Control the plus part
 ::v-deep.hide .el-upload--picture-card {
   display: none;
 }
@@ -258,7 +258,7 @@ export default {
   display: none !important;
 } 
 
-// 去掉动画效果
+// Remove animation effects
 ::v-deep .el-list-enter-active,
 ::v-deep .el-list-leave-active {
   transition: all 0s;

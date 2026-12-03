@@ -1,0 +1,962 @@
+{
+  "edu-ai-vue3/src/utils/planActions.js": [
+    {
+      "reason": "Recognize actions in existing multilingual plans; UI labels are English.",
+      "line": "if (/practice|diagnos|exercise|quiz|\\u7ec3\\u4e60|\\u8bca\\u65ad/.test(text)) {"
+    },
+    {
+      "reason": "Recognize actions in existing multilingual plans; UI labels are English.",
+      "line": "if (/learning goal|conversation|chat|\\u5b66\\u4e60\\u76ee\\u6807|\\u5bf9\\u8bdd/.test(text)) {"
+    },
+    {
+      "reason": "Recognize actions in existing multilingual plans; UI labels are English.",
+      "line": "if (/profile|review|update|refresh|\\u753b\\u50cf|\\u590d\\u76d8|\\u66f4\\u65b0/.test(text)) {"
+    }
+  ],
+  "edu-ai-vue3/tests/planActions.test.js": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assert.equal(resolvePlanAction({ title: '\\u7ec3\\u4e60' }).route, '/quiz')"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assert.equal(resolvePlanAction({ title: '\\u5b66\\u4e60\\u76ee\\u6807' }).route, '/chat')"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assert.equal(resolvePlanAction({ description: '\\u66f4\\u65b0\\u753b\\u50cf' }).type, 'refresh')"
+    }
+  ],
+  "ruoyi-admin/src/test/java/com/ruoyi/web/controller/common/EnglishPublicationCompatibilityTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertTrue(Convert.toBool(\"\\u662f\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertFalse(Convert.toBool(\"\\u5426\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertEquals(\"\\u96f6\\u5143\\u6574\", Convert.digitUppercase(0));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertEquals(\"\\u58f9\\u4f70\\u8d30\\u62fe\\u53c1\\u5143\\u8086\\u89d2\\u4f0d\\u5206\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertEquals(\"\\u8d1f\\u58f9\\u62fe\\u5143\\u6574\", Convert.digitUppercase(-10));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertEquals(\"User\", GenUtils.replaceText(\"\\u82e5\\u4f9dUser\\u8868\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"\\u767b\\u5f55\\u540d\\u79f0\", \"\\u7528\\u6237\\u540d\\u79f0\", \"\\u7528\\u6237\\u90ae\\u7bb1\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"\\u624b\\u673a\\u53f7\\u7801\", \"\\u7528\\u6237\\u6027\\u522b\", \"\\u8d26\\u53f7\\u72b6\\u6001\", \"\\u90e8\\u95e8\\u7f16\\u53f7\""
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "}, \"\\u5973\", \"\\u6b63\\u5e38\", false);"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "header.createCell(headers.length).setCellValue(\"\\u767b\\u5f55\\u540d\\u79f0\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@Excel(name = \"\\u6ce8\\uff1aoptional value\")"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/core/domain/entity/SysDictData.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u7f16\\u7801\"}, name = \"Dictionary ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u6392\\u5e8f\"}, name = \"Dictionary order\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u6807\\u7b7e\"}, name = \"Dictionary label\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u952e\\u503c\"}, name = \"Dictionary value\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u7c7b\\u578b\"}, name = \"Dictionary types\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u662f\\u5426\\u9ed8\\u8ba4\"}, importConverterExp = \"Y=\\u662f,N=\\u5426\", name = \"Default entry\", readConverterExp = \"Y=Yes,N=No\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u505c\\u7528\", name = \"Status\", readConverterExp = \"0=Active,1=Disabled\")"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/core/domain/entity/SysDictType.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u4e3b\\u952e\"}, name = \"Dictionary primary key\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u540d\\u79f0\"}, name = \"Dictionary name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5b57\\u5178\\u7c7b\\u578b\"}, name = \"Dictionary types\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u505c\\u7528\", name = \"Status\", readConverterExp = \"0=Active,1=Disabled\")"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/core/domain/entity/SysRole.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u89d2\\u8272\\u5e8f\\u53f7\"}, name = \"Role ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u89d2\\u8272\\u540d\\u79f0\"}, name = \"Role name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u89d2\\u8272\\u6743\\u9650\"}, name = \"Role permission\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u89d2\\u8272\\u6392\\u5e8f\"}, name = \"Role order\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u6570\\u636e\\u8303\\u56f4\"}, importConverterExp = \"1=\\u6240\\u6709\\u6570\\u636e\\u6743\\u9650,2=\\u81ea\\u5b9a\\u4e49\\u6570\\u636e\\u6743\\u9650,3=\\u672c\\u90e8\\u95e8\\u6570\\u636e\\u6743\\u9650,4=\\u672c\\u90e8\\u95e8\\u53ca\\u4ee5\\u4e0b\\u6570\\u636e\\u6743\\u9650,5=\\u4ec5\\u672c\\u4eba\\u6570\\u636e\\u6743\\u9650\", name = \"Data scope\", readConverterExp = \"1=All data,2=Custom scope,3=Current department,4=Current department and descendants,5=Current user only\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u89d2\\u8272\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u505c\\u7528\", name = \"Role status\", readConverterExp = \"0=Active,1=Disabled\")"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/core/domain/entity/SysUser.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u90e8\\u95e8\\u7f16\\u53f7\"}, name = \"Department ID\", type = Type.IMPORT)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u767b\\u5f55\\u540d\\u79f0\"}, name = \"Login name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u7528\\u6237\\u540d\\u79f0\"}, name = \"User name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u7528\\u6237\\u90ae\\u7bb1\"}, name = \"User email\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u624b\\u673a\\u53f7\\u7801\"}, name = \"Phone number\", cellType = ColumnType.TEXT)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u7528\\u6237\\u6027\\u522b\"}, importConverterExp = \"0=\\u7537,1=\\u5973,2=\\u672a\\u77e5\", name = \"Gender\", readConverterExp = \"0=Male,1=Female,2=Unknown\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8d26\\u53f7\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u505c\\u7528\", name = \"Account status\", readConverterExp = \"0=Active,1=Disabled\")"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/core/text/Convert.java": [
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "case \"\\u662f\":"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "case \"\\u5426\":"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "String[] fraction = { \"\\u89d2\", \"\\u5206\" };"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "String[] digit = { \"\\u96f6\", \"\\u58f9\", \"\\u8d30\", \"\\u53c1\", \"\\u8086\", \"\\u4f0d\", \"\\u9646\", \"\\u67d2\", \"\\u634c\", \"\\u7396\" };"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "String[][] unit = { { \"\\u5143\", \"\\u4e07\", \"\\u4ebf\" }, { \"\", \"\\u62fe\", \"\\u4f70\", \"\\u4edf\" } };"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "String head = n < 0 ? \"\\u8d1f\" : \"\";"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "s += (digit[(int) (Math.floor(d * Math.pow(10, i)) % 10)] + fraction[i]).replaceAll(\"(\\u96f6.)+\", \"\");"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "s = \"\\u6574\";"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "s = p.replaceAll(\"(\\u96f6.)*\\u96f6$\", \"\").replaceAll(\"^$\", \"\\u96f6\") + unit[0][i] + s;"
+    },
+    {
+      "reason": "Legacy boolean input aliases or financial numeral conversion; not application UI copy.",
+      "line": "return head + s.replaceAll(\"(\\u96f6.)*\\u96f6\\u5143\", \"\\u5143\").replaceFirst(\"(\\u96f6.)+\", \"\").replaceAll(\"(\\u96f6.)+\", \"\\u96f6\").replaceAll(\"^\\u6574$\", \"\\u96f6\\u5143\\u6574\");"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/utils/file/FileUtils.java": [
+    {
+      "reason": "Retain multilingual characters in user-provided filenames.",
+      "line": "public static String FILENAME_PATTERN = \"[a-zA-Z0-9_\\\\-\\\\|\\\\.\\\\u4e00-\\\\u9fa5]+\";"
+    }
+  ],
+  "ruoyi-common/src/main/java/com/ruoyi/common/utils/poi/ExcelUtil.java": [
+    {
+      "reason": "Accept an existing legacy note header on spreadsheet import.",
+      "line": "if (attr.name().contains(\"Note:\") || attr.name().contains(\"\\u6ce8\\uff1a\"))"
+    }
+  ],
+  "ruoyi-generator/src/main/java/com/ruoyi/generator/util/GenUtils.java": [
+    {
+      "reason": "Recognize existing schema comments when generating a class name.",
+      "line": "return RegExUtils.replaceAll(text, \"(?:\\u8868|\\u82e5\\u4f9d)\", \"\");"
+    }
+  ],
+  "ruoyi-quartz/src/main/java/com/ruoyi/quartz/domain/SysJob.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u5e8f\\u53f7\"}, name = \"Task ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u540d\\u79f0\"}, name = \"Task name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u7ec4\\u540d\"}, name = \"Task group\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8c03\\u7528\\u76ee\\u6807\\u5b57\\u7b26\\u4e32\"}, name = \"Invocation target\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u6267\\u884c\\u8868\\u8fbe\\u5f0f \"}, name = \"Cron expression\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8ba1\\u5212\\u7b56\\u7565 \"}, importConverterExp = \"0=\\u9ed8\\u8ba4,1=\\u7acb\\u5373\\u89e6\\u53d1\\u6267\\u884c,2=\\u89e6\\u53d1\\u4e00\\u6b21\\u6267\\u884c,3=\\u4e0d\\u89e6\\u53d1\\u7acb\\u5373\\u6267\\u884c\", name = \"Misfire policy\", readConverterExp = \"0=Default,1=Fire immediately,2=Fire once,3=Do not fire immediately\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5e76\\u53d1\\u6267\\u884c\"}, importConverterExp = \"0=\\u5141\\u8bb8,1=\\u7981\\u6b62\", name = \"Concurrent execution\", readConverterExp = \"0=Allowed,1=Prohibited\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u6682\\u505c\", name = \"Task status\", readConverterExp = \"0=Active,1=Paused\")"
+    }
+  ],
+  "ruoyi-quartz/src/main/java/com/ruoyi/quartz/domain/SysJobLog.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u65e5\\u5fd7\\u5e8f\\u53f7\"}, name = \"Log ID\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u540d\\u79f0\"}, name = \"Task name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4efb\\u52a1\\u7ec4\\u540d\"}, name = \"Task group\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8c03\\u7528\\u76ee\\u6807\\u5b57\\u7b26\\u4e32\"}, name = \"Invocation target\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u65e5\\u5fd7\\u4fe1\\u606f\"}, name = \"Log message\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u6267\\u884c\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u5931\\u8d25\", name = \"Execution status\", readConverterExp = \"0=Success,1=Failure\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5f02\\u5e38\\u4fe1\\u606f\"}, name = \"Exception details\")"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/AnimationGenAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "return message.contains(\"animation\") || message.contains(\"\\u52a8\\u753b\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| message.contains(\"video\") || message.contains(\"\\u89c6\\u9891\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| message.contains(\"visualization\") || message.contains(\"\\u53ef\\u89c6\\u5316\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| profile.contains(\"visual\") || profile.contains(\"\\u89c6\\u89c9\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (normalized.contains(\"storyboard\") || normalized.contains(\"\\u5206\\u955c\")) score += 0.15;"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (normalized.contains(\"pitfall\") || normalized.contains(\"\\u6613\\u9519\") || normalized.contains(\"checkpoint\")) score += 0.1;"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/CodeCaseGenAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| (entities.contains(\"code\") || entities.contains(\"\\u4ee3\\u7801\")) || (entities.contains(\"programming\") || entities.contains(\"\\u7f16\\u7a0b\"));"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/ImageGenAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "return containsAny(message, \"\\u56fe\\u7247\", \"image\", \"\\u63d2\\u56fe\", \"illustration\", \"\\u56fe\\u89e3\", \"diagram\", \"\\u793a\\u610f\\u56fe\", \"schematic\", \"\\u914d\\u56fe\", \"illustration\", \"\\u5c01\\u9762\", \"cover\", \"\\u5173\\u952e\\u5e27\", \"Keyframe\", \"\\u53ef\\u89c6\\u5316\", \"visualization\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| containsAny(profile, \"\\u89c6\\u89c9\", \"visual\");"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/LearningPathAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (profileJson != null && (profileJson.toLowerCase(java.util.Locale.ROOT).contains(\"visual\") || profileJson.contains(\"\\u89c6\\u89c9\"))"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/QualityReviewAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "&& (normalized.contains(\"visual\") || normalized.contains(\"\\u89c6\\u89c9\"))) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (\"code\".equals(resourceType) && (normalized.contains(\"hands-on\") || normalized.contains(\"\\u52a8\\u624b\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| normalized.contains(\"practical\") || normalized.contains(\"\\u5b9e\\u8df5\"))) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (content != null && (content.toLowerCase(Locale.ROOT).contains(\"unverified\") || content.contains(\"\\u5f85\\u6838\\u9a8c\"))) return \"medium\";"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/ReadingExpandAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (normalized.contains(\"reading order\") || normalized.contains(\"\\u9605\\u8bfb\\u987a\\u5e8f\")) score += 0.25;"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (normalized.contains(\"suitability\") || normalized.contains(\"\\u9002\\u5408\\u7a0b\\u5ea6\")"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "|| normalized.contains(\"estimated time\") || normalized.contains(\"\\u9884\\u8ba1\\u65f6\\u95f4\")) score += 0.15;"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (URL_PATTERN.matcher(result).find() || normalized.contains(\"unverified\") || normalized.contains(\"\\u5f85\\u6838\\u9a8c\")) score += 0.15;"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/ResourcePlannerAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (profileJson != null && (profileJson.toLowerCase(java.util.Locale.ROOT).contains(\"visual\") || profileJson.contains(\"\\u89c6\\u89c9\"))) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "&& profileJson != null && (profileJson.toLowerCase(java.util.Locale.ROOT).contains(\"visual\") || profileJson.contains(\"\\u89c6\\u89c9\"))) {"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/agent/VideoGenAgent.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"mp4\", \"text-to-video\", \"image-to-video\", \"\\u771f\\u5b9e\\u89c6\\u9891\", \"\\u6559\\u5b66\\u89c6\\u9891\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u77ed\\u89c6\\u9891\", \"\\u89c6\\u9891\\u6587\\u4ef6\", \"\\u6587\\u751f\\u89c6\\u9891\", \"\\u56fe\\u751f\\u89c6\\u9891\");"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/graph/EducationGraphBuilder.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u6587\\u6863\", \"document\", \"\\u8bb2\\u4e49\", \"lecture notes\", \"\\u6559\\u7a0b\", \"tutorial\", \"\\u7b14\\u8bb0\", \"notes\", \"\\u603b\\u7ed3\", \"summary\", \"\\u6750\\u6599\", \"material\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u7ec3\\u4e60\", \"practice\", \"\\u7ec3\\u4e60\\u9898\", \"Exercises\", \"\\u9898\\u5e93\", \"question bank\", \"\\u6d4b\\u8bd5\", \"test\", \"\\u5237\\u9898\", \"practice questions\", \"\\u6d4b\\u9a8c\", \"quiz\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u5bfc\\u56fe\", \"mind map\", \"\\u601d\\u7ef4\\u5bfc\\u56fe\", \"mind map\", \"\\u77e5\\u8bc6\\u7ed3\\u6784\", \"knowledge structure\", \"\\u6846\\u67b6\\u56fe\", \"framework diagram\", \"\\u7ed3\\u6784\\u56fe\", \"structure diagram\", \"\\u68b3\\u7406\\u6210\\u56fe\", \"organize into a diagram\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u4ee3\\u7801\\u6848\\u4f8b\", \"Code examples\", \"\\u4ee3\\u7801\\u793a\\u4f8b\", \"code example\", \"\\u7f16\\u7a0b\\u6848\\u4f8b\", \"programming example\", \"\\u5b9e\\u64cd\\u6848\\u4f8b\", \"practical example\", \"\\u9879\\u76ee\\u6848\\u4f8b\", \"project example\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u9605\\u8bfb\", \"reading\", \"\\u8d44\\u6599\", \"reference material\", \"\\u8bba\\u6587\", \"paper\", \"\\u5b98\\u65b9\\u6587\\u6863\", \"official documentation\", \"\\u62d3\\u5c55\", \"further study\", \"\\u6269\\u5c55\", \"extension\", \"\\u53c2\\u8003\\u8d44\\u6599\", \"reference material\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u56fe\\u7247\", \"image\", \"\\u63d2\\u56fe\", \"illustration\", \"\\u56fe\\u89e3\", \"diagram\", \"\\u793a\\u610f\\u56fe\", \"schematic\", \"\\u914d\\u56fe\", \"illustration\", \"\\u5c01\\u9762\", \"cover\", \"\\u5173\\u952e\\u5e27\", \"Keyframe\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "if (this.containsAny(userMessage, \"\\u52a8\\u753b\", \"animation\", \"\\u53ef\\u64ad\\u653e\\u52a8\\u753b\", \"playable animation\", \"\\u52a8\\u6001\\u6f14\\u793a\", \"animated demonstration\", \"\\u5206\\u955c\", \"storyboard\", \"\\u8fc7\\u7a0b\\u6f14\\u793a\", \"process demonstration\")) {"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"docGen\" -> this.containsAny(userMessage, \"\\u6587\\u6863\", \"document\", \"\\u8bb2\\u4e49\", \"lecture notes\", \"\\u6559\\u7a0b\", \"tutorial\", \"\\u7b14\\u8bb0\", \"notes\", \"\\u603b\\u7ed3\", \"summary\", \"\\u6750\\u6599\", \"material\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"quizGen\" -> this.containsAny(userMessage, \"\\u7ec3\\u4e60\", \"practice\", \"\\u7ec3\\u4e60\\u9898\", \"Exercises\", \"\\u9898\\u5e93\", \"question bank\", \"\\u6d4b\\u8bd5\", \"test\", \"\\u5237\\u9898\", \"practice questions\", \"\\u6d4b\\u9a8c\", \"quiz\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"mindmapGen\" -> this.containsAny(userMessage, \"\\u5bfc\\u56fe\", \"mind map\", \"\\u601d\\u7ef4\\u5bfc\\u56fe\", \"mind map\", \"\\u77e5\\u8bc6\\u7ed3\\u6784\", \"knowledge structure\", \"\\u6846\\u67b6\\u56fe\", \"framework diagram\", \"\\u7ed3\\u6784\\u56fe\", \"structure diagram\", \"\\u68b3\\u7406\\u6210\\u56fe\", \"organize into a diagram\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"codeGen\" -> this.containsAny(userMessage, \"\\u4ee3\\u7801\\u6848\\u4f8b\", \"Code examples\", \"\\u4ee3\\u7801\\u793a\\u4f8b\", \"code example\", \"\\u7f16\\u7a0b\\u6848\\u4f8b\", \"programming example\", \"\\u5b9e\\u64cd\\u6848\\u4f8b\", \"practical example\", \"\\u9879\\u76ee\\u6848\\u4f8b\", \"project example\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"readingExpand\" -> this.containsAny(userMessage, \"\\u9605\\u8bfb\", \"reading\", \"\\u8d44\\u6599\", \"reference material\", \"\\u8bba\\u6587\", \"paper\", \"\\u5b98\\u65b9\\u6587\\u6863\", \"official documentation\", \"\\u62d3\\u5c55\", \"further study\", \"\\u6269\\u5c55\", \"extension\", \"\\u53c2\\u8003\\u8d44\\u6599\", \"reference material\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"imageGen\" -> this.containsAny(userMessage, \"\\u56fe\\u7247\", \"image\", \"\\u63d2\\u56fe\", \"illustration\", \"\\u56fe\\u89e3\", \"diagram\", \"\\u793a\\u610f\\u56fe\", \"schematic\", \"\\u914d\\u56fe\", \"illustration\", \"\\u5c01\\u9762\", \"cover\", \"\\u5173\\u952e\\u5e27\", \"Keyframe\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "case \"animationGen\" -> this.containsAny(userMessage, \"\\u52a8\\u753b\", \"animation\", \"\\u53ef\\u64ad\\u653e\\u52a8\\u753b\", \"playable animation\", \"\\u52a8\\u6001\\u6f14\\u793a\", \"animated demonstration\", \"\\u5206\\u955c\", \"storyboard\", \"\\u8fc7\\u7a0b\\u6f14\\u793a\", \"process demonstration\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u6587\\u6863\", \"document\", \"\\u8bb2\\u4e49\", \"lecture notes\", \"\\u8d44\\u6e90\\u5305\", \"resource package\", \"\\u5b66\\u4e60\\u8d44\\u6e90\", \"learning resources\", \"\\u7ec3\\u4e60\", \"practice\", \"\\u7ec3\\u4e60\\u9898\", \"Exercises\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u9898\\u5e93\", \"question bank\", \"\\u5bfc\\u56fe\", \"mind map\", \"\\u601d\\u7ef4\\u5bfc\\u56fe\", \"mind map\", \"\\u77e5\\u8bc6\\u7ed3\\u6784\", \"knowledge structure\", \"\\u4ee3\\u7801\\u6848\\u4f8b\", \"Code examples\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u4ee3\\u7801\\u793a\\u4f8b\", \"code example\", \"\\u9605\\u8bfb\", \"reading\", \"\\u8d44\\u6599\", \"reference material\", \"\\u8bba\\u6587\", \"paper\", \"\\u52a8\\u753b\", \"animation\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u53ef\\u64ad\\u653e\\u52a8\\u753b\", \"playable animation\", \"\\u89c6\\u9891\", \"video\", \"\\u56fe\\u7247\", \"image\", \"\\u63d2\\u56fe\", \"illustration\", \"\\u56fe\\u89e3\", \"diagram\", \"\\u793a\\u610f\\u56fe\", \"schematic\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u7cfb\\u7edf\\u5b66\\u4e60\", \"systematic study\", \"\\u5b66\\u4e60\\u8ba1\\u5212\", \"learning plan\", \"\\u5b66\\u4e60\\u8def\\u5f84\", \"\\u5b8c\\u6574\", \"complete\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u8d44\\u6e90\\u5305\", \"resource package\", \"\\u6bd4\\u8d5b\\u6f14\\u793a\", \"competition demonstration\", \"\\u5e2e\\u6211\\u5b66\", \"help me learn\", \"\\u4ece\\u96f6\\u5b66\", \"learn from scratch\", \"\\u5168\\u9762\\u8bb2\", \"comprehensive explanation\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u4ee3\\u7801\", \"code\", \"\\u7f16\\u7a0b\", \"programming\", \"Python\", \"Java\", \"C++\", \"JavaScript\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u7b97\\u6cd5\", \"algorithm\", \"\\u6570\\u636e\\u7ed3\\u6784\", \"data structures\", \"Spring\", \"Vue\", \"pointer\", \"sort\", \"algorithm\", \"programming\");"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u89c6\\u89c9\", \"visual\", \"\\u53ef\\u89c6\\u5316\", \"visualization\", \"\\u52a8\\u753b\", \"animation\", \"\\u6f14\\u793a\", \"demonstration\", \"\\u8fc7\\u7a0b\", \"process\", \"\\u56fe\\u89e3\", \"diagram\", \"\\u56fe\\u7247\", \"image\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u63d2\\u56fe\", \"illustration\", \"\\u793a\\u610f\\u56fe\", \"schematic\", \"\\u914d\\u56fe\", \"illustration\", \"\\u5c01\\u9762\", \"cover\", \"\\u5173\\u952e\\u5e27\", \"Keyframe\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u771f\\u5b9e\\u89c6\\u9891\", \"Real video\", \"\\u6559\\u5b66\\u89c6\\u9891\", \"Educational video\", \"\\u77ed\\u89c6\\u9891\", \"Short video\", \"\\u89c6\\u9891\\u6587\\u4ef6\", \"Video file\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"mp4\", \"MP4\", \"\\u6587\\u751f\\u89c6\\u9891\", \"Text-to-video\", \"\\u56fe\\u751f\\u89c6\\u9891\", \"Image-to-video\","
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/support/UserFacingTextSanitizer.java": [
+    {
+      "reason": "Recognize legacy provider and path text before sanitizing public output.",
+      "line": "\"platform-outputs.AI \\u52A9\\u624B-ai.space\";"
+    },
+    {
+      "reason": "Recognize legacy provider and path text before sanitizing public output.",
+      "line": "private static final String CORRUPTED_VIDEO_PATH = \"/videos/\\u5A92\\u4F53\\u670D\\u52A1-v2.0/\";"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/tool/KnowledgeTool.java": [
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"C\\u8bed\\u8a00\", \"C programming\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u4e8c\\u53c9\\u6811\", \"binary tree\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u5192\\u6ce1\\u6392\\u5e8f\", \"bubble sort\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u6307\\u9488\", \"pointer\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u673a\\u5668\\u5b66\\u4e60\", \"machine learning\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u6570\\u7ec4\", \"array\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u6392\\u5e8f\", \"sort\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u7b97\\u6cd5\", \"algorithm\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u6570\\u636e\\u5e93\", \"database\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u56de\\u5f52\", \"regression\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u5206\\u7c7b\", \"classification\"),"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "Map.entry(\"\\u76d1\\u7763\\u5b66\\u4e60\", \"supervised learning\"));"
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"Python\", \"Java\", \"C\\u8bed\\u8a00\", \"SQL\", \"\\u673a\\u5668\\u5b66\\u4e60\", \"\\u4e8c\\u53c9\\u6811\", \"\\u5192\\u6ce1\\u6392\\u5e8f\", \"\\u6307\\u9488\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u6570\\u7ec4\", \"\\u94fe\\u8868\", \"\\u6808\", \"\\u961f\\u5217\", \"\\u9012\\u5f52\", \"\\u6392\\u5e8f\", \"\\u7b97\\u6cd5\", \"\\u591a\\u7ebf\\u7a0b\", \"\\u7ebf\\u7a0b\", \"\\u8fdb\\u7a0b\","
+    },
+    {
+      "reason": "Recognize multilingual user input or existing model/resource fields while English remains the output language.",
+      "line": "\"\\u6570\\u636e\\u5e93\", \"\\u795e\\u7ecf\\u7f51\\u7edc\", \"\\u56de\\u5f52\", \"\\u5206\\u7c7b\", \"\\u76d1\\u7763\\u5b66\\u4e60\", \"\\u65e0\\u76d1\\u7763\\u5b66\\u4e60\""
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/ai/tool/ResourceTool.java": [
+    {
+      "reason": "Retain multilingual characters in user-provided filenames.",
+      "line": "name = name.replaceAll(\"[^a-zA-Z0-9._\\\\-\\\\u4e00-\\\\u9fa5]\", \"_\");"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/domain/SysConfig.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u53c2\\u6570\\u4e3b\\u952e\"}, name = \"Parameter ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u53c2\\u6570\\u540d\\u79f0\"}, name = \"Parameter name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u53c2\\u6570\\u952e\\u540d\"}, name = \"Parameter key\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u53c2\\u6570\\u952e\\u503c\"}, name = \"Parameter value\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u7cfb\\u7edf\\u5185\\u7f6e\"}, importConverterExp = \"Y=\\u662f,N=\\u5426\", name = \"Built-in\", readConverterExp = \"Y=Yes,N=No\")"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/domain/SysLogininfor.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5e8f\\u53f7\"}, name = \"ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u7528\\u6237\\u8d26\\u53f7\"}, name = \"User account\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u767b\\u5f55\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6210\\u529f,1=\\u5931\\u8d25\", name = \"Login status\", readConverterExp = \"0=Success,1=Failure\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u767b\\u5f55\\u5730\\u5740\"}, name = \"Login address\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u767b\\u5f55\\u5730\\u70b9\"}, name = \"Login location\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u6d4f\\u89c8\\u5668\"}, name = \"Browser\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u7cfb\\u7edf\"}, name = \"Operating system\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u63d0\\u793a\\u6d88\\u606f\"}, name = \"Message\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8bbf\\u95ee\\u65f6\\u95f4\"}, name = \"Access time\", width = 30, dateFormat = \"yyyy-MM-dd HH:mm:ss\")"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/domain/SysOperLog.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u5e8f\\u53f7\"}, name = \"Operation ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u6a21\\u5757\"}, name = \"Operation module\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u4e1a\\u52a1\\u7c7b\\u578b\"}, importConverterExp = \"0=\\u5176\\u5b83,1=\\u65b0\\u589e,2=\\u4fee\\u6539,3=\\u5220\\u9664,4=\\u6388\\u6743,5=\\u5bfc\\u51fa,6=\\u5bfc\\u5165,7=\\u5f3a\\u9000,8=\\u751f\\u6210\\u4ee3\\u7801,9=\\u6e05\\u7a7a\\u6570\\u636e\", name = \"Business type\", readConverterExp = \"0=Other,1=Create,2=Update,3=Delete,4=Authorize,5=Export,6=Import,7=Force logout,8=Generate code,9=Clear data\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8bf7\\u6c42\\u65b9\\u6cd5\"}, name = \"Request method\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8bf7\\u6c42\\u65b9\\u5f0f\"}, name = \"Request type\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u7c7b\\u522b\"}, importConverterExp = \"0=\\u5176\\u5b83,1=\\u540e\\u53f0\\u7528\\u6237,2=\\u624b\\u673a\\u7aef\\u7528\\u6237\", name = \"Operator category\", readConverterExp = \"0=Other,1=Admin user,2=Mobile user\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u4eba\\u5458\"}, name = \"Operator\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u90e8\\u95e8\\u540d\\u79f0\"}, name = \"Department name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8bf7\\u6c42\\u5730\\u5740\"}, name = \"Request URL\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u5730\\u5740\"}, name = \"Operation address\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u5730\\u70b9\"}, name = \"Operation location\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8bf7\\u6c42\\u53c2\\u6570\"}, name = \"Request parameters\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u8fd4\\u56de\\u53c2\\u6570\"}, name = \"Response parameters\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u5f02\\u5e38\", name = \"Status\", readConverterExp = \"0=Normal,1=Error\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u9519\\u8bef\\u6d88\\u606f\"}, name = \"Error message\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u64cd\\u4f5c\\u65f6\\u95f4\"}, name = \"Operation time\", width = 30, dateFormat = \"yyyy-MM-dd HH:mm:ss\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u6d88\\u8017\\u65f6\\u95f4\"}, name = \"Elapsed time\", suffix = \"ms\")"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/domain/SysPost.java": [
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5c97\\u4f4d\\u5e8f\\u53f7\"}, name = \"Position ID\", cellType = ColumnType.NUMERIC)"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5c97\\u4f4d\\u7f16\\u7801\"}, name = \"Position code\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5c97\\u4f4d\\u540d\\u79f0\"}, name = \"Position name\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u5c97\\u4f4d\\u6392\\u5e8f\"}, name = \"Position order\")"
+    },
+    {
+      "reason": "Import-only aliases for existing spreadsheet templates; exported headers and values remain English.",
+      "line": "@Excel(importNames = {\"\\u72b6\\u6001\"}, importConverterExp = \"0=\\u6b63\\u5e38,1=\\u505c\\u7528\", name = \"Status\", readConverterExp = \"0=Normal,1=Disabled\")"
+    }
+  ],
+  "ruoyi-system/src/main/java/com/ruoyi/system/service/impl/EduReportServiceImpl.java": [
+    {
+      "reason": "Recognize legacy source-error categories without altering persisted reports.",
+      "line": "if (!(sourceErrors.contains(\"quiz\") || sourceErrors.contains(\"\\u6d4b\\u9a8c\"))) {"
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/ai/agent/AgentEnglishCompatibilityTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"\\u771f\\u5b9e\\u89c6\\u9891\", \"\\u6559\\u5b66\\u89c6\\u9891\", \"\\u77ed\\u89c6\\u9891\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"\\u89c6\\u9891\\u6587\\u4ef6\", \"\\u6587\\u751f\\u89c6\\u9891\", \"\\u56fe\\u751f\\u89c6\\u9891\"})"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@ValueSource(strings = {\"image\", \"Illustration\", \"KEYFRAME\", \"\\u56fe\\u7247\", \"\\u63d2\\u56fe\", \"\\u5173\\u952e\\u5e27\"})"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@ValueSource(strings = {\"Animation\", \"VIDEO\", \"visualization\", \"\\u52a8\\u753b\", \"\\u89c6\\u9891\", \"\\u53ef\\u89c6\\u5316\"})"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertEquals(1.0, agent.validate(\"\\u9605\\u8bfb\\u987a\\u5e8f\\n\\u9002\\u5408\\u7a0b\\u5ea6\\n\\u5f85\\u6838\\u9a8c\\n\" + padding), 0.001);"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@ValueSource(strings = {\"Unverified\", \"unverified\", \"\\u5f85\\u6838\\u9a8c\"})"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@ValueSource(strings = {\"visual\", \"Visual\", \"\\u89c6\\u89c9\\u578b\"})"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "@ValueSource(strings = {\"hands-on\", \"practical\", \"\\u52a8\\u624b\\u578b\", \"\\u5b9e\\u8df5\"})"
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/ai/service/UserWorkspaceServiceContractTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "service.saveWorkspace(1L, Map.of(\"coordinatorNickname\", \"  \\u5b66\\u4e60\\u642d\\u5b50  \"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "service.saveWorkspace(2L, Map.of(\"coordinatorNickname\", \"Java\\u6559\\u7ec3\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "require(\"\\u5b66\\u4e60\\u642d\\u5b50\".equals(service.getWorkspace(1L).get(\"coordinatorNickname\")),"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "require(\"Java\\u6559\\u7ec3\".equals(service.getWorkspace(2L).get(\"coordinatorNickname\")),"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "String twentyCodePoints = \"\\u5b66\".repeat(19) + \"😀\";"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Map.of(\"coordinatorNickname\", twentyCodePoints + \"\\u4e60\")), \"21-code-point nickname was accepted\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Map.of(\"coordinatorNickname\", \"\\u5b66\\u4e60\\n\\u642d\\u5b50\")), \"control character was accepted\");"
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/ai/support/UserFacingTextSanitizerContractTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "String corruptedVideoUrl = \"https://platform-outputs.AI \\u52a9\\u624b-ai.space/videos/\\u5a92\\u4f53\\u670d\\u52a1-v2.0/demo.mp4\";"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "require(UserFacingTextSanitizer.sanitize(\"\\u7531 Agnes \\u751f\\u6210\\u7684\\u914d\\u56fe\").contains(\"AI assistant\"),"
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/ai/tool/KnowledgeToolKeywordFallbackTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertTranslatedConcept(\"\\u8bf7\\u8bb2\\u89e3\\u4e8c\\u53c9\\u6811\", \"\\u4e8c\\u53c9\\u6811\", \"Binary Tree Fundamentals\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertTranslatedConcept(\"\\u5192\\u6ce1\\u6392\\u5e8f\\u7684\\u65f6\\u95f4\\u590d\\u6742\\u5ea6\\u662f\\u591a\\u5c11\", \"\\u5192\\u6ce1\\u6392\\u5e8f\", \"Bubble Sort: Complexity and Optimization\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertTranslatedConcept(\"\\u89e3\\u91ca\\u6307\\u9488\\u7684\\u5e38\\u89c1\\u98ce\\u9669\", \"\\u6307\\u9488\", \"Common C Pointer Risks\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "assertTranslatedConcept(\"\\u673a\\u5668\\u5b66\\u4e60\\u7684\\u57fa\\u672c\\u6d41\\u7a0b\\u662f\\u4ec0\\u4e48\", \"\\u673a\\u5668\\u5b66\\u4e60\", \"Machine Learning Workflow\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"C\\u8bed\\u8a00\", \"C Pointer Fundamentals\", \"C Programming\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u6570\\u7ec4\", \"Common C Pointer Risks\", \"C Programming\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u6392\\u5e8f\", \"Bubble Sort: Core Idea\", \"Algorithms\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u7b97\\u6cd5\", \"Bubble Sort: Core Idea\", \"Algorithms\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u6570\\u636e\\u5e93\", \"SQL Query Fundamentals\", \"Databases\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u56de\\u5f52\", \"Machine Learning Workflow\", \"Machine Learning\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u5206\\u7c7b\", \"Machine Learning Workflow\", \"Machine Learning\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "Arguments.of(\"\\u76d1\\u7763\\u5b66\\u4e60\", \"Machine Learning Workflow\", \"Machine Learning\","
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/service/impl/EduProfileConfirmationServiceContractTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "profile.setProfileJson(\"{\\\"dimensions\\\":{\\\"knowledgeLevel\\\":{\\\"value\\\":\\\"\\u57fa\\u7840\\\"}}}\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "item.put(\"value\", \"\\u57fa\\u7840\");"
+    }
+  ],
+  "ruoyi-system/src/test/java/com/ruoyi/system/service/impl/ProfilePracticeVerificationServiceContractTest.java": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "questions.questions.add(question(id, \"single_choice\", \"[\\\"\\u4e8c\\u53c9\\u6811\\\"]\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "questions.questions.add(question(6L, \"short_answer\", \"[\\\"\\u4e8c\\u53c9\\u6811\\\"]\"));"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "require(\"\\u4e8c\\u53c9\\u6811\".equals(profileTool.topic), \"verification used the wrong topic\");"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "questions.questions.add(question(7L, \"single_choice\", \"[\\\"\\u94fe\\u8868\\\"]\"));"
+    }
+  ],
+  "scripts/ci/check-release-content.py": [
+    {
+      "reason": "Unicode ranges used to detect non-English publication content.",
+      "line": "HAN = re.compile(r\"[\\u2e80-\\u2fff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff]\")"
+    }
+  ],
+  "scripts/ci/test_release_content.py": [
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"README.md\": \"# \\u5b66\\u4e60\\u5e73\\u53f0\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"sql/demo.sql\": \"-- \\u9898\\u5e93\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"examples/README.md\": \"# \\u793a\\u4f8b\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"edu-ai-vue3/src/views/ChatView.vue\": \"<p>\\u5b66\\u4e60</p>\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"ruoyi-system/src/main/java/Example.java\": '// \\u591a\\u8bed\\u8a00\\n',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"edu-ai-vue3/src/utils/planActions.js\": r\"  if (/practice|diagnos|exercise|quiz|\\u7ec3\\u4e60|\\u8bca\\u65ad/.test(text)) {\"+\"\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"edu-ai-vue3/src/views/ChatView.vue\": r'const label = \"\\u5b66\\u4e60\";'+\"\\n\","
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"ruoyi-system/src/main/java/Example.java\": r'emit(\"\\u5b66\\u4e60\");',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"ruoyi-admin/src/main/resources/messages.properties\": r'label=\\u5b66\\u4e60',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"edu-ai-vue3/src/utils/labels.js\": r'const label = \"\\u5b66\\u4e60\";',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"edu-ai-vue3/src/utils/planActions.js\": r'const label = \"\\u5b66\\u4e60\";',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"example.html\": '<p>&#x5b66;&#20064;</p>',"
+    },
+    {
+      "reason": "Multilingual compatibility fixture or negative English-publication test.",
+      "line": "\"example.js\": r'const label = \"\\u{5b66}\\u{4e60}\";',"
+    }
+  ]
+}

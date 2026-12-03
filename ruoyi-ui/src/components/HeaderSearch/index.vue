@@ -15,7 +15,7 @@
         size="large"
         @input="querySearch"
         prefix-icon="el-icon-search"
-        placeholder="菜单搜索，支持标题、URL模糊查询"
+        placeholder="Search menus by title or URL"
         clearable
         @keyup.enter.native="selectActiveResult"
         @keydown.up.native="navigateResult('up')"
@@ -24,7 +24,7 @@
       </el-input>
 
       <div class="result-count" v-if="search && options.length > 0">
-        找到 <strong>{{ options.length }}</strong> 个结果
+        found <strong>{{ options.length }}</strong> results
       </div>
 
       <el-scrollbar wrap-class="right-scrollbar-wrapper">
@@ -52,8 +52,8 @@
 
           <div class="empty-state" v-else-if="search && options.length === 0">
             <i class="el-icon-search empty-icon"></i>
-            <p class="empty-text">未找到 "<strong>{{ search }}</strong>" 相关菜单</p>
-            <p class="empty-tip">试试其他关键词或路径</p>
+            <p class="empty-text">not found "<strong>{{ search }}</strong>" Related menus</p>
+            <p class="empty-tip">Try other keywords or paths</p>
           </div>
 
         </div>
@@ -61,13 +61,13 @@
 
       <div class="search-footer">
         <span class="shortcut-item">
-          <kbd>↑</kbd><kbd>↓</kbd> 切换
+          <kbd>↑</kbd><kbd>↓</kbd> switch
         </span>
         <span class="shortcut-item">
-          <kbd>↵</kbd> 选择
+          <kbd>↵</kbd> Select
         </span>
         <span class="shortcut-item">
-          <kbd>Esc</kbd> 关闭
+          <kbd>Esc</kbd> Close
         </span>
       </div>
     </el-dialog>
@@ -133,7 +133,7 @@ export default {
       const p = val.path
       const query = val.query
       if (isHttp(val.path)) {
-        // http(s):// 路径新窗口打开
+        // http(s):// Path new window opens
         const pindex = p.indexOf('http')
         window.open(p.substr(pindex, p.length), '_blank')
       } else {

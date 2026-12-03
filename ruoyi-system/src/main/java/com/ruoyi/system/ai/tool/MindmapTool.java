@@ -15,10 +15,10 @@ import java.util.Base64;
 import java.util.regex.Pattern;
 
 /**
- * 思维导图工具 — PlantUML 服务端渲染为 PNG 图片
+ * Mind-map tool: server-side PlantUML rendering to PNG images.
  *
- * 改造前：LLM 输出 Markmap 格式 Markdown → 前端 CDN 加载 markmap.js 浏览器渲染
- * 改造后：LLM 输出 PlantUML @startmindmap 语法 → 服务端 PlantUML 渲染 PNG → 前端 img 标签展示
+ * Previous workflow: LLM outputs Markmap Markdown; the frontend loads markmap.js from a CDN for browser rendering.
+ * Current workflow: LLM outputs PlantUML @startmindmap; the server renders PNG, displayed using a frontend img tag.
  *
  * @author edu-agent
  */
@@ -41,15 +41,15 @@ public class MindmapTool {
     private ResourceTool resourceTool;
 
     /**
-     * 将 LLM 生成的 PlantUML 源码渲染为 PNG 并保存到 edu_resource 表
+     * Render LLM-generated PlantUML to PNG and persist it in edu_resource.
      *
-     * @param title        思维导图标题（通常是知识点名称）
-     * @param plantUmlCode LLM 生成的 PlantUML 源码（需包含 @startmindmap...@endmindmap）
-     * @param userId       用户ID（AI 生成资源归属的用户）
-     * @return 资源 ID
+     * @param title        Mind-map title, usually the concept name
+     * @param plantUmlCode LLM-generated PlantUML source containing @startmindmap...@endmindmap
+     * @param userId       User ID owning the AI-generated resource
+     * @return Resource ID
      */
     public Long renderAndSave(String title, String plantUmlCode, Long userId) {
-        // 1. 从 LLM 输出中提取 @startmindmap...@endmindmap 代码块，容错处理多余文字
+        // 1. Extract @startmindmap...@endmindmap from the LLM response, tolerating extra text.
         String extracted;
         try {
             if (SecurityUtils.getSecurityProfile() != SecurityProfile.SANDBOX) {
@@ -57,41 +57,41 @@ public class MindmapTool {
             }
             extracted = validatePlantUml(extractPlantUml(plantUmlCode));
         } catch (RuntimeException e) {
-            log.warn("拒绝渲染不安全或无效的 PlantUML 输入: title={}, userId={}, reason={}",
+            log.warn("Rejected unsafe or invalid PlantUML input: title={}, userId={}, reason={}",
                     title, userId, e.getMessage());
             return saveResource(title, plantUmlCode, null, "text", userId);
         }
 
-        // 2. 用 PlantUML 渲染 PNG 图片
+        // 2. Render a PNG image with PlantUML.
         SourceStringReader reader = new SourceStringReader(extracted);
         ByteArrayOutputStream pngStream = new ByteArrayOutputStream();
         try {
             reader.outputImage(pngStream);
         } catch (Exception e) {
-            log.error("PlantUML 渲染失败: title={}, userId={}", title, userId, e);
-            // 降级：保存原始文本，前端将以文本文档模式展示
+            log.error("PlantUML rendering failed: title={}, userId={}", title, userId, e);
+            // Fallback: save the raw text for frontend document-mode display.
             return saveResource(title, plantUmlCode, null, "text", userId);
         }
 
-        // 3. Base64 编码，前端可直接用 <img src="data:image/png;base64,..."> 展示
+        // 3. Encode as Base64 for direct frontend display using an img data URI.
         String base64Png = "data:image/png;base64," +
                 Base64.getEncoder().encodeToString(pngStream.toByteArray());
         String sourceUrl = "";
         try {
             sourceUrl = resourceTool.uploadFile("mindmap-" + userId + ".png", pngStream.toByteArray(), "image/png");
         } catch (Exception e) {
-            log.warn("思维导图PNG上传失败，保留Base64展示: title={}, error={}", title, e.getMessage());
+            log.warn("Mind-map PNG upload failed; retaining Base64 display: title={}, error={}", title, e.getMessage());
         }
 
-        log.info("PlantUML 思维导图渲染成功: title={}, userId={}, size={}KB",
+        log.info("PlantUML Mind-map rendering succeeded: title={}, userId={}, size={}KB",
                 title, userId, pngStream.size() / 1024);
 
         return saveResource(title, base64Png, sourceUrl, "png_base64", userId);
     }
 
     /**
-     * 从 LLM 输出中提取 @startmindmap...@endmindmap 代码块
-     * LLM 可能在前后输出额外说明文字，需要容错提取
+     * Extract the @startmindmap...@endmindmap block from the LLM response.
+     * Tolerate extra explanatory text before and after the desired output.
      */
     private String extractPlantUml(String raw) {
         if (raw == null || raw.isEmpty()) {
@@ -102,20 +102,20 @@ public class MindmapTool {
         if (start >= 0 && end > start) {
             return raw.substring(start, end + "@endmindmap".length());
         }
-        // 如果没找到标记，可能是格式异常，尝试用原始文本渲染
-        log.warn("LLM 输出中未找到 @startmindmap/@endmindmap 标记，使用原始文本");
+        // If markers are missing, try rendering the raw text as a formatting fallback.
+        log.warn("No @startmindmap/@endmindmap markers found; using the raw text");
         return raw;
     }
 
     static String validatePlantUml(String source) {
         if (source == null || source.length() > MAX_SOURCE_LENGTH) {
-            throw new IllegalArgumentException("思维导图源码为空或超过长度限制");
+            throw new IllegalArgumentException("Mind-map source is empty or exceeds the length limit");
         }
 
         String[] lines = source.strip().split("\\R");
         if (lines.length < 3 || !"@startmindmap".equals(lines[0].trim())
                 || !"@endmindmap".equals(lines[lines.length - 1].trim())) {
-            throw new IllegalArgumentException("思维导图格式无效");
+            throw new IllegalArgumentException("Invalid mind-map format");
         }
 
         int nodeCount = 0;
@@ -126,7 +126,7 @@ public class MindmapTool {
                 continue;
             }
             if (!MINDMAP_NODE.matcher(line).matches()) {
-                throw new IllegalArgumentException("仅支持思维导图节点文本，不允许 PlantUML 指令");
+                throw new IllegalArgumentException("Only mind-map node text is supported; PlantUML directives are not allowed");
             }
 
             int depth = 0;
@@ -135,22 +135,22 @@ public class MindmapTool {
             }
             if (++nodeCount > MAX_NODE_COUNT || (nodeCount == 1 && depth != 1)
                     || (nodeCount > 1 && (depth == 1 || depth > previousDepth + 1))) {
-                throw new IllegalArgumentException("思维导图节点数量或层级无效");
+                throw new IllegalArgumentException("Invalid mind-map node count or hierarchy");
             }
             previousDepth = depth;
         }
         if (nodeCount == 0) {
-            throw new IllegalArgumentException("思维导图至少需要一个节点");
+            throw new IllegalArgumentException("A mind map requires at least one node");
         }
         return String.join("\n", lines);
     }
 
     /**
-     * 保存到 edu_resource 表
-     * @param title       资源标题
-     * @param content     资源内容（PNG Base64 或 PlantUML 源码）
-     * @param contentType 内容类型标识：png_base64=Base64图片 text=纯文本
-     * @param userId      用户ID
+     * Save to edu_resource.
+     * @param title       Resource title
+     * @param content     Resource content (Base64 PNG or PlantUML source)
+     * @param contentType Content type: png_base64=Base64 image; text=plain text
+     * @param userId      User ID
      */
     private Long saveResource(String title, String content, String sourceUrl, String contentType, Long userId) {
         EduResource res = new EduResource();
@@ -162,7 +162,7 @@ public class MindmapTool {
             res.setSourceUrl(sourceUrl);
             res.setCoverUrl(sourceUrl);
         }
-        res.setTag(contentType);  // 复用 tag 字段标记内容类型，前端据此判断展示方式
+        res.setTag(contentType);  // Use tag to identify the content type for frontend display.
         res.setStatus(ResourceTool.STATUS_REVIEWING);
         res.setCreateBy("AI");
         res.setUserId(userId);

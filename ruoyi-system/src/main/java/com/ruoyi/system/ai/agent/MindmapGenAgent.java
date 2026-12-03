@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * 思维导图生成 Agent — 生成 Markmap 格式的层级化知识结构
+ * Mind-map generation agent: generates hierarchical knowledge structures in Markmap format.
  *
  * @author edu-agent
  */
@@ -26,14 +26,14 @@ public class MindmapGenAgent implements ResourceGenAgent {
 
     @Override public String agentName() { return "mindmapGen"; }
     @Override public String resourceType() { return "mindmap"; }
-    @Override public String displayName() { return "思维导图"; }
-    @Override public String agentRole() { return "生成Markmap格式知识结构思维导图，适配视觉型学习者"; }
-    @Override public String[] capabilities() { return new String[]{"知识结构化", "概念关联", "层级拆解", "视觉化呈现"}; }
+    @Override public String displayName() { return "mind map"; }
+    @Override public String agentRole() { return "Generate Markmap knowledge maps for visual learners"; }
+    @Override public String[] capabilities() { return new String[]{"Knowledge structuring", "Concept relationships", "Hierarchical breakdown", "Visual presentation"}; }
     @Override public String[] tools() { return new String[]{"ChatModel"}; }
 
     @Override
     public boolean shouldGenerate(EducationState state) {
-        // 认知风格为 visual 时生成思维导图
+        // Generate mind maps for a visual cognitive style.
         String profile = state.profileJson();
         return profile != null && profile.contains("\"visual\"");
     }
@@ -41,36 +41,37 @@ public class MindmapGenAgent implements ResourceGenAgent {
     @Override
     public String buildSystemPrompt(EducationState state) {
         return """
-            你是知识结构梳理专家。将知识点组织为 PlantUML 思维导图格式。
+            You are an expert at structuring knowledge. Organize concepts as a PlantUML mind map.
+            Write all node labels in English.
 
-            **严格按照以下格式输出（不要包含任何额外说明文字）：**
+            **Follow this exact format without additional explanatory text:**
             @startmindmap
-            * 中心主题
-            ** 一级分支（核心概念1）
-            *** 二级分支（子概念）
-            **** 三级细节（具体知识点）
-            *** 二级分支（子概念2）
-            ** 一级分支（核心概念2）
+            * Central topic
+            ** First-level branch (core concept 1)
+            *** Second-level branch (subconcept)
+            **** Third-level detail (specific concept)
+            *** Second-level branch (subconcept 2)
+            ** First-level branch (core concept 2)
             @endmindmap
 
-            规则:
-            - 必须用 @startmindmap 开头、@endmindmap 结尾，之间只能有 * 开头的节点
-            - 层级用 * 数量表示：* = 根、** = 一级、*** = 二级、**** = 三级（最多4层）
-            - 每个节点文字不超过15个字
-            - 逻辑关系清晰（上层是下层的概括）
-            - 覆盖该主题的全部核心知识点
+            Rules:
+            - Start with @startmindmap and end with @endmindmap; between them use only nodes starting with *
+            - Represent levels using asterisks: * = root, ** = first level, *** = second level, **** = third level (at most 4 levels)
+            - Keep each node label within 15 characters
+            - Use clear logical relationships: parent nodes summarize their children
+            - Cover all core concepts in the topic
             """;
     }
 
     @Override
     public String buildUserPrompt(EducationState state) {
         String topic = extractTopic(state);
-        return String.format("请为「%s」生成知识结构思维导图。", topic);
+        return String.format("Generate a knowledge-structure mind map for %s.", topic);
     }
 
     @Override
     public String generate(EducationState state) {
-        log.info("MindmapGenAgent 开始生成思维导图...");
+        log.info("MindmapGenAgent Starting mind-map generation...");
         String systemPrompt = buildSystemPrompt(state);
         String userPrompt = buildUserPrompt(state);
 
@@ -83,9 +84,9 @@ public class MindmapGenAgent implements ResourceGenAgent {
     @Override
     public String persist(EducationState state, String result) {
         String topic = extractTopic(state);
-        // 从 State 中取出 userId，确保 AI 生成的思维导图归属到当前用户
+        // Read userId from state so generated mind maps belong to the current user.
         Long resourceId = mindmapTool.renderAndSave(topic, result, state.userId());
-        log.info("MindmapGenAgent 思维导图已持久化: id={}, topic={}, userId={}",
+        log.info("MindmapGenAgent mind mapPersisted: id={}, topic={}, userId={}",
                 resourceId, topic, state.userId());
         return "mindmap:" + resourceId;
     }

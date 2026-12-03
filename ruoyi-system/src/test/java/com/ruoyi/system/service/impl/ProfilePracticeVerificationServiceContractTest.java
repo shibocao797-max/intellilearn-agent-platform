@@ -23,10 +23,10 @@ public final class ProfilePracticeVerificationServiceContractTest
         RecordingProfileTool profileTool = new RecordingProfileTool();
         for (long id = 1; id <= 5; id++) {
             practices.items.add(item(id, id != 5, false));
-            questions.questions.add(question(id, "single_choice", "[\"二叉树\"]"));
+            questions.questions.add(question(id, "single_choice", "[\"\u4e8c\u53c9\u6811\"]"));
         }
         practices.items.add(item(6L, null, true));
-        questions.questions.add(question(6L, "short_answer", "[\"二叉树\"]"));
+        questions.questions.add(question(6L, "short_answer", "[\"\u4e8c\u53c9\u6811\"]"));
 
         ProfilePracticeVerificationService service = new ProfilePracticeVerificationService();
         inject(service, "practiceSessionMapper", practices);
@@ -35,12 +35,12 @@ public final class ProfilePracticeVerificationServiceContractTest
         service.verifyCompletedSession(7L, "session-1");
 
         require(profileTool.calls == 1, "eligible practice did not create one verification");
-        require("二叉树".equals(profileTool.topic), "verification used the wrong topic");
+        require("\u4e8c\u53c9\u6811".equals(profileTool.topic), "verification used the wrong topic");
         require(profileTool.sampleCount == 5, "pending subjective answer was counted");
         require(profileTool.correctCount == 4, "objective correct count was wrong");
 
         practices.items.add(item(7L, true, false));
-        questions.questions.add(question(7L, "single_choice", "[\"链表\"]"));
+        questions.questions.add(question(7L, "single_choice", "[\"\u94fe\u8868\"]"));
         service.verifyCompletedSession(7L, "mixed-session");
         require(profileTool.calls == 1, "mixed-topic practice was incorrectly verified");
     }

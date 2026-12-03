@@ -3,22 +3,22 @@ package com.ruoyi.system.domain;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * 缓存信息
- * 
+ * Cache information
+ *
  * @author ruoyi
  */
 public class SysCache
 {
-    /** 缓存名称 */
+    /** cache name */
     private String cacheName = "";
 
-    /** 缓存键名 */
+    /** Cache key name */
     private String cacheKey = "";
 
-    /** 缓存内容 */
+    /** Caching content */
     private String cacheValue = "";
 
-    /** 备注 */
+    /** Remarks */
     private String remark = "";
 
     public SysCache()

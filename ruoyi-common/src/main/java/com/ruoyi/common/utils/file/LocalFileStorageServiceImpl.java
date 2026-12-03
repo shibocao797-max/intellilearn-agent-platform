@@ -10,7 +10,7 @@ import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.utils.uuid.IdUtils;
 
 /**
- * 本地磁盘文件存储实现 —— 封装现有 FileUploadUtils / FileUtils 逻辑，行为与改造前完全一致
+ * Local disk file storage implementation - encapsulate the existing FileUploadUtils / FileUtils logic, and the behavior is exactly the same as before the transformation
  *
  * @author edu-agent
  */
@@ -33,7 +33,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
     {
         if (content == null || content.length == 0)
         {
-            throw new IllegalArgumentException("上传内容不能为空");
+            throw new IllegalArgumentException("Upload content is required");
         }
         String cleanBaseDir = normalizePath(baseDir, "ai-generated");
         String cleanFileName = normalizePath(fileName, IdUtils.fastSimpleUUID() + extensionOf(contentType));
@@ -42,7 +42,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
         File targetFile = new File(rootDir, cleanFileName).getCanonicalFile();
         if (!targetFile.getPath().startsWith(rootDir.getPath()))
         {
-            throw new IllegalArgumentException("非法文件路径: " + fileName);
+            throw new IllegalArgumentException("Invalid file path: " + fileName);
         }
         File parent = targetFile.getParentFile();
         if (parent != null && !parent.exists())
@@ -72,7 +72,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
     @Override
     public void download(String filePath, HttpServletResponse response) throws Exception
     {
-        // 通用下载：如果 filePath 以 /profile 开头，去掉前缀转为本地绝对路径
+        // Universal download: If filePath starts with /profile, remove the prefix and convert it to a local absolute path
         String localPath = resolveLocalPath(filePath).getPath();
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
         FileUtils.setAttachmentResponseHeader(response, FileUtils.getName(filePath));
@@ -83,7 +83,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
     {
         if (filePath == null || filePath.isBlank())
         {
-            throw new IllegalArgumentException("文件路径不能为空");
+            throw new IllegalArgumentException("File path is required");
         }
         String relative = filePath.startsWith("/profile")
             ? FileUtils.stripPrefix(filePath)
@@ -92,7 +92,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
         File target = new File(root, relative).getCanonicalFile();
         if (!target.toPath().startsWith(root.toPath()))
         {
-            throw new IllegalArgumentException("非法文件路径");
+            throw new IllegalArgumentException("Invalid file path");
         }
         return target;
     }
@@ -111,7 +111,7 @@ public class LocalFileStorageServiceImpl implements FileStorageService
         }
         if (path.contains(".."))
         {
-            throw new IllegalArgumentException("非法文件路径: " + value);
+            throw new IllegalArgumentException("Invalid file path: " + value);
         }
         return path.isBlank() ? fallback : path;
     }

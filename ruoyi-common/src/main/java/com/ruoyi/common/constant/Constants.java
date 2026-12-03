@@ -4,200 +4,200 @@ import java.util.Locale;
 import io.jsonwebtoken.Claims;
 
 /**
- * 通用常量信息
+ * Common constant information
  * 
  * @author ruoyi
  */
 public class Constants
 {
     /**
-     * UTF-8 字符集
+     * UTF-8 character set
      */
     public static final String UTF8 = "UTF-8";
 
     /**
-     * GBK 字符集
+     * GBK character set
      */
     public static final String GBK = "GBK";
 
     /**
-     * 系统语言
+     * system language
      */
-    public static final Locale DEFAULT_LOCALE = Locale.SIMPLIFIED_CHINESE;
+    public static final Locale DEFAULT_LOCALE = Locale.ENGLISH;
 
     /**
-     * www主域
+     * www main domain
      */
     public static final String WWW = "www.";
 
     /**
-     * http请求
+     * http request
      */
     public static final String HTTP = "http://";
 
     /**
-     * https请求
+     * https request
      */
     public static final String HTTPS = "https://";
 
     /**
-     * 通用成功标识
+     * universal success mark
      */
     public static final String SUCCESS = "0";
 
     /**
-     * 通用失败标识
+     * Common failure flag
      */
     public static final String FAIL = "1";
 
     /**
-     * 登录成功
+     * Login successful
      */
     public static final String LOGIN_SUCCESS = "Success";
 
     /**
-     * 注销
+     * Log out
      */
     public static final String LOGOUT = "Logout";
 
     /**
-     * 注册
+     * Register
      */
     public static final String REGISTER = "Register";
 
     /**
-     * 登录失败
+     * Login failed
      */
     public static final String LOGIN_FAIL = "Error";
 
     /**
-     * 所有权限标识
+     * All permission identifiers
      */
     public static final String ALL_PERMISSION = "*:*:*";
 
     /**
-     * 管理员角色权限标识
+     * Administrator role permission ID
      */
     public static final String SUPER_ADMIN = "admin";
 
     /**
-     * 角色权限分隔符
+     * role permission separator
      */
     public static final String ROLE_DELIMITER = ",";
 
     /**
-     * 权限标识分隔符
+     * permission identifier separator
      */
     public static final String PERMISSION_DELIMITER = ",";
 
     /**
-     * 验证码有效期（分钟）
+     * Verification code validity period (minutes)
      */
     public static final Integer CAPTCHA_EXPIRATION = 2;
 
     /**
-     * 令牌
+     * token
      */
     public static final String TOKEN = "token";
 
     /**
-     * 令牌前缀
+     * token prefix
      */
     public static final String TOKEN_PREFIX = "Bearer ";
 
     /**
-     * 令牌前缀
+     * token prefix
      */
     public static final String LOGIN_USER_KEY = "login_user_key";
 
     /**
-     * 用户ID
+     * User ID
      */
     public static final String JWT_USERID = "userid";
 
     /**
-     * 用户名称
+     * Username
      */
     public static final String JWT_USERNAME = Claims.SUBJECT;
 
     /**
-     * 用户头像
+     * User avatar
      */
     public static final String JWT_AVATAR = "avatar";
 
     /**
-     * 创建时间
+     * creation time
      */
     public static final String JWT_CREATED = "created";
 
     /**
-     * 用户权限
+     * User permissions
      */
     public static final String JWT_AUTHORITIES = "authorities";
 
     /**
-     * 资源映射路径 前缀
+     * Resource mapping path prefix
      */
     public static final String RESOURCE_PREFIX = "/profile";
 
     /**
-     * RMI 远程方法调用
+     * RMI remote method call
      */
     public static final String LOOKUP_RMI = "rmi:";
 
     /**
-     * LDAP 远程方法调用
+     * LDAP remote method call
      */
     public static final String LOOKUP_LDAP = "ldap:";
 
     /**
-     * LDAPS 远程方法调用
+     * LDAPS remote method call
      */
     public static final String LOOKUP_LDAPS = "ldaps:";
 
     /**
-     * 自动识别json对象白名单配置（仅允许解析的包名，范围越小越安全）
+     * Automatically identify json object whitelist configuration (only parsed package names are allowed, the smaller the range, the safer)
      */
     public static final String[] JSON_WHITELIST_STR = { "com.ruoyi" };
 
     /**
-     * 定时任务白名单配置（仅允许访问的包名，如其他需要可以自行添加）
+     * Scheduled task whitelist configuration (only the package names that are allowed to be accessed, you can add it yourself if needed)
      */
     public static final String[] JOB_WHITELIST_STR = { "com.ruoyi.quartz.task" };
 
     /**
-     * 定时任务违规的字符
+     * Disallowed invocation targets for scheduled tasks
      */
     public static final String[] JOB_ERROR_STR = { "java.net.URL", "javax.naming.InitialContext", "org.yaml.snakeyaml",
             "org.springframework", "org.apache", "com.ruoyi.common.utils.file", "com.ruoyi.common.config", "com.ruoyi.generator" };
 
     /**
-     * 部门相关常量
+     * Department related constants
      */
     public static class Dept
     {
         /**
-         * 全部数据权限
+         * All data permissions
          */
         public static final String DATA_SCOPE_ALL = "1";
 
         /**
-         * 自定数据权限
+         * Custom data permissions
          */
         public static final String DATA_SCOPE_CUSTOM = "2";
 
         /**
-         * 部门数据权限
+         * Department data permissions
          */
         public static final String DATA_SCOPE_DEPT = "3";
 
         /**
-         * 部门及以下数据权限
+         * Data permissions for departments and below
          */
         public static final String DATA_SCOPE_DEPT_AND_CHILD = "4";
 
         /**
-         * 仅本人数据权限
+         * Only personal data permissions
          */
         public static final String DATA_SCOPE_SELF = "5";
     }

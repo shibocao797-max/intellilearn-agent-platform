@@ -27,7 +27,7 @@ import org.springframework.util.ClassUtils;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
- * Mybatis支持*匹配扫描包
+ * Mybatis supports * matching scanning package
  * 
  * @author ruoyi
  */
@@ -86,7 +86,7 @@ public class MyBatisConfig
             }
             else
             {
-                throw new RuntimeException("mybatis typeAliasesPackage 路径扫描错误,参数typeAliasesPackage:" + typeAliasesPackage + "未找到任何包");
+                throw new RuntimeException("Cannot scan mybatis typeAliasesPackage, value: " + typeAliasesPackage + "; no packages found");
             }
         }
         catch (IOException e)

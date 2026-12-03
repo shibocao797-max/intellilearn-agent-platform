@@ -1,5 +1,5 @@
 /**
-* v-clipboard 文字复制剪贴
+* v-clipboard Text copy and paste
 * Copyright (c) 2021 ruoyi
 */
 

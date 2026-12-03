@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询公告列表
+// Query announcement list
 export function listNotice(query) {
   return request({
     url: '/system/notice/list',
@@ -9,7 +9,7 @@ export function listNotice(query) {
   })
 }
 
-// 查询公告详细
+// Check the announcement details
 export function getNotice(noticeId) {
   return request({
     url: '/system/notice/' + noticeId,
@@ -17,7 +17,7 @@ export function getNotice(noticeId) {
   })
 }
 
-// 新增公告
+// New announcement
 export function addNotice(data) {
   return request({
     url: '/system/notice',
@@ -26,7 +26,7 @@ export function addNotice(data) {
   })
 }
 
-// 修改公告
+// Modification announcement
 export function updateNotice(data) {
   return request({
     url: '/system/notice',
@@ -35,7 +35,7 @@ export function updateNotice(data) {
   })
 }
 
-// 删除公告
+// Delete announcement
 export function delNotice(noticeId) {
   return request({
     url: '/system/notice/' + noticeId,
@@ -43,7 +43,7 @@ export function delNotice(noticeId) {
   })
 }
 
-// 首页顶部公告列表（带已读状态）
+// Announcement list at the top of the home page（with read status）
 export function listNoticeTop() {
   return request({
     url: '/system/notice/listTop',
@@ -51,7 +51,7 @@ export function listNoticeTop() {
   })
 }
 
-// 标记公告已读
+// Mark announcement as read
 export function markNoticeRead(noticeId) {
   return request({
     url: '/system/notice/markRead',
@@ -60,7 +60,7 @@ export function markNoticeRead(noticeId) {
   })
 }
 
-// 批量标记已读
+// Batch mark as read
 export function markNoticeReadAll(ids) {
   return request({
     url: '/system/notice/markReadAll',
@@ -69,7 +69,7 @@ export function markNoticeReadAll(ids) {
   })
 }
 
-// 查询公告已读用户列表
+// Query the list of users who have read the announcement
 export function listNoticeReadUsers(query) {
   return request({
     url: '/system/notice/readUsers/list',

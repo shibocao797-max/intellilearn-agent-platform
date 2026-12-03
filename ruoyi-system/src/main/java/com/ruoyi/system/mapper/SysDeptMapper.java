@@ -5,121 +5,121 @@ import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysDept;
 
 /**
- * 部门管理 数据层
- * 
+ * Department Management Data layer
+ *
  * @author ruoyi
  */
 public interface SysDeptMapper
 {
     /**
-     * 查询部门管理数据
-     * 
-     * @param dept 部门信息
-     * @return 部门信息集合
+     * Query department management data
+     *
+     * @param dept Department information
+     * @return Department information collection
      */
     public List<SysDept> selectDeptList(SysDept dept);
 
     /**
-     * 根据角色ID查询部门树信息
-     * 
-     * @param roleId 角色ID
-     * @param deptCheckStrictly 部门树选择项是否关联显示
-     * @return 选中部门列表
+     * According to RoleID Query department tree information
+     *
+     * @param roleId RoleID
+     * @param deptCheckStrictly Whether department tree selection items are displayed in association
+     * @return Select department list
      */
     public List<Long> selectDeptListByRoleId(@Param("roleId") Long roleId, @Param("deptCheckStrictly") boolean deptCheckStrictly);
 
     /**
-     * 根据部门ID查询信息
-     * 
-     * @param deptId 部门ID
-     * @return 部门信息
+     * According to department ID Query information
+     *
+     * @param deptId Department ID
+     * @return Department information
      */
     public SysDept selectDeptById(Long deptId);
 
     /**
-     * 根据ID查询所有子部门
-     * 
-     * @param deptId 部门ID
-     * @return 部门列表
+     * According to ID Query all sub-departments
+     *
+     * @param deptId Department ID
+     * @return Department list
      */
     public List<SysDept> selectChildrenDeptById(Long deptId);
 
     /**
-     * 根据ID查询所有子部门（正常状态）
-     * 
-     * @param deptId 部门ID
-     * @return 子部门数
+     * According to ID Query all sub-departments (Normal state)
+     *
+     * @param deptId Department ID
+     * @return Number of sub-departments
      */
     public int selectNormalChildrenDeptById(Long deptId);
 
     /**
-     * 是否存在子节点
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Whether there are child nodes
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     public int hasChildByDeptId(Long deptId);
 
     /**
-     * 查询部门是否存在用户
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Query whether there are users in the department
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     public int checkDeptExistUser(Long deptId);
 
     /**
-     * 校验部门名称是否唯一
-     * 
-     * @param deptName 部门名称
-     * @param parentId 父部门ID
-     * @return 结果
+     * Verify whether the department name is unique
+     *
+     * @param deptName Department name
+     * @param parentId Parent Department ID
+     * @return Results
      */
     public SysDept checkDeptNameUnique(@Param("deptName") String deptName, @Param("parentId") Long parentId);
 
     /**
-     * 新增部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Add department information
+     *
+     * @param dept Department information
+     * @return Results
      */
     public int insertDept(SysDept dept);
 
     /**
-     * 修改部门信息
-     * 
-     * @param dept 部门信息
-     * @return 结果
+     * Modify department information
+     *
+     * @param dept Department information
+     * @return Results
      */
     public int updateDept(SysDept dept);
 
     /**
-     * 修改所在部门正常状态
-     * 
-     * @param deptIds 部门ID组
+     * Modify the normal status of the department
+     *
+     * @param deptIds Department ID group
      */
     public void updateDeptStatusNormal(Long[] deptIds);
 
     /**
-     * 修改子元素关系
-     * 
-     * @param depts 子元素
-     * @return 结果
+     * Modify child element relationship
+     *
+     * @param depts child elements
+     * @return Results
      */
     public int updateDeptChildren(@Param("depts") List<SysDept> depts);
 
     /**
-     * 保存部门排序
+     * Save department sorting
      *
-     * @param dept 部门信息
+     * @param dept Department information
      */
     public void updateDeptSort(SysDept dept);
 
     /**
-     * 删除部门管理信息
-     * 
-     * @param deptId 部门ID
-     * @return 结果
+     * Delete department management information
+     *
+     * @param deptId Department ID
+     * @return Results
      */
     public int deleteDeptById(Long deptId);
 }

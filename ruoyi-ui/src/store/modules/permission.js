@@ -29,10 +29,10 @@ const permission = {
     },
   },
   actions: {
-    // 生成路由
+    // Generate routes
     GenerateRoutes({ commit }) {
       return new Promise(resolve => {
-        // 向后端请求路由数据
+        // Request routing data from the backend
         getRouters().then(res => {
           const sdata = JSON.parse(JSON.stringify(res.data))
           const rdata = JSON.parse(JSON.stringify(res.data))
@@ -52,14 +52,14 @@ const permission = {
   }
 }
 
-// 遍历后台传来的路由字符串，转换为组件对象
+// Traverse the routing string sent from the background，Convert to component object
 function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
   return asyncRouterMap.filter(route => {
     if (type && route.children) {
       route.children = filterChildren(route.children)
     }
     if (route.component) {
-      // Layout ParentView 组件特殊处理
+      // Layout ParentView Special handling of components
       if (route.component === 'Layout') {
         route.component = Layout
       } else if (route.component === 'ParentView') {
@@ -93,7 +93,7 @@ function filterChildren(childrenMap, lastRouter = false) {
   return children
 }
 
-// 动态路由遍历，验证是否具备权限
+// Dynamic route traversal，Verify permissions
 export function filterDynamicRoutes(routes) {
   const res = []
   routes.forEach(route => {
@@ -114,7 +114,7 @@ export const loadView = (view) => {
   if (process.env.NODE_ENV === 'development') {
     return (resolve) => require([`@/views/${view}`], resolve)
   } else {
-    // 使用 import 实现生产环境的路由懒加载
+    // Use import Implement lazy loading of routes in production environment
     return () => import(`@/views/${view}`)
   }
 }

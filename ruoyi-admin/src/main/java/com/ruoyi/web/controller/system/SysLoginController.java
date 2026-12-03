@@ -25,7 +25,7 @@ import com.ruoyi.system.service.ISysConfigService;
 import com.ruoyi.system.service.ISysMenuService;
 
 /**
- * 登录验证
+ * Login verification
  * 
  * @author ruoyi
  */
@@ -48,16 +48,16 @@ public class SysLoginController
     private ISysConfigService configService;
 
     /**
-     * 登录方法
+     * Login method
      * 
-     * @param loginBody 登录信息
-     * @return 结果
+     * @param loginBody Login information
+     * @return result
      */
     @PostMapping("/login")
     public AjaxResult login(@RequestBody LoginBody loginBody)
     {
         AjaxResult ajax = AjaxResult.success();
-        // 生成令牌
+        // Generate token
         String token = loginService.login(loginBody.getUsername(), loginBody.getPassword(), loginBody.getCode(),
                 loginBody.getUuid());
         ajax.put(Constants.TOKEN, token);
@@ -65,18 +65,18 @@ public class SysLoginController
     }
 
     /**
-     * 获取用户信息
+     * Get user information
      * 
-     * @return 用户信息
+     * @return User information
      */
     @GetMapping("getInfo")
     public AjaxResult getInfo()
     {
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser user = loginUser.getUser();
-        // 角色集合
+        // role collection
         Set<String> roles = permissionService.getRolePermission(user);
-        // 权限集合
+        // Permission set
         Set<String> permissions = permissionService.getMenuPermission(user);
         if (!loginUser.getPermissions().equals(permissions))
         {
@@ -95,9 +95,9 @@ public class SysLoginController
     }
 
     /**
-     * 获取路由信息
+     * Get routing information
      * 
-     * @return 路由信息
+     * @return routing information
      */
     @GetMapping("getRouters")
     public AjaxResult getRouters()
@@ -107,20 +107,20 @@ public class SysLoginController
         return AjaxResult.success(menuService.buildMenus(menus));
     }
 
-    // 获取用户密码自定义配置规则
+    // Get custom password policy rules
     public String getSysAccountChrtype()
     {
         return Convert.toStr(configService.selectConfigByKey("sys.account.chrtype"), "0");
     }
 
-    // 检查初始密码是否提醒修改
+    // Check whether the initial password is prompted to change
     public boolean initPasswordIsModify(Date pwdUpdateDate)
     {
         Integer initPasswordModify = Convert.toInt(configService.selectConfigByKey("sys.account.initPasswordModify"));
         return initPasswordModify != null && initPasswordModify == 1 && pwdUpdateDate == null;
     }
 
-    // 检查密码是否过期
+    // Check if the password has expired
     public boolean passwordIsExpiration(Date pwdUpdateDate)
     {
         Integer passwordValidateDays = Convert.toInt(configService.selectConfigByKey("sys.account.passwordValidateDays"));
@@ -128,7 +128,7 @@ public class SysLoginController
         {
             if (StringUtils.isNull(pwdUpdateDate))
             {
-                // 如果从未修改过初始密码，直接提醒过期
+                // If the initial password has never been modified, a direct reminder will expire.
                 return true;
             }
             Date nowDate = DateUtils.getNowDate();

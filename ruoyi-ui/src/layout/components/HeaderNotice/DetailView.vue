@@ -1,20 +1,20 @@
 <template>
-  <el-drawer title="公告详情" :visible.sync="visible" direction="rtl" size="50%" append-to-body :before-close="handleClose" custom-class="notice-detail-drawer">
+  <el-drawer title="Announcement details" :visible.sync="visible" direction="rtl" size="50%" append-to-body :before-close="handleClose" custom-class="notice-detail-drawer">
     <div v-loading="loading" class="notice-detail-drawer__body">
       <div v-if="!detail" class="notice-empty">
         <i class="el-icon-document"></i>
-        <span>暂无数据</span>
+        <span>No data yet</span>
       </div>
       <div v-else class="notice-page">
         <div class="notice-type-wrap">
           <span v-if="detail.noticeType === '1'" class="notice-type-tag type-notify">
-            <i class="el-icon-bell"></i> 通知
+            <i class="el-icon-bell"></i> Notifications
           </span>
           <span v-else-if="detail.noticeType === '2'" class="notice-type-tag type-announce">
-            <i class="el-icon-message"></i> 公告
+            <i class="el-icon-message"></i> Announcement
           </span>
           <span v-else class="notice-type-tag type-notify">
-            <i class="el-icon-document"></i> 消息
+            <i class="el-icon-document"></i> Message
           </span>
         </div>
 
@@ -31,7 +31,7 @@
           </span>
           <span class="meta-item">
             <span :class="['status-dot', isStatusNormal ? 'status-ok' : 'status-off']"></span>
-            <span>{{ isStatusNormal ? '正常' : '已关闭' }}</span>
+            <span>{{ isStatusNormal ? 'Active' : 'Closed' }}</span>
           </span>
         </div>
 
@@ -44,7 +44,7 @@
         <div class="notice-body">
           <div v-if="hasContent" class="notice-content" v-html="safeNoticeContent" />
           <div v-else class="notice-empty notice-empty--inner">
-            <i class="el-icon-document"></i> 暂无内容
+            <i class="el-icon-document"></i> No content yet
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
     <sidebar-item :key="route.path + index" v-for="(route, index) in topMenus" :item="route" :base-path="route.path" />
 
     <el-submenu index="more" class="el-submenu__hide-arrow" v-if="moreRoutes.length > 0">
-      <template slot="title">更多菜单</template>
+      <template slot="title">More menus</template>
       <sidebar-item :key="route.path + index" v-for="(route, index) in moreRoutes" :item="route" :base-path="route.path" />
     </el-submenu>
   </el-menu>
@@ -16,7 +16,7 @@ export default {
   components: { SidebarItem },
   data() {
     return {
-      // 顶部栏初始数
+      // Top bar initial number
       visibleNumber: 5
     }
   },
@@ -31,7 +31,7 @@ export default {
       const sidebarRouters = this.$store.state.permission.sidebarRouters;
       return sidebarRouters.filter((f) => !f.hidden).slice(this.visibleNumber, sidebarRouters.length - this.visibleNumber)
     },
-    // 默认激活的菜单
+    // Default activated menu
     activeMenu() {
       const { meta, path } = this.$route
       if (meta.activeMenu) {
@@ -50,7 +50,7 @@ export default {
     this.setVisibleNumber()
   },
   methods: {
-    // 根据宽度计算设置显示栏数
+    // Set the number of displayed columns based on width calculations
     setVisibleNumber() {
       const width = document.body.getBoundingClientRect().width / 3
       this.visibleNumber = parseInt(width / 85)

@@ -5,14 +5,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
 /**
- * 程序注解配置
+ * Program annotation configuration
  *
  * @author ruoyi
  */
 @Configuration
-// 表示通过aop框架暴露该代理对象,AopContext能够访问
+// Indicates that the proxy object ,AopContext exposed through the aop framework can access
 @EnableAspectJAutoProxy(exposeProxy = true)
-// 指定要扫描的Mapper类的包的路径
+// Specify the path of the Mapper class package to be scanned
 @MapperScan("com.ruoyi.**.mapper")
 public class ApplicationConfig
 {

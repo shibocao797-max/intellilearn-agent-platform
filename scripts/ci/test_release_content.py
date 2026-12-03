@@ -57,12 +57,45 @@ class ReleaseContentTests(unittest.TestCase):
         self.assertEqual(1, len(violations))
         self.assertNotIn(token, violations[0])
 
-    def test_multilingual_application_input_support_is_not_removed(self):
-        self.assertEqual([], self.check_files({
+    def test_application_ui_and_source_comments_must_be_english(self):
+        violations = self.check_files({
             "edu-ai-vue3/src/views/ChatView.vue": "<p>\u5b66\u4e60</p>\n",
             "ruoyi-system/src/main/java/Example.java": '// \u591a\u8bed\u8a00\n',
+        })
+        self.assertEqual(2, len(violations))
+
+    def test_legacy_input_patterns_can_remain_escaped(self):
+        self.assertEqual([], self.check_files({
+            "edu-ai-vue3/src/utils/planActions.js": r"  if (/practice|diagnos|exercise|quiz|\u7ec3\u4e60|\u8bca\u65ad/.test(text)) {"+"\n",
             "ruoyi-ui/src/components/RuoYi/Doc/index.vue": "<div>Documentation</div>\n",
         }))
+
+    def test_escaped_ui_text_is_not_an_english_translation(self):
+        violations = self.check_files({
+            "edu-ai-vue3/src/views/ChatView.vue": r'const label = "\u5b66\u4e60";'+"\n",
+        })
+        self.assertEqual(1, len(violations))
+
+    def test_escaped_output_in_backend_properties_and_js_is_rejected(self):
+        violations = self.check_files({
+            "ruoyi-system/src/main/java/Example.java": r'emit("\u5b66\u4e60");',
+            "ruoyi-admin/src/main/resources/messages.properties": r'label=\u5b66\u4e60',
+            "edu-ai-vue3/src/utils/labels.js": r'const label = "\u5b66\u4e60";',
+        })
+        self.assertEqual(3, len(violations))
+
+    def test_compatibility_approval_does_not_exempt_other_lines_in_same_file(self):
+        violations = self.check_files({
+            "edu-ai-vue3/src/utils/planActions.js": r'const label = "\u5b66\u4e60";',
+        })
+        self.assertEqual(1, len(violations))
+
+    def test_html_entities_and_braced_unicode_cannot_hide_ui_output(self):
+        violations = self.check_files({
+            "example.html": '<p>&#x5b66;&#20064;</p>',
+            "example.js": r'const label = "\u{5b66}\u{4e60}";',
+        })
+        self.assertEqual(2, len(violations))
 
 
 if __name__ == "__main__":

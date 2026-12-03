@@ -3,55 +3,55 @@ package com.ruoyi.system.ai.agent;
 import com.ruoyi.system.ai.graph.EducationState;
 
 /**
- * 资源生成 Agent 统一接口
+ * Common interface for resource generation agents.
  *
- * 继承 EduAgent 基接口，新增资源生成相关方法。
- * 所有资源生成 Agent 实现此接口。
- * 新增 Agent: 新建一个类实现此接口 + @Component 注解，自动注册到 ResourceAgentRegistry。
- * 零改动现有代码。
+ * Extends EduAgent with resource generation methods.
+ * All resource generation agents implement this interface.
+ * To add an agent, implement this interface and annotate with @Component for automatic registration.
+ * No changes to existing code are required.
  *
  * @author edu-agent
  */
 public interface ResourceGenAgent extends EduAgent {
 
-    /** Agent 唯一标识，如 "docGen"、"quizGen" */
+    /** Unique agent identifier, such as "docGen"、"quizGen" */
     String agentName();
 
-    /** 生成的资源类型，对应 edu_resource.type，如 "document"、"quiz"、"mindmap"、"code" */
+    /** Generated resource type, matching edu_resource.type, such as "document"、"quiz"、"mindmap"、"code" */
     String resourceType();
 
-    /** 资源类型中文显示名，如 "学习文档"、"练习题" */
+    /** English resource type display name, such as "Learning document" or "Exercises". */
     String displayName();
 
     /**
-     * 判断本 Agent 是否应当参与本次生成
-     * @param state 当前教育状态（含画像、意图、推荐类型）
+     * Determine whether this agent should participate in generation.
+     * @param state Current education state, including profile, intent, and recommended types.
      */
     boolean shouldGenerate(EducationState state);
 
-    /** 构建 System Prompt */
+    /** Build the system prompt. */
     String buildSystemPrompt(EducationState state);
 
-    /** 构建 User Prompt */
+    /** Build the user prompt. */
     String buildUserPrompt(EducationState state);
 
     /**
-     * 执行生成（调用 LLM）
-     * @param state 当前教育状态
-     * @return 生成结果文本
+     * Generate content through the LLM.
+     * @param state Current education state
+     * @return Generated result text
      */
     String generate(EducationState state);
 
     /**
-     * 根据质量审核反馈进行二次生成。
+     * Regenerate based on quality-review feedback.
      *
-     * 默认行为是重新生成一次；需要强协作的 Agent 可覆盖此方法，
-     * 将 review 中的问题和建议显式纳入修订提示词。
+     * The default regenerates once; agents requiring stronger collaboration may override this method
+     * to explicitly include review issues and suggestions in the revision prompt.
      *
-     * @param state 当前教育状态
-     * @param previousResult 首轮生成结果
-     * @param review 审核 Agent 对首轮结果的反馈
-     * @return 修订后的资源内容
+     * @param state Current education state
+     * @param previousResult First-generation result
+     * @param review Review agent feedback on the first result
+     * @return Revised resource content
      */
     @SuppressWarnings("unchecked")
     default String regenerate(EducationState state, String previousResult, java.util.Map<String, Object> review) {
@@ -62,10 +62,10 @@ public interface ResourceGenAgent extends EduAgent {
     }
 
     /**
-     * 构建审核打回后的修订提示词。
+     * Build the revision prompt after a resource is returned by review.
      *
-     * 默认优先消费 QualityReviewAgent 输出的 revisionPrompt；没有该字段时，
-     * 使用 issues/suggestions/resourceRef 组装兜底修订指令。
+     * Prefer revisionPrompt from QualityReviewAgent; when absent,
+     * build fallback revision instructions from issues/suggestions/resourceRef.
      */
     @SuppressWarnings("unchecked")
     default String buildRevisionPrompt(EducationState state, String previousResult, java.util.Map<String, Object> review) {
@@ -80,23 +80,23 @@ public interface ResourceGenAgent extends EduAgent {
         String feedback = String.format("""
             %s
 
-            你刚收到来自质量审核 Agent 的 REVISION_REQUEST，请基于这条 Agent 消息重写本资源。
-            消息ID: %s
-            请求ID: %s
-            审核重写指令: %s
-            审核问题: %s
-            修改建议: %s
-            资源引用: %s
+            You have received a REVISION_REQUEST from the quality-review agent. Rewrite this resource based on that message.
+            Message ID: %s
+            Request ID: %s
+            Review rewriting instructions: %s
+            Review issues: %s
+            Revision suggestions: %s
+            Resource reference: %s
 
-            上一版资源:
+            Previous resource:
             %s
             """,
                 state.userMessage(),
                 request != null ? request.get("messageId") : "direct-call",
                 requestPayload.getOrDefault("revisionRequestId", ""),
-                !revisionPrompt.isBlank() ? revisionPrompt : "请解决审核问题并提升资源质量。",
-                requestPayload.getOrDefault("issues", review != null ? review.get("issues") : "无"),
-                requestPayload.getOrDefault("suggestions", review != null ? review.get("suggestions") : "无"),
+                !revisionPrompt.isBlank() ? revisionPrompt : "Address the review issues and improve the resource quality.",
+                requestPayload.getOrDefault("issues", review != null ? review.get("issues") : "None"),
+                requestPayload.getOrDefault("suggestions", review != null ? review.get("suggestions") : "None"),
                 requestPayload.getOrDefault("resourceRef", java.util.Map.of()),
                 previousResult != null && previousResult.length() > 3000
                         ? previousResult.substring(0, 3000) : previousResult);
@@ -129,17 +129,17 @@ public interface ResourceGenAgent extends EduAgent {
     }
 
     /**
-     * 持久化生成结果
-     * @param state  当前教育状态
-     * @param result 生成结果文本
-     * @return 持久化后的资源 ID 或 URL
+     * Persist generated results.
+     * @param state  Current education state
+     * @param result Generated result text
+     * @return Persisted resource ID or URL
      */
     String persist(EducationState state, String result);
 
     /**
-     * 验证生成结果质量
-     * @param result 生成结果文本
-     * @return 质量分数 0.0-1.0，默认非空即合格
+     * Validate generated result quality.
+     * @param result Generated result text
+     * @return Quality score from 0.0 to 1.0; nonempty results pass by default.
      */
     default double validate(String result) {
         return (result != null && !result.isBlank()) ? 1.0 : 0.0;

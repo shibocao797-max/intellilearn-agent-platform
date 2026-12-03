@@ -8,7 +8,7 @@ import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
- * 定时任务调度日志表 sys_job_log
+ * Scheduled task scheduling log table sys_job_log
  * 
  * @author ruoyi
  */
@@ -17,38 +17,38 @@ public class SysJobLog extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** ID */
-    @Excel(name = "日志序号")
+    @Excel(importNames = {"\u65e5\u5fd7\u5e8f\u53f7"}, name = "Log ID")
     private Long jobLogId;
 
-    /** 任务名称 */
-    @Excel(name = "任务名称")
+    /** Task name */
+    @Excel(importNames = {"\u4efb\u52a1\u540d\u79f0"}, name = "Task name")
     private String jobName;
 
-    /** 任务组名 */
-    @Excel(name = "任务组名")
+    /** Task group name */
+    @Excel(importNames = {"\u4efb\u52a1\u7ec4\u540d"}, name = "Task group")
     private String jobGroup;
 
-    /** 调用目标字符串 */
-    @Excel(name = "调用目标字符串")
+    /** call target string */
+    @Excel(importNames = {"\u8c03\u7528\u76ee\u6807\u5b57\u7b26\u4e32"}, name = "Invocation target")
     private String invokeTarget;
 
-    /** 日志信息 */
-    @Excel(name = "日志信息")
+    /** Log information */
+    @Excel(importNames = {"\u65e5\u5fd7\u4fe1\u606f"}, name = "Log message")
     private String jobMessage;
 
-    /** 执行状态（0正常 1失败） */
-    @Excel(name = "执行状态", readConverterExp = "0=正常,1=失败")
+    /** Execution status (0 normal, 1 failed) */
+    @Excel(importNames = {"\u6267\u884c\u72b6\u6001"}, importConverterExp = "0=\u6b63\u5e38,1=\u5931\u8d25", name = "Execution status", readConverterExp = "0=Success,1=Failure")
     private String status;
 
-    /** 异常信息 */
-    @Excel(name = "异常信息")
+    /** Exception information */
+    @Excel(importNames = {"\u5f02\u5e38\u4fe1\u606f"}, name = "Exception details")
     private String exceptionInfo;
 
-    /** 开始时间 */
+    /** start time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
-    /** 结束时间 */
+    /** end time */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 

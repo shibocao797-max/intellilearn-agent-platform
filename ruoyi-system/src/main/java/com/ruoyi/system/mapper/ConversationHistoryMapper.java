@@ -5,28 +5,28 @@ import java.util.Map;
 import com.ruoyi.system.domain.ConversationHistory;
 
 /**
- * 对话历史表 Mapper 接口
+ * Conversation history table Mapper Interface
  *
- * 支持：单条插入、按会话查询历史、按用户聚合会话列表、软删除会话。
+ * Support: Single insertion, Query history by session, Aggregate session list by user, Soft-delete a session.
  *
  * @author edu-agent
  */
 public interface ConversationHistoryMapper
 {
     /**
-     * 插入一条对话记录（用于全量持久化）
+     * Insert a conversation record (for full persistence)
      *
-     * @param history 对话记录
-     * @return 插入行数
+     * @param history Conversation record
+     * @return Number of rows inserted
      */
     public int insertHistory(ConversationHistory history);
 
     /**
-     * 查询指定会话的全部消息（按时间升序）
+     * Query all messages of the specified conversation (ascending by time)
      *
-     * @param userId    用户ID（隔离关键）
-     * @param sessionId 会话ID
-     * @return 消息列表
+     * @param userId User ID (Isolation key)
+     * @param sessionId session ID
+     * @return Message list
      */
     public List<ConversationHistory> selectBySession(Long userId, String sessionId);
 
@@ -36,28 +36,28 @@ public interface ConversationHistoryMapper
     public int existsByUserAndSession(Long userId, String sessionId);
 
     /**
-     * 查询用户的所有会话列表（聚合：session_id + 最后活跃时间 + 消息数 + 摘要）
+     * Query the list of all sessions of the user (Aggregation: session_id + Last active time + Number of messages + Abstract)
      *
-     * @param userId 用户ID
-     * @return 会话摘要列表
+     * @param userId User ID
+     * @return Session summary list
      */
     public List<Map<String, Object>> selectSessionsByUser(Long userId);
 
     /**
-     * 根据用户 ID 查询最近 N 条消息（供画像抽取等场景使用）
+     * According to User ID Query the latest N messages (For profile extraction and similar workflows)
      *
-     * @param userId 用户ID
-     * @param limit  条数限制
-     * @return 消息列表
+     * @param userId User ID
+     * @param limit Number of items limit
+     * @return Message list
      */
     public List<ConversationHistory> selectRecentByUser(Long userId, int limit);
 
     /**
-     * 软删除指定会话下的所有消息（标记删除，暂不物理删除）
+     * Soft delete all messages under the specified session (Mark for deletion, No physical deletion yet)
      *
-     * @param userId    用户ID（隔离关键）
-     * @param sessionId 会话ID
-     * @return 删除行数
+     * @param userId User ID (Isolation key)
+     * @param sessionId session ID
+     * @return Delete the number of rows
      */
     public int softDeleteSession(Long userId, String sessionId);
 }

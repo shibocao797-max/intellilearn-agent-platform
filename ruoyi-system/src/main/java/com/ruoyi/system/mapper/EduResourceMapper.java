@@ -5,59 +5,59 @@ import org.apache.ibatis.annotations.Param;
 import com.ruoyi.system.domain.EduResource;
 
 /**
- * 教育资源表 数据层
+ * Educational resource table Data layer
  *
  * @author ruoyi
  */
 public interface EduResourceMapper
 {
     /**
-     * 查询资源详情
+     * Query resource details
      *
-     * @param id 资源ID
-     * @return 资源信息
+     * @param id Resources ID
+     * @return Resource information
      */
     public EduResource selectResourceById(Long id);
 
     /**
-     * 查询当前用户拥有的资源，供用户端详情、播放和删除操作使用。
+     * Query the resources owned by the current user, For client details, Play and delete operations use.
      */
     public EduResource selectResourceByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
     /**
-     * 查询资源列表
+     * Query Resource list
      *
-     * @param resource 资源信息
-     * @return 资源集合
+     * @param resource Resource information
+     * @return Resource collection
      */
     public List<EduResource> selectResourceList(EduResource resource);
 
     /**
-     * 新增资源
+     * Add new resources
      *
-     * @param resource 资源信息
-     * @return 结果
+     * @param resource Resource information
+     * @return Results
      */
     public int insertResource(EduResource resource);
 
     /**
-     * 更新资源状态
+     * Update resource status
      *
-     * @param resource 资源信息（id/status/updateBy 必填）
-     * @return 结果
+     * @param resource Resource information (id/status/updateBy Required)
+     * @return Results
      */
     public int updateResourceStatus(EduResource resource);
 
     /**
-     * 更新媒体资源结果
+     * Update media resource results
      *
-     * @param resource 资源信息
-     * @return 结果
+     * @param resource Resource information
+     * @return Results
      */
     public int updateMediaResource(EduResource resource);
 
     /**
-     * 仅删除归属于当前用户的资源，避免按裸 ID 越权删除。
+     * Only delete resources belonging to the current user, Do not use an unscoped ID Deletion beyond authority.
      */
     public int deleteResourceByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 }

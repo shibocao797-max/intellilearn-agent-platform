@@ -25,7 +25,7 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 
 /**
- * druid 配置多数据源
+ * druid Configure multiple data sources
  * 
  * @author ruoyi
  */
@@ -60,11 +60,11 @@ public class DruidConfig
     }
     
     /**
-     * 设置数据源
+     * Set data source
      * 
-     * @param targetDataSources 备选数据源集合
-     * @param sourceName 数据源名称
-     * @param beanName bean名称
+     * @param targetDataSources Collection of alternative data sources
+     * @param sourceName Data source name
+     * @param beanName bean name
      */
     public void setDataSource(Map<Object, Object> targetDataSources, String sourceName, String beanName)
     {
@@ -79,20 +79,20 @@ public class DruidConfig
     }
 
     /**
-     * 去除监控页面底部的广告
+     * Remove the ads at the bottom of the monitoring page
      */
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Bean
     @ConditionalOnProperty(name = "spring.datasource.druid.statViewServlet.enabled", havingValue = "true")
     public FilterRegistrationBean removeDruidFilterRegistrationBean(DruidStatProperties properties)
     {
-        // 获取web监控页面的参数
+        // Get the parameters of the web monitoring page
         DruidStatProperties.StatViewServlet config = properties.getStatViewServlet();
-        // 提取common.js的配置路径
+        // Extract the configuration path of common.js
         String pattern = config.getUrlPattern() != null ? config.getUrlPattern() : "/druid/*";
         String commonJsPattern = pattern.replaceAll("\\*", "js/common.js");
         final String filePath = "support/http/resources/js/common.js";
-        // 创建filter进行过滤
+        // Create filter for filtering
         Filter filter = new Filter()
         {
             @Override
@@ -104,11 +104,11 @@ public class DruidConfig
                     throws IOException, ServletException
             {
                 chain.doFilter(request, response);
-                // 重置缓冲区，响应头不会被重置
+                // Reset the buffer, the response header will not be reset
                 response.resetBuffer();
-                // 获取common.js
+                // Get common.js
                 String text = Utils.readFromResource(filePath);
-                // 正则替换banner, 除去底部的广告信息
+                // Regularly replace banner, to remove the advertising information at the bottom
                 text = text.replaceAll("<a.*?banner\"></a><br/>", "");
                 text = text.replaceAll("powered.*?shrek.wang</a>", "");
                 response.getWriter().write(text);
