@@ -16,16 +16,16 @@
       </div>
 
       <div class="transfer-actions">
-        <button class="primary-button transfer-button" type="button" @click="loadCurrentWorkspace">
+        <button class="primary-button transfer-button" type="button" :disabled="importing" @click="loadCurrentWorkspace">
           {{ $t('Load current workspace') }}
         </button>
         <button class="ghost-button transfer-button" type="button" @click="copyWorkspace">
           {{ $t('Copy content') }}
         </button>
-        <button class="ghost-button transfer-button" type="button" @click="importWorkspace">
+        <button class="ghost-button transfer-button" type="button" :disabled="importing" @click="importWorkspace">
           {{ $t('Import workspace') }}
         </button>
-        <button class="ghost-button transfer-button" type="button" @click="openChat">
+        <button class="ghost-button transfer-button" type="button" :disabled="importing" @click="openChat">
           {{ $t('Return to chat') }}
         </button>
       </div>
@@ -40,13 +40,13 @@
         ></textarea>
       </label>
 
-      <div class="transfer-status" :class="{ error: statusTone === 'error', success: statusTone === 'success' }">
+      <div class="transfer-status" role="status" aria-live="polite" :class="{ error: statusTone === 'error', success: statusTone === 'success' }">
         {{ statusText }}
       </div>
 
       <div class="transfer-notes">
         <p>{{ $t('Includes project groups, names, session aliases, and your current selection.') }}</p>
-        <p>{{ $t('Missing sessions are not restored. Import updates this account\'s workspace without changing your sign-in status.') }}</p>
+        <p>{{ $t('Missing sessions are not restored. Imported changes require review before replacing the cloud workspace.') }}</p>
       </div>
     </div>
   </section>
@@ -55,10 +55,15 @@
 <script setup>
 import { t } from '@/locales'
 import { computed, ref } from 'vue'
-import { authApi, eduApi } from '@/services/api'
+import { useRouter } from 'vue-router'
+import { authApi } from '@/services/api'
 import { getToken, setAuthProfile } from '@/services/storage'
+import { useWorkspaceStore } from '@/stores/workspace'
 
 const ACCOUNT_STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
+const workspace = useWorkspaceStore()
+const router = useRouter()
+const importing = ref(false)
 
 const workspacePayload = ref('')
 const statusText = ref(t("Ready. Load the current workspace or paste previously exported workspace JSON."))
@@ -106,6 +111,7 @@ async function copyWorkspace() {
 }
 
 async function importWorkspace() {
+  if (importing.value) return
   const raw = workspacePayload.value.trim()
   if (!raw) {
     statusTone.value = 'error'
@@ -113,11 +119,9 @@ async function importWorkspace() {
     return
   }
 
+  importing.value = true
   try {
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed?.projects)) {
-      throw new Error(t("The projects array is missing"))
-    }
 
     const account = await resolveCurrentAccount()
     const requestToken = getToken()
@@ -127,18 +131,22 @@ async function importWorkspace() {
       return
     }
 
-    await eduApi.saveWorkspace(parsed)
-    if (getToken() !== requestToken) {
+    await workspace.initialize()
+    if (getToken() !== requestToken || workspace.state.currentUserId !== account.userId) {
       statusTone.value = 'error'
       statusText.value = t("The signed-in account changed. The import result was not saved to the local cache.")
       return
     }
-    localStorage.setItem(storageKeyForUser(account.userId), JSON.stringify(parsed))
+    const imported = await workspace.importWorkspaceDraft(parsed)
+    if (!imported || getToken() !== requestToken) return
     statusTone.value = 'success'
-    statusText.value = t("Workspace imported and synced to your account. Return to chat and refresh to see it.")
+    statusText.value = t('Imported changes are saved on this device. Return to chat and review them before saving to the cloud.')
+    if (!workspace.state.localCacheAvailable) statusText.value = t('Imported changes are kept only in this page because browser storage is unavailable. Return to chat without closing this page to review them.')
   } catch (error) {
     statusTone.value = 'error'
     statusText.value = t("Import failed: {0}", [error?.message || t('Invalid JSON format')])
+  } finally {
+    importing.value = false
   }
 }
 
@@ -164,7 +172,7 @@ function storageKeyForUser(userId) {
 }
 
 function openChat() {
-  window.location.href = '/chat'
+  router.push('/chat')
 }
 </script>
 

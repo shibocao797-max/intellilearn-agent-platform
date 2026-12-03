@@ -1,7 +1,7 @@
 package com.ruoyi.system.ai.service;
 
 import com.alibaba.fastjson2.JSON;
-import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.WorkspaceException;
 import com.ruoyi.system.domain.EduUserWorkspace;
 import com.ruoyi.system.mapper.EduUserWorkspaceMapper;
 
@@ -21,26 +21,33 @@ public final class UserWorkspaceServiceContractTest
         require(UserWorkspaceService.DEFAULT_COORDINATOR_NICKNAME.equals(
             service.getWorkspace(1L).get("coordinatorNickname")), "default nickname was not returned");
 
-        service.saveWorkspace(1L, Map.of("coordinatorNickname", "  \u5b66\u4e60\u642d\u5b50  "));
-        service.saveWorkspace(2L, Map.of("coordinatorNickname", "Java\u6559\u7ec3"));
+        save(service, 1L, Map.of("coordinatorNickname", "  \u5b66\u4e60\u642d\u5b50  "));
+        save(service, 2L, Map.of("coordinatorNickname", "Java\u6559\u7ec3"));
         require("\u5b66\u4e60\u642d\u5b50".equals(service.getWorkspace(1L).get("coordinatorNickname")),
             "nickname was not trimmed and persisted");
         require("Java\u6559\u7ec3".equals(service.getWorkspace(2L).get("coordinatorNickname")),
             "user-scoped nickname was not isolated");
 
-        service.saveWorkspace(1L, Map.of("coordinatorNickname", "   "));
+        save(service, 1L, Map.of("coordinatorNickname", "   "));
         require(UserWorkspaceService.DEFAULT_COORDINATOR_NICKNAME.equals(
             service.getWorkspace(1L).get("coordinatorNickname")), "blank nickname did not restore the default");
 
         String twentyCodePoints = "\u5b66".repeat(19) + "😀";
-        service.saveWorkspace(1L, Map.of("coordinatorNickname", twentyCodePoints));
+        save(service, 1L, Map.of("coordinatorNickname", twentyCodePoints));
         require(twentyCodePoints.equals(service.getWorkspace(1L).get("coordinatorNickname")),
             "20-code-point nickname was rejected");
 
-        requireRejected(() -> service.saveWorkspace(1L,
+        requireRejected(() -> save(service, 1L,
             Map.of("coordinatorNickname", twentyCodePoints + "\u4e60")), "21-code-point nickname was accepted");
-        requireRejected(() -> service.saveWorkspace(1L,
+        requireRejected(() -> save(service, 1L,
             Map.of("coordinatorNickname", "\u5b66\u4e60\n\u642d\u5b50")), "control character was accepted");
+    }
+
+    private static void save(UserWorkspaceService service, Long userId, Map<String, Object> payload)
+    {
+        Map<String, Object> request = new LinkedHashMap<>(payload);
+        request.put("revision", service.getWorkspace(userId).get("revision"));
+        service.saveWorkspace(userId, request);
     }
 
     private static void inject(Object target, String fieldName, Object value) throws Exception
@@ -56,7 +63,7 @@ public final class UserWorkspaceServiceContractTest
         {
             action.run();
         }
-        catch (ServiceException expected)
+        catch (WorkspaceException expected)
         {
             return;
         }
@@ -106,6 +113,15 @@ public final class UserWorkspaceServiceContractTest
                 return 0;
             }
             workspaces.put(workspace.getUserId(), copy(workspace));
+            return 1;
+        }
+
+        @Override
+        public int updateWorkspaceIfUnchanged(Long userId, String expectedJson, String workspaceJson)
+        {
+            EduUserWorkspace existing = workspaces.get(userId);
+            if (existing == null || !expectedJson.equals(existing.getWorkspaceJson())) return 0;
+            existing.setWorkspaceJson(workspaceJson);
             return 1;
         }
 

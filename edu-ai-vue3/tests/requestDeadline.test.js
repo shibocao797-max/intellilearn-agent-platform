@@ -65,7 +65,7 @@ function loadHttp(fetch) {
     fetch, withRequestDeadline, URL, FormData, AbortController, TextDecoder,
     getToken: () => 'synthetic-token', removeToken() {},
     sanitizeDisplayText: value => value, t: value => value,
-    window: { location: { origin: 'http://localhost', pathname: '/chat' } }
+    window: { location: { origin: 'http://localhost', pathname: '/chat', search: '', replace() {} } }
   }
   vm.runInNewContext(source, context)
   return context
@@ -96,4 +96,42 @@ test('ordinary request deadline preserves authentication, body, and application 
   assert.equal(sent.headers.Authorization, 'Bearer synthetic-token')
   assert.equal(sent.body, '{"id":7}')
   assert.equal(sent.url, '/api/protected')
+})
+
+test('workspace errors preserve only safe numeric protocol fields through request wrappers', async () => {
+  const payload = { code: 409, msg: 'private-token in server diagnostics', token: 'private-token', data: { projects: ['private-project'] } }
+  const http = loadHttp(async () => ({
+    ok: false, status: 409, headers: new Headers({ 'content-type': 'application/json' }), json: async () => payload
+  }))
+  await assert.rejects(http.request('/edu/workspace', { method: 'PUT', data: {} }), error => {
+    assert.equal(error.name, 'WorkspaceApiError')
+    assert.equal(error.code, 409)
+    assert.equal(error.status, 409)
+    assert.equal(error.message, 'The workspace changed on another device. Review before saving.')
+    assert.equal(error.response, undefined)
+    assert.equal(error.body, undefined)
+    assert.equal(JSON.stringify(error).includes('private'), false)
+    return true
+  })
+})
+
+test('workspace errors do not coerce malformed protocol status fields', async () => {
+  const http = loadHttp(async () => ({
+    ok: false, status: 409, headers: new Headers({ 'content-type': 'application/json' }), json: async () => ({ code: '409', msg: 'Review workspace' })
+  }))
+  await assert.rejects(http.request('/edu/workspace'), error => error.status === 409 && error.code === null)
+})
+
+test('legacy unauthorized workspace responses never retain remote diagnostics', async () => {
+  const http = loadHttp(async () => ({
+    ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }),
+    json: async () => ({ code: 401, msg: 'private-server-diagnostics' })
+  }))
+  await assert.rejects(http.request('/edu/workspace'), error => {
+    assert.equal(error.name, 'WorkspaceApiError')
+    assert.equal(error.status, 200)
+    assert.equal(error.code, 401)
+    assert.equal(error.message.includes('private'), false)
+    return true
+  })
 })

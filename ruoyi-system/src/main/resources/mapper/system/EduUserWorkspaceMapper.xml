@@ -44,4 +44,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where user_id = #{userId}
     </update>
 
+    <update id="updateWorkspaceIfUnchanged">
+        update edu_user_workspace
+        set workspace_json = #{workspaceJson}, update_time = sysdate()
+        where user_id = #{userId}
+          and cast(workspace_json as binary) = cast(#{expectedJson} as binary)
+    </update>
+
 </mapper>

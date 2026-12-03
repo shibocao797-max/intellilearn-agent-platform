@@ -34,7 +34,6 @@ public class EduWorkspaceController extends BaseController
     public AjaxResult saveWorkspace(@RequestBody(required = false) Map<String, Object> payload)
     {
         Long userId = SecurityUtils.getUserId();
-        workspaceService.saveWorkspace(userId, payload);
-        return success();
+        return success(workspaceService.saveWorkspace(userId, payload));
     }
 }

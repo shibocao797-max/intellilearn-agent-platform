@@ -11,6 +11,7 @@ const NEW_SESSION_NAME = t("New session")
 const DEFAULT_COORDINATOR_NICKNAME = t("Coordinating agents")
 const MAX_COORDINATOR_NICKNAME_LENGTH = 20
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f-\u009f]/
+const REVISION_PATTERN = /^v1:(?:empty|[0-9a-f]{64})$/
 
 const state = reactive({
   initialized: false,
@@ -25,7 +26,9 @@ const state = reactive({
   sessionSelectionVersion: 0,
   syncStatus: 'idle',
   syncError: '',
-  localCacheAvailable: true
+  localCacheAvailable: true,
+  conflict: null,
+  recoveryAvailable: false
 })
 
 let workspaceSaveQueue = Promise.resolve()
@@ -34,6 +37,12 @@ let workspaceSyncedVersion = 0
 let workspaceContextVersion = 0
 let workspaceToken = ''
 let workspaceRemoteReady = false
+let workspaceRevision = ''
+let workspaceBaseRevision = null
+let workspaceReviewRequired = false
+let workspaceResolutionVersion = 0
+let workspaceRecovery = null
+let workspaceDraftOrigin = 'local'
 
 const projectTree = computed(() => {
   const sessionMap = new Map(
@@ -63,6 +72,11 @@ function useWorkspaceStore() {
     initialize,
     refreshWorkspace,
     refreshSessions,
+    reviewWorkspaceConflict,
+    keepLocalWorkspace,
+    loadRemoteWorkspace,
+    restoreWorkspaceRecovery,
+    importWorkspaceDraft,
     createProject,
     renameProject,
     deleteProject,
@@ -108,46 +122,21 @@ async function bootstrapWorkspace(userId, contextVersion) {
   if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return
   applyMetadata(scopedMetadata)
   const hasPendingLocalChanges = scopedMetadata?.pendingSync === true
-  if (hasPendingLocalChanges) markWorkspaceMutation()
-  const mutationVersionBeforeRequest = workspaceMutationVersion
-  state.syncStatus = 'loading'
-  let remoteResponse
+  workspaceBaseRevision = scopedMetadata?.baseRevision ?? null
+  workspaceDraftOrigin = scopedMetadata?.origin || (hasPendingLocalChanges ? 'cache' : 'local')
+  workspaceRecovery = loadRecoveryMetadata(userId)
+  state.recoveryAvailable = Boolean(workspaceRecovery)
+  if (hasPendingLocalChanges) {
+    markWorkspaceMutation()
+    workspaceReviewRequired = scopedMetadata?.reviewRequired === true || !isValidRevision(workspaceBaseRevision)
+  }
   try {
-    remoteResponse = await eduApi.workspace()
+    await synchronizeWorkspace(userId, contextVersion)
   } catch (error) {
     if (!isCurrentWorkspaceContext(userId, contextVersion)) return
     state.syncStatus = 'error'
     state.syncError = error?.message || t("Your workspace could not be loaded. Retry synchronization.")
-    return
   }
-  if (!isCurrentWorkspaceContext(userId, contextVersion)) return
-  const remotePayload = remoteResponse?.data || null
-  const remoteMetadata = normalizeMetadata(remotePayload)
-  const hasRemoteWorkspace = hasWorkspaceData(remotePayload)
-  if (mutationVersionBeforeRequest === workspaceMutationVersion && !hasPendingLocalChanges) {
-    if (hasRemoteWorkspace) applyMetadata(remoteMetadata)
-    else if (hasCoordinatorNicknameField(remotePayload)) state.coordinatorNickname = remoteMetadata.coordinatorNickname
-  }
-
-  try {
-    const refreshed = await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion, throwOnError: true })
-    if (!refreshed) {
-      if (isCurrentWorkspaceContext(userId, contextVersion)) {
-        state.syncStatus = 'error'
-        state.syncError = t("Your workspace changed while loading. Retry synchronization.")
-      }
-      return
-    }
-  } catch (error) {
-    if (!isCurrentWorkspaceContext(userId, contextVersion)) return
-    workspaceRemoteReady = false
-    state.syncStatus = 'error'
-    state.syncError = error?.message || t("Your sessions could not be loaded. Retry synchronization.")
-    return
-  }
-  if (!isCurrentWorkspaceContext(userId, contextVersion)) return
-  workspaceRemoteReady = true
-  persistMetadata()
 }
 
 async function refreshSessions(options = {}) {
@@ -176,8 +165,10 @@ async function refreshSessions(options = {}) {
     .filter(session => session.sessionId)
     .sort((a, b) => String(b.lastActiveTime || '').localeCompare(String(a.lastActiveTime || '')))
 
-  reconcileProjects()
-  if (persist) persistMetadata()
+  if (!state.conflict) {
+    reconcileProjects()
+    if (persist) persistMetadata()
+  }
   return true
 }
 
@@ -187,9 +178,16 @@ async function refreshWorkspace() {
   if (!userId) throw new Error(t("Sign in again to synchronize your workspace."))
   const contextVersion = workspaceContextVersion
   if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return false
+  if (state.conflict) {
+    await reviewWorkspaceConflict()
+    return false
+  }
+  return synchronizeWorkspace(userId, contextVersion)
+}
 
+async function synchronizeWorkspace(userId, contextVersion) {
   const mutationVersionBeforeRequest = workspaceMutationVersion
-
+  const hasPendingLocalChanges = workspaceSyncedVersion < workspaceMutationVersion
   let remoteResponse
   try {
     remoteResponse = await eduApi.workspace()
@@ -202,18 +200,35 @@ async function refreshWorkspace() {
   }
   if (!isCurrentWorkspaceContext(userId, contextVersion)) return false
   const remotePayload = remoteResponse?.data || null
-  const localWorkspaceIsSynced = workspaceSyncedVersion >= workspaceMutationVersion
-  if (mutationVersionBeforeRequest === workspaceMutationVersion && localWorkspaceIsSynced) {
+  if (!isValidRevision(remotePayload?.revision)) {
+    state.syncStatus = 'error'
+    state.syncError = t('The workspace version could not be verified. Keep this page open and retry.')
+    throw new Error(state.syncError)
+  }
+  const changedDuringRequest = mutationVersionBeforeRequest !== workspaceMutationVersion
+  if (workspaceReviewRequired || changedDuringRequest || (hasPendingLocalChanges && workspaceBaseRevision !== remotePayload.revision)) {
+    enterWorkspaceConflict(remotePayload)
+    await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion })
+    return false
+  }
+  workspaceRevision = remotePayload.revision
+  if (!hasPendingLocalChanges) {
     if (hasWorkspaceData(remotePayload)) {
       applyMetadata(remotePayload)
     } else if (hasCoordinatorNicknameField(remotePayload)) {
       state.coordinatorNickname = normalizeCoordinatorNickname(remotePayload.coordinatorNickname)
     }
+    workspaceBaseRevision = workspaceRevision
   }
 
   try {
     const refreshed = await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion, throwOnError: true })
-    if (!refreshed) return false
+    if (!refreshed) {
+      workspaceReviewRequired = true
+      state.syncStatus = 'error'
+      state.syncError = t('Your workspace changed while loading. Retry synchronization.')
+      return false
+    }
   } catch (error) {
     if (isCurrentWorkspaceContext(userId, contextVersion)) {
       state.syncStatus = 'error'
@@ -225,10 +240,207 @@ async function refreshWorkspace() {
   workspaceRemoteReady = true
   persistMetadata()
   if (!await waitForWorkspaceSaveQueue(userId, contextVersion)) return false
+  if (state.conflict) return false
   if (workspaceSyncedVersion < workspaceMutationVersion) {
     throw new Error(state.syncError || t("Your latest changes have not been synced. Retry synchronization."))
   }
   return true
+}
+
+function isValidRevision(value) {
+  return typeof value === 'string' && REVISION_PATTERN.test(value)
+}
+
+function enterWorkspaceConflict(remotePayload = null) {
+  workspaceRemoteReady = false
+  workspaceReviewRequired = true
+  state.syncStatus = 'conflict'
+  state.syncError = t('The workspace changed on another device. Review before saving.')
+  state.conflict = {
+    remote: isValidRevision(remotePayload?.revision) ? normalizeMetadata(remotePayload) : null,
+    revision: isValidRevision(remotePayload?.revision) ? remotePayload.revision : '',
+    loading: false,
+    error: ''
+  }
+  persistScopedMetadata(state.currentUserId, buildMetadataPayload(), true)
+}
+
+async function reviewWorkspaceConflict() {
+  const userId = state.currentUserId
+  const contextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(userId, contextVersion)
+  if (state.conflict?.loading) return false
+  if (!state.conflict) enterWorkspaceConflict()
+  const conflict = state.conflict
+  const resolutionVersion = workspaceResolutionVersion
+  conflict.loading = true
+  conflict.error = ''
+  try {
+    const response = await eduApi.workspace()
+    if (!isCurrentWorkspaceContext(userId, contextVersion) || resolutionVersion !== workspaceResolutionVersion || state.conflict !== conflict) return false
+    if (!isValidRevision(response?.data?.revision)) throw new Error(t('The workspace version could not be verified. Keep this page open and retry.'))
+    conflict.remote = normalizeMetadata(response.data)
+    conflict.revision = response.data.revision
+    return true
+  } catch (error) {
+    if (isCurrentWorkspaceContext(userId, contextVersion) && state.conflict === conflict) {
+      conflict.remote = null
+      conflict.revision = ''
+      conflict.error = error?.message || t('Your workspace could not be loaded. Retry synchronization.')
+    }
+    return false
+  } finally {
+    if (isCurrentWorkspaceContext(userId, contextVersion) && state.conflict === conflict) conflict.loading = false
+  }
+}
+
+async function keepLocalWorkspace() {
+  const userId = state.currentUserId
+  const contextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(userId, contextVersion)
+  const conflict = state.conflict
+  if (!conflict?.remote || !isValidRevision(conflict.revision) || conflict.loading) return false
+  const resolutionVersion = ++workspaceResolutionVersion
+  const mutationVersion = workspaceMutationVersion
+  const payload = buildMetadataPayload()
+  conflict.loading = true
+  conflict.error = ''
+  persistScopedMetadata(userId, payload, true)
+  try {
+    const response = await eduApi.saveWorkspace({ ...payload, revision: conflict.revision })
+    if (!isCurrentWorkspaceContext(userId, contextVersion) || resolutionVersion !== workspaceResolutionVersion) return false
+    if (!isValidRevision(response?.data?.revision)) throw new Error(t('The workspace version could not be verified. Keep this page open and retry.'))
+    workspaceRevision = response.data.revision
+    workspaceBaseRevision = workspaceRevision
+    workspaceSyncedVersion = mutationVersion
+    workspaceRemoteReady = true
+    workspaceReviewRequired = false
+    state.conflict = null
+    state.syncError = ''
+    if (workspaceMutationVersion > mutationVersion) persistMetadata()
+    else {
+      state.syncStatus = 'synced'
+      persistScopedMetadata(userId, buildMetadataPayload(), false)
+    }
+    return true
+  } catch (error) {
+    if (!isCurrentWorkspaceContext(userId, contextVersion) || resolutionVersion !== workspaceResolutionVersion) return false
+    if (isWorkspaceConflict(error)) {
+      enterWorkspaceConflict()
+      state.conflict.error = t('The remote workspace changed again. Review its latest version before choosing.')
+    } else {
+      conflict.error = error?.message || t('Your latest changes have not been synced. Retry synchronization.')
+    }
+    return false
+  } finally {
+    if (isCurrentWorkspaceContext(userId, contextVersion) && state.conflict === conflict) conflict.loading = false
+  }
+}
+
+async function loadRemoteWorkspace() {
+  const userId = state.currentUserId
+  const contextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(userId, contextVersion)
+  const conflict = state.conflict
+  if (!conflict?.remote || !isValidRevision(conflict.revision) || conflict.loading) return false
+  workspaceResolutionVersion += 1
+  preserveRecoveryMetadata(userId)
+  applyMetadata(conflict.remote)
+  workspaceRevision = conflict.revision
+  workspaceBaseRevision = workspaceRevision
+  workspaceReviewRequired = false
+  workspaceRemoteReady = true
+  markWorkspaceMutation()
+  workspaceSyncedVersion = workspaceMutationVersion
+  state.conflict = null
+  state.syncStatus = 'synced'
+  state.syncError = ''
+  persistScopedMetadata(userId, buildMetadataPayload(), false)
+  await refreshSessions({ persist: false, expectedUserId: userId, expectedContextVersion: contextVersion })
+  return isCurrentWorkspaceContext(userId, contextVersion)
+}
+
+async function restoreWorkspaceRecovery() {
+  const userId = state.currentUserId
+  const contextVersion = workspaceContextVersion
+  requireCurrentWorkspaceContext(userId, contextVersion)
+  if (state.conflict?.loading) return false
+  const recovery = workspaceRecovery || loadRecoveryMetadata(userId)
+  if (!recovery) return false
+  workspaceResolutionVersion += 1
+  if (workspaceSyncedVersion < workspaceMutationVersion) preserveRecoveryMetadata(userId)
+  applyMetadata(recovery)
+  workspaceBaseRevision = recovery.baseRevision ?? null
+  workspaceDraftOrigin = recovery.origin || 'recovery'
+  markWorkspaceMutation()
+  enterWorkspaceConflict()
+  await reviewWorkspaceConflict()
+  return isCurrentWorkspaceContext(userId, contextVersion)
+}
+
+async function importWorkspaceDraft(payload) {
+  validateImportedWorkspace(payload)
+  if (!state.currentUserId || !isCurrentWorkspaceContext(state.currentUserId, workspaceContextVersion)) {
+    throw new Error(t('Your account or workspace changed. Refresh before trying again.'))
+  }
+  if (state.conflict?.loading) throw new Error(t('Wait for the current workspace operation to finish.'))
+  const userId = state.currentUserId
+  const contextVersion = workspaceContextVersion
+  workspaceResolutionVersion += 1
+  if (workspaceSyncedVersion < workspaceMutationVersion) preserveRecoveryMetadata(userId)
+  applyMetadata(payload)
+  workspaceBaseRevision = Object.prototype.hasOwnProperty.call(payload, 'baseRevision') ? payload.baseRevision : payload.revision ?? null
+  workspaceDraftOrigin = payload.origin || 'import'
+  markWorkspaceMutation()
+  enterWorkspaceConflict()
+  await reviewWorkspaceConflict()
+  return isCurrentWorkspaceContext(userId, contextVersion)
+}
+
+function validateImportedWorkspace(payload) {
+  const fail = () => { throw new Error(t('Workspace JSON contains invalid fields or exceeds the supported limits.')) }
+  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+  const text = (value, limit, empty = false) => {
+    if (typeof value !== 'string' || (!empty && !value.trim()) || value !== value.trim() || [...value].length > limit || CONTROL_CHARACTER_PATTERN.test(value)) fail()
+  }
+  const allowed = new Set(['projects', 'sessionNames', 'coordinatorNickname', 'activeProjectId', 'activeSessionId', 'revision', 'baseRevision', 'origin', 'pendingSync', 'reviewRequired', 'savedAt'])
+  if (!object(payload) || Object.keys(payload).some(key => !allowed.has(key)) || !Array.isArray(payload.projects) || payload.projects.length > 256) fail()
+  const projectIds = new Set()
+  const projectFields = new Set(['id', 'name', 'sessionIds', 'collapsed', 'createdAt'])
+  let references = 0
+  for (const project of payload.projects) {
+    if (!object(project) || Object.keys(project).some(key => !projectFields.has(key))) fail()
+    text(project.id, 128)
+    text(project.name, 200)
+    if (projectIds.has(project.id) || !Array.isArray(project.sessionIds)) fail()
+    projectIds.add(project.id)
+    const ids = new Set()
+    for (const id of project.sessionIds) {
+      text(id, 128)
+      if (ids.has(id) || ++references > 10000) fail()
+      ids.add(id)
+    }
+    if ('collapsed' in project && typeof project.collapsed !== 'boolean') fail()
+    if ('createdAt' in project) text(project.createdAt, 128, true)
+  }
+  if ('sessionNames' in payload) {
+    if (!object(payload.sessionNames) || Object.keys(payload.sessionNames).length > 5000) fail()
+    for (const [id, name] of Object.entries(payload.sessionNames)) {
+      text(id, 128)
+      text(name, 200)
+      if (++references > 10000) fail()
+    }
+  }
+  for (const key of ['activeProjectId', 'activeSessionId']) if (key in payload) text(payload[key], 128, true)
+  if ('coordinatorNickname' in payload) text(payload.coordinatorNickname, 20)
+  for (const key of ['baseRevision', 'revision']) if (payload[key] != null) text(payload[key], 128, true)
+  if ('origin' in payload) text(payload.origin, 2048, true)
+  let bytes = 0
+  for (const character of JSON.stringify(payload)) {
+    const point = character.codePointAt(0)
+    bytes += point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4
+    if (bytes > 1024 * 1024) fail()
+  }
 }
 
 function createProject(name = '') {
@@ -320,39 +532,22 @@ function renameSession(sessionId, name) {
 
 async function setCoordinatorNickname(value) {
   const nextNickname = validateCoordinatorNickname(value)
-  const previousNickname = state.coordinatorNickname
-  if (nextNickname === previousNickname) return nextNickname
+  if (nextNickname === state.coordinatorNickname) return nextNickname
   const requestUserId = state.currentUserId
   const requestContextVersion = workspaceContextVersion
   if (!requestUserId) throw new Error(t("The current account has not been initialized yet., Refresh and try again."))
 
   state.coordinatorNickname = nextNickname
   markWorkspaceMutation()
+  if (!workspaceRemoteReady) workspaceReviewRequired = true
   const payload = buildMetadataPayload()
 
-  try {
-    persistScopedMetadata(requestUserId, payload)
-    await enqueueWorkspaceSave(requestUserId, payload, { throwOnError: true, contextVersion: requestContextVersion })
-    if (!isCurrentWorkspaceContext(requestUserId, requestContextVersion)) {
-      throw new Error(t("The login account has been switched, The saved title result is not applied to the current page."))
-    }
-    return nextNickname
-  } catch (error) {
-    if (!isCurrentWorkspaceContext(requestUserId, requestContextVersion)) throw error
-
-    state.coordinatorNickname = previousNickname
-    markWorkspaceMutation()
-    const rollbackPayload = buildMetadataPayload()
-
-    try {
-      persistScopedMetadata(requestUserId, rollbackPayload)
-      await enqueueWorkspaceSave(requestUserId, rollbackPayload, { throwOnError: true, contextVersion: requestContextVersion })
-    } catch {
-      // The visible state still rolls back; a later workspace mutation retries the full snapshot.
-    }
-
-    throw error
+  persistScopedMetadata(requestUserId, payload)
+  await enqueueWorkspaceSave(requestUserId, payload, { throwOnError: true, contextVersion: requestContextVersion })
+  if (!isCurrentWorkspaceContext(requestUserId, requestContextVersion)) {
+    throw new Error(t("The login account has been switched, The saved title result is not applied to the current page."))
   }
+  return nextNickname
 }
 
 async function deleteSession(sessionId, options = {}) {
@@ -451,10 +646,18 @@ function resetState() {
   workspaceContextVersion += 1
   workspaceToken = ''
   workspaceRemoteReady = false
+  workspaceRevision = ''
+  workspaceBaseRevision = null
+  workspaceReviewRequired = false
+  workspaceResolutionVersion += 1
+  workspaceRecovery = null
+  workspaceDraftOrigin = 'local'
   workspaceSaveQueue = Promise.resolve()
   state.syncStatus = 'idle'
   state.syncError = ''
   state.localCacheAvailable = true
+  state.conflict = null
+  state.recoveryAvailable = false
 }
 
 function clearLocalCache() {
@@ -463,6 +666,7 @@ function clearLocalCache() {
   if (!userId) return
   try {
     localStorage.removeItem(storageKeyForUser(userId))
+    localStorage.removeItem(recoveryKeyForUser(userId))
     localStorage.removeItem(`eduai-sidebar-layout-v1:${userId}`)
   } catch {
     // Browser storage can be disabled; the authenticated in-memory state is cleared.
@@ -507,7 +711,7 @@ function validateCoordinatorNickname(value) {
 }
 
 function normalizeSessionNames(value) {
-  if (!value || typeof value !== 'object') return {}
+  if (!value || typeof value !== 'object') return Object.create(null)
 
   return Object.entries(value).reduce((acc, [sessionId, name]) => {
     const nextSessionId = String(sessionId || '').trim()
@@ -516,7 +720,7 @@ function normalizeSessionNames(value) {
       acc[nextSessionId] = nextName
     }
     return acc
-  }, {})
+  }, Object.create(null))
 }
 
 function buildMetadataPayload() {
@@ -537,6 +741,7 @@ function buildMetadataPayload() {
 
 function persistMetadata() {
   markWorkspaceMutation()
+  if (!workspaceRemoteReady && !state.conflict) workspaceReviewRequired = true
   const payload = buildMetadataPayload()
   persistScopedMetadata(state.currentUserId, payload, true)
   enqueueWorkspaceSave(state.currentUserId, payload)
@@ -562,10 +767,13 @@ function enqueueWorkspaceSave(userId, payload, options = {}) {
     mutationVersion = workspaceMutationVersion,
     contextVersion = workspaceContextVersion
   } = options
+  const resolutionVersion = workspaceResolutionVersion
   const snapshot = JSON.parse(JSON.stringify(payload))
-  if (!workspaceRemoteReady) {
-    state.syncStatus = 'error'
-    state.syncError = t("Load your workspace before syncing local changes. Retry synchronization.")
+  if (!workspaceRemoteReady || state.conflict) {
+    if (!state.conflict) {
+      state.syncStatus = 'error'
+      state.syncError = t("Load your workspace before syncing local changes. Retry synchronization.")
+    }
     const error = new Error(state.syncError)
     return throwOnError ? Promise.reject(error) : Promise.resolve(null)
   }
@@ -575,22 +783,31 @@ function enqueueWorkspaceSave(userId, payload, options = {}) {
   const saveOperation = workspaceSaveQueue
     .catch(() => null)
     .then(() => {
-      if (!isCurrentWorkspaceContext(userId, contextVersion)) return null
-      return eduApi.saveWorkspace(snapshot).then(result => {
-        if (isCurrentWorkspaceContext(userId, contextVersion)) {
+      if (!isCurrentWorkspaceContext(userId, contextVersion) || resolutionVersion !== workspaceResolutionVersion || state.conflict || !workspaceRemoteReady) return null
+      // Resolve the expected revision at execution time, after earlier queued writes complete.
+      return eduApi.saveWorkspace({ ...snapshot, revision: workspaceRevision }).then(result => {
+        if (isCurrentWorkspaceContext(userId, contextVersion) && resolutionVersion === workspaceResolutionVersion) {
+          if (!isValidRevision(result?.data?.revision)) throw new Error(t('The workspace version could not be verified. Keep this page open and retry.'))
+          workspaceRevision = result.data.revision
+          workspaceBaseRevision = workspaceRevision
           workspaceSyncedVersion = Math.max(workspaceSyncedVersion, mutationVersion)
           if (workspaceSyncedVersion >= workspaceMutationVersion) {
             state.syncStatus = 'synced'
             state.syncError = ''
             persistScopedMetadata(userId, buildMetadataPayload(), false)
+          } else {
+            persistScopedMetadata(userId, buildMetadataPayload(), true)
           }
         }
         return result
       })
     }).catch(error => {
-      if (isCurrentWorkspaceContext(userId, contextVersion)) {
-        state.syncStatus = 'error'
-        state.syncError = error?.message || t("Your latest changes have not been synced.")
+      if (isCurrentWorkspaceContext(userId, contextVersion) && resolutionVersion === workspaceResolutionVersion) {
+        if (isWorkspaceConflict(error)) enterWorkspaceConflict()
+        else {
+          state.syncStatus = 'error'
+          state.syncError = error?.message || t("Your latest changes have not been synced.")
+        }
       }
       throw error
     })
@@ -613,7 +830,7 @@ function loadScopedMetadata(userId) {
 function persistScopedMetadata(userId, payload, pendingSync = true) {
   if (!userId) return
   try {
-    localStorage.setItem(storageKeyForUser(userId), JSON.stringify({ ...payload, pendingSync }))
+    localStorage.setItem(storageKeyForUser(userId), JSON.stringify({ ...payload, pendingSync, baseRevision: workspaceBaseRevision, origin: workspaceDraftOrigin, reviewRequired: workspaceReviewRequired }))
     state.localCacheAvailable = true
   } catch {
     state.localCacheAvailable = false
@@ -632,6 +849,35 @@ function isCurrentWorkspaceContext(userId, contextVersion) {
     workspaceToken &&
     workspaceToken === getToken()
   )
+}
+
+function isWorkspaceConflict(error) {
+  return error?.code === 409 && error?.status === 409
+}
+
+function recoveryKeyForUser(userId) {
+  return STORAGE_KEY_PREFIX + '-recovery:' + userId
+}
+
+function loadRecoveryMetadata(userId) {
+  try {
+    const raw = localStorage.getItem(recoveryKeyForUser(userId))
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function preserveRecoveryMetadata(userId) {
+  workspaceRecovery = {
+    ...buildMetadataPayload(), baseRevision: workspaceBaseRevision, origin: workspaceDraftOrigin, savedAt: new Date().toISOString()
+  }
+  state.recoveryAvailable = true
+  try {
+    localStorage.setItem(recoveryKeyForUser(userId), JSON.stringify(workspaceRecovery))
+  } catch {
+    state.localCacheAvailable = false
+  }
 }
 
 function requireCurrentWorkspaceContext(userId, contextVersion) {
@@ -685,7 +931,7 @@ function reconcileProjects() {
     return true
   })
 
-  const targetProject = ensureProject(state.activeProjectId)
+  const targetProject = state.projects.find(project => project.id === state.activeProjectId) || state.projects[0]
   state.sessions.forEach(session => {
     if (assignedSessionIds.has(session.sessionId)) return
     targetProject.sessionIds.push(session.sessionId)
