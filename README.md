@@ -30,7 +30,7 @@ This is a learning aid, not a substitute for a teacher. Model-generated content 
 | Reports and plans | Summary and detailed reports, plan generation, confirmation, updates, and archiving |
 | Administration | RuoYi users, roles, menus, departments, dictionaries, notices, settings, and monitoring |
 
-Feature availability depends on the configured model, storage, and optional media providers. Application UI, model instructions, source comments, public documentation, and synthetic seed content are English. Existing multilingual user input, spreadsheet imports, and stored data remain compatible. English seed scripts do not translate data already stored in an existing database.
+Feature availability depends on the configured model, storage, and optional media providers. Application UI defaults to Simplified Chinese through dedicated locale resources. Model instructions are written in English and request Simplified Chinese learner-facing prose by default, while respecting explicit language requests. Source comments, public documentation, and synthetic seed content remain English. Existing multilingual user input, spreadsheet imports, and stored data remain compatible. Locale resources and seed scripts do not retroactively translate stored records or generated learning content. Actual provider language adherence and remaining fixed generation templates require separate acceptance.
 
 ## Architecture
 
@@ -247,17 +247,17 @@ npm ci --ignore-scripts
 npm run build
 ```
 
-GitHub Actions checks English source, UI, documentation and seed scripts, common credential/private-artifact patterns, SQL manifest consistency, Compose configuration, disposable MySQL initialization and compatibility migrations, backend tests and packaging, production Redis Lua/serializer integration, frontend regression tests, and both frontend builds. Encoded non-English literals require an exact path and line approval in `scripts/ci/english-compatibility.json`, with a reason for preserving input compatibility or a test fixture. This is not an exemption for translated UI output. `scripts/ci/validate-mysql-init.sh` uses a disposable MySQL container and does not modify an external database. The Redis integration tests require an explicitly opted-in disposable localhost service through `CONVERSATION_TEST_REDIS_PORT`; they use random test keys and never flush a database.
+GitHub Actions checks English engineering source, documentation and seed scripts, validated Chinese locale resources, common credential/private-artifact patterns, SQL manifest consistency, Compose configuration, disposable MySQL initialization and compatibility migrations, backend tests and packaging, production Redis Lua/serializer integration, frontend regression tests, and both frontend builds. Chinese UI text belongs in the exact approved `src/locales/zh-CN.json` resource in each frontend; other encoded non-English literals require an exact path and line approval in `scripts/ci/english-compatibility.json`, with a reason for preserving input compatibility or a test fixture. `scripts/ci/validate-mysql-init.sh` uses a disposable MySQL container and does not modify an external database. The Redis integration tests require an explicitly opted-in disposable localhost service through `CONVERSATION_TEST_REDIS_PORT`; they use random test keys and never flush a database.
 
 Conversation context uses bounded, versioned Redis lists with durable-history fallback. Failed cache writes or deletions trigger a bounded process-local bypass to avoid stale reads on that instance; this is not a distributed consistency guarantee. Each successful message append also performs a bounded durable-history query.
 
-A successful build does not prove a complete live deployment. Provider-dependent behavior, cancellation billing boundaries, browser workflows, and production database upgrades still need environment-specific acceptance tests. See [maintenance notes](docs/maintenance/2026-12-02-release.md) for this release's scope and remaining work.
+A successful build does not prove a complete live deployment. Provider-dependent behavior, cancellation billing boundaries, browser workflows, and production database upgrades still need environment-specific acceptance tests. See the [commercial readiness review](docs/maintenance/2026-12-03-commercial-readiness.md) for the current scope, acceptance gates, and launch blockers, and the [previous release notes](docs/maintenance/2026-12-02-release.md) for the earlier English publication baseline.
 
 ## Contributing and Security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and language rules and [SECURITY.md](SECURITY.md) for responsible reporting and deployment precautions.
 
-Keep application UI, source comments, model instructions, documentation, SQL seed content, commit messages, pull requests, and GitHub project descriptions in English. Preserve multilingual input and existing data compatibility. Do not commit local secrets, real learner data, database exports, uploaded files, private documents, production logs, or generated build artifacts. Stage reviewed paths explicitly instead of using `git add .`.
+Default software UI to Simplified Chinese using reviewed locale resources. Keep source comments, model instructions, documentation, SQL seed content, commit messages, pull requests, and GitHub project descriptions in English. Preserve multilingual input and existing data compatibility. Do not commit local secrets, real learner data, database exports, uploaded files, private documents, production logs, or generated build artifacts. Stage reviewed paths explicitly instead of using `git add .`.
 
 ## License and Attribution
 

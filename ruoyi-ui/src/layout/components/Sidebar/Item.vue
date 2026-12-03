@@ -1,4 +1,6 @@
 <script>
+import { t } from '@/locales'
+
 export default {
   name: 'MenuItem',
   functional: true,
@@ -13,7 +15,8 @@ export default {
     }
   },
   render(h, context) {
-    const { icon, title } = context.props
+    const { icon } = context.props
+    const title = t(context.props.title)
     const vnodes = []
 
     if (icon) {

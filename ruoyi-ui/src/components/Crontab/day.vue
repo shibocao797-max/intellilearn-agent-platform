@@ -2,19 +2,19 @@
 	<el-form size="small">
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="1">
-				Every day (wildcards: , - * ? / L W)
+				{{ $t('Every day (wildcards: , - * ? / L W)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="2">
-				Not specified
+				{{ $t('Not specified') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="3">
-				Days from
+				{{ $t('Days from') }}
 				<el-input-number v-model='cycle01' :min="1" :max="30" /> -
 				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : 2" :max="31" />
 			</el-radio>
@@ -22,29 +22,29 @@
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="4">
-				Starting on day
-				<el-input-number v-model='average01' :min="1" :max="30" />, every
-				<el-input-number v-model='average02' :min="1" :max="31 - average01 || 1" /> day(s)
+				{{ $t('Starting on day') }}
+				<el-input-number v-model='average01' :min="1" :max="30" />{{ $t(', every') }}
+				<el-input-number v-model='average02' :min="1" :max="31 - average01 || 1" /> {{ $t('day(s)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="5">
-				Nearest weekday to day
-				<el-input-number v-model='workday' :min="1" :max="31" /> of each month
+				{{ $t('Nearest weekday to day') }}
+				<el-input-number v-model='workday' :min="1" :max="31" /> {{ $t('of each month') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="6">
-				Last day of each month
+				{{ $t('Last day of each month') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="7">
-				Specific
-				<el-select clearable v-model="checkboxList" placeholder="Multiple selections allowed" multiple style="width:100%">
+				{{ $t('Specific') }}
+				<el-select clearable v-model="checkboxList" :placeholder="$t('Multiple selections allowed')" multiple style="width:100%">
 					<el-option v-for="item in 31" :key="item" :value="item">{{item}}</el-option>
 				</el-select>
 			</el-radio>

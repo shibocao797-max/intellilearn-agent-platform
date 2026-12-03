@@ -13,7 +13,7 @@
       id="primary-navigation"
       class="side-nav"
       :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileNavOpen }"
-      :inert="isMobileViewport && !mobileNavOpen"
+      :inert="editorDialog.open || deleteDialog.open || (isMobileViewport && !mobileNavOpen)"
       @click="handleSideNavClick"
     >
       <div class="side-nav-head">
@@ -28,8 +28,8 @@
         <button
           class="panel-toggle-button"
           type="button"
-          aria-label="Collapse left column"
-          title="Collapse left column"
+          :aria-label="$t('Collapse left column')"
+          :title="$t('Collapse left column')"
           @click="handleSidebarToggle"
         >
           <span class="material-symbols-outlined">chevron_left</span>
@@ -38,7 +38,7 @@
 
       <button class="new-session" type="button" @click="handleCreateSession">
         <span class="material-symbols-outlined">add</span>
-        New session
+        {{ $t('New session') }}
       </button>
 
       <nav class="nav-section nav-main">
@@ -58,15 +58,15 @@
 
       <section class="projects-section">
         <div class="sidebar-section-head">
-          <span>Projects</span>
-          <button class="mini-icon-button" type="button" title="New project" @click="openCreateProjectDialog">
+          <span>{{ $t('Projects') }}</span>
+          <button ref="createProjectButtonRef" class="mini-icon-button" type="button" :title="$t('New project')" :aria-label="$t('New project')" @click="openCreateProjectDialog">
             <span class="material-symbols-outlined">add</span>
           </button>
         </div>
 
         <div v-if="!projectTree.length" class="project-empty">
-          <strong>No projects yet</strong>
-          <p>Your saved sessions will appear here.</p>
+          <strong>{{ $t('No projects yet') }}</strong>
+          <p>{{ $t('Your saved sessions will appear here.') }}</p>
         </div>
 
         <div v-else class="projects-list">
@@ -88,18 +88,34 @@
               <button
                 type="button"
                 class="project-action-button"
-                :title="`New session in ${project.name}`"
+                :title="$t('New session in {0}', [project.name])"
+                :aria-label="$t('New session in {0}', [project.name])"
                 @pointerdown.stop
                 @click.stop="createSessionInProject(project.id)"
               >
                 <span class="material-symbols-outlined">add</span>
               </button>
+              <button
+                type="button"
+                class="project-action-button row-more-button"
+                :aria-label="$t('Actions for project {0}', [project.name])"
+                :title="$t('Actions for project {0}', [project.name])"
+                aria-haspopup="menu"
+                :aria-expanded="contextMenu?.type === 'project' && contextMenu.projectId === project.id"
+                aria-controls="workspace-actions-menu"
+                @click.stop="openContextMenu($event, { type: 'project', projectId: project.id })"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+              </button>
             </div>
 
             <div v-if="!project.collapsed" class="session-list">
-              <button
+              <div
                 v-for="session in project.sessions"
                 :key="session.sessionId"
+                class="session-item"
+              >
+              <button
                 type="button"
                 class="session-row"
                 :class="{ active: activeSessionId === session.sessionId }"
@@ -113,12 +129,38 @@
                 "
               >
                 <span class="session-title">{{ session.displayTitle }}</span>
-                <small>{{ session.lastActiveLabel || 'Just created' }}</small>
+                <small>{{ session.lastActiveLabel || $t('Just created') }}</small>
               </button>
+              <button
+                type="button"
+                class="project-action-button row-more-button"
+                :aria-label="$t('Actions for session {0}', [session.displayTitle])"
+                :title="$t('Actions for session {0}', [session.displayTitle])"
+                aria-haspopup="menu"
+                :aria-expanded="contextMenu?.type === 'session' && contextMenu.sessionId === session.sessionId"
+                aria-controls="workspace-actions-menu"
+                @click.stop="openContextMenu($event, { type: 'session', projectId: project.id, sessionId: session.sessionId })"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+              </button>
+              </div>
             </div>
           </article>
         </div>
       </section>
+
+      <div v-if="workspace.state.syncStatus === 'error'" class="workspace-save-warning" role="status" aria-live="polite">
+        <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
+        <div>
+          <strong>{{ $t('Workspace not synced') }}</strong>
+          <p>{{ workspace.state.localCacheAvailable ? $t('Local changes are kept on this device.') : $t('Keep this page open to preserve your changes.') }}</p>
+          <button type="button" class="workspace-retry-button" :disabled="syncing" @click="syncWorkspace">
+            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+            {{ syncing ? $t('Retrying...') : $t('Retry sync') }}
+          </button>
+        </div>
+      </div>
+      <p v-else-if="workspace.state.syncStatus === 'saving'" class="workspace-save-status" role="status" aria-live="polite">{{ $t('Saving workspace...') }}</p>
 
       <nav class="nav-section nav-footer">
         <div class="settings-dock" :class="{ active: isSettingsRoute }">
@@ -128,10 +170,10 @@
             :to="{ name: 'settings', query: { section: 'settings' } }"
           >
             <span class="material-symbols-outlined" :class="{ filled: isSettingsRoute }">settings</span>
-            <span>Settings</span>
+            <span>{{ $t('Settings') }}</span>
           </RouterLink>
 
-          <div class="settings-flyout" role="menu" aria-label="Settings submenu">
+          <div class="settings-flyout" role="menu" :aria-label="$t('Settings submenu')">
             <RouterLink
               v-for="item in settingsLinks"
               :key="item.section"
@@ -152,7 +194,8 @@
       v-if="mobileNavOpen"
       class="mobile-nav-scrim"
       type="button"
-      aria-label="Close navigation menu"
+      :aria-label="$t('Close navigation menu')"
+      :inert="editorDialog.open || deleteDialog.open"
       @click="closeMobileNav"
     ></button>
 
@@ -160,8 +203,9 @@
       v-if="sidebarCollapsed"
       class="edge-restore-button edge-restore-left"
       type="button"
-      aria-label="Expand the left column"
-      title="Expand the left column"
+      :aria-label="$t('Expand the left column')"
+      :title="$t('Expand the left column')"
+      :inert="editorDialog.open || deleteDialog.open"
       @click="expandSidebar"
     >
       <span class="material-symbols-outlined">chevron_right</span>
@@ -172,17 +216,17 @@
       class="layout-resize-handle sidebar-resize-handle"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Adjust left column width"
+      :aria-label="$t('Adjust left column width')"
       @pointerdown.prevent.stop="startSidebarResize"
     ></div>
 
-    <div class="workspace">
+    <div class="workspace" :inert="editorDialog.open || deleteDialog.open">
       <header class="top-nav">
         <button
           ref="mobileMenuButtonRef"
           class="mobile-menu"
           type="button"
-          :aria-label="mobileNavOpen ?'Close navigation menu' : 'Open navigation menu'"
+          :aria-label="mobileNavOpen ?$t('Close navigation menu') : $t('Open navigation menu')"
           aria-controls="primary-navigation"
           :aria-expanded="mobileNavOpen"
           @click="toggleMobileNav"
@@ -211,41 +255,41 @@
             <button
               class="icon-button notice-trigger"
               type="button"
-              title="Notifications"
-              aria-label="Notifications"
+              :title="$t('Notifications')"
+              :aria-label="$t('Notifications')"
               :aria-expanded="notificationsOpen"
               @click="toggleNotifications"
             >
               <span class="material-symbols-outlined">notifications_active</span>
               <span v-if="unreadNotificationCount" class="notice-badge">{{ unreadNotificationCount > 99 ?'99+' : unreadNotificationCount }}</span>
             </button>
-            <section v-if="notificationsOpen" class="notice-popover" aria-label="Recent notifications">
+            <section v-if="notificationsOpen" class="notice-popover" :aria-label="$t('Recent notifications')">
               <header class="notice-popover-head">
-                <div><strong>Recent notifications</strong><small>{{ unreadNotificationCount ?`${unreadNotificationCount} unread items` : 'All read' }}</small></div>
+                <div><strong>{{ $t('Recent notifications') }}</strong><small>{{ unreadNotificationCount ?$t('{0} unread items', [unreadNotificationCount]) : $t('All read') }}</small></div>
                 <button type="button" class="notice-mark-all" :disabled="!unreadNotificationCount || markingAllNotifications" @click="markAllNotificationsRead">
-                  {{ markingAllNotifications ?'Marking.' : 'Mark all as read' }}
+                  {{ markingAllNotifications ?$t('Marking.') : $t('Mark all as read') }}
                 </button>
               </header>
-              <div v-if="notificationsLoading" class="notice-state">Loading notifications.</div>
+              <div v-if="notificationsLoading" class="notice-state">{{ $t('Loading notifications.') }}</div>
               <div v-else-if="notificationError" class="notice-state error">{{ notificationError }}</div>
-              <div v-else-if="!notifications.length" class="notice-state">No notifications</div>
+              <div v-else-if="!notifications.length" class="notice-state">{{ $t('No notifications') }}</div>
               <div v-else class="notice-list">
                 <article v-for="notice in notifications" :key="notice.noticeId" class="notice-item" :class="{ unread: !notice.isRead }">
                   <button type="button" class="notice-content" :disabled="notice.isRead || noticeMarkingId === notice.noticeId" @click="markNotificationRead(notice)">
                     <span class="notice-title-row"><strong>{{ notice.noticeTitle }}</strong><i v-if="!notice.isRead"></i></span>
-                    <span>{{ notice.noticeType === '2' ?'Announcement' : 'Notifications' }}</span>
+                    <span>{{ notice.noticeType === '2' ?$t('Announcement') : $t('Notifications') }}</span>
                     <small>{{ formatNoticeTime(notice.createTime) }}</small>
                   </button>
                   <div class="notice-actions">
                     <button v-if="!notice.isRead" type="button" class="notice-read-button" :disabled="noticeMarkingId === notice.noticeId" @click="markNotificationRead(notice)">
-                      {{ noticeMarkingId === notice.noticeId ?'Processing' : 'Mark as read' }}
+                      {{ noticeMarkingId === notice.noticeId ?$t('Processing') : $t('Mark as read') }}
                     </button>
                     <button
                       type="button"
                       class="notice-delete-button"
                       :disabled="noticeDeletingId === notice.noticeId"
-                      :title="noticeDeletingId === notice.noticeId ?'Deleting' : 'Remove from my notifications'"
-                      :aria-label="noticeDeletingId === notice.noticeId ?'Deleting notification' : `Remove from my notifications: ${notice.noticeTitle}`"
+                      :title="noticeDeletingId === notice.noticeId ?$t('Deleting') : $t('Remove from my notifications')"
+                      :aria-label="noticeDeletingId === notice.noticeId ?$t(&quot;Deleting notification&quot;) : $t('Remove from my notifications: {0}', [notice.noticeTitle])"
                       @click="hideNotification(notice)"
                     >
                       <span class="material-symbols-outlined">delete</span>
@@ -255,17 +299,17 @@
               </div>
             </section>
           </div>
-          <button class="icon-button sync-button" type="button" :disabled="syncing" :title="syncing ?'Synchronizing' : 'Synchronize workspace'" :aria-label="syncing ?'Synchronizing' : 'Synchronize workspace'" @click="syncWorkspace">
+          <button class="icon-button sync-button" type="button" :disabled="syncing" :title="syncing ?$t('Synchronizing') : $t('Synchronize workspace')" :aria-label="syncing ?$t('Synchronizing') : $t('Synchronize workspace')" @click="syncWorkspace">
             <span class="material-symbols-outlined" :class="{ spin: syncing }">sync</span>
           </button>
-          <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="icon-button dispatch-icon-button" type="button" title="Open agent workspace" aria-label="Open agent workspace" @click="openAgentDispatchCenter">
+          <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="icon-button dispatch-icon-button" type="button" :title="$t('Open agent workspace')" :aria-label="$t('Open agent workspace')" @click="openAgentDispatchCenter">
             <span class="material-symbols-outlined">account_tree</span>
           </button>
           <button v-if="showAgentDispatch && route.name !== 'agentDispatch'" class="agent-dispatch" type="button" @click="openAgentDispatchCenter">
             <span class="material-symbols-outlined filled">account_tree</span>
-            Agent workspace
+            {{ $t('Agent workspace') }}
           </button>
-          <span v-if="syncStatus" class="sync-status" :class="syncStatusTone">{{ syncStatus }}</span>
+          <span v-if="syncStatus" class="sync-status" :class="syncStatusTone" role="status" aria-live="polite">{{ syncStatus }}</span>
         </div>
       </header>
 
@@ -285,59 +329,69 @@
 
     <div
       v-if="contextMenu"
+      id="workspace-actions-menu"
+      ref="contextMenuRef"
       class="sidebar-context-menu"
+      role="menu"
+      :aria-label="contextMenu.type === 'project' ? $t('Project actions') : $t('Session actions')"
       :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
       @click.stop
+      @keydown.stop="handleContextMenuKeydown"
     >
-      <button type="button" @click="openRenameDialogFromMenu">
+      <button type="button" role="menuitem" tabindex="-1" @click="openRenameDialogFromMenu">
         <span class="material-symbols-outlined">edit</span>
-        <span>{{ contextMenu.type === 'project' ?'Rename project' : 'Rename session' }}</span>
+        <span>{{ contextMenu.type === 'project' ?$t('Rename project') : $t('Rename session') }}</span>
       </button>
-      <button type="button" class="danger" @click="deleteFromMenu">
+      <button type="button" role="menuitem" tabindex="-1" class="danger" @click="deleteFromMenu">
         <span class="material-symbols-outlined">delete</span>
-        <span>{{ contextMenu.type === 'project' ?'Delete project' : 'Delete session' }}</span>
+        <span>{{ contextMenu.type === 'project' ?$t('Delete project') : $t('Delete session') }}</span>
       </button>
     </div>
 
-    <div v-if="editorDialog.open" class="dialog-scrim" @click="closeEditorDialog">
-      <section class="dialog-card" @click.stop>
+    <div v-if="editorDialog.open" class="dialog-scrim" @click.self="closeEditorDialog">
+      <form ref="editorDialogRef" class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="editor-dialog-title" tabindex="-1" @submit.prevent="submitEditorDialog" @keydown.stop="handleDialogKeydown($event, 'editor')">
         <header>
-          <h3>{{ dialogTitle }}</h3>
-          <button class="icon-button" type="button" @click="closeEditorDialog">
+          <h3 id="editor-dialog-title">{{ dialogTitle }}</h3>
+          <button class="icon-button" type="button" :aria-label="$t('Close name editor')" :title="$t('Close name editor')" @click="closeEditorDialog">
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
 
         <label class="field">
-          <span>{{ editorDialog.mode === 'rename-session' ?'session name' : 'Project name' }}</span>
+          <span>{{ editorDialog.mode === 'rename-session' ?$t('session name') : $t('Project name') }}</span>
           <input
+            ref="editorInputRef"
             v-model.trim="editorDialog.value"
             class="control"
-            :placeholder="editorDialog.mode === 'create-project' ?'e.g.: AI+Learn' : 'Enter new name'"
+            required
+            :aria-invalid="Boolean(editorDialog.error)"
+            :aria-describedby="editorDialog.error ? 'editor-dialog-error' : undefined"
+            :placeholder="editorDialog.mode === 'create-project' ?$t('e.g.: AI+Learn') : $t('Enter new name')"
           />
         </label>
+        <p v-if="editorDialog.error" id="editor-dialog-error" class="dialog-error" role="alert">{{ editorDialog.error }}</p>
 
         <footer class="dialog-actions">
-          <button class="ghost-button" type="button" @click="closeEditorDialog">Cancel</button>
-          <button class="primary-button dialog-submit" type="button" @click="submitEditorDialog">Confirm</button>
+          <button class="ghost-button" type="button" @click="closeEditorDialog">{{ $t('Cancel') }}</button>
+          <button class="primary-button dialog-submit" type="submit">{{ $t('Save') }}</button>
         </footer>
-      </section>
+      </form>
     </div>
 
-    <div v-if="deleteDialog.open" class="dialog-scrim delete-dialog-scrim" @click.self="closeDeleteDialog">
-      <section class="dialog-card delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
+    <div v-if="deleteDialog.open" class="dialog-scrim delete-dialog-scrim" @click.self="closeDeleteDialog()">
+      <section ref="deleteDialogRef" class="dialog-card delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description" tabindex="-1" @keydown.stop="handleDialogKeydown($event, 'delete')">
         <div class="delete-dialog-icon" aria-hidden="true">
           <span class="material-symbols-outlined">delete_forever</span>
         </div>
         <header>
           <h3 id="delete-dialog-title">{{ deleteDialogTitle }}</h3>
         </header>
-        <p>{{ deleteDialogDescription }}</p>
-        <p v-if="deleteDialog.error" class="delete-dialog-error">{{ deleteDialog.error }}</p>
+        <p id="delete-dialog-description">{{ deleteDialogDescription }}</p>
+        <p v-if="deleteDialog.error" class="delete-dialog-error" role="alert">{{ deleteDialog.error }}</p>
         <footer class="dialog-actions">
-          <button class="ghost-button" type="button" :disabled="deleteDialog.submitting" @click="closeDeleteDialog">Cancel</button>
+          <button ref="deleteCancelButtonRef" class="ghost-button" type="button" :disabled="deleteDialog.submitting" @click="closeDeleteDialog()">{{ $t('Cancel') }}</button>
           <button class="danger-button" type="button" :disabled="deleteDialog.submitting" @click="confirmDelete">
-            {{ deleteDialog.submitting ?'Deleting' : 'Confirm deletion' }}
+            {{ deleteDialog.submitting ?$t('Deleting') : $t("Confirm deletion") }}
           </button>
         </footer>
       </section>
@@ -346,6 +400,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { systemApi } from '@/services/api'
@@ -371,24 +426,32 @@ const activeProjectId = computed(() => workspace.state.activeProjectId)
 const activeSessionId = computed(() => workspace.state.activeSessionId)
 const isSettingsRoute = computed(() => route.path === '/settings')
 const dialogTitle = computed(() => {
-  if (editorDialog.mode === 'create-project') return 'New project'
-  if (editorDialog.mode === 'rename-project') return 'Rename project'
-  return 'Rename session'
+  if (editorDialog.mode === 'create-project') return t("New project")
+  if (editorDialog.mode === 'rename-project') return t("Rename project")
+  return t("Rename session")
 })
-const deleteDialogTitle = computed(() => deleteDialog.type === 'project' ?'Delete project' : 'Delete session')
+const deleteDialogTitle = computed(() => deleteDialog.type === 'project' ?t("Delete project") : t("Delete session"))
 const deleteDialogDescription = computed(() => {
   if (deleteDialog.type === 'project') {
     return deleteDialog.sessionCount
-      ?`Delete project“${deleteDialog.targetName}”after, under the project ${deleteDialog.sessionCount} conversations will also be deleted. This action cannot be undone.`
-      : `Delete project“${deleteDialog.targetName}”?This action cannot be undone.`
+      ? t("Delete project \"{0}\" and its {1} sessions? This cannot be undone.", [deleteDialog.targetName, deleteDialog.sessionCount])
+      : t("Delete project \"{0}\"? This cannot be undone.", [deleteDialog.targetName])
   }
-  return `Confirm to delete session“${deleteDialog.targetName}”?This action cannot be undone.`
+  return t("Delete session \"{0}\"? This cannot be undone.", [deleteDialog.targetName])
 })
 const shellStyle = computed(() => ({
   '--sidebar-runtime-width': `${sidebarCollapsed.value ? 0 : sidebarWidth.value}px`
 }))
 
 const contextMenu = ref(null)
+const contextMenuRef = ref(null)
+const editorDialogRef = ref(null)
+const editorInputRef = ref(null)
+const deleteDialogRef = ref(null)
+const deleteCancelButtonRef = ref(null)
+const createProjectButtonRef = ref(null)
+let editorDialogTrigger = null
+let deleteDialogTrigger = null
 const sidebarWidth = ref(320)
 const sidebarCollapsed = ref(false)
 const sidebarDragging = ref(false)
@@ -412,7 +475,8 @@ const editorDialog = reactive({
   mode: 'create-project',
   projectId: '',
   sessionId: '',
-  value: ''
+  value: '',
+  error: ''
 })
 const deleteDialog = reactive({
   open: false,
@@ -426,12 +490,12 @@ const deleteDialog = reactive({
 })
 
 const mainNav = [
-  { path: '/chat', label: 'Chat', icon: 'chat' },
-  { path: '/agent-dispatch', label: 'Agent workspace', icon: 'account_tree' },
-  { path: '/profile', label: 'Profile', icon: 'person' },
-  { path: '/resources', label: 'Resources', icon: 'article' },
-  { path: '/quiz', label: 'Quiz', icon: 'quiz' },
-  { path: '/report', label: 'Report', icon: 'analytics' }
+  { path: '/chat', label: t("Chat"), icon: 'chat' },
+  { path: '/agent-dispatch', label: t("Agent workspace"), icon: 'account_tree' },
+  { path: '/profile', label: t("Profile"), icon: 'person' },
+  { path: '/resources', label: t("Resources"), icon: 'article' },
+  { path: '/quiz', label: t("Quiz"), icon: 'quiz' },
+  { path: '/report', label: t("Report"), icon: 'analytics' }
 ]
 
 const NAV_BY_KEY = new Map([
@@ -487,8 +551,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'reconnecting',
       icon: 'sync_problem',
-      label: 'Reconnecting',
-      detail: 'The task is still executing on the server, Restoring status connection.'
+      label: t("Reconnecting"),
+      detail: t("The task is still executing on the server, Restoring status connection.")
     }
   }
 
@@ -496,8 +560,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'running',
       icon: 'sync',
-      label: 'Task ending synchronization in progress',
-      detail: `Task ${String(task.taskId || '').slice(0, 8)} Completing the final state.`
+      label: t("Task ending synchronization in progress"),
+      detail: t("Task {0} Completing the final state.", [String(task.taskId || '').slice(0, 8)])
     }
   }
 
@@ -505,8 +569,8 @@ const runtimeIndicator = computed(() => {
     return {
       tone: 'cancelling',
       icon: 'pending_actions',
-      label: 'Canceling task',
-      detail: `Task ${task.taskId.slice(0, 8)} Waiting for cancellation receipt.`
+      label: t("Canceling task"),
+      detail: t("Task {0} Waiting for cancellation receipt.", [task.taskId.slice(0, 8)])
     }
   }
 
@@ -516,51 +580,51 @@ const runtimeIndicator = computed(() => {
   return {
     tone: 'running',
     icon: 'progress_activity',
-    label: runningCount ?`${runningCount}  Agent Collaborating` : 'Learning task is being executed',
-    detail: `Task ${String(task.taskId || '').slice(0, 8)}, View task activity.`
+    label: runningCount ? t('Collaborating agents: {0}', [runningCount]) : t("Learning task is being executed"),
+    detail: t("Task {0}, View task activity.", [String(task.taskId || '').slice(0, 8)])
   }
 })
 const taskStatusAnnouncement = computed(() => {
   const task = announcementTask.value
   if (!task) {
-    if (taskRuntime.state.connectionStatus === 'connecting') return 'Connecting to task service.'
-    return taskRuntime.state.connectionStatus === 'reconnecting' ?'Task connection is being restored.' : ''
+    if (taskRuntime.state.connectionStatus === 'connecting') return t("Connecting to task service.")
+    return taskRuntime.state.connectionStatus === 'reconnecting' ?t("Task connection is being restored.") : ''
   }
 
-  const taskLabel = String(task.taskId || '').slice(0, 8) || 'Current task'
-  if (taskRuntime.state.connectionStatus === 'connecting') return `Task ${taskLabel} Connecting to task service.`
+  const taskLabel = String(task.taskId || '').slice(0, 8) || t("Current task")
+  if (taskRuntime.state.connectionStatus === 'connecting') return t("Task {0} Connecting to task service.", [taskLabel])
   if (task.connectionStatus === 'reconnecting' || taskRuntime.state.connectionStatus === 'reconnecting') {
-    return `Task ${taskLabel} Connection is recovering, The server task is still executing.`
+    return t("Task {0} Connection is recovering, The server task is still executing.", [taskLabel])
   }
-  if (task._finalizationPending) return `Task ${taskLabel} Finished, Synchronizing final state.`
+  if (task._finalizationPending) return t("Task {0} Finished, Synchronizing final state.", [taskLabel])
 
   const statusLabels = {
-    CREATED: 'Created',
-    ACCEPTED: 'Received',
-    PENDING: 'Waiting for execution',
-    QUEUED: 'Queuing',
-    RUNNING: 'Running',
-    PROCESSING: 'Processing',
-    IN_PROGRESS: 'Running',
-    CANCELLING: 'Canceling',
-    SUCCEEDED: 'Completed',
-    COMPLETED: 'Completed',
-    SUCCESS: 'Completed',
-    DONE: 'Completed',
-    FAILED: 'Failed',
-    ERROR: 'Failed',
-    CANCELLED: 'Canceled'
+    CREATED: t("Created"),
+    ACCEPTED: t("Received"),
+    PENDING: t("Waiting for execution"),
+    QUEUED: t("Queuing"),
+    RUNNING: t("Running"),
+    PROCESSING: t("Processing"),
+    IN_PROGRESS: t("Running"),
+    CANCELLING: t("Canceling"),
+    SUCCEEDED: t("Completed"),
+    COMPLETED: t("Completed"),
+    SUCCESS: t("Completed"),
+    DONE: t("Completed"),
+    FAILED: t("Failed"),
+    ERROR: t("Failed"),
+    CANCELLED: t("Canceled")
   }
   const status = String(task.status || '').toUpperCase()
-  const phase = task.currentPhase ?`, Current stage ${task.currentPhase}` : ''
-  const error = statusLabels[status] === 'Failed' && task.error ?`, ${sanitizeDisplayText(task.error)}` : ''
-  return `Task ${taskLabel}${statusLabels[status] || 'Status updated'}${phase}${error}.`
+  const phase = task.currentPhase ?t(", Current stage {0}", [task.currentPhase]) : ''
+  const error = ['FAILED', 'ERROR'].includes(status) && task.error ?`, ${sanitizeDisplayText(task.error)}` : ''
+  return t("Task {0}{1}{2}{3}.", [taskLabel, statusLabels[status] || t('Status updated'), phase, error])
 })
 
 const settingsLinks = [
-  { section: 'user', label: 'My account', icon: 'account_circle' },
-  { section: 'menu', label: 'Menu', icon: 'segment' },
-  { section: 'settings', label: 'Preferences', icon: 'settings' }
+  { section: 'user', label: t("My account"), icon: 'account_circle' },
+  { section: 'menu', label: t("Menu"), icon: 'segment' },
+  { section: 'settings', label: t("Preferences"), icon: 'settings' }
 ]
 
 let stopSidebarDrag = null
@@ -582,7 +646,7 @@ async function loadNotifications() {
     const rows = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : []
     notifications.value = rows.map(notice => ({
       noticeId: notice.noticeId,
-      noticeTitle: notice.noticeTitle || 'Unnamed notification',
+      noticeTitle: notice.noticeTitle || t("Unnamed notification"),
       noticeType: notice.noticeType || '',
       createTime: notice.createTime || '',
       isRead: Boolean(notice.isRead)
@@ -592,7 +656,7 @@ async function loadNotifications() {
       ? Math.max(0, serverUnread)
       : notifications.value.filter(notice => !notice.isRead).length
   } catch (error) {
-    notificationError.value = error?.message || 'Notification loading failed, Please try again later.'
+    notificationError.value = error?.message || t("Notification loading failed, Please try again later.")
   } finally {
     notificationsLoading.value = false
   }
@@ -606,7 +670,7 @@ async function markNotificationRead(notice) {
     notice.isRead = true
     unreadNotificationCount.value = Math.max(0, unreadNotificationCount.value - 1)
   } catch (error) {
-    notificationError.value = error?.message || 'Mark read failed, Please retry.'
+    notificationError.value = error?.message || t("Mark read failed, Please retry.")
   } finally {
     noticeMarkingId.value = null
   }
@@ -621,7 +685,7 @@ async function markAllNotificationsRead() {
     notifications.value.forEach(notice => { notice.isRead = true })
     unreadNotificationCount.value = 0
   } catch (error) {
-    notificationError.value = error?.message || 'Mark all as read failed, Please retry.'
+    notificationError.value = error?.message || t("Mark all as read failed, Please retry.")
   } finally {
     markingAllNotifications.value = false
   }
@@ -638,7 +702,7 @@ async function hideNotification(notice) {
     if (wasUnread) unreadNotificationCount.value = Math.max(0, unreadNotificationCount.value - 1)
     await loadNotifications()
   } catch (error) {
-    notificationError.value = error?.message || 'Failed to delete notification, Please retry.'
+    notificationError.value = error?.message || t("Failed to delete notification, Please retry.")
   } finally {
     noticeDeletingId.value = null
   }
@@ -648,7 +712,7 @@ function formatNoticeTime(value) {
   if (!value) return ''
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleString('en-US', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 async function syncWorkspace({ silent = false } = {}) {
@@ -656,10 +720,13 @@ async function syncWorkspace({ silent = false } = {}) {
   syncing.value = true
   if (!silent) syncStatus.value = ''
   try {
-    await workspace.refreshWorkspace()
-    if (!silent) setSyncStatus('Workspace and session lists synchronized', 'success')
+    const synchronized = await workspace.refreshWorkspace()
+    if (!silent) {
+      if (synchronized) setSyncStatus(t("Workspace and sessions are synced"), 'success')
+      else setSyncStatus(t("The workspace changed while syncing. Retry synchronization."), 'error')
+    }
   } catch (error) {
-    if (!silent) setSyncStatus(error?.message || 'Synchronization failed, Please try again later.', 'error')
+    if (!silent) setSyncStatus(error?.message || t("Synchronization failed, Please try again later."), 'error')
   } finally {
     syncing.value = false
   }
@@ -695,17 +762,19 @@ function setSyncStatus(message, tone) {
 }
 
 async function handleCreateSession() {
-  await workspace.createSessionInActiveProject()
-  closeContextMenu()
-  closeMobileNav()
-  router.push('/chat')
+  try {
+    await workspace.createSessionInActiveProject()
+    closeContextMenu()
+    closeMobileNav()
+    router.push('/chat')
+  } catch (error) {
+    setSyncStatus(error?.message || t("The session could not be created. Try again."), 'error')
+  }
 }
 
 async function createSessionInProject(projectId) {
   workspace.selectProject(projectId)
-  await workspace.createSessionInActiveProject()
-  closeContextMenu()
-  router.push('/chat')
+  await handleCreateSession()
 }
 
 function handleProjectClick(project) {
@@ -724,23 +793,32 @@ function openSession(projectId, sessionId) {
 }
 
 function openCreateProjectDialog() {
+  editorDialogTrigger = document.activeElement
   closeContextMenu()
   editorDialog.open = true
   editorDialog.mode = 'create-project'
   editorDialog.projectId = ''
   editorDialog.sessionId = ''
   editorDialog.value = ''
+  editorDialog.error = ''
+  nextTick(() => editorInputRef.value?.focus())
 }
 
 function openRenameDialogFromMenu() {
   if (!contextMenu.value) return
 
+  editorDialogTrigger = contextMenu.value.trigger
   editorDialog.open = true
   editorDialog.mode = contextMenu.value.type === 'project' ?'rename-project' : 'rename-session'
   editorDialog.projectId = contextMenu.value.projectId || ''
   editorDialog.sessionId = contextMenu.value.sessionId || ''
   editorDialog.value = resolveCurrentName()
+  editorDialog.error = ''
   closeContextMenu()
+  nextTick(() => {
+    editorInputRef.value?.focus()
+    editorInputRef.value?.select()
+  })
 }
 
 function deleteFromMenu() {
@@ -751,7 +829,7 @@ function deleteFromMenu() {
     openDeleteDialog({
       type: 'project',
       projectId: contextMenu.value.projectId,
-      targetName: targetProject?.name || 'Unnamed project',
+      targetName: targetProject?.name || t("Unnamed project"),
       sessionCount: targetProject?.sessions?.length || 0
     })
     return
@@ -763,11 +841,12 @@ function deleteFromMenu() {
   openDeleteDialog({
     type: 'session',
     sessionId: contextMenu.value.sessionId,
-    targetName: session?.displayTitle || 'Current session'
+    targetName: session?.displayTitle || t("Current session")
   })
 }
 
 function openDeleteDialog(payload) {
+  deleteDialogTrigger = contextMenu.value?.trigger || document.activeElement
   deleteDialog.open = true
   deleteDialog.type = payload.type
   deleteDialog.projectId = payload.projectId || ''
@@ -777,9 +856,11 @@ function openDeleteDialog(payload) {
   deleteDialog.submitting = false
   deleteDialog.error = ''
   closeContextMenu()
+  nextTick(() => deleteCancelButtonRef.value?.focus())
 }
 
 function closeDeleteDialog(force = false) {
+  if (!deleteDialog.open) return
   if (deleteDialog.submitting && !force) return
   deleteDialog.open = false
   deleteDialog.type = ''
@@ -788,6 +869,9 @@ function closeDeleteDialog(force = false) {
   deleteDialog.targetName = ''
   deleteDialog.sessionCount = 0
   deleteDialog.error = ''
+  const trigger = deleteDialogTrigger
+  deleteDialogTrigger = null
+  nextTick(() => restoreOverlayFocus(trigger))
 }
 
 async function confirmDelete() {
@@ -803,22 +887,31 @@ async function confirmDelete() {
     closeDeleteDialog(true)
     router.push('/chat')
   } catch (error) {
-    deleteDialog.error = error?.message || (deleteDialog.type === 'project' ?'Could not delete project, Please try again later.' : 'Failed to delete session, Please try again later.')
+    deleteDialog.error = error?.message || (deleteDialog.type === 'project' ?t("Could not delete project, Please try again later.") : t("Failed to delete session, Please try again later."))
   } finally {
     deleteDialog.submitting = false
   }
 }
 
 function closeEditorDialog() {
+  if (!editorDialog.open) return
   editorDialog.open = false
   editorDialog.projectId = ''
   editorDialog.sessionId = ''
   editorDialog.value = ''
+  editorDialog.error = ''
+  const trigger = editorDialogTrigger
+  editorDialogTrigger = null
+  nextTick(() => restoreOverlayFocus(trigger))
 }
 
 function submitEditorDialog() {
   const value = editorDialog.value.trim()
-  if (!value) return
+  if (!value) {
+    editorDialog.error = t("Enter a name before saving.")
+    editorInputRef.value?.focus()
+    return
+  }
 
   if (editorDialog.mode === 'create-project') {
     workspace.createProject(value)
@@ -837,18 +930,79 @@ function submitEditorDialog() {
 }
 
 function openContextMenu(event, payload) {
-  const safeX = Math.min(event.clientX, window.innerWidth - 212)
-  const safeY = Math.min(event.clientY, window.innerHeight - 120)
+  const source = event.currentTarget
+  const trigger = source?.matches('button') ? source : source?.querySelector('button') || source
+  if (event.type === 'click' && contextMenu.value?.trigger === trigger) {
+    closeContextMenu(true)
+    return
+  }
+  const bounds = source?.getBoundingClientRect()
+  const anchored = event.type === 'click' || (event.clientX === 0 && event.clientY === 0)
+  const safeX = Math.min(anchored ? bounds?.right - 200 : event.clientX, window.innerWidth - 212)
+  const safeY = Math.min(anchored ? bounds?.bottom + 4 : event.clientY, window.innerHeight - 120)
 
   contextMenu.value = {
     x: Math.max(12, safeX),
     y: Math.max(12, safeY),
+    trigger,
     ...payload
   }
+  nextTick(() => contextMenuRef.value?.querySelector('[role="menuitem"]')?.focus())
 }
 
-function closeContextMenu() {
+function closeContextMenu(restoreFocus = false) {
+  const trigger = contextMenu.value?.trigger
   contextMenu.value = null
+  if (restoreFocus) nextTick(() => restoreOverlayFocus(trigger))
+}
+
+function restoreOverlayFocus(trigger) {
+  if (trigger?.isConnected && !trigger.closest('[inert]')) trigger.focus()
+  else if (isMobileViewport.value && !mobileNavOpen.value) mobileMenuButtonRef.value?.focus()
+  else createProjectButtonRef.value?.focus()
+}
+
+function handleContextMenuKeydown(event) {
+  if (event.isComposing || event.keyCode === 229) return
+  const items = [...(contextMenuRef.value?.querySelectorAll('[role="menuitem"]') || [])]
+  if (event.key === 'Escape' || event.key === 'Tab') {
+    event.preventDefault()
+    closeContextMenu(true)
+    return
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || !items.length) return
+  event.preventDefault()
+  const index = items.indexOf(document.activeElement)
+  const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+    : (index + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length
+  items[nextIndex]?.focus()
+}
+
+function handleDialogKeydown(event, kind) {
+  if (event.isComposing || event.keyCode === 229) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    if (kind === 'editor') closeEditorDialog()
+    else closeDeleteDialog()
+    return
+  }
+  if (event.key !== 'Tab') return
+  const dialog = kind === 'editor' ? editorDialogRef.value : deleteDialogRef.value
+  const items = [...(dialog?.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])') || [])]
+  if (!items.length) {
+    event.preventDefault()
+    dialog?.focus()
+    return
+  }
+  const first = items[0]
+  const last = items[items.length - 1]
+  if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+    event.preventDefault()
+    first.focus()
+  }
 }
 
 function resolveCurrentName() {
@@ -889,7 +1043,7 @@ async function openAgentDispatchCenter() {
       project = projectTree.value.find(item => item.sessions.some(session => session.sessionId === sessionId))
     }
     if (!project) {
-      setSyncStatus('The task corresponding session has not been loaded yet, Please synchronize the workspace and try again.', 'error')
+      setSyncStatus(t("The task corresponding session has not been loaded yet, Please synchronize the workspace and try again."), 'error')
       return
     }
     workspace.selectSession(project.id, sessionId)
@@ -1024,11 +1178,14 @@ function handleGlobalPointer(event) {
   }
   if (!contextMenu.value) return
   if (target?.closest('.sidebar-context-menu')) return
+  if (target && contextMenu.value.trigger?.contains(target)) return
 
   closeContextMenu()
 }
 
 function handleGlobalKeydown(event) {
+  if (event.isComposing || event.keyCode === 229) return
+  if (contextMenu.value || editorDialog.open || deleteDialog.open) return
   if (event.key === 'Tab' && mobileNavOpen.value && isMobileViewport.value) {
     const focusable = focusableItemsInSideNav()
     if (!focusable.length) return
@@ -1083,6 +1240,9 @@ watch(activeSessionId, sessionId => {
 
 watch(() => route.fullPath, () => {
   closeMobileNav(false)
+  closeContextMenu()
+  closeEditorDialog()
+  closeDeleteDialog()
 })
 
 onMounted(async () => {
@@ -1112,6 +1272,30 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.project-row { gap: 2px; }
+.project-main-button { padding-left: 4px; padding-right: 4px; }
+.row-more-button { width: 36px; height: 36px; border-radius: 6px; color: var(--on-surface-variant); }
+.session-item { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.session-item .session-row { flex: 1 1 auto; min-width: 0; width: auto; border-radius: 6px; }
+.session-item .row-more-button { flex: 0 0 36px; }
+.sidebar-context-menu { width: 200px; max-width: calc(100vw - 24px); border-radius: 6px; }
+.sidebar-context-menu button { min-height: 44px; }
+.dialog-card { border-radius: 8px; max-height: calc(100dvh - 48px); overflow-y: auto; }
+.dialog-error { margin: 0; color: var(--error); font-size: 13px; line-height: 20px; }
+.workspace-save-warning { display: flex; align-items: flex-start; gap: 8px; margin: 8px 12px; padding: 12px; border-left: 3px solid var(--warning); background: var(--surface-container); font-size: 12px; line-height: 18px; }
+.workspace-save-warning > .material-symbols-outlined { flex: 0 0 auto; font-size: 20px; color: var(--warning); }
+.workspace-save-warning strong { font-size: 12px; }
+.workspace-save-warning p { margin: 4px 0; color: var(--on-surface-variant); }
+.workspace-retry-button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 600; }
+.workspace-retry-button .material-symbols-outlined { font-size: 18px; }
+.workspace-save-status { margin: 4px 18px 10px; color: var(--on-surface-variant); font-size: 12px; line-height: 18px; }
+.row-more-button:focus-visible, .workspace-retry-button:focus-visible, .sidebar-context-menu button:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+@media (max-width: 1024px) {
+  .project-action-button { width: 44px; height: 44px; border-radius: 6px; }
+  .session-item .row-more-button { flex-basis: 44px; }
+  .workspace-retry-button { min-height: 44px; }
+}
+
 .shell-task-status-announcement {
   position: absolute;
   width: 1px;

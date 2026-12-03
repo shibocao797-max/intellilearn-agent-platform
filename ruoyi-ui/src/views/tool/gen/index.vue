@@ -1,36 +1,36 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Table name" prop="tableName">
+      <el-form-item :label="$t('Table name')" prop="tableName">
         <el-input
           v-model="queryParams.tableName"
-          placeholder="Please enter the table name"
+          :placeholder="$t('Please enter the table name')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Table description" prop="tableComment">
+      <el-form-item :label="$t('Table description')" prop="tableComment">
         <el-input
           v-model="queryParams.tableComment"
-          placeholder="Please enter a table description"
+          :placeholder="$t('Please enter a table description')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Created at">
+      <el-form-item :label="$t('Created at')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -44,7 +44,7 @@
           :disabled="multiple"
           @click="handleGenTable"
           v-hasPermi="['tool:gen:code']"
-        >generate</el-button>
+        >{{ $t('generate') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -54,7 +54,7 @@
           size="mini"
           @click="openCreateTable"
           v-hasRole="['admin']"
-        >Create</el-button>
+        >{{ $t('Create') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -64,7 +64,7 @@
           size="mini"
           @click="openImportTable"
           v-hasPermi="['tool:gen:import']"
-        >Import</el-button>
+        >{{ $t('Import') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -75,7 +75,7 @@
           :disabled="single"
           @click="handleEditTable"
           v-hasPermi="['tool:gen:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -86,24 +86,24 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['tool:gen:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table ref="tables" v-loading="loading" :data="tableList" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" align="center" width="55"></el-table-column>
-      <el-table-column label="No." type="index" width="50" align="center">
+      <el-table-column :label="$t('No.')" type="index" width="50" align="center">
         <template slot-scope="scope">
           <span>{{(queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Table name" align="center" prop="tableName" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="Table description" align="center" prop="tableComment" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="Entity" align="center" prop="className" :show-overflow-tooltip="true" width="140" />
-      <el-table-column label="Created at" align="center" prop="createTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
-      <el-table-column label="Update time" align="center" prop="updateTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Table name')" align="center" prop="tableName" :show-overflow-tooltip="true" width="140" />
+      <el-table-column :label="$t('Table description')" align="center" prop="tableComment" :show-overflow-tooltip="true" width="140" />
+      <el-table-column :label="$t('Entity')" align="center" prop="className" :show-overflow-tooltip="true" width="140" />
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
+      <el-table-column :label="$t('Update time')" align="center" prop="updateTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="160" />
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             type="text"
@@ -111,35 +111,35 @@
             icon="el-icon-view"
             @click="handlePreview(scope.row)"
             v-hasPermi="['tool:gen:preview']"
-          >Preview</el-button>
+          >{{ $t('Preview') }}</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-edit"
             @click="handleEditTable(scope.row)"
             v-hasPermi="['tool:gen:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['tool:gen:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-refresh"
             @click="handleSynchDb(scope.row)"
             v-hasPermi="['tool:gen:edit']"
-          >Synchronization</el-button>
+          >{{ $t('Synchronization') }}</el-button>
           <el-button
             type="text"
             size="small"
             icon="el-icon-download"
             @click="handleGenTable(scope.row)"
             v-hasPermi="['tool:gen:code']"
-          >Generate code</el-button>
+          >{{ $t('Generate code') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -159,7 +159,7 @@
           :name="key.substring(key.lastIndexOf('/')+1,key.indexOf('.vm'))"
           :key="key"
         >
-          <el-link :underline="false" icon="el-icon-document-copy" v-clipboard:copy="value" v-clipboard:success="clipboardSuccess" style="float:right">Copy</el-link>
+          <el-link :underline="false" icon="el-icon-document-copy" v-clipboard:copy="value" v-clipboard:success="clipboardSuccess" style="float:right">{{ $t('Copy') }}</el-link>
           <pre><code class="hljs" v-html="highlightedCode(value, key)"></code></pre>
         </el-tab-pane>
       </el-tabs>
@@ -170,6 +170,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listTable, previewTable, delTable, genCode, synchDb } from "@/api/tool/gen"
 import importTable from "./importTable"
 import createTable from "./createTable"
@@ -220,7 +222,7 @@ export default {
       // Preview parameters
       preview: {
         open: false,
-        title: "Code preview",
+        title: t("Code preview"),
         data: {},
         activeName: "domain.java"
       }
@@ -259,7 +261,7 @@ export default {
     handleGenTable(row) {
       const tableNames = row.tableName || this.tableNames
       if (tableNames == "") {
-        this.$modal.msgError("Please select the data to generate")
+        this.$modal.msgError(t("Please select the data to generate"))
         return
       }
       if (row.genType === "1") {
@@ -274,10 +276,10 @@ export default {
     /** Synchronous database operations */
     handleSynchDb(row) {
       const tableName = row.tableName
-      this.$modal.confirm('Force synchronization of table "' + tableName + '"?').then(function() {
+      this.$modal.confirm(t('Force synchronization of table "{name}"?', { name: tableName })).then(function() {
         return synchDb(tableName)
       }).then(() => {
-        this.$modal.msgSuccess("Synchronization successful")
+        this.$modal.msgSuccess(t("Synchronization successful"))
       }).catch(() => {})
     },
     /** Open the import table pop-up window */
@@ -312,7 +314,7 @@ export default {
     },
     /** Copy code successfully */
     clipboardSuccess() {
-      this.$modal.msgSuccess("Copy successful")
+      this.$modal.msgSuccess(t("Copy successful"))
     },
     // Selected rows
     handleSelectionChange(selection) {
@@ -337,11 +339,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const tableIds = row.tableId || this.ids
-      this.$modal.confirm('Delete generated table records with IDs "' + tableIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete generated table records with IDs "{ids}"?', { ids: tableIds })).then(function() {
         return delTable(tableIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     }
   }

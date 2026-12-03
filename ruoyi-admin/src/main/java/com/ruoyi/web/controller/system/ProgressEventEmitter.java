@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.system;
 
 import com.ruoyi.system.ai.graph.AgentProgressCallback;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -138,7 +139,7 @@ public class ProgressEventEmitter implements AgentProgressCallback {
 
     @Override
     public void onError(String msg) {
-        sendEvent("error", msg != null ? msg : "Unknown error");
+        sendEvent("error", AiFailureMessages.AI_UNAVAILABLE);
     }
 
     @Override
@@ -156,7 +157,7 @@ public class ProgressEventEmitter implements AgentProgressCallback {
 
     /** SSE stream ended with error */
     public void completeWithError(Throwable error) {
-        emitter.completeWithError(error);
+        emitter.completeWithError(new IllegalStateException(AiFailureMessages.AI_UNAVAILABLE));
     }
 
     // ===== internal implementation =====

@@ -4,7 +4,7 @@
       <el-col :span="6" :xs="24">
         <el-card class="box-card">
           <div slot="header" class="clearfix">
-            <span>Personal information</span>
+            <span>{{ $t('Personal information') }}</span>
           </div>
           <div>
             <div class="text-center">
@@ -12,27 +12,27 @@
             </div>
             <ul class="list-group list-group-striped">
               <li class="list-group-item">
-                <svg-icon icon-class="user" />Username
+                <svg-icon icon-class="user" />{{ $t('Username') }}
                 <div class="pull-right">{{ user.userName }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="phone" />Phone number
+                <svg-icon icon-class="phone" />{{ $t('Phone number') }}
                 <div class="pull-right">{{ user.phonenumber }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="email" />User email
+                <svg-icon icon-class="email" />{{ $t('User email') }}
                 <div class="pull-right">{{ user.email }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="tree" />Department
+                <svg-icon icon-class="tree" />{{ $t('Department') }}
                 <div class="pull-right" v-if="user.dept">{{ user.dept.deptName }} / {{ postGroup }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="peoples" />Role
+                <svg-icon icon-class="peoples" />{{ $t('Role') }}
                 <div class="pull-right">{{ roleGroup }}</div>
               </li>
               <li class="list-group-item">
-                <svg-icon icon-class="date" />Creation date
+                <svg-icon icon-class="date" />{{ $t('Creation date') }}
                 <div class="pull-right">{{ user.createTime }}</div>
               </li>
             </ul>
@@ -42,13 +42,13 @@
       <el-col :span="18" :xs="24">
         <el-card>
           <div slot="header" class="clearfix">
-            <span>Basic information</span>
+            <span>{{ $t('Basic information') }}</span>
           </div>
           <el-tabs v-model="selectedTab">
-            <el-tab-pane label="Basic information" name="userinfo">
+            <el-tab-pane :label="$t('Basic information')" name="userinfo">
               <userInfo :user="user" />
             </el-tab-pane>
-            <el-tab-pane label="Change password" name="resetPwd">
+            <el-tab-pane :label="$t('Change password')" name="resetPwd">
               <resetPwd />
             </el-tab-pane>
           </el-tabs>

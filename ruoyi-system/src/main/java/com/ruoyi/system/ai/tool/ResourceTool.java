@@ -179,6 +179,24 @@ public class ResourceTool {
         return eduResourceMapper.updateMediaResource(resource) > 0;
     }
 
+    /** Updates the caller's video using a sanitized result with its exact provider-task binding. */
+    public boolean updateOwnedVideoResult(Long resourceId, Long userId, String content,
+                                          String sourceUrl, String coverUrl, String status) {
+        if (resourceId == null || userId == null) {
+            return false;
+        }
+        EduResource resource = new EduResource();
+        resource.setId(resourceId);
+        resource.setUserId(userId);
+        // The controller sanitizes structured display values before restoring the opaque task ID.
+        resource.setContent(content);
+        resource.setSourceUrl(UserFacingTextSanitizer.sanitizeMediaUrl(sourceUrl));
+        resource.setCoverUrl(UserFacingTextSanitizer.sanitizeMediaUrl(coverUrl));
+        resource.setStatus(status);
+        resource.setUpdateBy("AI");
+        return eduResourceMapper.updateOwnedMediaResource(resource) == 1;
+    }
+
     private Long parseResourceId(String persistedId) {
         if (persistedId == null || persistedId.isBlank()) {
             return null;

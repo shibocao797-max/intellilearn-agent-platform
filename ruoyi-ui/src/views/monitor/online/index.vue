@@ -1,25 +1,25 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <el-form-item label="Login address" prop="ipaddr">
+      <el-form-item :label="$t('Login address')" prop="ipaddr">
         <el-input
           v-model="queryParams.ipaddr"
-          placeholder="Please enter the login address"
+          :placeholder="$t('Please enter the login address')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Username" prop="userName">
+      <el-form-item :label="$t('Username')" prop="userName">
         <el-input
           v-model="queryParams.userName"
-          placeholder="Enter username"
+          :placeholder="$t('Enter username')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
 
     </el-form>
@@ -28,24 +28,24 @@
       :data="list.slice((pageNum-1)*pageSize,pageNum*pageSize)"
       style="width: 100%;"
     >
-      <el-table-column label="No." type="index" align="center">
+      <el-table-column :label="$t('No.')" type="index" align="center">
         <template slot-scope="scope">
           <span>{{(pageNum - 1) * pageSize + scope.$index + 1}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="session number" align="center" prop="tokenId" :show-overflow-tooltip="true" />
-      <el-table-column label="Login name" align="center" prop="userName" :show-overflow-tooltip="true" />
-      <el-table-column label="Department name" align="center" prop="deptName" />
-      <el-table-column label="Host" align="center" prop="ipaddr" :show-overflow-tooltip="true" />
-      <el-table-column label="Login location" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
-      <el-table-column label="Browser" align="center" prop="browser" />
-      <el-table-column label="Operating system" align="center" prop="os" />
-      <el-table-column label="Login time" align="center" prop="loginTime" width="180">
+      <el-table-column :label="$t('session number')" align="center" prop="tokenId" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Login name')" align="center" prop="userName" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Department name')" align="center" prop="deptName" />
+      <el-table-column :label="$t('Host')" align="center" prop="ipaddr" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Login location')" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Browser')" align="center" prop="browser" />
+      <el-table-column :label="$t('Operating system')" align="center" prop="os" />
+      <el-table-column :label="$t('Login time')" align="center" prop="loginTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.loginTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -53,7 +53,7 @@
             icon="el-icon-delete"
             @click="handleForceLogout(scope.row)"
             v-hasPermi="['monitor:online:forceLogout']"
-          >Forced retreat</el-button>
+          >{{ $t('Forced retreat') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -63,6 +63,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { list, forceLogout } from "@/api/monitor/online"
 
 export default {
@@ -109,11 +111,11 @@ export default {
     },
     /** Forced back button operation */
     handleForceLogout(row) {
-      this.$modal.confirm('Force user "' + row.userName + '" to sign out?').then(function() {
+      this.$modal.confirm(t('Force user "{name}" to sign out?', { name: row.userName })).then(function() {
         return forceLogout(row.tokenId)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Forced withdrawal successful")
+        this.$modal.msgSuccess(t("Forced withdrawal successful"))
       }).catch(() => {})
     }
   }

@@ -3,7 +3,8 @@ import Vue from 'vue'
 import Cookies from 'js-cookie'
 
 import Element from 'element-ui'
-import locale from 'element-ui/lib/locale/lang/en'
+import locale from 'element-ui/lib/locale/lang/zh-CN'
+import { t } from '@/locales'
 import './assets/styles/element-variables.scss'
 
 import '@/assets/styles/index.scss' // global css
@@ -38,6 +39,9 @@ import DictTag from '@/components/DictTag'
 import DictData from '@/components/DictData'
 
 // Global method mounting
+Vue.prototype.$t = t
+document.documentElement.lang = 'zh-CN'
+document.title = t(process.env.VUE_APP_TITLE || 'IntelliLearn Agent Platform')
 Vue.prototype.getDicts = getDicts
 Vue.prototype.getConfigKey = getConfigKey
 Vue.prototype.parseTime = parseTime

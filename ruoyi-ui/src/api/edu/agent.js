@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import request from '@/utils/request'
 import { getToken } from '@/utils/auth'
 
@@ -88,7 +90,7 @@ export function chatStream(data, handlers = {}) {
         throw new Error(`SSE request failed: ${response.status}`)
       }
       if (!response.body || !response.body.getReader) {
-        throw new Error('Current browser does not support stream reading')
+        throw new Error(t('Current browser does not support stream reading'))
       }
 
       const reader = response.body.getReader()

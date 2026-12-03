@@ -2,30 +2,30 @@
 	<el-form size='small'>
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="1">
-				Every month (wildcards: , - * /)
+				{{ $t('Every month (wildcards: , - * /)') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="2">
-				Range from
+				{{ $t('Range from') }}
 				<el-input-number v-model='cycle01' :min="1" :max="11" /> -
-				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : 2" :max="12" /> month
+				<el-input-number v-model='cycle02' :min="cycle01 ? cycle01 + 1 : 2" :max="12" /> {{ $t('month') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="3">
-				Starting at
-				<el-input-number v-model='average01' :min="1" :max="11" /> , every
-				<el-input-number v-model='average02' :min="1" :max="12 - average01 || 0" /> months
+				{{ $t('Starting at') }}
+				<el-input-number v-model='average01' :min="1" :max="11" /> {{ $t(', every') }}
+				<el-input-number v-model='average02' :min="1" :max="12 - average01 || 0" /> {{ $t('months') }}
 			</el-radio>
 		</el-form-item>
 
 		<el-form-item>
 			<el-radio v-model='radioValue' :label="4">
-				Specific months
-				<el-select clearable v-model="checkboxList" placeholder="Multiple selections allowed" multiple style="width:100%">
+				{{ $t('Specific months') }}
+				<el-select clearable v-model="checkboxList" :placeholder="$t('Multiple selections allowed')" multiple style="width:100%">
 					<el-option v-for="item in 12" :key="item" :value="item">{{item}}</el-option>
 				</el-select>
 			</el-radio>

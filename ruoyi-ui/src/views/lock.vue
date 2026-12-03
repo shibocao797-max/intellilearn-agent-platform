@@ -14,10 +14,10 @@
         <div class="lock-icon">🔒</div>
       </div>
       <div class="lock-username">{{ nickName }}</div>
-      <div class="lock-hint">The screen is locked. Enter your password to continue.</div>
+      <div class="lock-hint">{{ $t('The screen is locked. Enter your password to continue.') }}</div>
 
       <div class="input-wrap" :class="{ shake: isShaking }">
-        <input ref="passwordInput" v-model="password" type="password" placeholder="Please enter your login password" class="lock-input" @keydown.enter="handleUnlock" autocomplete="off" />
+        <input ref="passwordInput" v-model="password" type="password" :placeholder="$t('Please enter your login password')" class="lock-input" @keydown.enter="handleUnlock" autocomplete="off" />
         <button class="unlock-btn" @click="handleUnlock" :disabled="loading">
           <span v-if="!loading">→</span>
           <span v-else class="loading-dot">···</span>
@@ -27,13 +27,15 @@
       <div v-if="errorMsg" class="error-msg">{{ errorMsg }}</div>
 
       <div class="lock-footer">
-        <a href="/login" @click.prevent="goLogin">Log out and log in again</a>
+        <a href="/login" @click.prevent="goLogin">{{ $t('Log out and log in again') }}</a>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { mapGetters } from 'vuex'
 import { unlockScreen } from '@/api/login'
 import defAva from '@/assets/images/profile.jpg'
@@ -86,7 +88,7 @@ export default {
     },
     async handleUnlock() {
       if (!this.password) {
-        this.showError('Please enter password')
+        this.showError(t('Please enter password'))
         return
       }
       this.loading = true

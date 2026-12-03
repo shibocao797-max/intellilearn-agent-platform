@@ -2,16 +2,16 @@
   <div class="app-container">
     <el-card v-loading="loading">
       <div slot="header">
-        <span>My study portrait</span>
+        <span>{{ $t('My study portrait') }}</span>
         <el-tag v-if="profile.version > 0" style="margin-left: 12px;" type="success">
-          updated {{ profile.dimensionCount }} dimensions
+          {{ $t('updated') }} {{ profile.dimensionCount }} {{ $t('dimensions') }}
         </el-tag>
       </div>
 
       <div v-if="profile.version === 0" class="empty-state">
         <i class="el-icon-user" style="font-size: 48px; color: #ccc;"></i>
-        <p>No learning portrait data yet</p>
-        <p class="tip">Your learning profile will develop as you study with the AI assistant.</p>
+        <p>{{ $t('No learning portrait data yet') }}</p>
+        <p class="tip">{{ $t('Your learning profile will develop as you study with the AI assistant.') }}</p>
       </div>
 
       <div v-else class="profile-content">
@@ -20,51 +20,51 @@
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.dimensionCount || 0 }}</div>
-              <div class="stat-label">Portrait dimension</div>
+              <div class="stat-label">{{ $t('Portrait dimension') }}</div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.version || 0 }}</div>
-              <div class="stat-label">Update times</div>
+              <div class="stat-label">{{ $t('Update times') }}</div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="stat-card">
               <div class="stat-value">{{ profile.lastUpdated ? formatDate(profile.lastUpdated) : '-' }}</div>
-              <div class="stat-label">Last updated</div>
+              <div class="stat-label">{{ $t('Last updated') }}</div>
             </div>
           </el-col>
         </el-row>
 
         <!-- Profile dimensions -->
         <div class="dimensions-section">
-          <h3>Portrait dimension details</h3>
+          <h3>{{ $t('Portrait dimension details') }}</h3>
           <el-row :gutter="16">
             <el-col v-for="(dim, key) in dimensions" :key="key" :span="12">
               <div class="dimension-card">
                 <div class="dim-header">
                   <span class="dim-name">{{ getDimensionName(key) }}</span>
                   <el-tag size="mini" :type="getConfidenceType(dim.confidence)">
-                    Confidence: {{ (dim.confidence * 100).toFixed(0) }}%
+                    {{ $t('Confidence:') }} {{ (dim.confidence * 100).toFixed(0) }}%
                   </el-tag>
                 </div>
                 <div class="dim-value">{{ formatDimensionValue(dim.value) }}</div>
                 <div v-if="dim.evidence" class="dim-evidence">
-                  <span class="label">Evidence: </span>{{ dim.evidence }}
+                  <span class="label">{{ $t('Evidence:') }} </span>{{ dim.evidence }}
                 </div>
               </div>
             </el-col>
           </el-row>
           <div v-if="Object.keys(dimensions).length === 0" class="empty-dim">
-            No dimension data yet
+            {{ $t('No dimension data yet') }}
           </div>
         </div>
 
         <!-- Original JSON（Foldable） -->
         <div class="raw-json">
           <el-collapse>
-            <el-collapse-item title="View original portrait JSON">
+            <el-collapse-item :title="$t('View original portrait JSON')">
               <pre>{{ formatJson(profile.profileJson) }}</pre>
             </el-collapse-item>
           </el-collapse>
@@ -75,6 +75,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getProfileDetail } from '@/api/edu/profile'
 
 export default {
@@ -102,7 +104,7 @@ export default {
         this.profile = res.data || this.profile
         this.dimensions = res.data.dimensions || {}
       } catch (e) {
-        console.error('Failed to load image', e)
+        console.error(t('Failed to load image'), e)
       } finally {
         this.loading = false
       }
@@ -110,13 +112,13 @@ export default {
 
     getDimensionName(key) {
       const nameMap = {
-        knowledgeLevel: 'Knowledge level',
-        cognitiveStyle: 'Cognitive style',
-        learningPace: 'Learning rhythm',
-        weakPoints: 'Weak knowledge points',
-        interests: 'Interest direction',
-        learningGoal: 'Learning objectives',
-        preferredResourceType: 'Preferred resource type',
+        knowledgeLevel: t('Knowledge level'),
+        cognitiveStyle: t('Cognitive style'),
+        learningPace: t('Learning rhythm'),
+        weakPoints: t('Weak knowledge points'),
+        interests: t('Interest direction'),
+        learningGoal: t('Learning objectives'),
+        preferredResourceType: t('Preferred resource type'),
         major: 'Professional',
         grade: 'Grade'
       }

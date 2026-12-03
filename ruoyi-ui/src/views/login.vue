@@ -7,7 +7,7 @@
           v-model="loginForm.username"
           type="text"
           auto-complete="off"
-          placeholder="Account"
+          :placeholder="$t('Account')"
         >
           <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
         </el-input>
@@ -17,7 +17,7 @@
           v-model="loginForm.password"
           type="password"
           auto-complete="off"
-          placeholder="Password"
+          :placeholder="$t('Password')"
           @keyup.enter.native="handleLogin"
         >
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
@@ -27,7 +27,7 @@
         <el-input
           v-model="loginForm.code"
           auto-complete="off"
-          placeholder="Verification code"
+          :placeholder="$t('Verification code')"
           style="width: 63%"
           @keyup.enter.native="handleLogin"
         >
@@ -37,7 +37,7 @@
           <img :src="codeUrl" @click="getCode" class="login-code-img"/>
         </div>
       </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;">Stay logged in</el-checkbox>
+      <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;">{{ $t('Stay logged in') }}</el-checkbox>
       <el-form-item style="width:100%;">
         <el-button
           :loading="loading"
@@ -46,11 +46,11 @@
           style="width:100%;"
           @click.native.prevent="handleLogin"
         >
-          <span v-if="!loading">Sign in</span>
-          <span v-else>Signing in...</span>
+          <span v-if="!loading">{{ $t('Sign in') }}</span>
+          <span v-else>{{ $t('Signing in...') }}</span>
         </el-button>
         <div style="float: right;" v-if="register">
-          <router-link class="link-type" :to="'/register'">Register now</router-link>
+          <router-link class="link-type" :to="'/register'">{{ $t('Register now') }}</router-link>
         </div>
       </el-form-item>
     </el-form>
@@ -62,6 +62,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getCodeImg } from "@/api/login"
 import Cookies from "js-cookie"
 import defaultSettings from '@/settings'
@@ -70,7 +72,7 @@ export default {
   name: "Login",
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: t(process.env.VUE_APP_TITLE),
       footerContent: defaultSettings.footerContent,
       codeUrl: "",
       loginForm: {
@@ -82,12 +84,12 @@ export default {
       },
       loginRules: {
         username: [
-          { required: true, trigger: "blur", message: "Enter your username" }
+          { required: true, trigger: "blur", message: t("Enter your username") }
         ],
         password: [
-          { required: true, trigger: "blur", message: "Please enter your password" }
+          { required: true, trigger: "blur", message: t("Please enter your password") }
         ],
-        code: [{ required: true, trigger: "change", message: "Please enter the verification code" }]
+        code: [{ required: true, trigger: "change", message: t("Please enter the verification code") }]
       },
       loading: false,
       // Verification code switch

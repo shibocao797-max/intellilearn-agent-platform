@@ -2,15 +2,15 @@
   <div>
     <el-popover ref="noticePopover" placement="bottom-end" width="320" trigger="manual" :value="noticeVisible" popper-class="notice-popover">
       <div class="notice-header">
-        <span class="notice-title">Notices and Announcements</span>
-        <span class="notice-mark-all" @click="markAllRead">All read</span>
+        <span class="notice-title">{{ $t('Notices and Announcements') }}</span>
+        <span class="notice-mark-all" @click="markAllRead">{{ $t('All read') }}</span>
       </div>
-      <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> Loading...</div>
-      <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>No announcement yet</div>
+      <div v-if="noticeLoading" class="notice-loading"><i class="el-icon-loading"></i> {{ $t('Loading...') }}</div>
+      <div v-else-if="noticeList.length === 0" class="notice-empty"><i class="el-icon-inbox"></i><br>{{ $t('No announcement yet') }}</div>
       <div v-else>
         <div v-for="item in noticeList" :key="item.noticeId" class="notice-item" :class="{ 'is-read': item.isRead }" @click="previewNotice(item)">
           <el-tag size="mini" :type="item.noticeType === '1' ? 'warning' : 'success'" class="notice-tag">
-            {{ item.noticeType === '1' ? 'Notifications' : 'Announcement' }}
+            {{ item.noticeType === '1' ? $t('Notifications') : $t('Announcement') }}
           </el-tag>
           <span class="notice-item-title">{{ item.noticeTitle }}</span>
           <span class="notice-item-date">{{ item.createTime }}</span>

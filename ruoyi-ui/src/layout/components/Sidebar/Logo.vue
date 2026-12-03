@@ -14,6 +14,7 @@
 </template>
 
 <script>
+import { t } from '@/locales'
 import logoImg from '@/assets/logo/logo.png'
 import variables from '@/assets/styles/variables.scss'
 
@@ -38,7 +39,7 @@ export default {
   },
   data() {
     return {
-      title: process.env.VUE_APP_TITLE,
+      title: t(process.env.VUE_APP_TITLE),
       logo: logoImg
     }
   }

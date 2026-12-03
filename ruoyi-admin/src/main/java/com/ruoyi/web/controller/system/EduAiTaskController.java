@@ -10,6 +10,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.system.domain.EduAiTask;
 import com.ruoyi.system.domain.EduAiTaskEvent;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.service.IEduAiTaskService;
 import com.ruoyi.web.controller.system.dto.ChatRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +81,8 @@ public class EduAiTaskController extends BaseController
         result.put("status", task.getStatus());
         result.put("cancelRequested", Boolean.TRUE.equals(task.getCancelRequested()));
         result.put("result", parseJson(task.getResultJson()));
-        result.put("errorMessage", task.getErrorMessage());
+        result.put("errorMessage", task.getErrorMessage() == null || task.getErrorMessage().isBlank()
+            ? null : AiFailureMessages.AI_UNAVAILABLE);
         result.put("createTime", task.getCreateTime());
         result.put("startTime", task.getStartTime());
         result.put("finishTime", task.getFinishTime());
@@ -97,7 +99,8 @@ public class EduAiTaskController extends BaseController
         result.put("eventType", event.getEventType());
         result.put("agentKey", event.getAgentKey());
         result.put("status", event.getStatus());
-        result.put("payload", parseJson(event.getPayloadJson()));
+        result.put("payload", "error".equals(event.getEventType())
+            ? Map.of("message", AiFailureMessages.AI_UNAVAILABLE) : parseJson(event.getPayloadJson()));
         result.put("occurredTime", event.getOccurredTime());
         return result;
     }

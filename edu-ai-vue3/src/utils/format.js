@@ -1,3 +1,4 @@
+import { t } from '@/locales'
 export function dataOf(result, fallback = null) {
   if (!result || typeof result !== 'object') return fallback
   return result.data ?? fallback
@@ -18,10 +19,10 @@ export function safeJson(value, fallback = null) {
 }
 
 export function formatDate(value) {
-  if (!value) return 'None yet'
+  if (!value) return t("None yet")
 
   const text = String(value).trim()
-  if (!text) return 'None yet'
+  if (!text) return t("None yet")
 
   const parsed = new Date(text)
   if (Number.isNaN(parsed.getTime())) {
@@ -47,16 +48,16 @@ export function percent(value, fallback = 0) {
 
 export function resourceTypeLabel(type) {
   const map = {
-    document: 'Learning document',
-    article: 'Article',
-    quiz: 'Question bank',
-    mindmap: 'Mind map',
-    code: 'Code examples',
-    image: 'Pictures',
-    video: 'Video',
-    animation: 'Learning animation'
+    document: t("Learning document"),
+    article: t("Article"),
+    quiz: t("Question bank"),
+    mindmap: t("Mind map"),
+    code: t("Code examples"),
+    image: t("Pictures"),
+    video: t("Video"),
+    animation: t("Learning animation")
   }
-  return map[type] || type || 'Resources'
+  return map[type] || type || t("Resources")
 }
 
 export function resourceIcon(type) {
@@ -75,21 +76,21 @@ export function resourceIcon(type) {
 
 export function agentLabel(name) {
   const map = {
-    textReply: 'Text assistance',
-    docGen: 'Document generation',
-    quizGen: 'Quiz generation',
-    mindmapGen: 'Mind map',
-    codeGen: 'Code examples',
-    imageGen: 'Image generation',
-    videoGen: 'Video generation',
-    animationGen: 'Learning animation',
-    readingExpand: 'Further reading',
-    profileUpdate: 'Profile update',
-    qualityReview: 'Quality review',
-    learningPath: 'Learning path',
-    resourcePlanner: 'Resource planning'
+    textReply: t("Text assistance"),
+    docGen: t("Document generation"),
+    quizGen: t("Quiz generation"),
+    mindmapGen: t("Mind map"),
+    codeGen: t("Code examples"),
+    imageGen: t("Image generation"),
+    videoGen: t("Video generation"),
+    animationGen: t("Learning animation"),
+    readingExpand: t("Further reading"),
+    profileUpdate: t("Profile update"),
+    qualityReview: t("Quality review"),
+    learningPath: t("Learning path"),
+    resourcePlanner: t("Resource planning")
   }
-  return sanitizeDisplayText(map[name] || name || 'Agent')
+  return sanitizeDisplayText(map[name] || name || t("Agent"))
 }
 
 function structuredText(value) {
@@ -122,59 +123,59 @@ export function formatStructuredResourceText(value) {
   if (!knownKeys.some(key => data[key] !== undefined && data[key] !== null)) return ''
 
   const lines = []
-  addStructuredField(lines, 'Topic', data.topic)
-  addStructuredField(lines, 'Learning objectives', data.goal)
-  addStructuredField(lines, 'Recommended strategy', data.recommendStrategy)
-  addStructuredField(lines, 'Profile evidence', data.profileBasis)
-  addStructuredField(lines, 'Estimated duration', data.totalEstimatedTime)
-  addStructuredField(lines, 'Path description', data.planningRationale)
+  addStructuredField(lines, t("Topic"), data.topic)
+  addStructuredField(lines, t("Learning objectives"), data.goal)
+  addStructuredField(lines, t("Recommended strategy"), data.recommendStrategy)
+  addStructuredField(lines, t("Profile evidence"), data.profileBasis)
+  addStructuredField(lines, t("Estimated duration"), data.totalEstimatedTime)
+  addStructuredField(lines, t("Path description"), data.planningRationale)
 
   const packageSummary = structuredMap(data.packageSummary)
   if (packageSummary) {
     const count = structuredText(packageSummary.resourceCount)
     const types = structuredText(packageSummary.resourceTypes)
     if (count || types) {
-      lines.push(`Resource pack: ${count ?`${count} items` : ''}${types ?`, contains ${types}` : ''}`)
+      lines.push(t("Resource pack: {0}{1}", [count ? t('{0} items', [count]) : '', types ? t(', contains {0}', [types]) : '']))
     }
   }
 
   const orderedResources = Array.isArray(data.orderedResources) ? data.orderedResources : []
   if (orderedResources.length) {
-    lines.push('Recommended order: ')
+    lines.push(t("Recommended order: "))
     orderedResources.forEach((item, index) => {
       const row = structuredMap(item) || {}
-      const name = structuredText(row.displayName || row.resourceType) || `Learning resources ${index + 1}`
+      const name = structuredText(row.displayName || row.resourceType) || t("Learning resources {0}", [index + 1])
       const reason = structuredText(row.reason)
       lines.push(`${row.rank || index + 1}. ${name}${reason ?`: ${reason}` : ''}`)
       const useWhen = structuredText(row.useWhen)
-      if (useWhen) lines.push(`Timing of use: ${useWhen}`)
+      if (useWhen) lines.push(t("Timing of use: {0}", [useWhen]))
     })
   }
 
   const stages = Array.isArray(data.stages) ? data.stages : []
   if (stages.length) {
-    lines.push('Learning stage: ')
+    lines.push(t("Learning stage: "))
     stages.forEach((item, index) => {
       const row = structuredMap(item) || {}
-      const name = structuredText(row.stageName) || `Stage ${index + 1}`
+      const name = structuredText(row.stageName) || t("Stage {0}", [index + 1])
       lines.push(`${row.order || index + 1}. ${name}`)
-      addStructuredField(lines, 'Target', row.objective)
-      addStructuredField(lines, 'Exercise', row.practice)
-      addStructuredField(lines, 'Master the standards', row.masteryCriteria)
-      addStructuredField(lines, 'Reasons for recommendation', row.recommendReason)
+      addStructuredField(lines, t("Target"), row.objective)
+      addStructuredField(lines, t("Exercise"), row.practice)
+      addStructuredField(lines, t("Master the standards"), row.masteryCriteria)
+      addStructuredField(lines, t("Reasons for recommendation"), row.recommendReason)
     })
   }
 
   if (Array.isArray(data.masteryRubric) && data.masteryRubric.length) {
-    lines.push(`Master the standards: ${data.masteryRubric.map(structuredText).filter(Boolean).join('; ')}`)
+    lines.push(t("Master the standards: {0}", [data.masteryRubric.map(structuredText).filter(Boolean).join('; ')]))
   }
   const reviewDependency = structuredMap(data.reviewDependency)
   if (reviewDependency) {
     const reviewed = structuredText(reviewDependency.reviewedCount)
     const passed = structuredText(reviewDependency.passedCount)
-    if (reviewed || passed) lines.push(`Quality Check: checked ${reviewed || 0} items, Passed ${passed || 0} items`)
+    if (reviewed || passed) lines.push(t("Quality Check: checked {0} items, Passed {1} items", [reviewed || 0, passed || 0]))
   }
-  addStructuredField(lines, 'Next step', data.nextBestAction)
+  addStructuredField(lines, t("Next step"), data.nextBestAction)
 
   return sanitizeDisplayText(lines.filter(Boolean).join('\n'))
 }
@@ -185,7 +186,7 @@ const PROVIDER_NAME_PATTERN = /\bAgnes(?:[-_\s]*2(?:\.0)?[-_\s]*Flash)?\b/gi
 
 export function sanitizeDisplayText(value) {
   if (value === undefined || value === null) return ''
-  return String(value).replace(PROVIDER_NAME_PATTERN, 'Learning assistant')
+  return String(value).replace(PROVIDER_NAME_PATTERN, t("Learning assistant"))
 }
 
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\uFE0F]/gu

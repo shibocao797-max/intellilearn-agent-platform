@@ -2,23 +2,25 @@
   <el-dialog :title="title" :visible.sync="visible" :width="width" append-to-body @close="handleClose">
     <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false" drag>
       <i class="el-icon-upload"></i>
-      <div class="el-upload__text">Drop a file here or <em>click to upload</em></div>
+      <div class="el-upload__text">{{ $t('Drop a file here or') }} <em>{{ $t('click to upload') }}</em></div>
       <div class="el-upload__tip text-center" slot="tip">
         <div class="el-upload__tip" slot="tip">
           <el-checkbox v-model="updateSupport"> {{ updateSupportLabel }} </el-checkbox>
         </div>
-        <span>Accepted formats: .xls and .xlsx.</span>
-        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="handleDownloadTemplate">Download template</el-link>
+        <span>{{ $t('Accepted formats: .xls and .xlsx.') }}</span>
+        <el-link v-if="templateUrl" type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="handleDownloadTemplate">{{ $t('Download template') }}</el-link>
       </div>
     </el-upload>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleSubmit">Confirm </el-button>
-      <el-button @click="visible = false">Cancel </el-button>
+      <el-button type="primary" @click="handleSubmit">{{ $t('Confirm') }} </el-button>
+      <el-button @click="visible = false">{{ $t('Cancel') }} </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getToken } from '@/utils/auth'
 
 export default {
@@ -26,7 +28,7 @@ export default {
     // Dialog title
     title: {
       type: String,
-      default: 'Data import'
+      default: t('Data import')
     },
     // Dialog width
     width: {
@@ -51,7 +53,7 @@ export default {
     // Override update checkbox description text
     updateSupportLabel: {
       type: String,
-      default: 'Whether to update existing data'
+      default: t('Whether to update existing data')
     }
   },
   data() {
@@ -104,19 +106,19 @@ export default {
       if (this.$refs.uploadRef) {
         this.$refs.uploadRef.clearFiles()
       }
-      this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', 'Import results', { dangerouslyUseHTMLString: true })
+      this.$alert(response.msg, t('Import results'), { dangerouslyUseHTMLString: false })
       this.$emit('success')
     },
     // Submit upload
     handleSubmit() {
       const files = this.$refs.uploadRef.uploadFiles
       if (!files || files.length === 0) {
-        this.$modal.msgError('Select a file to upload.')
+        this.$modal.msgError(t('Select a file to upload.'))
         return
       }
       const name = files[0].name.toLowerCase()
       if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) {
-        this.$modal.msgError('Select an .xls or .xlsx file.')
+        this.$modal.msgError(t('Select an .xls or .xlsx file.'))
         return
       }
       this.$refs.uploadRef.submit()

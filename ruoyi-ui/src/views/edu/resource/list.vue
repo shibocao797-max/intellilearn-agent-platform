@@ -2,19 +2,19 @@
   <div class="app-container">
     <!-- Filter conditions -->
     <el-form :inline="true" :model="queryParams" class="filter-form">
-      <el-form-item label="Resource type">
-        <el-select v-model="queryParams.type" placeholder="All types" clearable size="small">
-          <el-option label="All" value="" />
-          <el-option label="Learning document" value="document" />
-          <el-option label="Mind map" value="mindmap" />
-          <el-option label="Code examples" value="code" />
-          <el-option label="Question bank" value="quiz" />
-          <el-option label="Learning animation" value="animation" />
-          <el-option label="Video" value="video" />
+      <el-form-item :label="$t('Resource type')">
+        <el-select v-model="queryParams.type" :placeholder="$t('All types')" clearable size="small">
+          <el-option :label="$t('All')" value="" />
+          <el-option :label="$t('Learning document')" value="document" />
+          <el-option :label="$t('Mind map')" value="mindmap" />
+          <el-option :label="$t('Code examples')" value="code" />
+          <el-option :label="$t('Question bank')" value="quiz" />
+          <el-option :label="$t('Learning animation')" value="animation" />
+          <el-option :label="$t('Video')" value="video" />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">Search</el-button>
+        <el-button type="primary" icon="el-icon-search" size="small" @click="handleQuery">{{ $t('Search') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -27,7 +27,7 @@
           </div>
           <div class="card-body">
             <div class="card-title">{{ item.title }}</div>
-            <div class="card-desc">{{ item.description || 'No description yet' }}</div>
+            <div class="card-desc">{{ item.description || $t('No description yet') }}</div>
             <div class="card-footer">
               <el-tag size="mini" :type="getTagType(item.type)">
                 {{ getResourceTypeName(item.type) }}
@@ -41,8 +41,8 @@
 
     <div v-if="resourceList.length === 0" class="empty-state">
       <i class="el-icon-folder-open" style="font-size: 48px; color: #ccc;"></i>
-      <p>No learning resources yet</p>
-      <p class="tip">in conversation let AI Generate learning resources for you</p>
+      <p>{{ $t('No learning resources yet') }}</p>
+      <p class="tip">{{ $t('in conversation let AI Generate learning resources for you') }}</p>
     </div>
 
     <!-- Pagination -->
@@ -72,11 +72,11 @@
             sandbox="allow-scripts"
             frameborder="0"
           ></iframe>
-          <el-empty v-else description="Animation resources currently have no content to play." />
+          <el-empty v-else :description="$t('Animation resources currently have no content to play.')" />
         </div>
         <!-- Mind map pictures -->
         <div v-else-if="detail.type === 'mindmap' && isMindmapImageTag(detail.tag)" class="detail-image">
-          <img :src="detail.sourceUrl || detail.coverUrl || detail.content" alt="Mind map" style="max-width: 100%;" />
+          <img :src="detail.sourceUrl || detail.coverUrl || detail.content" :alt="$t('Mind map')" style="max-width: 100%;" />
         </div>
         <!-- Other types of content -->
         <div v-else class="detail-content markdown-body" v-html="renderContent(detail)"></div>
@@ -86,6 +86,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { fetchAnimationHtml, getResourceDetail, getResourceList } from '@/api/edu/resource'
 import { sanitizeHtml } from '@/utils/sanitize'
 
@@ -127,7 +129,7 @@ export default {
         this.resourceList = res.rows || []
         this.total = res.total || 0
       } catch (e) {
-        console.error('Failed to load resources', e)
+        console.error(t('Failed to load resources'), e)
       }
     },
 
@@ -160,7 +162,7 @@ export default {
           this.animationFrameUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
         }
       } catch (e) {
-        this.$message.error(e.message || 'Failed to load resource details')
+        this.$message.error(e.message || t('Failed to load resource details'))
       } finally {
         this.detailLoading = false
       }
@@ -187,12 +189,12 @@ export default {
 
     getResourceTypeName(type) {
       const typeMap = {
-        document: 'Learning document',
-        quiz: 'Question bank',
-        mindmap: 'Mind map',
-        code: 'Code examples',
-        animation: 'Learning animation',
-        video: 'Video'
+        document: t('Learning document'),
+        quiz: t('Question bank'),
+        mindmap: t('Mind map'),
+        code: t('Code examples'),
+        animation: t('Learning animation'),
+        video: t('Video')
       }
       return typeMap[type] || type
     },

@@ -3,38 +3,38 @@
     <el-row :gutter="10">
       <el-col :span="24" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-monitor"></i> Basic information</span></div>
+          <div slot="header"><span><i class="el-icon-monitor"></i> {{ $t('Basic information') }}</span></div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <table cellspacing="0" style="width: 100%">
               <tbody>
                 <tr>
-                  <td class="el-table__cell is-leaf"><div class="cell">Redis Version</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Redis Version') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.redis_version }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Operation mode</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.redis_mode == "standalone" ? "Standalone" : "cluster" }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">port</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Operation mode') }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.redis_mode == "standalone" ? $t('Standalone') : $t('cluster') }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('port') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.tcp_port }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Number of clients</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Number of clients') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.connected_clients }}</div></td>
                 </tr>
                 <tr>
-                  <td class="el-table__cell is-leaf"><div class="cell">Running time(days)</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Running time(days)') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.uptime_in_days }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Using memory</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Using memory') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.used_memory_human }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Use CPU</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Use CPU') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ parseFloat(cache.info.used_cpu_user_children).toFixed(2) }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Memory configuration</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Memory configuration') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.maxmemory_human }}</div></td>
                 </tr>
                 <tr>
-                  <td class="el-table__cell is-leaf"><div class="cell">AOF Whether to enable</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.aof_enabled == "0" ? "No" : "Yes" }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">RDB Is it successful?</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('AOF Whether to enable') }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.aof_enabled == "0" ? $t('No') : $t('Yes') }}</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('RDB Is it successful?') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.rdb_last_bgsave_status }}</div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Key Quantity</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Key Quantity') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.dbSize">{{ cache.dbSize }} </div></td>
-                  <td class="el-table__cell is-leaf"><div class="cell">Network entrance/Export</div></td>
+                  <td class="el-table__cell is-leaf"><div class="cell">{{ $t('Network entrance/Export') }}</div></td>
                   <td class="el-table__cell is-leaf"><div class="cell" v-if="cache.info">{{ cache.info.instantaneous_input_kbps }}kps/{{cache.info.instantaneous_output_kbps}}kps</div></td>
                 </tr>
               </tbody>
@@ -45,7 +45,7 @@
 
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-pie-chart"></i> Command statistics</span></div>
+          <div slot="header"><span><i class="el-icon-pie-chart"></i> {{ $t('Command statistics') }}</span></div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <div ref="commandstats" style="height: 420px" />
           </div>
@@ -54,7 +54,7 @@
 
       <el-col :span="12" class="card-box">
         <el-card>
-          <div slot="header"><span><i class="el-icon-odometer"></i> Memory information</span></div>
+          <div slot="header"><span><i class="el-icon-odometer"></i> {{ $t('Memory information') }}</span></div>
           <div class="el-table el-table--enable-row-hover el-table--medium">
             <div ref="usedmemory" style="height: 420px" />
           </div>
@@ -65,6 +65,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getCache } from "@/api/monitor/cache"
 import * as echarts from "echarts"
 
@@ -141,7 +143,7 @@ export default {
     },
     // Open loading layer
     openLoading() {
-      this.$modal.loading("Loading cache metrics...")
+      this.$modal.loading(t("Loading cache metrics..."))
     }
   }
 }

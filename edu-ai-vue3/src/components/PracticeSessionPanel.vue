@@ -1,19 +1,19 @@
 <template>
-  <section class="practice-session" aria-label="Practice session">
+  <section class="practice-session" :aria-label="$t('Practice session')">
     <header class="practice-header">
       <button class="back-button" type="button" @click="$emit('leave')">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-        Return to quiz
+        {{ $t('Return to quiz') }}
       </button>
       <div class="session-context">
-        <span>Practice session</span>
-        <strong>{{ submittedCount }} / {{ items.length }} questions submitted</strong>
+        <span>{{ $t('Practice session') }}</span>
+        <strong>{{ submittedCount }} / {{ items.length }} {{ $t('questions submitted') }}</strong>
       </div>
-      <time :datetime="`PT${elapsedSeconds}S`" :title="'Time in this view'">
+      <time :datetime="`PT${elapsedSeconds}S`" :title="$t('Time in this view')">
         <span class="material-symbols-outlined" aria-hidden="true">timer</span>{{ elapsedLabel }}
       </time>
       <button class="end-button" type="button" :disabled="finishing" @click="$emit('finish')">
-        {{ finishing ?'Ending' : 'End session' }}
+        {{ finishing ?$t('Ending') : $t('End session') }}
       </button>
     </header>
 
@@ -23,9 +23,9 @@
 
     <div v-else-if="!items.length" class="practice-empty">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
-      <h1>No questions available</h1>
-      <p>The questions may have been removed. Return to the quiz and select new questions.</p>
-      <button class="primary-button" type="button" @click="$emit('leave')">Return to quiz</button>
+      <h1>{{ $t('No questions available') }}</h1>
+      <p>{{ $t('The questions may have been removed. Return to the quiz and select new questions.') }}</p>
+      <button class="primary-button" type="button" @click="$emit('leave')">{{ $t('Return to quiz') }}</button>
     </div>
 
     <div v-else class="practice-layout">
@@ -33,28 +33,28 @@
         <article class="question-sheet" :key="currentKey" aria-labelledby="practice-question-title">
           <header class="question-heading">
             <div class="question-badges">
-              <span>Question {{ currentIndex + 1 }}</span>
+              <span>{{ $t('Question') }} {{ currentIndex + 1 }}</span>
               <span>{{ typeLabel(question.questionType) }}</span>
               <span v-if="question.difficulty">{{ difficultyLabel(question.difficulty) }}</span>
               <span v-for="tag in knowledgeTags(question)" :key="tag">{{ tag }}</span>
             </div>
-            <h1 id="practice-question-title">{{ question.stem || 'Question unavailable' }}</h1>
+            <h1 id="practice-question-title">{{ question.stem || $t('Question unavailable') }}</h1>
           </header>
 
           <fieldset v-if="isChoiceQuestion" class="answer-fieldset" :disabled="isSubmitted || isBusy">
-            <legend>Choose your answer</legend>
+            <legend>{{ $t('Choose your answer') }}</legend>
             <label v-for="option in options" :key="option.key" class="option-row" :class="optionState(option)">
               <input v-if="isMultiChoice" v-model="selectedMulti" type="checkbox" :value="option.key">
               <input v-else v-model="selectedSingle" type="radio" :name="`quiz-${currentKey}`" :value="option.key">
               <span class="option-key" aria-hidden="true">{{ option.key }}</span>
               <span>{{ option.text }}</span>
-              <span v-if="isSubmitted && isCorrectOption(option)" class="option-mark correct material-symbols-outlined" aria-label="Correct answer">check_circle</span>
-              <span v-else-if="isSubmitted && optionWasSelected(option) && feedback?.isCorrect === false" class="option-mark wrong material-symbols-outlined" aria-label="Your answer">cancel</span>
+              <span v-if="isSubmitted && isCorrectOption(option)" class="option-mark correct material-symbols-outlined" :aria-label="$t('Correct answer')">check_circle</span>
+              <span v-else-if="isSubmitted && optionWasSelected(option) && feedback?.isCorrect === false" class="option-mark wrong material-symbols-outlined" :aria-label="$t('Your answer')">cancel</span>
             </label>
           </fieldset>
 
           <div v-else class="free-answer">
-            <label for="practice-free-answer">{{ isCodeQuestion ?'Code answer' : 'Your answer' }}</label>
+            <label for="practice-free-answer">{{ isCodeQuestion ?$t('Code answer') : $t('Your answer') }}</label>
             <textarea
               id="practice-free-answer"
               v-model="selectedSingle"
@@ -79,11 +79,11 @@
               </div>
             </header>
             <template v-if="feedback && !feedback.pendingReview">
-              <p v-if="feedback.correctAnswer" class="correct-answer"><strong>Reference answer</strong>{{ feedback.correctAnswer }}</p>
+              <p v-if="feedback.correctAnswer" class="correct-answer"><strong>{{ $t('Reference answer') }}</strong>{{ feedback.correctAnswer }}</p>
               <p v-if="feedback.explanation" class="explanation">{{ feedback.explanation }}</p>
               <button v-if="!feedback.explanation" class="explain-button" type="button" :disabled="isBusy" @click="$emit('explain', currentItem)">
                 <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
-                Request explanation
+                {{ $t('Request explanation') }}
               </button>
             </template>
           </section>
@@ -91,13 +91,13 @@
           <footer class="answer-dock">
             <button class="flag-button" type="button" :disabled="isSubmitted || isBusy" :aria-pressed="Boolean(currentItem.flagged)" @click="toggleFlag">
               <span class="material-symbols-outlined" aria-hidden="true">{{ currentItem.flagged ?'bookmark_added' : 'bookmark' }}</span>
-              {{ currentItem.flagged ?'Marked for later' : 'Review later' }}
+              {{ currentItem.flagged ?$t("Marked for later") : $t("Review later") }}
             </button>
             <div class="dock-actions">
-              <button v-if="!isSubmitted" class="ghost-button clear-button" type="button" :disabled="!hasAnswer || isBusy" @click="clearAnswer">Clear</button>
+              <button v-if="!isSubmitted" class="ghost-button clear-button" type="button" :disabled="!hasAnswer || isBusy" @click="clearAnswer">{{ $t('Clear') }}</button>
               <button v-if="!isSubmitted" class="primary-button submit-button" type="button" :disabled="!hasAnswer || isBusy" @click="submitCurrent">
                 <span v-if="isBusy" class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span>
-                {{ isBusy ?'Submitting' : 'Submit answer' }}
+                {{ isBusy ?$t('Submitting') : $t('Submit answer') }}
               </button>
               <button v-else class="primary-button submit-button" type="button" @click="nextQuestion">
                 {{ nextLabel }}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
@@ -107,13 +107,13 @@
         </article>
       </main>
 
-      <aside class="question-nav" aria-label="Session question navigation">
-        <div class="nav-title"><span>Practice session</span><strong>Questions</strong></div>
+      <aside class="question-nav" :aria-label="$t('Session question navigation')">
+        <div class="nav-title"><span>{{ $t('Practice session') }}</span><strong>{{ $t('Questions') }}</strong></div>
         <div class="number-grid">
           <button v-for="(item, index) in items" :key="itemKey(item)" class="number-button" :class="navState(item, index)" type="button" :aria-current="index === currentIndex ?'step' : undefined" :aria-label="navLabel(item, index)" @click="goTo(index)">{{ index + 1 }}</button>
         </div>
         <div class="nav-key">
-          <span><i class="key-current"></i>Current</span><span><i class="key-done"></i>Submitted</span><span><i class="key-flag"></i>Flagged</span>
+          <span><i class="key-current"></i>{{ $t('Current') }}</span><span><i class="key-done"></i>{{ $t('Submitted') }}</span><span><i class="key-flag"></i>{{ $t('Flagged') }}</span>
         </div>
       </aside>
     </div>
@@ -121,6 +121,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { safeJson } from '@/utils/format'
 
@@ -159,12 +160,12 @@ const hasAnswer = computed(() => Boolean(String(rawAnswer.value).trim()))
 const submittedCount = computed(() => items.value.filter(isItemSubmitted).length)
 const elapsedSeconds = computed(() => Math.max(0, Math.floor((now.value - openedAt.value) / 1000)))
 const elapsedLabel = computed(() => formatDuration(elapsedSeconds.value))
-const answerPlaceholder = computed(() => isCodeQuestion.value ?'Enter your code for review.' : 'Enter your answer')
+const answerPlaceholder = computed(() => isCodeQuestion.value ?t("Enter your code for review.") : t("Enter your answer"))
 const feedbackState = computed(() => feedback.value?.pendingReview ?'pending' : feedback.value?.isCorrect === true ?'correct' : feedback.value?.isCorrect === false ?'wrong' : 'pending')
 const feedbackIcon = computed(() => feedback.value?.pendingReview ?'pending_actions' : feedback.value?.isCorrect === true ?'check_circle' : feedback.value?.isCorrect === false ?'error' : 'task_alt')
-const feedbackTitle = computed(() => feedback.value?.pendingReview ?'Submitted, awaiting review' : feedback.value?.isCorrect === true ?'Correct answer' : feedback.value?.isCorrect === false ?'Needs correction' : 'Submitted')
-const feedbackSummary = computed(() => feedback.value?.pendingReview ?'Short-answer and code responses are awaiting review and are not included in automatic scores.' : feedback.value?.isCorrect === true ?'This question has been recorded as completed in this round.' : feedback.value?.isCorrect === false ?'Review the answer and explanation before continuing.' : 'The answer has been saved for this round of practice.')
-const nextLabel = computed(() => currentIndex.value === items.value.length - 1 ?'Complete this round' : 'Next question')
+const feedbackTitle = computed(() => feedback.value?.pendingReview ?t("Submitted, awaiting review") : feedback.value?.isCorrect === true ?t("Correct answer") : feedback.value?.isCorrect === false ?t("Needs correction") : t("Submitted"))
+const feedbackSummary = computed(() => feedback.value?.pendingReview ?t("Short-answer and code responses are awaiting review and are not included in automatic scores.") : feedback.value?.isCorrect === true ?t("This question has been recorded as completed in this round.") : feedback.value?.isCorrect === false ?t("Review the answer and explanation before continuing.") : t("The answer has been saved for this round of practice."))
+const nextLabel = computed(() => currentIndex.value === items.value.length - 1 ?t("Complete this round") : t("Next question"))
 
 watch(items, nextItems => {
   if (!nextItems.length) return
@@ -197,11 +198,11 @@ function optionWasSelected(option) { return isMultiChoice.value ? selectedMulti.
 function correctKeys() { return String(feedback.value?.correctAnswer || '').toUpperCase().match(/[A-Z]/g) || [] }
 function isCorrectOption(option) { return correctKeys().includes(option.key) }
 function optionState(option) { if (!isSubmitted.value) return { selected: optionWasSelected(option) }; return { selected: optionWasSelected(option), correct: isCorrectOption(option), wrong: optionWasSelected(option) && feedback.value?.isCorrect === false, muted: !optionWasSelected(option) && !isCorrectOption(option) } }
-function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
-function difficultyLabel(value) { return ({ easy: 'Basics', medium: 'Advanced', hard: 'Challenge' }[String(value || '').toLowerCase()] || 'Exercise') }
+function typeLabel(value) { return ({ single_choice: t("Single choice"), multi_choice: t("Multiple choice"), fill_blank: t("Fill in the blank"), short_answer: t("Short answer"), code: t("Code question") }[String(value || '').toLowerCase()] || t("Practice questions")) }
+function difficultyLabel(value) { return ({ easy: t("Basics"), medium: t("Advanced"), hard: t("Challenge") }[String(value || '').toLowerCase()] || t("Exercise")) }
 function knowledgeTags(source) { const tags = safeJson(source.knowledgePoints, []); return Array.isArray(tags) ? tags.slice(0, 2) : [] }
 function navState(item, index) { return { current: index === currentIndex.value, submitted: isItemSubmitted(item), correct: item.isCorrect === true || props.feedbackByQuestion[itemKey(item)]?.isCorrect === true, flagged: Boolean(item.flagged) } }
-function navLabel(item, index) { const state = isItemSubmitted(item) ?'Submitted' : item.flagged ?'Review later' : 'Unanswered'; return `Question ${index + 1}, ${state}` }
+function navLabel(item, index) { const state = isItemSubmitted(item) ?t("Submitted") : item.flagged ?t("Review later") : t("Unanswered"); return t("Question {0}, {1}", [index + 1, state]) }
 function formatDuration(seconds) { const minutes = Math.floor(seconds / 60); return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}` }
 
 defineExpose({ flushDraft })

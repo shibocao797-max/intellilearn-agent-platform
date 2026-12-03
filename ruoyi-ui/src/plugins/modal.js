@@ -1,3 +1,5 @@
+
+import { t } from '@/locales'
 import { Message, MessageBox, Notification, Loading } from 'element-ui'
 
 let loadingInstance
@@ -21,19 +23,19 @@ export default {
   },
   // Pop-up prompt
   alert(content) {
-    MessageBox.alert(content, "Notice")
+    MessageBox.alert(content, t("Notice"))
   },
   // Error message
   alertError(content) {
-    MessageBox.alert(content, "Notice", { type: 'error' })
+    MessageBox.alert(content, t("Notice"), { type: 'error' })
   },
   // Success prompt
   alertSuccess(content) {
-    MessageBox.alert(content, "Notice", { type: 'success' })
+    MessageBox.alert(content, t("Notice"), { type: 'success' })
   },
   // Warning prompt
   alertWarning(content) {
-    MessageBox.alert(content, "Notice", { type: 'warning' })
+    MessageBox.alert(content, t("Notice"), { type: 'warning' })
   },
   // Notification prompt
   notify(content) {
@@ -53,17 +55,17 @@ export default {
   },
   // Confirmation form
   confirm(content) {
-    return MessageBox.confirm(content, "Notice", {
-      confirmButtonText: 'Confirm',
-      cancelButtonText: 'Cancel',
+    return MessageBox.confirm(content, t("Notice"), {
+      confirmButtonText: t('Confirm'),
+      cancelButtonText: t('Cancel'),
       type: "warning",
     })
   },
   // Submission content
   prompt(content) {
-    return MessageBox.prompt(content, "Notice", {
-      confirmButtonText: 'Confirm',
-      cancelButtonText: 'Cancel',
+    return MessageBox.prompt(content, t("Notice"), {
+      confirmButtonText: t('Confirm'),
+      cancelButtonText: t('Cancel'),
       type: "warning",
     })
   },

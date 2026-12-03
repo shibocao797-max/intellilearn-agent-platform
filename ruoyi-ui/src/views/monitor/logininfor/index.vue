@@ -1,28 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Login address" prop="ipaddr">
+      <el-form-item :label="$t('Login address')" prop="ipaddr">
         <el-input
           v-model="queryParams.ipaddr"
-          placeholder="Please enter the login address"
+          :placeholder="$t('Please enter the login address')"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Username" prop="userName">
+      <el-form-item :label="$t('Username')" prop="userName">
         <el-input
           v-model="queryParams.userName"
-          placeholder="Enter username"
+          :placeholder="$t('Enter username')"
           clearable
           style="width: 240px;"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Status" prop="status">
+      <el-form-item :label="$t('Status')" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="Login status"
+          :placeholder="$t('Login status')"
           clearable
           style="width: 240px"
         >
@@ -34,21 +34,21 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Login time">
+      <el-form-item :label="$t('Login time')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd HH:mm:ss"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
           :default-time="['00:00:00', '23:59:59']"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -62,7 +62,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:logininfor:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -72,7 +72,7 @@
           size="mini"
           @click="handleClean"
           v-hasPermi="['monitor:logininfor:remove']"
-        >Clear</el-button>
+        >{{ $t('Clear') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -83,7 +83,7 @@
           :disabled="single"
           @click="handleUnlock"
           v-hasPermi="['monitor:logininfor:unlock']"
-        >Unlock</el-button>
+        >{{ $t('Unlock') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -93,26 +93,26 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:logininfor:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="Access number" align="center" prop="infoId" />
-      <el-table-column label="Username" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
-      <el-table-column label="Login address" align="center" prop="ipaddr" width="130" :show-overflow-tooltip="true" />
-      <el-table-column label="Login location" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
-      <el-table-column label="Browser" align="center" prop="browser" :show-overflow-tooltip="true" />
-      <el-table-column label="Operating system" align="center" prop="os" />
-      <el-table-column label="Login status" align="center" prop="status">
+      <el-table-column :label="$t('Access number')" align="center" prop="infoId" />
+      <el-table-column :label="$t('Username')" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom" :sort-orders="['descending', 'ascending']" />
+      <el-table-column :label="$t('Login address')" align="center" prop="ipaddr" width="130" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Login location')" align="center" prop="loginLocation" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Browser')" align="center" prop="browser" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Operating system')" align="center" prop="os" />
+      <el-table-column :label="$t('Login status')" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Operation information" align="center" prop="msg" :show-overflow-tooltip="true" />
-      <el-table-column label="Login date" align="center" prop="loginTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="180">
+      <el-table-column :label="$t('Operation information')" align="center" prop="msg" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Login date')" align="center" prop="loginTime" sortable="custom" :sort-orders="['descending', 'ascending']" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.loginTime) }}</span>
         </template>
@@ -130,6 +130,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
 
 export default {
@@ -209,26 +211,26 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const infoIds = row.infoId || this.ids
-      this.$modal.confirm('Delete sign-in logs with IDs "' + infoIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete sign-in logs with IDs "{ids}"?', { ids: infoIds })).then(function() {
         return delLogininfor(infoIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Clear button operation */
     handleClean() {
-      this.$modal.confirm('Clear all sign-in logs?').then(function() {
+      this.$modal.confirm(t('Clear all sign-in logs?')).then(function() {
         return cleanLogininfor()
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Cleared successfully")
+        this.$modal.msgSuccess(t("Cleared successfully"))
       }).catch(() => {})
     },
     /** Unlock button operation */
     handleUnlock() {
       const username = this.selectName
-      this.$modal.confirm('Unlock user "' + username + '"?').then(function() {
+      this.$modal.confirm(t('Unlock user "{name}"?', { name: username })).then(function() {
         return unlockLogininfor(username)
       }).then(() => {
         this.$modal.msgSuccess("User" + username + "Unlocked successfully")

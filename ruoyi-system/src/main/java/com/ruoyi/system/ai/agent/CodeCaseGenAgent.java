@@ -10,7 +10,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * Code example generation agent — Generate educational code with English comments
+ * Code example generation agent with explanations adapted to the response language.
  *
  * @author edu-agent
  */
@@ -28,7 +28,7 @@ public class CodeCaseGenAgent implements ResourceGenAgent {
     @Override public String agentName() { return "codeGen"; }
     @Override public String resourceType() { return "code"; }
     @Override public String displayName() { return "Code examples"; }
-    @Override public String agentRole() { return "Generate educational code examples with English comments, highlighting pitfalls and best practices"; }
+    @Override public String agentRole() { return "Generate educational code examples with explanatory comments, highlighting pitfalls and best practices"; }
     @Override public String[] capabilities() { return new String[]{"Code generation", "Learning through comments", "Pitfall annotations", "Best practices"}; }
     @Override public String[] tools() { return new String[]{"ChatModel"}; }
 
@@ -49,7 +49,8 @@ public class CodeCaseGenAgent implements ResourceGenAgent {
 
         return String.format("""
             You are an expert programming educator in %s. Write an educational code example for %s.
-            Write all generated prose and code comments in English.
+            Write explanations and educational code comments in Simplified Chinese unless the user explicitly requests another language.
+            Preserve programming-language syntax, API names, identifiers, and executable examples.
 
             ## Learner background
             - Difficulty level: %s
@@ -65,8 +66,8 @@ public class CodeCaseGenAgent implements ResourceGenAgent {
             （Explain the approach in 3-5 points, one per line）
 
             ### Complete code
-            Provide complete educational code with English comments:
-            - Add English comments to key lines, explaining **why** the code is written this way rather than restating the syntax
+            Provide complete educational code with comments in the requested response language:
+            - Add comments to key lines, explaining **why** the code is written this way rather than restating the syntax
             - Include a complete entry point (main or if __name__ == '__main__')
             - Add a comment at the end showing the expected output
             - Mark 3-5 common pitfalls at the relevant locations using `# [Pitfall]`

@@ -74,7 +74,8 @@ public class DocGenAgent implements ResourceGenAgent {
             List the titles and sources of the knowledge-base excerpts used. If none match, state: No knowledge-base match; key facts require human verification.
 
             Style: adapt to the %s cognitive style and focus on weak topics such as %s.
-            Write the body in English and illustrate each concept with concrete examples.
+            Write the title, headings, and body in Simplified Chinese unless the user explicitly requests another language.
+            Illustrate each concept with concrete examples; preserve code, identifiers, and exact evidence references.
             Accuracy: prioritize the trusted evidence excerpts. Do not invent textbooks, papers, links, or facts.
             """, subject, evidence, cogStyle, weakPoints);
     }

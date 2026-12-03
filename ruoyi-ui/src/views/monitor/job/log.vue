@@ -1,19 +1,19 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Task name" prop="jobName">
+      <el-form-item :label="$t('Task name')" prop="jobName">
         <el-input
           v-model="queryParams.jobName"
-          placeholder="Please enter the task name"
+          :placeholder="$t('Please enter the task name')"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Task group name" prop="jobGroup">
+      <el-form-item :label="$t('Task group name')" prop="jobGroup">
         <el-select
           v-model="queryParams.jobGroup"
-          placeholder="Please select a task group name"
+          :placeholder="$t('Please select a task group name')"
           clearable
           style="width: 240px"
         >
@@ -25,10 +25,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Execution status" prop="status">
+      <el-form-item :label="$t('Execution status')" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="Please select execution status"
+          :placeholder="$t('Please select execution status')"
           clearable
           style="width: 240px"
         >
@@ -40,20 +40,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Execution time">
+      <el-form-item :label="$t('Execution time')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -67,7 +67,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['monitor:job:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -77,7 +77,7 @@
           size="mini"
           @click="handleClean"
           v-hasPermi="['monitor:job:remove']"
-        >Clear</el-button>
+        >{{ $t('Clear') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -87,7 +87,7 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['monitor:job:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -96,33 +96,33 @@
           icon="el-icon-close"
           size="mini"
           @click="handleClose"
-        >Close</el-button>
+        >{{ $t('Close') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="Log number" width="80" align="center" prop="jobLogId" />
-      <el-table-column label="Task name" align="center" prop="jobName" :show-overflow-tooltip="true" />
-      <el-table-column label="Task group name" align="center" prop="jobGroup" :show-overflow-tooltip="true">
+      <el-table-column :label="$t('Log number')" width="80" align="center" prop="jobLogId" />
+      <el-table-column :label="$t('Task name')" align="center" prop="jobName" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Task group name')" align="center" prop="jobGroup" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_job_group" :value="scope.row.jobGroup"/>
         </template>
       </el-table-column>
-      <el-table-column label="Call target string" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
-      <el-table-column label="Log information" align="center" prop="jobMessage" :show-overflow-tooltip="true" />
-      <el-table-column label="Execution status" align="center" prop="status">
+      <el-table-column :label="$t('Call target string')" align="center" prop="invokeTarget" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Log information')" align="center" prop="jobMessage" :show-overflow-tooltip="true" />
+      <el-table-column :label="$t('Execution status')" align="center" prop="status">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_common_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Execution time" align="center" prop="createTime" width="180">
+      <el-table-column :label="$t('Execution time')" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -130,7 +130,7 @@
             icon="el-icon-view"
             @click="handleView(scope.row)"
             v-hasPermi="['monitor:job:query']"
-          >Details</el-button>
+          >{{ $t('Details') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -148,6 +148,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getJob} from "@/api/monitor/job"
 import { listJobLog, delJobLog, cleanJobLog } from "@/api/monitor/jobLog"
 import JobLogDetail from './detail'
@@ -238,20 +240,20 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const jobLogIds = this.ids
-      this.$modal.confirm('Delete job logs with IDs "' + jobLogIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete job logs with IDs "{ids}"?', { ids: jobLogIds })).then(function() {
         return delJobLog(jobLogIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Clear button operation */
     handleClean() {
-      this.$modal.confirm('Clear all job logs?').then(function() {
+      this.$modal.confirm(t('Clear all job logs?')).then(function() {
         return cleanJobLog()
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Cleared successfully")
+        this.$modal.msgSuccess(t("Cleared successfully"))
       }).catch(() => {})
     },
     /** Export action */

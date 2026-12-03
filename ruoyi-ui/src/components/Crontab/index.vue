@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-tabs type="border-card">
-      <el-tab-pane label="Seconds" v-if="shouldHide('second')">
+      <el-tab-pane :label="$t('Seconds')" v-if="shouldHide('second')">
         <CrontabSecond
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -10,7 +10,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Minutes" v-if="shouldHide('min')">
+      <el-tab-pane :label="$t('Minutes')" v-if="shouldHide('min')">
         <CrontabMin
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -19,7 +19,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Hours" v-if="shouldHide('hour')">
+      <el-tab-pane :label="$t('Hours')" v-if="shouldHide('hour')">
         <CrontabHour
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -28,7 +28,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Day" v-if="shouldHide('day')">
+      <el-tab-pane :label="$t('Day')" v-if="shouldHide('day')">
         <CrontabDay
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -37,7 +37,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Month" v-if="shouldHide('month')">
+      <el-tab-pane :label="$t('Month')" v-if="shouldHide('month')">
         <CrontabMonth
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -46,7 +46,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Weekday" v-if="shouldHide('week')">
+      <el-tab-pane :label="$t('Weekday')" v-if="shouldHide('week')">
         <CrontabWeek
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -55,7 +55,7 @@
         />
       </el-tab-pane>
 
-      <el-tab-pane label="Year" v-if="shouldHide('year')">
+      <el-tab-pane :label="$t('Year')" v-if="shouldHide('year')">
         <CrontabYear
           @update="updateCrontabValue"
           :check="checkNumber"
@@ -67,11 +67,11 @@
 
     <div class="popup-main">
       <div class="popup-result">
-        <p class="title">Time expression</p>
+        <p class="title">{{ $t('Time expression') }}</p>
         <table>
           <thead>
             <th v-for="item of tabTitles" width="40" :key="item">{{item}}</th>
-            <th>Cron Expression</th>
+            <th>{{ $t('Cron Expression') }}</th>
           </thead>
           <tbody>
             <td>
@@ -104,15 +104,17 @@
       <CrontabResult :ex="crontabValueString"></CrontabResult>
 
       <div class="pop_btn">
-        <el-button size="small" type="primary" @click="submitFill">Confirm</el-button>
-        <el-button size="small" type="warning" @click="clearCron">Reset</el-button>
-        <el-button size="small" @click="hidePopup">Cancel</el-button>
+        <el-button size="small" type="primary" @click="submitFill">{{ $t('Confirm') }}</el-button>
+        <el-button size="small" type="warning" @click="clearCron">{{ $t('Reset') }}</el-button>
+        <el-button size="small" @click="hidePopup">{{ $t('Cancel') }}</el-button>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import CrontabSecond from "./second.vue"
 import CrontabMin from "./min.vue"
 import CrontabHour from "./hour.vue"
@@ -125,7 +127,7 @@ import CrontabResult from "./result.vue"
 export default {
   data() {
     return {
-      tabTitles: ["Seconds", "Minutes", "Hours", "Day", "Month", "Weekday", "Year"],
+      tabTitles: [t("Seconds"), t("Minutes"), t("Hours"), t("Day"), t("Month"), t("Weekday"), t("Year")],
       tabActive: 0,
       myindex: 0,
       crontabValueObj: {

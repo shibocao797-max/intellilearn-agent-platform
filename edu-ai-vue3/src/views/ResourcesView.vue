@@ -2,35 +2,35 @@
   <section class="page resources-page">
     <header class="resource-header">
       <div>
-        <span class="resource-eyebrow">Learning space</span>
-        <h2>Learning resources</h2>
-        <p>Your generated resources and learning materials.</p>
+        <span class="resource-eyebrow">{{ $t('Learning space') }}</span>
+        <h2>{{ $t('Learning resources') }}</h2>
+        <p>{{ $t('Your generated resources and learning materials.') }}</p>
       </div>
       <div class="resource-toolbar">
         <label class="resource-search">
           <span class="material-symbols-outlined">search</span>
-          <input ref="resourceSearchInput" v-model.trim="searchKeyword" type="search" placeholder="Search resource name or content" />
+          <input ref="resourceSearchInput" v-model.trim="searchKeyword" type="search" :placeholder="$t('Search resource name or content')" />
         </label>
         <label class="sort-select">
           <span class="material-symbols-outlined">sort</span>
           <select v-model="sortBy">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="type">By resource type</option>
+            <option value="newest">{{ $t('Newest first') }}</option>
+            <option value="oldest">{{ $t('Oldest first') }}</option>
+            <option value="type">{{ $t('By resource type') }}</option>
           </select>
         </label>
-        <button class="refresh-button" type="button" :disabled="loading" title="Refresh resources" @click="loadResources">
+        <button class="refresh-button" type="button" :disabled="loading" :title="$t('Refresh resources')" @click="loadResources">
           <span class="material-symbols-outlined" :class="{ spinning: loading }">refresh</span>
         </button>
       </div>
     </header>
 
     <div class="resource-workspace">
-      <aside class="resource-filter-panel" aria-label="Resource filtering">
+      <aside class="resource-filter-panel" :aria-label="$t('Resource filtering')">
         <section class="filter-section">
           <div class="filter-title-row">
-            <h3>Resource type</h3>
-            <button v-if="selectedTypes.length" class="clear-filter" type="button" @click="selectedTypes = []">Clear</button>
+            <h3>{{ $t('Resource type') }}</h3>
+            <button v-if="selectedTypes.length" class="clear-filter" type="button" @click="selectedTypes = []">{{ $t('Clear') }}</button>
           </div>
           <label v-for="type in resourceTypes" :key="type.value" class="filter-check">
             <input v-model="selectedTypes" type="checkbox" :value="type.value" />
@@ -42,7 +42,7 @@
         </section>
 
         <section class="filter-section">
-          <h3>Resource status</h3>
+          <h3>{{ $t('Resource status') }}</h3>
           <label v-for="status in resourceStatuses" :key="status.value" class="filter-check">
             <input v-model="selectedStatuses" type="checkbox" :value="status.value" />
             <span class="check-mark"></span>
@@ -53,14 +53,14 @@
         </section>
 
         <section class="filter-section">
-          <h3>Generation time</h3>
+          <h3>{{ $t('Generation time') }}</h3>
           <label class="time-select">
             <span class="material-symbols-outlined">calendar_month</span>
             <select v-model="timeRange">
-              <option value="all">All time</option>
-              <option value="today">Today</option>
-              <option value="week">Last 7 days</option>
-              <option value="month">Last 30 days</option>
+              <option value="all">{{ $t('All time') }}</option>
+              <option value="today">{{ $t('Today') }}</option>
+              <option value="week">{{ $t('Last 7 days') }}</option>
+              <option value="month">{{ $t('Last 30 days') }}</option>
             </select>
           </label>
         </section>
@@ -68,10 +68,10 @@
 
       <div class="resource-results">
         <div class="result-summary">
-          <p>Show <strong>{{ displayedResources.length }}</strong> , Total <strong>{{ filteredResources.length }}</strong> resources</p>
+          <p>{{ $t('Show') }} <strong>{{ displayedResources.length }}</strong> {{ $t(', Total') }} <strong>{{ filteredResources.length }}</strong> {{ $t('resources') }}</p>
           <button v-if="hasActiveFilters" class="text-action" type="button" @click="resetFilters">
             <span class="material-symbols-outlined">restart_alt</span>
-            Reset filters
+            {{ $t('Reset filters') }}
           </button>
         </div>
 
@@ -83,9 +83,9 @@
           <div class="resource-empty-state">
             <UiState
               icon="wifi_off"
-              title="Resource list loading failed"
+              :title="$t('Resource list loading failed')"
               :description="loadError"
-              action-label="Reload"
+              :action-label="$t('Reload')"
               action-icon="refresh"
               @action="loadResources"
             />
@@ -96,9 +96,9 @@
           <div class="resource-empty-state">
             <UiState
               icon="inventory_2"
-              title="No learning resources yet"
-              description="Resources generated in your learning conversations will appear here."
-              action-label="Go to AI Chat"
+              :title="$t('No learning resources yet')"
+              :description="$t('Resources generated in your learning conversations will appear here.')"
+              :action-label="$t('Go to AI Chat')"
               action-icon="chat"
               @action="$router.push('/chat')"
             />
@@ -108,9 +108,9 @@
         <UiState
           v-else-if="!filteredResources.length"
           icon="search_off"
-          title="No matching resource"
-          description="Try another keyword or clear your filters."
-          action-label="Clear filterss"
+          :title="$t('No matching resource')"
+          :description="$t('Try another keyword or clear your filters.')"
+          :action-label="$t('Clear filterss')"
           action-icon="restart_alt"
           @action="resetFilters"
         />
@@ -126,7 +126,7 @@
           class="resource-card-main"
           role="button"
           tabindex="0"
-          :aria-label="`Open resource: ${resource.title || resource.displayName || 'Unnamed resources'}`"
+          :aria-label="$t('Open resource: {0}', [resource.title || resource.displayName || $t('Unnamed resources')])"
           @click="openDetail(resource)"
           @keydown.enter.prevent="openDetail(resource)"
           @keydown.space.prevent="openDetail(resource)"
@@ -152,7 +152,7 @@
               loading="lazy"
               tabindex="-1"
               aria-hidden="true"
-              title="Teaching animation preview"
+              :title="$t('Teaching animation preview')"
             ></iframe>
             <img v-else-if="resource.type === 'animation' && cardAnimationPosterUrl(resource)" class="resource-card-image" :src="cardAnimationPosterUrl(resource)" alt="" loading="lazy" />
             <pre v-else-if="resource.type === 'code'" class="code-preview">{{ codePreview(resource) }}</pre>
@@ -161,7 +161,7 @@
               <p>{{ resourceExcerpt(resource) }}</p>
             </div>
             <div v-else-if="resource.type === 'article' || resource.type === 'document'" class="text-preview">
-              <span>Abstract</span>
+              <span>{{ $t('Abstract') }}</span>
               <p>{{ resourceExcerpt(resource) }}</p>
             </div>
             <div v-else class="preview-unavailable">
@@ -177,7 +177,7 @@
         </div>
 
           <div class="resource-body">
-            <h3>{{ resource.title || resource.displayName || 'Unnamed resources' }}</h3>
+            <h3>{{ resource.title || resource.displayName || $t('Unnamed resources') }}</h3>
 
             <p>{{ resourceSummary(resource) }}</p>
 
@@ -191,8 +191,8 @@
           class="resource-delete-button"
           type="button"
           :disabled="deletingResourceId === resource.id"
-          :aria-label="`Delete resource: ${resource.title || resource.displayName || 'Unnamed resources'}`"
-          :title="deletingResourceId === resource.id ?'Deleting' : 'Delete resource'"
+          :aria-label="$t('Delete resource: {0}', [resource.title || resource.displayName || $t('Unnamed resources')])"
+          :title="deletingResourceId === resource.id ?$t('Deleting') : $t('Delete resource')"
           @click="requestDelete(resource, $event.currentTarget)"
         >
           <span class="material-symbols-outlined" :class="{ spinning: deletingResourceId === resource.id }">{{ deletingResourceId === resource.id ?'progress_activity' : 'delete_outline' }}</span>
@@ -201,7 +201,7 @@
         </div>
 
         <div v-if="filteredResources.length > filters.pageSize" class="pager">
-          <button class="page-button" type="button" :disabled="filters.pageNum <= 1" aria-label="Previous page" @click="turnPage(-1)">
+          <button class="page-button" type="button" :disabled="filters.pageNum <= 1" :aria-label="$t('Previous page')" @click="turnPage(-1)">
             <span class="material-symbols-outlined">chevron_left</span>
           </button>
           <button
@@ -214,7 +214,7 @@
           >
             {{ page }}
           </button>
-          <button class="page-button" type="button" :disabled="filters.pageNum >= pageCount" aria-label="Next page" @click="turnPage(1)">
+          <button class="page-button" type="button" :disabled="filters.pageNum >= pageCount" :aria-label="$t('Next page')" @click="turnPage(1)">
             <span class="material-symbols-outlined">chevron_right</span>
           </button>
         </div>
@@ -232,9 +232,9 @@
                 {{ resourceStateLabel(selected) }}
               </span>
             </div>
-            <h3 id="resource-detail-title">{{ selected.title || 'Resource details' }}</h3>
+            <h3 id="resource-detail-title">{{ selected.title || $t('Resource details') }}</h3>
           </div>
-          <button ref="detailCloseButton" class="icon-button" type="button" aria-label="Close resource details" title="Close resource details" @click="closeDetail">
+          <button ref="detailCloseButton" class="icon-button" type="button" :aria-label="$t('Close resource details')" :title="$t('Close resource details')" @click="closeDetail">
             <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </header>
@@ -246,28 +246,28 @@
         <UiState
           v-else-if="detailError"
           icon="error_outline"
-          title="Failed to load resource details"
+          :title="$t('Failed to load resource details')"
           :description="detailError"
-          action-label="Reload"
+          :action-label="$t('Reload')"
           action-icon="refresh"
           @action="retryDetail"
         />
 
         <div v-else class="detail-body">
-          <iframe v-if="animationUrl" :src="animationUrl" class="animation-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Learning animation"></iframe>
+          <iframe v-if="animationUrl" :src="animationUrl" class="animation-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" :title="$t('Learning animation')"></iframe>
           <img v-else-if="previewImageUrl" :src="previewImageUrl" class="detail-image" alt="" />
           <video v-else-if="previewVideoUrl" class="detail-video" :src="previewVideoUrl" controls playsinline></video>
 
           <div v-else-if="selected.sourceUrl" class="external-resource">
             <span class="material-symbols-outlined">{{ resourceIcon(selected.type) }}</span>
-            <p>This resource contains external links, can be opened in a new window.</p>
-            <a class="primary-button" :href="selected.sourceUrl" target="_blank" rel="noopener noreferrer">Open resource</a>
+            <p>{{ $t('This resource contains external links, can be opened in a new window.') }}</p>
+            <a class="primary-button" :href="selected.sourceUrl" target="_blank" rel="noopener noreferrer">{{ $t('Open resource') }}</a>
           </div>
 
-          <pre v-else class="resource-content">{{ detailDisplayText(selected) || 'No text content yet' }}</pre>
+          <pre v-else class="resource-content">{{ detailDisplayText(selected) || $t("No text content yet") }}</pre>
 
           <div v-if="selected.videoId" class="video-status">
-            <button class="ghost-button" type="button" @click="refreshVideoStatus">Query video status</button>
+            <button class="ghost-button" type="button" @click="refreshVideoStatus">{{ $t('Query video status') }}</button>
             <span>{{ mediaStatus || readableVideoStatus(selected.mediaStatus) }}</span>
           </div>
         </div>
@@ -277,13 +277,13 @@
     <div v-if="deleteCandidate" class="resource-delete-scrim" role="presentation" @click.self="cancelDelete">
       <section ref="deleteDialog" class="resource-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-delete-title" aria-describedby="resource-delete-description" tabindex="-1" @keydown="handleDeleteDialogKeydown">
         <span class="material-symbols-outlined resource-delete-dialog-icon" aria-hidden="true">delete_outline</span>
-        <h3 id="resource-delete-title">Delete this resource?</h3>
-        <p id="resource-delete-description">“{{ deleteCandidate.title || deleteCandidate.displayName || 'Unnamed resources' }}”will be removed from your learning resources.</p>
+        <h3 id="resource-delete-title">{{ $t('Delete this resource?') }}</h3>
+        <p id="resource-delete-description">“{{ deleteCandidate.title || deleteCandidate.displayName || $t('Unnamed resources') }}{{ $t("”will be removed from your learning resources.") }}</p>
         <p v-if="deleteError" class="resource-delete-error" role="alert">{{ deleteError }}</p>
         <div class="resource-delete-actions">
-          <button class="ghost-button" type="button" :disabled="Boolean(deletingResourceId)" @click="cancelDelete">Cancel</button>
+          <button class="ghost-button" type="button" :disabled="Boolean(deletingResourceId)" @click="cancelDelete">{{ $t('Cancel') }}</button>
           <button ref="deleteConfirmButton" class="danger-button" type="button" :disabled="Boolean(deletingResourceId)" @click="confirmDelete">
-            {{ deletingResourceId ?'Deleting' : 'Delete resource' }}
+            {{ deletingResourceId ?$t('Deleting') : $t('Delete resource') }}
           </button>
         </div>
       </section>
@@ -292,6 +292,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi, eduApi } from '@/services/api'
@@ -369,19 +370,19 @@ const filters = reactive({
 })
 
 const resourceTypes = [
-  { value: 'article', label: 'Learning document', icon: 'article' },
-  { value: 'quiz', label: 'Practice questions', icon: 'quiz' },
-  { value: 'mindmap', label: 'Mind map', icon: 'account_tree' },
-  { value: 'code', label: 'Code examples', icon: 'code_blocks' },
-  { value: 'image', label: 'Teaching pictures', icon: 'image' },
-  { value: 'video', label: 'Teaching video', icon: 'smart_display' },
-  { value: 'animation', label: 'Learning animation', icon: 'animation' }
+  { value: 'article', label: t("Learning document"), icon: 'article' },
+  { value: 'quiz', label: t("Practice questions"), icon: 'quiz' },
+  { value: 'mindmap', label: t("Mind map"), icon: 'account_tree' },
+  { value: 'code', label: t("Code examples"), icon: 'code_blocks' },
+  { value: 'image', label: t("Teaching pictures"), icon: 'image' },
+  { value: 'video', label: t("Teaching video"), icon: 'smart_display' },
+  { value: 'animation', label: t("Learning animation"), icon: 'animation' }
 ]
 
 const resourceStatuses = [
-  { value: 'published', label: 'Published' },
-  { value: 'reviewing', label: 'Under review' },
-  { value: 'processing', label: 'Processing' }
+  { value: 'published', label: t("Published") },
+  { value: 'reviewing', label: t("Under review") },
+  { value: 'processing', label: t("Processing") }
 ]
 
 function normalizeFilterUserId(value) {
@@ -600,12 +601,12 @@ function resetFilters() {
 
 function readableVideoStatus(status) {
   const normalized = String(status || '').toLowerCase()
-  if (normalized === 'completed') return 'Completed'
-  if (normalized === 'failed') return 'Unavailable'
-  if (normalized === 'processing') return 'Generating'
-  if (normalized === 'pending') return 'Queuing'
-  if (normalized === 'submitted') return 'Submitted'
-  return normalized || 'Waiting for generation'
+  if (normalized === 'completed') return t("Completed")
+  if (normalized === 'failed') return t("Unavailable")
+  if (normalized === 'processing') return t("Generating")
+  if (normalized === 'pending') return t("Queuing")
+  if (normalized === 'submitted') return t("Submitted")
+  return normalized || t("Waiting for generation")
 }
 
 function cardImageUrl(resource) {
@@ -642,31 +643,31 @@ function hasAnimationHtml(resource) {
 function resourceExcerpt(resource) {
   if (resource?.type === 'animation') {
     if (hasAnimationHtml(resource) && prefersReducedMotion.value) {
-      return 'Animation content is ready, Click on the card to play.'
+      return t("Animation content is ready, Click on the card to play.")
     }
     return cardAnimationHtml(resource)
-      ?'Self-contained HTML Animation, Click on the card to play.'
-      : 'Animation content is temporarily unavailable, Open details to view resource status.'
+      ?t("Self-contained HTML Animation, Click on the card to play.")
+      : t("Animation content is temporarily unavailable, Open details to view resource status.")
   }
   const excerpt = cleanAiDisplayText(resource.description || resource.content || '', {
     singleLine: true,
     maxLength: 128,
     keepCodeBlocks: false
   })
-  return excerpt || 'No abstract available yet'
+  return excerpt || t("No abstract available yet")
 }
 
 function quizTypeLabel(resource) {
   const value = resource.questionType || resource.quizType || resource.questionKind || resource.metadata?.questionType
   const labels = {
-    single_choice: 'Single choice',
-    multi_choice: 'Multiple choice',
-    fill_blank: 'Fill in the blank',
-    short_answer: 'Short answer',
-    code: 'Code question'
+    single_choice: t("Single choice"),
+    multi_choice: t("Multiple choice"),
+    fill_blank: t("Fill in the blank"),
+    short_answer: t("Short answer"),
+    code: t("Code question")
   }
   const normalized = String(value || '').trim().toLowerCase()
-  return labels[normalized] || (value ? String(value) : 'Open to view exercises')
+  return labels[normalized] || (value ? String(value) : t("Open to view exercises"))
 }
 
 function unavailablePreviewIcon(type) {
@@ -674,28 +675,28 @@ function unavailablePreviewIcon(type) {
 }
 
 function unavailablePreviewTitle(type) {
-  return ({ video: 'Video preview is not available yet', animation: 'Animation preview is not available yet', mindmap: 'Map preview is currently unavailable', image: 'Image preview is not available yet' })[type] || 'Resource preview is not available yet'
+  return ({ video: t("Video preview is not available yet"), animation: t("Animation preview is not available yet"), mindmap: t("Map preview is currently unavailable"), image: t("Image preview is not available yet") })[type] || t("Resource preview is not available yet")
 }
 
 function unavailablePreviewMessage(resource) {
-  if (isProcessing(resource)) return 'Resources are still being generated, A preview will be shown here when completed.'
+  if (isProcessing(resource)) return t("Resources are still being generated, A preview will be shown here when completed.")
   if (resource?.type === 'animation' && hasAnimationHtml(resource) && prefersReducedMotion.value) {
-    return 'Autoplay has been turned off based on system animation preferences, Click on the card to enter the animation.'
+    return t("Autoplay has been turned off based on system animation preferences, Click on the card to enter the animation.")
   }
   const status = resourceStatus(resource)
-  if (status === 'reviewing') return 'The resource is under review, It can be used after passing the review.'
-  if (status === 'failed') return 'This resource is currently unavailable, Hidden from resource list.'
-  return 'The current resource has no content or address available for card preview.'
+  if (status === 'reviewing') return t("The resource is under review, It can be used after passing the review.")
+  if (status === 'failed') return t("This resource is currently unavailable, Hidden from resource list.")
+  return t("The current resource has no content or address available for card preview.")
 }
 
 function resourceSummary(resource) {
   if (resource?.type === 'animation') {
     if (hasAnimationHtml(resource) && prefersReducedMotion.value) {
-      return 'Animation content is ready, Click on the card to play the full animation.'
+      return t("Animation content is ready, Click on the card to play the full animation.")
     }
     return cardAnimationHtml(resource) || cardAnimationPosterUrl(resource)
-      ?'Dynamic preview is ready, Click to play the full animation.'
-      : 'Animation content is temporarily unavailable, Open details to view resource status.'
+      ?t("Dynamic preview is ready, Click to play the full animation.")
+      : t("Animation content is temporarily unavailable, Open details to view resource status.")
   }
   const raw = cleanAiDisplayText(resource.description || resource.content || '', {
     singleLine: true,
@@ -705,32 +706,32 @@ function resourceSummary(resource) {
   if (raw) return raw
 
   const fallback = {
-    mindmap: cardImageUrl(resource) ?'Map preview is ready, Click to view the complete content.' : 'The map preview address is temporarily unavailable, Open details to view resource status.',
-    code: 'Code text is temporarily unavailable, Open details to view resource status.',
-    quiz: 'Exercise summary is not available yet, You can enter the details to view.',
-    video: isProcessing(resource) ?'Video is still being generated, A preview will be displayed when completed.' : (cardVideoUrl(resource) ?'Video preview is ready, Click to view.' : 'The video preview address is temporarily unavailable, You can check the status in the details.'),
+    mindmap: cardImageUrl(resource) ?t("Map preview is ready, Click to view the complete content.") : t("The map preview address is temporarily unavailable, Open details to view resource status."),
+    code: t("Code text is temporarily unavailable, Open details to view resource status."),
+    quiz: t("Exercise summary is not available yet, You can enter the details to view."),
+    video: isProcessing(resource) ?t("Video is still being generated, A preview will be displayed when completed.") : (cardVideoUrl(resource) ?t("Video preview is ready, Click to view.") : t("The video preview address is temporarily unavailable, You can check the status in the details.")),
     animation: cardAnimationHtml(resource) || cardAnimationPosterUrl(resource)
-      ?'Dynamic preview is ready, Click to play the full animation.'
-      : 'Animation content is temporarily unavailable, Open details to view resource status.',
-    article: 'Document summary is not available yet, You can enter the details to view the complete content.',
-    document: 'Document summary is not available yet, You can enter the details to view the complete content.',
-    image: cardImageUrl(resource) ?'Image preview is ready, Click to enlarge the view.' : 'The image preview address is temporarily unavailable, Open details to view resource status.'
+      ?t("Dynamic preview is ready, Click to play the full animation.")
+      : t("Animation content is temporarily unavailable, Open details to view resource status."),
+    article: t("Document summary is not available yet, You can enter the details to view the complete content."),
+    document: t("Document summary is not available yet, You can enter the details to view the complete content."),
+    image: cardImageUrl(resource) ?t("Image preview is ready, Click to enlarge the view.") : t("The image preview address is temporarily unavailable, Open details to view resource status.")
   }
 
-  return fallback[resource.type] || 'This resource can be clicked to view details.'
+  return fallback[resource.type] || t("This resource can be clicked to view details.")
 }
 
 function resourceStateLabel(resource) {
   const status = resourceStatus(resource)
   if (status === 'replaced') return ''
   const label = resourceStatuses.find(item => item.value === status)?.label
-  return label || 'Published'
+  return label || t("Published")
 }
 
 function codePreview(resource) {
   const content = String(resource.content || resource.description || '').trim()
   if (!content) {
-    return 'The code body is not generated'
+    return t("The code body is not generated")
   }
 
   const cleaned = content
@@ -742,7 +743,7 @@ function codePreview(resource) {
     .slice(0, 4)
     .join('\n')
 
-  return cleaned || 'The code body is not generated'
+  return cleaned || t("The code body is not generated")
 }
 
 function detailDisplayText(resource) {
@@ -778,9 +779,9 @@ async function loadResources() {
       .flatMap(result => normalizeRows(rowsOf(result)))
       .filter((item, index, list) => list.findIndex(entry => String(entry.id) === String(item.id)) === index)
   } catch (error) {
-    console.warn('Resource list loading failed', error)
+    console.warn(t("Resource list loading failed"), error)
     resourceSource.value = []
-    loadError.value = 'The resource list cannot be loaded temporarily., Please check the network or refresh again.'
+    loadError.value = t("The resource list cannot be loaded temporarily., Please check the network or refresh again.")
   } finally {
     loading.value = false
   }
@@ -861,7 +862,7 @@ async function confirmDelete() {
     else resourceSearchInput.value?.focus()
     lastDeleteTrigger = null
   } catch (error) {
-    deleteError.value = error?.message || 'Delete failed, Please try again later.'
+    deleteError.value = error?.message || t("Delete failed, Please try again later.")
   } finally {
     deletingResourceId.value = null
   }
@@ -897,8 +898,8 @@ async function openDetail(resource, preserveTriggerFocus = false) {
       startVideoPolling()
     }
   } catch (error) {
-    console.warn('Failed to load resource details', error)
-    detailError.value = 'The complete content of this resource is temporarily unavailable, Please try again later.'
+    console.warn(t("Failed to load resource details"), error)
+    detailError.value = t("The complete content of this resource is temporarily unavailable, Please try again later.")
   } finally {
     detailLoading.value = false
   }
@@ -980,7 +981,7 @@ async function refreshVideoStatus() {
       stopVideoPolling()
     }
   } catch (error) {
-    mediaStatus.value = error.message || 'Query failed'
+    mediaStatus.value = error.message || t("Query failed")
   }
 }
 

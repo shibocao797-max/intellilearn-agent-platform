@@ -3,50 +3,50 @@
     <div class="drawer-wrap">
       <div v-if="loading" class="drawer-loading">
         <i class="el-icon-loading"></i>
-        <span>Loading...</span>
+        <span>{{ $t('Loading...') }}</span>
       </div>
       <div v-else-if="!dataList.length" class="drawer-empty">
         <i class="el-icon-document"></i>
-        <div>No dictionary data yet</div>
+        <div>{{ $t('No dictionary data yet') }}</div>
       </div>
       <template v-else>
         <el-row :gutter="12" class="stat-row">
           <el-col :span="disabledCount > 0 ? 8 : 12">
             <div class="stat-card">
               <div class="stat-num">{{ dataList.length }}</div>
-              <div class="stat-label">Total entries</div>
+              <div class="stat-label">{{ $t('Total entries') }}</div>
             </div>
           </el-col>
           <el-col :span="disabledCount > 0 ? 8 : 12">
             <div class="stat-card">
               <div class="stat-num success">{{ normalCount }}</div>
-              <div class="stat-label">Active</div>
+              <div class="stat-label">{{ $t('Active') }}</div>
             </div>
           </el-col>
           <el-col :span="8" v-if="disabledCount > 0">
             <div class="stat-card">
               <div class="stat-num danger">{{ disabledCount }}</div>
-              <div class="stat-label">Disabled</div>
+              <div class="stat-label">{{ $t('Disabled') }}</div>
             </div>
           </el-col>
         </el-row>
         <div v-for="item in dataList" :key="item.dictCode" class="dict-item">
           <div class="dict-cell">
-            <div class="dict-cell-key">tag</div>
+            <div class="dict-cell-key">{{ $t('tag') }}</div>
             <div class="dict-cell-val">
               <el-tag v-if="item.listClass && item.listClass !== 'default'" :type="item.listClass === 'primary' ? '' : item.listClass" size="small">{{ item.dictLabel }}</el-tag>
               <span v-else>{{ item.dictLabel }}</span>
             </div>
           </div>
           <div class="dict-cell">
-            <div class="dict-cell-key">key value</div>
+            <div class="dict-cell-key">{{ $t('key value') }}</div>
             <div class="dict-cell-val">{{ item.dictValue }}</div>
           </div>
           <div class="dict-cell">
-            <div class="dict-cell-key">Status</div>
+            <div class="dict-cell-key">{{ $t('Status') }}</div>
             <div class="dict-cell-val">
               <el-tag :type="item.status === '0' ? 'success' : 'danger'" size="small">
-                {{ item.status === '0' ? 'Active' : 'Disabled' }}
+                {{ item.status === '0' ? $t('Active') : $t('Disabled') }}
               </el-tag>
             </div>
           </div>

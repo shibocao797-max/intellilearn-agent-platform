@@ -3,29 +3,29 @@
     <el-row>
       <el-col :span="12">
         <el-form-item prop="tplCategory">
-          <span slot="label">Generate template</span>
+          <span slot="label">{{ $t('Generate template') }}</span>
           <el-select v-model="info.tplCategory" @change="tplSelectChange">
-            <el-option label="Single table（Add, delete, modify and check）" value="crud" />
-            <el-option label="Tree table（Add, delete, modify and check）" value="tree" />
-            <el-option label="Master and child table（Add, delete, modify and check）" value="sub" />
+            <el-option :label="$t('Single table（Add, delete, modify and check）')" value="crud" />
+            <el-option :label="$t('Tree table（Add, delete, modify and check）')" value="tree" />
+            <el-option :label="$t('Master and child table（Add, delete, modify and check）')" value="sub" />
           </el-select>
         </el-form-item>
       </el-col>
       <el-col :span="12">
         <el-form-item prop="tplWebType">
-          <span slot="label">Front-end type</span>
+          <span slot="label">{{ $t('Front-end type') }}</span>
           <el-select v-model="info.tplWebType">
-            <el-option label="Vue2 Element UI Template" value="element-ui" />
-            <el-option label="Vue3 Element Plus Template" value="element-plus" />
-            <el-option label="Vue3 Element Plus TypeScript Template" value="element-plus-typescript" />
+            <el-option :label="$t('Vue2 Element UI Template')" value="element-ui" />
+            <el-option :label="$t('Vue3 Element Plus Template')" value="element-plus" />
+            <el-option :label="$t('Vue3 Element Plus TypeScript Template')" value="element-plus-typescript" />
           </el-select>
         </el-form-item>
       </el-col>
       <el-col :span="12">
         <el-form-item prop="packageName">
           <span slot="label">
-            Generate package path
-            <el-tooltip content="Java package for generated code, for example com.ruoyi.system" placement="top">
+            {{ $t('Generate package path') }}
+            <el-tooltip :content="$t('Java package for generated code, for example com.ruoyi.system')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
@@ -36,8 +36,8 @@
       <el-col :span="12">
         <el-form-item prop="moduleName">
           <span slot="label">
-            Generate module name
-            <el-tooltip content="Module name, for example system" placement="top">
+            {{ $t('Generate module name') }}
+            <el-tooltip :content="$t('Module name, for example system')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
@@ -48,8 +48,8 @@
       <el-col :span="12">
         <el-form-item prop="businessName">
           <span slot="label">
-            Generate business name
-            <el-tooltip content="Feature identifier, for example user" placement="top">
+            {{ $t('Generate business name') }}
+            <el-tooltip :content="$t('Feature identifier, for example user')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
@@ -60,8 +60,8 @@
       <el-col :span="12">
         <el-form-item prop="functionName">
           <span slot="label">
-            Generate function name
-            <el-tooltip content="Class description, for example User" placement="top">
+            {{ $t('Generate function name') }}
+            <el-tooltip :content="$t('Class description, for example User')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
@@ -72,44 +72,44 @@
       <el-col :span="12">
         <el-form-item prop="formColNum">
           <span slot="label">
-            Form layout
-            <el-tooltip content="Select the grid layout of the form" placement="top">
+            {{ $t('Form layout') }}
+            <el-tooltip :content="$t('Select the grid layout of the form')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
           <el-select v-model="info.formColNum">
-            <el-option label="Single column" :value="1" />
-            <el-option label="Double column" :value="2" />
-            <el-option label="Three columns" :value="3" />
+            <el-option :label="$t('Single column')" :value="1" />
+            <el-option :label="$t('Double column')" :value="2" />
+            <el-option :label="$t('Three columns')" :value="3" />
           </el-select>
         </el-form-item>
       </el-col>
 
       <el-col :span="12">
         <el-form-item prop="genView">
-          <span slot="label">Extended functions</span>
-          <el-checkbox v-model="info.view">Generate details page</el-checkbox>
+          <span slot="label">{{ $t('Extended functions') }}</span>
+          <el-checkbox v-model="info.view">{{ $t('Generate details page') }}</el-checkbox>
         </el-form-item>
       </el-col>
 
       <el-col :span="12">
         <el-form-item prop="genType">
           <span slot="label">
-            How to generate code
-            <el-tooltip content="Download a ZIP archive or generate files in a custom directory" placement="top">
+            {{ $t('How to generate code') }}
+            <el-tooltip :content="$t('Download a ZIP archive or generate files in a custom directory')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-radio v-model="info.genType" label="0">zip Compressed package</el-radio>
-          <el-radio v-model="info.genType" label="1">Custom path</el-radio>
+          <el-radio v-model="info.genType" label="0">{{ $t('zip Compressed package') }}</el-radio>
+          <el-radio v-model="info.genType" label="1">{{ $t('Custom path') }}</el-radio>
         </el-form-item>
       </el-col>
 
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            Parent menu
-            <el-tooltip content="Parent menu for generated pages, for example System management" placement="top">
+            {{ $t('Parent menu') }}
+            <el-tooltip :content="$t('Parent menu for generated pages, for example System management')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
@@ -119,7 +119,7 @@
             :options="menus"
             :normalizer="normalizer"
             :show-count="true"
-            placeholder="Please select system menu"
+            :placeholder="$t('Please select system menu')"
           />
         </el-form-item>
       </el-col>
@@ -127,19 +127,19 @@
       <el-col :span="24" v-if="info.genType == '1'">
         <el-form-item prop="genPath">
           <span slot="label">
-            Custom path
-            <el-tooltip content="Absolute output directory. Leave blank to use the current web project directory." placement="top">
+            {{ $t('Custom path') }}
+            <el-tooltip :content="$t('Absolute output directory. Leave blank to use the current web project directory.')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
           <el-input v-model="info.genPath">
             <el-dropdown slot="append">
               <el-button type="primary">
-                Quick selection of recent paths
+                {{ $t('Quick selection of recent paths') }}
                 <i class="el-icon-arrow-down el-icon--right"></i>
               </el-button>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item @click.native="info.genPath = '/'">Restore default build base path</el-dropdown-item>
+                <el-dropdown-item @click.native="info.genPath = '/'">{{ $t('Restore default build base path') }}</el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
           </el-input>
@@ -148,16 +148,16 @@
     </el-row>
 
     <el-row v-show="info.tplCategory == 'tree'">
-      <h4 class="form-header">Other information</h4>
+      <h4 class="form-header">{{ $t('Other information') }}</h4>
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            Tree encoding field
-            <el-tooltip content="Tree node ID column, for example dept_id" placement="top">
+            {{ $t('Tree encoding field') }}
+            <el-tooltip :content="$t('Tree node ID column, for example dept_id')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-select v-model="info.treeCode" placeholder="Select">
+          <el-select v-model="info.treeCode" :placeholder="$t('Select')">
             <el-option
               v-for="(column, index) in info.columns"
               :key="index"
@@ -170,12 +170,12 @@
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            Tree parent encoding field
-            <el-tooltip content="Parent node ID column, for example parent_id" placement="top">
+            {{ $t('Tree parent encoding field') }}
+            <el-tooltip :content="$t('Parent node ID column, for example parent_id')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-select v-model="info.treeParentCode" placeholder="Select">
+          <el-select v-model="info.treeParentCode" :placeholder="$t('Select')">
             <el-option
               v-for="(column, index) in info.columns"
               :key="index"
@@ -188,12 +188,12 @@
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            Tree name field
-            <el-tooltip content="Tree node label column, for example dept_name" placement="top">
+            {{ $t('Tree name field') }}
+            <el-tooltip :content="$t('Tree node label column, for example dept_name')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-select v-model="info.treeName" placeholder="Select">
+          <el-select v-model="info.treeName" :placeholder="$t('Select')">
             <el-option
               v-for="(column, index) in info.columns"
               :key="index"
@@ -205,16 +205,16 @@
       </el-col>
     </el-row>
     <el-row v-show="info.tplCategory == 'sub'">
-      <h4 class="form-header">Related information</h4>
+      <h4 class="form-header">{{ $t('Related information') }}</h4>
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            The table name of the associated subtable
-            <el-tooltip content="Related child table, for example sys_user" placement="top">
+            {{ $t('The table name of the associated subtable') }}
+            <el-tooltip :content="$t('Related child table, for example sys_user')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-select v-model="info.subTableName" placeholder="Select" @change="subSelectChange">
+          <el-select v-model="info.subTableName" :placeholder="$t('Select')" @change="subSelectChange">
             <el-option
               v-for="(table, index) in tables"
               :key="index"
@@ -227,12 +227,12 @@
       <el-col :span="12">
         <el-form-item>
           <span slot="label">
-            The foreign key name associated with the subtable
-            <el-tooltip content="Child table foreign key, for example user_id" placement="top">
+            {{ $t('The foreign key name associated with the subtable') }}
+            <el-tooltip :content="$t('Child table foreign key, for example user_id')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
           </span>
-          <el-select v-model="info.subTableFkName" placeholder="Select">
+          <el-select v-model="info.subTableFkName" :placeholder="$t('Select')">
             <el-option
               v-for="(column, index) in subColumns"
               :key="index"
@@ -247,6 +247,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
@@ -271,19 +273,19 @@ export default {
       subColumns: [],
       rules: {
         tplCategory: [
-          { required: true, message: "Please select a generation template", trigger: "blur" }
+          { required: true, message: t("Please select a generation template"), trigger: "blur" }
         ],
         packageName: [
-          { required: true, message: "Please enter the generated package path", trigger: "blur" }
+          { required: true, message: t("Please enter the generated package path"), trigger: "blur" }
         ],
         moduleName: [
-          { required: true, message: "Please enter the generated module name", trigger: "blur" }
+          { required: true, message: t("Please enter the generated module name"), trigger: "blur" }
         ],
         businessName: [
-          { required: true, message: "Please enter the generated business name", trigger: "blur" }
+          { required: true, message: t("Please enter the generated business name"), trigger: "blur" }
         ],
         functionName: [
-          { required: true, message: "Please enter the generated function name", trigger: "blur" }
+          { required: true, message: t("Please enter the generated function name"), trigger: "blur" }
         ]
       }
     }

@@ -17,13 +17,13 @@
       v-if="!disabled"
     >
       <!-- Upload button -->
-      <el-button size="mini" type="primary">Select file</el-button>
+      <el-button size="mini" type="primary">{{ $t('Select file') }}</el-button>
       <!-- Upload tips -->
       <div class="el-upload__tip" slot="tip" v-if="showTip">
-        Upload requirements:
-        <template v-if="fileSize"> Maximum size: <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
-        <template v-if="fileType"> Accepted formats: <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
-        files
+        {{ $t('Upload requirements:') }}
+        <template v-if="fileSize"> {{ $t('Maximum size:') }} <b style="color: #f56c6c">{{ fileSize }}MB</b> </template>
+        <template v-if="fileType"> {{ $t('Accepted formats:') }} <b style="color: #f56c6c">{{ fileType.join("/") }}</b> </template>
+        {{ $t('files') }}
       </div>
     </el-upload>
 
@@ -34,7 +34,7 @@
           <span class="el-icon-document"> {{ getFileName(file.name) }} </span>
         </el-link>
         <div class="ele-upload-list__item-content-action">
-          <el-link :underline="false" @click="handleDelete(index)" type="danger" v-if="!disabled">Delete</el-link>
+          <el-link :underline="false" @click="handleDelete(index)" type="danger" v-if="!disabled">{{ $t('Delete') }}</el-link>
         </div>
       </li>
     </transition-group>
@@ -42,6 +42,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { getToken } from "@/utils/auth"
 import Sortable from 'sortablejs'
 
@@ -156,34 +158,34 @@ export default {
         const fileExt = fileName[fileName.length - 1]
         const isTypeOk = this.fileType.indexOf(fileExt) >= 0
         if (!isTypeOk) {
-          this.$modal.msgError(`Unsupported file type. Upload a ${this.fileType.join("/")} file.`)
+          this.$modal.msgError(t('Unsupported file type. Upload a {formats} file.', { formats: this.fileType.join("/") }))
           return false
         }
       }
       // Check whether the file name contains special characters
       if (file.name.includes(',')) {
-        this.$modal.msgError('File names cannot contain commas.')
+        this.$modal.msgError(t('File names cannot contain commas.'))
         return false
       }
       // Check file size
       if (this.fileSize) {
         const isLt = file.size / 1024 / 1024 < this.fileSize
         if (!isLt) {
-          this.$modal.msgError(`Upload file size cannot exceed ${this.fileSize} MB!`)
+          this.$modal.msgError(t('Upload file size cannot exceed {size} MB.', { size: this.fileSize }))
           return false
         }
       }
-      this.$modal.loading("Uploading file...")
+      this.$modal.loading(t("Uploading file..."))
       this.number++
       return true
     },
     // Number of files exceeded
     handleExceed() {
-      this.$modal.msgError(`The number of uploaded files cannot exceed ${this.limit} !`)
+      this.$modal.msgError(t('The number of uploaded files cannot exceed {limit}.', { limit: this.limit }))
     },
     // Upload failed
     handleUploadError(err) {
-      this.$modal.msgError("File upload failed. Try again.")
+      this.$modal.msgError(t("File upload failed. Try again."))
       this.$modal.closeLoading()
     },
     // Upload success callback

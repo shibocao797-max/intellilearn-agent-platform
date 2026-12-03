@@ -1,19 +1,19 @@
 <template>
-  <header class="auth-topbar" aria-label="IntelliLearn Workspace">
-    <RouterLink class="auth-brand" to="/login" aria-label="IntelliLearn Workspace">
+  <header class="auth-topbar" :aria-label="$t('IntelliLearn Workspace')">
+    <RouterLink class="auth-brand" to="/login" :aria-label="$t('IntelliLearn Workspace')">
       <span class="auth-brand-mark">
         <img :src="brandLogo" alt="" aria-hidden="true" />
       </span>
       <span class="auth-brand-copy">
         <strong>IntelliLearn</strong>
-        <small>Learning workspace</small>
+        <small>{{ $t('Learning workspace') }}</small>
       </span>
     </RouterLink>
 
     <p class="auth-switch">
-      <span>{{ isRegister ?'Already have an account?' : 'New here?' }}</span>
+      <span>{{ isRegister ?$t("Already have an account?") : $t("New here?") }}</span>
       <RouterLink :to="{ name: isRegister ?'login' : 'register' }">
-        {{ isRegister ?'Sign in' : 'Create account' }}
+        {{ isRegister ?$t('Sign in') : $t('Create account') }}
       </RouterLink>
     </p>
   </header>

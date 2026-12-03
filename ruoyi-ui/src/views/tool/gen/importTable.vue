@@ -1,35 +1,35 @@
 <template>
   <!-- Import table -->
-  <el-dialog title="Import table" :visible.sync="visible" width="800px" top="5vh" append-to-body>
+  <el-dialog :title="$t('Import table')" :visible.sync="visible" width="800px" top="5vh" append-to-body>
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true">
-      <el-form-item label="Table name" prop="tableName">
+      <el-form-item :label="$t('Table name')" prop="tableName">
         <el-input
           v-model="queryParams.tableName"
-          placeholder="Please enter the table name"
+          :placeholder="$t('Please enter the table name')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Table description" prop="tableComment">
+      <el-form-item :label="$t('Table description')" prop="tableComment">
         <el-input
           v-model="queryParams.tableComment"
-          placeholder="Please enter a table description"
+          :placeholder="$t('Please enter a table description')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
     <el-row>
       <el-table @row-click="clickRow" ref="table" :data="dbTableList" @selection-change="handleSelectionChange" height="260px">
         <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column prop="tableName" label="Table name" :show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="tableComment" label="Table description" :show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="createTime" label="Created at"></el-table-column>
-        <el-table-column prop="updateTime" label="Update time"></el-table-column>
+        <el-table-column prop="tableName" :label="$t('Table name')" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="tableComment" :label="$t('Table description')" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="createTime" :label="$t('Created at')"></el-table-column>
+        <el-table-column prop="updateTime" :label="$t('Update time')"></el-table-column>
       </el-table>
       <pagination
         v-show="total>0"
@@ -40,13 +40,15 @@
       />
     </el-row>
     <div slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handleImportTable">Confirm </el-button>
-      <el-button @click="visible = false">Cancel </el-button>
+      <el-button type="primary" @click="handleImportTable">{{ $t('Confirm') }} </el-button>
+      <el-button @click="visible = false">{{ $t('Cancel') }} </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listDbTable, importTable } from "@/api/tool/gen"
 export default {
   data() {
@@ -104,7 +106,7 @@ export default {
     handleImportTable() {
       const tableNames = this.tables.join(",")
       if (tableNames == "") {
-        this.$modal.msgError("Please select the table to import")
+        this.$modal.msgError(t("Please select the table to import"))
         return
       }
       importTable({ tables: tableNames, tplWebType: 'element-ui' }).then(res => {

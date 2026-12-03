@@ -3,13 +3,13 @@
     <div class="left-board">
       <div class="logo-wrapper">
         <div class="logo">
-          <img :src="logo" alt="logo"> Form Generator
+          <img :src="logo" alt="logo"> {{ $t('Form Generator') }}
         </div>
       </div>
       <el-scrollbar class="left-scrollbar">
         <div class="components-list">
           <div class="components-title">
-            <svg-icon icon-class="component" />Input component
+            <svg-icon icon-class="component" />{{ $t('Input component') }}
           </div>
           <draggable
             class="components-draggable"
@@ -31,7 +31,7 @@
             </div>
           </draggable>
           <div class="components-title">
-            <svg-icon icon-class="component" />Selective components
+            <svg-icon icon-class="component" />{{ $t('Selective components') }}
           </div>
           <draggable
             class="components-draggable"
@@ -55,7 +55,7 @@
             </div>
           </draggable>
           <div class="components-title">
-            <svg-icon icon-class="component" /> Layout components
+            <svg-icon icon-class="component" /> {{ $t('Layout components') }}
           </div>
           <draggable
             class="components-draggable" :list="layoutComponents"
@@ -79,13 +79,13 @@
     <div class="center-board">
       <div class="action-bar">
         <el-button icon="el-icon-download" type="text" @click="download">
-          Export vue Document
+          {{ $t('Export vue Document') }}
         </el-button>
         <el-button class="copy-btn-main" icon="el-icon-document-copy" type="text" @click="copy">
-          Copy code
+          {{ $t('Copy code') }}
         </el-button>
         <el-button class="delete-btn" icon="el-icon-delete" type="text" @click="empty">
-          Clear
+          {{ $t('Clear') }}
         </el-button>
       </div>
       <el-scrollbar class="center-scrollbar">
@@ -111,7 +111,7 @@
               />
             </draggable>
             <div v-show="!drawingList.length" class="empty-info">
-              Drag or click components from the left to design the form
+              {{ $t('Drag or click components from the left to design the form') }}
             </div>
           </el-form>
         </el-row>
@@ -127,7 +127,7 @@
 
     <code-type-dialog
       :visible.sync="dialogVisible"
-      title="Select build type"
+      :title="$t('Select build type')"
       :show-file-name="showFileName"
       @confirm="generate"
     />
@@ -136,6 +136,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import draggable from 'vuedraggable'
 import beautifier from 'js-beautify'
 import ClipboardJS from 'clipboard'
@@ -216,15 +218,15 @@ export default {
       text: trigger => {
         const codeStr = this.generateCode()
         this.$notify({
-          title: 'Success',
-          message: 'Code copied to clipboard.',
+          title: t('Success'),
+          message: t('Code copied to clipboard.'),
           type: 'success'
         })
         return codeStr
       }
     })
     clipboard.on('error', e => {
-      this.$message.error('Code copy failed')
+      this.$message.error(t('Code copy failed'))
     })
   },
   beforeDestroy() {
@@ -288,7 +290,7 @@ export default {
       document.getElementById('copyNode').click()
     },
     empty() {
-      this.$confirm('Clear all components?', 'Tips', { type: 'warning' }).then(
+      this.$confirm(t('Clear all components?'), t('Tips'), { type: 'warning' }).then(
         () => {
           this.drawingList = []
           cleanDrawingDefaultValue()

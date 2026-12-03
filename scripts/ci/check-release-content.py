@@ -26,6 +26,10 @@ ENCODED_CODEPOINT = re.compile(
     r"|&#[xX]([0-9a-fA-F]+);|&#([0-9]+);"
 )
 COMPATIBILITY_FILE = "scripts/ci/english-compatibility.json"
+LOCALE_RESOURCES = {
+    "edu-ai-vue3/src/locales/zh-CN.json",
+    "ruoyi-ui/src/locales/zh-CN.json",
+}
 TRACKED_ENV_ALLOWLIST = {
     ".env.example",
     "edu-ai-vue3/.env.development",
@@ -95,6 +99,15 @@ def approved_compatibility_lines():
     }
 
 
+def unique_locale_object(pairs):
+    catalog = {}
+    for key, value in pairs:
+        if key in catalog:
+            raise ValueError("locale resources require unique keys")
+        catalog[key] = value
+    return catalog
+
+
 def inspect_files(root, paths):
     violations = []
     compatibility = approved_compatibility_lines()
@@ -111,7 +124,17 @@ def inspect_files(root, paths):
                 violations.append(f"{normalized}: public text must be valid UTF-8")
             continue
 
-        if is_public_english_content(normalized) and HAN.search(content):
+        if normalized in LOCALE_RESOURCES:
+            try:
+                catalog = json.loads(content, object_pairs_hook=unique_locale_object)
+                if not isinstance(catalog, dict) or not all(
+                    key and not HAN.search(key) and isinstance(value, str)
+                    for key, value in catalog.items()
+                ):
+                    raise ValueError("locale resources require English keys and string values")
+            except (ValueError, TypeError):
+                violations.append(f"{normalized}: locale resource must be a flat JSON object with unique English keys and string values")
+        elif is_public_english_content(normalized) and HAN.search(content):
             violations.append(f"{normalized}: non-English characters found in public content")
         if is_public_english_content(normalized) and normalized != COMPATIBILITY_FILE:
             approved = compatibility.get(normalized, set())

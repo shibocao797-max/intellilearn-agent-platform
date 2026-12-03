@@ -2,13 +2,13 @@
   <section class="wrong-panel" aria-labelledby="wrong-title">
     <header class="panel-header">
       <div>
-        <p class="section-kicker">Review mistakes</p>
-        <h1 id="wrong-title">Practice what needs another try</h1>
-        <p>Your latest incorrect answers appear here. Answer correctly to remove a question from this list.</p>
+        <p class="section-kicker">{{ $t('Review mistakes') }}</p>
+        <h1 id="wrong-title">{{ $t('Practice what needs another try') }}</h1>
+        <p>{{ $t('Your latest incorrect answers appear here. Answer correctly to remove a question from this list.') }}</p>
       </div>
       <button class="ghost-button compact" type="button" :disabled="loading" @click="$emit('refresh')">
         <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-        Refresh
+        {{ $t('Refresh') }}
       </button>
     </header>
 
@@ -18,65 +18,65 @@
 
     <p v-else-if="error" class="panel-message error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('refresh')">Retry</button>
+      <button type="button" @click="$emit('refresh')">{{ $t('Retry') }}</button>
     </p>
 
     <div v-else-if="!rows.length" class="empty-state">
       <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-      <h2>No questions to review</h2>
-      <p>Questions you miss during practice will appear here.</p>
-      <button class="primary-button empty-action" type="button" @click="$emit('open-bank')">Open question bank</button>
+      <h2>{{ $t('No questions to review') }}</h2>
+      <p>{{ $t('Questions you miss during practice will appear here.') }}</p>
+      <button class="primary-button empty-action" type="button" @click="$emit('open-bank')">{{ $t('Open question bank') }}</button>
     </div>
 
     <template v-else>
       <div class="list-toolbar">
-        <span>Questions to review: {{ total }}</span>
-        <span>Select questions for a review session</span>
+        <span>{{ $t('Questions to review:') }} {{ total }}</span>
+        <span>{{ $t('Select questions for a review session') }}</span>
       </div>
-      <div class="wrong-list" aria-label="Questions to review">
+      <div class="wrong-list" :aria-label="$t('Questions to review')">
         <article v-for="question in rows" :key="question.id" class="wrong-row" :class="{ selected: selectedIds.includes(question.id) }">
           <label class="row-selector">
             <input :checked="selectedIds.includes(question.id)" type="checkbox" :value="question.id" @change="$emit('toggle', question.id)">
-            <span class="sr-only">Select this question for review</span>
+            <span class="sr-only">{{ $t('Select this question for review') }}</span>
           </label>
           <div class="row-main">
             <div class="row-meta">
               <span>{{ typeLabel(question.questionType) }}</span>
-              <span v-if="question.wrongCount">Incorrect attempts: {{ question.wrongCount }}</span>
-              <span v-if="question.lastWrongAt">Last incorrect answer: {{ dateLabel(question.lastWrongAt) }}</span>
+              <span v-if="question.wrongCount">{{ $t('Incorrect attempts:') }} {{ question.wrongCount }}</span>
+              <span v-if="question.lastWrongAt">{{ $t('Last incorrect answer:') }} {{ dateLabel(question.lastWrongAt) }}</span>
             </div>
-            <h2>{{ question.stem || 'Question unavailable' }}</h2>
+            <h2>{{ question.stem || $t('Question unavailable') }}</h2>
           </div>
           <button class="row-add" type="button" :aria-pressed="selectedIds.includes(question.id)" @click="$emit('toggle', question.id)">
             <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ?'check_circle' : 'add_circle' }}</span>
-            {{ selectedIds.includes(question.id) ?'Selected' : 'Add to review' }}
+            {{ selectedIds.includes(question.id) ?$t('Selected') : $t("Add to review") }}
           </button>
         </article>
       </div>
 
-      <nav v-if="total > pageSize" class="pagination" aria-label="Wrong question pagination">
-        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">Previous page</button>
-        <span>Page {{ pageNum }} of {{ pageCount }}</span>
-        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">Next page</button>
+      <nav v-if="total > pageSize" class="pagination" :aria-label="$t('Wrong question pagination')">
+        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">{{ $t('Previous page') }}</button>
+        <span>{{ $t('Page {0} of {1}', [pageNum, pageCount]) }}</span>
+        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">{{ $t('Next page') }}</button>
       </nav>
     </template>
 
-    <aside v-if="selectedIds.length" class="selection-basket" aria-label="Selected review questions">
+    <aside v-if="selectedIds.length" class="selection-basket" :aria-label="$t('Selected review questions')">
       <div>
-        <strong>Questions selected: {{ selectedIds.length }}</strong>
-        <span>You can save and resume your review session.</span>
+        <strong>{{ $t('Questions selected:') }} {{ selectedIds.length }}</strong>
+        <span>{{ $t('You can save and resume your review session.') }}</span>
       </div>
       <p v-if="activeSession?.id || !canCreate" class="session-guard" :class="{ error: creationError }" role="status">
-        <span v-if="activeSession?.id">An unfinished practice session is available.</span>
-        <span v-else-if="creationChecking">Checking practice status.</span>
-        <span v-else>{{ creationError || 'A review session cannot be created right now.' }}</span>
-        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
-        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
+        <span v-if="activeSession?.id">{{ $t('An unfinished practice session is available.') }}</span>
+        <span v-else-if="creationChecking">{{ $t('Checking practice status.') }}</span>
+        <span v-else>{{ creationError || $t('A review session cannot be created right now.') }}</span>
+        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">{{ $t('Resume practice') }}</button>
+        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">{{ $t('Retry') }}</button>
       </p>
       <div>
-        <button class="text-action" type="button" @click="$emit('clear-selection')">Clear</button>
-        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?'Start new practice' : 'Start review'">
-          {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Start review' }}
+        <button class="text-action" type="button" @click="$emit('clear-selection')">{{ $t('Clear') }}</button>
+        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?$t('Start new practice') : $t(&quot;Start review&quot;)">
+          {{ starting ?$t('Creating') : activeSession?.id ?$t('Start new practice') : $t("Start review") }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
@@ -85,6 +85,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -108,7 +109,7 @@ function requestStart() {
   const selected = [...props.selectedIds]
   emit(props.activeSession?.id ?'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'WRONG' } : selected)
 }
-function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
+function typeLabel(value) { return ({ single_choice: t("Single choice"), multi_choice: t("Multiple choice"), fill_blank: t("Fill in the blank"), short_answer: t("Short answer"), code: t("Code question") }[String(value || '').toLowerCase()] || t("Practice questions")) }
 function dateLabel(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? String(value) : `${date.getMonth() + 1}/${date.getDate()}` }
 </script>
 

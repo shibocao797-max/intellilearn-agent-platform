@@ -49,7 +49,7 @@ public class ReadingExpandAgent implements ResourceGenAgent {
         String evidence = knowledgeTool.retrieveForPrompt(state.userMessage() + "\n" + state.entitiesJson(), 5);
         return String.format("""
             You are an expert curator of educational resources. Design a further-reading list for the topic based on the student profile.
-            Write all generated prose in English.
+            Write learner-facing prose in Simplified Chinese unless the user explicitly requests another language. Preserve exact source titles and URLs.
 
             ## Student profile
             %s

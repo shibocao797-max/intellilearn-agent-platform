@@ -100,7 +100,7 @@ public class ProfileUpdateAgent implements EduAgent {
     private String buildExtractionPrompt(String existProfile, String recentContext) {
         return String.format("""
             You are an expert learning-profile analyst. Incrementally extract learner characteristics from the conversation.
-            Write extracted descriptions and evidence explanations in English. Preserve the specified JSON keys and enum values.
+            Write extracted descriptions and evidence explanations in Simplified Chinese unless the user explicitly requests another language. Preserve the specified JSON keys and enum values.
 
             ## Existing profile
             %s

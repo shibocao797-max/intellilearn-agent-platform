@@ -1,24 +1,24 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="Announcement title" prop="noticeTitle">
+      <el-form-item :label="$t('Announcement title')" prop="noticeTitle">
         <el-input
           v-model="queryParams.noticeTitle"
-          placeholder="Please enter the announcement title"
+          :placeholder="$t('Please enter the announcement title')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Operator" prop="createBy">
+      <el-form-item :label="$t('Operator')" prop="createBy">
         <el-input
           v-model="queryParams.createBy"
-          placeholder="Please enter the operator"
+          :placeholder="$t('Please enter the operator')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Type" prop="noticeType">
-        <el-select v-model="queryParams.noticeType" placeholder="Announcement type" clearable>
+      <el-form-item :label="$t('Type')" prop="noticeType">
+        <el-select v-model="queryParams.noticeType" :placeholder="$t('Announcement type')" clearable>
           <el-option
             v-for="dict in dict.type.sys_notice_type"
             :key="dict.value"
@@ -28,8 +28,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -42,7 +42,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:notice:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -53,7 +53,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:notice:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -64,36 +64,36 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:notice:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="No." align="center" prop="noticeId" width="100" />
-      <el-table-column label="Announcement title" align="center" :show-overflow-tooltip="true">
+      <el-table-column :label="$t('No.')" align="center" prop="noticeId" width="100" />
+      <el-table-column :label="$t('Announcement title')" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.noticeTitle }}</a>
         </template>
       </el-table-column>
-      <el-table-column label="Announcement type" align="center" prop="noticeType" width="100">
+      <el-table-column :label="$t('Announcement type')" align="center" prop="noticeType" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_notice_type" :value="scope.row.noticeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="Status" align="center" prop="status" width="100">
+      <el-table-column :label="$t('Status')" align="center" prop="status" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_notice_status" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Creator" align="center" prop="createBy" width="100" />
-      <el-table-column label="Created at" align="center" prop="createTime" width="100">
+      <el-table-column :label="$t('Creator')" align="center" prop="createBy" width="100" />
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" width="100">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -101,21 +101,21 @@
             icon="el-icon-user"
             @click="handleReadUsers(scope.row)"
             v-hasPermi="['system:notice:list']"
-          >Read User</el-button>
+          >{{ $t('Read User') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:notice:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:notice:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -133,13 +133,13 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Announcement title" prop="noticeTitle">
-              <el-input v-model="form.noticeTitle" placeholder="Please enter the announcement title" />
+            <el-form-item :label="$t('Announcement title')" prop="noticeTitle">
+              <el-input v-model="form.noticeTitle" :placeholder="$t('Please enter the announcement title')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Announcement type" prop="noticeType">
-              <el-select v-model="form.noticeType" placeholder="Please select announcement type">
+            <el-form-item :label="$t('Announcement type')" prop="noticeType">
+              <el-select v-model="form.noticeType" :placeholder="$t('Please select announcement type')">
                 <el-option
                   v-for="dict in dict.type.sys_notice_type"
                   :key="dict.value"
@@ -150,7 +150,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="Status">
+            <el-form-item :label="$t('Status')">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in dict.type.sys_notice_status"
@@ -161,15 +161,15 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="Content">
+            <el-form-item :label="$t('Content')">
               <editor v-model="form.noticeContent" :min-height="192"/>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
 
@@ -179,6 +179,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import NoticeDetailView from "@/layout/components/HeaderNotice/DetailView"
 import ReadUsersDialog from "./ReadUsers"
 import { listNotice, getNotice, delNotice, addNotice, updateNotice } from "@/api/system/notice"
@@ -220,10 +222,10 @@ export default {
       // Form validation
       rules: {
         noticeTitle: [
-          { required: true, message: "Announcement title cannot be empty", trigger: "blur" }
+          { required: true, message: t("Announcement title cannot be empty"), trigger: "blur" }
         ],
         noticeType: [
-          { required: true, message: "Announcement type cannot be empty", trigger: "change" }
+          { required: true, message: t("Announcement type cannot be empty"), trigger: "change" }
         ]
       }
     }
@@ -277,7 +279,7 @@ export default {
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "Add announcement"
+      this.title = t("Add announcement")
     },
     /** Edit action */
     handleUpdate(row) {
@@ -286,7 +288,7 @@ export default {
       getNotice(noticeId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "Modification announcement"
+        this.title = t("Modification announcement")
       })
     },
     /** Submit action */
@@ -295,13 +297,13 @@ export default {
         if (valid) {
           if (this.form.noticeId != undefined) {
             updateNotice(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addNotice(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -320,11 +322,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const noticeIds = row.noticeId || this.ids
-      this.$modal.confirm('Delete announcements with IDs "' + noticeIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete announcements with IDs "{ids}"?', { ids: noticeIds })).then(function() {
         return delNotice(noticeIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     }
   }

@@ -1,78 +1,78 @@
 <template>
   <div class="app-container tree-sidebar-manage-wrap">
-    <tree-panel title="Organizational Structure" :tree-data="deptOptions" search-placeholder="Please enter the department name" storage-key="dept-sidebar-width" :defaultExpandAll="true" @node-click="handleNodeClick" @refresh="getDeptTree" ref="deptTreeRef" />
+    <tree-panel :title="$t('Organizational Structure')" :tree-data="deptOptions" :search-placeholder="$t('Please enter the department name')" storage-key="dept-sidebar-width" :defaultExpandAll="true" @node-click="handleNodeClick" @refresh="getDeptTree" ref="deptTreeRef" />
     <div class="tree-sidebar-content">
       <div class="content-inner">
         <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-          <el-form-item label="Username" prop="userName">
-            <el-input v-model="queryParams.userName" placeholder="Enter username" clearable style="width: 240px" @keyup.enter.native="handleQuery" />
+          <el-form-item :label="$t('Username')" prop="userName">
+            <el-input v-model="queryParams.userName" :placeholder="$t('Enter username')" clearable style="width: 240px" @keyup.enter.native="handleQuery" />
           </el-form-item>
-          <el-form-item label="Phone number" prop="phonenumber">
-            <el-input v-model="queryParams.phonenumber" placeholder="Please enter your mobile phone number" clearable style="width: 240px" @keyup.enter.native="handleQuery" />
+          <el-form-item :label="$t('Phone number')" prop="phonenumber">
+            <el-input v-model="queryParams.phonenumber" :placeholder="$t('Please enter your mobile phone number')" clearable style="width: 240px" @keyup.enter.native="handleQuery" />
           </el-form-item>
-          <el-form-item label="Status" prop="status">
-            <el-select v-model="queryParams.status" placeholder="User status" clearable style="width: 240px">
+          <el-form-item :label="$t('Status')" prop="status">
+            <el-select v-model="queryParams.status" :placeholder="$t('User status')" clearable style="width: 240px">
               <el-option v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="Created at">
-            <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange" range-separator="-" start-placeholder="Start date" end-placeholder="End date"></el-date-picker>
+          <el-form-item :label="$t('Created at')">
+            <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange" range-separator="-" :start-placeholder="$t('Start date')" :end-placeholder="$t('End date')"></el-date-picker>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
           </el-form-item>
         </el-form>
 
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['system:user:add']">Add</el-button>
+            <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['system:user:add']">{{ $t('Add') }}</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate" v-hasPermi="['system:user:edit']">Edit</el-button>
+            <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate" v-hasPermi="['system:user:edit']">{{ $t('Edit') }}</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete" v-hasPermi="['system:user:remove']">Delete</el-button>
+            <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete" v-hasPermi="['system:user:remove']">{{ $t('Delete') }}</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport" v-hasPermi="['system:user:import']">Import</el-button>
+            <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport" v-hasPermi="['system:user:import']">{{ $t('Import') }}</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['system:user:export']">Export</el-button>
+            <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['system:user:export']">{{ $t('Export') }}</el-button>
           </el-col>
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
         </el-row>
 
         <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="50" align="center" />
-          <el-table-column label="User ID" align="center" key="userId" prop="userId" v-if="columns.userId.visible" />
-          <el-table-column label="Username" align="center" key="userName" v-if="columns.userName.visible" :show-overflow-tooltip="true">
+          <el-table-column :label="$t('User ID')" align="center" key="userId" prop="userId" v-if="columns.userId.visible" />
+          <el-table-column :label="$t('Username')" align="center" key="userName" v-if="columns.userName.visible" :show-overflow-tooltip="true">
             <template slot-scope="scope">
               <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.userName }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="Display name" align="center" key="nickName" prop="nickName" v-if="columns.nickName.visible" :show-overflow-tooltip="true" />
-          <el-table-column label="Department" align="center" key="deptName" prop="dept.deptName" v-if="columns.deptName.visible" :show-overflow-tooltip="true" />
-          <el-table-column label="Phone number" align="center" key="phonenumber" prop="phonenumber" v-if="columns.phonenumber.visible" width="120" />
-          <el-table-column label="Status" align="center" key="status" v-if="columns.status.visible">
+          <el-table-column :label="$t('Display name')" align="center" key="nickName" prop="nickName" v-if="columns.nickName.visible" :show-overflow-tooltip="true" />
+          <el-table-column :label="$t('Department')" align="center" key="deptName" prop="dept.deptName" v-if="columns.deptName.visible" :show-overflow-tooltip="true" />
+          <el-table-column :label="$t('Phone number')" align="center" key="phonenumber" prop="phonenumber" v-if="columns.phonenumber.visible" width="120" />
+          <el-table-column :label="$t('Status')" align="center" key="status" v-if="columns.status.visible">
             <template slot-scope="scope">
               <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
             </template>
           </el-table-column>
-          <el-table-column label="Created at" align="center" prop="createTime" v-if="columns.createTime.visible" width="160">
+          <el-table-column :label="$t('Created at')" align="center" prop="createTime" v-if="columns.createTime.visible" width="160">
             <template slot-scope="scope">
               <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="Actions" align="center" width="160" class-name="small-padding fixed-width">
+          <el-table-column :label="$t('Actions')" align="center" width="160" class-name="small-padding fixed-width">
             <template slot-scope="scope" v-if="scope.row.userId !== 1">
-              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:user:edit']">Edit</el-button>
-              <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['system:user:remove']">Delete</el-button>
+              <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:user:edit']">{{ $t('Edit') }}</el-button>
+              <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['system:user:remove']">{{ $t('Delete') }}</el-button>
               <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['system:user:resetPwd', 'system:user:edit']">
-                <el-button size="mini" type="text" icon="el-icon-d-arrow-right">More</el-button>
+                <el-button size="mini" type="text" icon="el-icon-d-arrow-right">{{ $t('More') }}</el-button>
                 <el-dropdown-menu slot="dropdown">
-                  <el-dropdown-item command="handleResetPwd" icon="el-icon-key" v-hasPermi="['system:user:resetPwd']">Reset password</el-dropdown-item>
-                  <el-dropdown-item command="handleAuthRole" icon="el-icon-circle-check" v-hasPermi="['system:user:edit']">Assign roles</el-dropdown-item>
+                  <el-dropdown-item command="handleResetPwd" icon="el-icon-key" v-hasPermi="['system:user:resetPwd']">{{ $t('Reset password') }}</el-dropdown-item>
+                  <el-dropdown-item command="handleAuthRole" icon="el-icon-circle-check" v-hasPermi="['system:user:edit']">{{ $t('Assign roles') }}</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </template>
@@ -87,50 +87,50 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Display name" prop="nickName">
-              <el-input v-model="form.nickName" placeholder="Enter a display name" maxlength="30" />
+            <el-form-item :label="$t('Display name')" prop="nickName">
+              <el-input v-model="form.nickName" :placeholder="$t('Enter a display name')" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Department" prop="deptId">
-              <treeselect v-model="form.deptId" :options="enabledDeptOptions" :show-count="true" placeholder="Please select the department you belong to." />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="Phone number" prop="phonenumber">
-              <el-input v-model="form.phonenumber" placeholder="Please enter your mobile phone number" maxlength="11" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="Email" prop="email">
-              <el-input v-model="form.email" placeholder="Please enter your email address" maxlength="50" />
+            <el-form-item :label="$t('Department')" prop="deptId">
+              <treeselect v-model="form.deptId" :options="enabledDeptOptions" :show-count="true" :placeholder="$t('Please select the department you belong to.')" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="Username" prop="userName">
-              <el-input v-model="form.userName" placeholder="Enter username" maxlength="30" />
+            <el-form-item :label="$t('Phone number')" prop="phonenumber">
+              <el-input v-model="form.phonenumber" :placeholder="$t('Please enter your mobile phone number')" maxlength="11" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="User password" prop="password" :rules="pwdValidator">
-              <el-input v-model="form.password" placeholder="Please enter user password" type="password" maxlength="20" show-password />
+            <el-form-item :label="$t('Email')" prop="email">
+              <el-input v-model="form.email" :placeholder="$t('Please enter your email address')" maxlength="50" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="User gender">
-              <el-select v-model="form.sex" placeholder="Please select gender">
+            <el-form-item v-if="form.userId == undefined" :label="$t('Username')" prop="userName">
+              <el-input v-model="form.userName" :placeholder="$t('Enter username')" maxlength="30" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item v-if="form.userId == undefined" :label="$t('User password')" prop="password" :rules="pwdValidator">
+              <el-input v-model="form.password" :placeholder="$t('Please enter user password')" type="password" maxlength="20" show-password />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item :label="$t('User gender')">
+              <el-select v-model="form.sex" :placeholder="$t('Please select gender')">
                 <el-option v-for="dict in dict.type.sys_user_sex" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Status">
+            <el-form-item :label="$t('Status')">
               <el-radio-group v-model="form.status">
                 <el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio>
               </el-radio-group>
@@ -139,15 +139,15 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Position">
-              <el-select v-model="form.postIds" multiple placeholder="Please select a position">
+            <el-form-item :label="$t('Position')">
+              <el-select v-model="form.postIds" multiple :placeholder="$t('Please select a position')">
                 <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId" :disabled="item.status == 1" ></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Role">
-              <el-select v-model="form.roleIds" multiple placeholder="Please select a role">
+            <el-form-item :label="$t('Role')">
+              <el-select v-model="form.roleIds" multiple :placeholder="$t('Please select a role')">
                 <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId" :disabled="item.status == 1"></el-option>
               </el-select>
             </el-form-item>
@@ -155,26 +155,28 @@
         </el-row>
         <el-row>
           <el-col :span="24">
-            <el-form-item label="Notes">
-              <el-input v-model="form.remark" type="textarea" placeholder="Enter content"></el-input>
+            <el-form-item :label="$t('Notes')">
+              <el-input v-model="form.remark" type="textarea" :placeholder="$t('Enter content')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
 
     <!-- User details drawer -->
     <user-view-drawer ref="userViewRef" />
     <!-- User import dialog box -->
-    <excel-import-dialog ref="importUserRef" title="User import" action="/system/user/importData" template-action="/system/user/importTemplate" template-file-name="user_template" update-support-label="Update existing users" @success="getList" />
+    <excel-import-dialog ref="importUserRef" :title="$t('User import')" action="/system/user/importData" template-action="/system/user/importTemplate" template-file-name="user_template" :update-support-label="$t('Update existing users')" @success="getList" />
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
@@ -233,34 +235,34 @@ export default {
       },
       // column information
       columns: {
-        userId: { label: 'User ID', visible: true },
-        userName: { label: 'Username', visible: true },
-        nickName: { label: 'Display name', visible: true },
-        deptName: { label: 'Department', visible: true },
-        phonenumber: { label: 'Phone number', visible: true },
-        status: { label: 'Status', visible: true },
-        createTime: { label: 'Created at', visible: true }
+        userId: { label: t('User ID'), visible: true },
+        userName: { label: t('Username'), visible: true },
+        nickName: { label: t('Display name'), visible: true },
+        deptName: { label: t('Department'), visible: true },
+        phonenumber: { label: t('Phone number'), visible: true },
+        status: { label: t('Status'), visible: true },
+        createTime: { label: t('Created at'), visible: true }
       },
       // Form validation
       rules: {
         userName: [
-          { required: true, message: "Username cannot be empty", trigger: "blur" },
-          { min: 2, max: 20, message: 'Username length must be between 2 and 20  between', trigger: 'blur' }
+          { required: true, message: t("Username cannot be empty"), trigger: "blur" },
+          { min: 2, max: 20, message: t('Username length must be between 2 and 20  between'), trigger: 'blur' }
         ],
         nickName: [
-          { required: true, message: "User nickname cannot be empty", trigger: "blur" }
+          { required: true, message: t("User nickname cannot be empty"), trigger: "blur" }
         ],
         email: [
           {
             type: "email",
-            message: "Please enter the correct email address",
+            message: t("Please enter the correct email address"),
             trigger: ["blur", "change"]
           }
         ],
         phonenumber: [
           {
             pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-            message: "Please enter the correct mobile phone number",
+            message: t("Please enter the correct mobile phone number"),
             trigger: "blur"
           }
         ]
@@ -310,11 +312,11 @@ export default {
     },
     // User status modification
     handleStatusChange(row) {
-      let text = row.status === "0" ? "Enable" : "Disable"
-      this.$modal.confirm(text + ' user "' + row.userName + '"?').then(function() {
+      const action = row.status === "0" ? t('Enable') : t('Disable')
+      this.$modal.confirm(t('{action} user "{name}"?', { action, name: row.userName })).then(function() {
         return changeUserStatus(row.userId, row.status)
       }).then(() => {
-        this.$modal.msgSuccess("User status updated")
+        this.$modal.msgSuccess(t("User status updated"))
       }).catch(function() {
         row.status = row.status === "0" ? "1" : "0"
       })
@@ -381,7 +383,7 @@ export default {
         this.postOptions = response.posts
         this.roleOptions = response.roles
         this.open = true
-        this.title = "Add user"
+        this.title = t("Add user")
         this.form.password = this.initPassword
       })
     },
@@ -396,20 +398,21 @@ export default {
         this.$set(this.form, "postIds", response.postIds)
         this.$set(this.form, "roleIds", response.roleIds)
         this.open = true
-        this.title = "Modify user"
+        this.title = t("Modify user")
         this.form.password = ""
       })
     },
     /** Reset password button operation New password for */
     handleResetPwd(row) {
-      this.$prompt(`Enter a new password for "${row.userName}"`, "Reset password", {
-        confirmButtonText: "Confirm",
-        cancelButtonText: "Cancel",
+      this.$prompt(t('Enter a new password for "{name}"', { name: row.userName }), t("Reset password"), {
+        confirmButtonText: t("Confirm"),
+        cancelButtonText: t("Cancel"),
         closeOnClickModal: false,
+        inputType: 'password',
         inputValidator: this.pwdPromptValidator
       }).then(({ value }) => {
         resetUserPwd(row.userId, value).then(() => {
-          this.$modal.msgSuccess("Password updated. New password: " + value)
+          this.$modal.msgSuccess(t('Password updated successfully.'))
         })
       }).catch(() => {})
     },
@@ -424,13 +427,13 @@ export default {
         if (valid) {
           if (this.form.userId != undefined) {
             updateUser(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addUser(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -441,11 +444,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const userIds = row.userId || this.ids
-      this.$modal.confirm('Delete users with IDs "' + userIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete users with IDs "{ids}"?', { ids: userIds })).then(function() {
         return delUser(userIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Export action */

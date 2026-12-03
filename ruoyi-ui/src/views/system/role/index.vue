@@ -1,28 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch">
-      <el-form-item label="Character name" prop="roleName">
+      <el-form-item :label="$t('Character name')" prop="roleName">
         <el-input
           v-model="queryParams.roleName"
-          placeholder="Enter the role name"
+          :placeholder="$t('Enter the role name')"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Permission key" prop="roleKey">
+      <el-form-item :label="$t('Permission key')" prop="roleKey">
         <el-input
           v-model="queryParams.roleKey"
-          placeholder="Enter a role key"
+          :placeholder="$t('Enter a role key')"
           clearable
           style="width: 240px"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Status" prop="status">
+      <el-form-item :label="$t('Status')" prop="status">
         <el-select
           v-model="queryParams.status"
-          placeholder="Character status"
+          :placeholder="$t('Character status')"
           clearable
           style="width: 240px"
         >
@@ -34,20 +34,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="Created at">
+      <el-form-item :label="$t('Created at')">
         <el-date-picker
           v-model="dateRange"
           style="width: 240px"
           value-format="yyyy-MM-dd"
           type="daterange"
           range-separator="-"
-          start-placeholder="Start date"
-          end-placeholder="End date"
+          :start-placeholder="$t('Start date')"
+          :end-placeholder="$t('End date')"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -60,7 +60,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:role:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -71,7 +71,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:role:edit']"
-        >Edit</el-button>
+        >{{ $t('Edit') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -82,7 +82,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:role:remove']"
-        >Delete</el-button>
+        >{{ $t('Delete') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -92,18 +92,18 @@
           size="mini"
           @click="handleExport"
           v-hasPermi="['system:role:export']"
-        >Export</el-button>
+        >{{ $t('Export') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="role number" prop="roleId" width="120" />
-      <el-table-column label="Character name" prop="roleName" :show-overflow-tooltip="true" width="150" />
-      <el-table-column label="Permission key" prop="roleKey" :show-overflow-tooltip="true" width="150" />
-      <el-table-column label="Display order" prop="roleSort" width="100" />
-      <el-table-column label="Status" align="center" width="100">
+      <el-table-column :label="$t('role number')" prop="roleId" width="120" />
+      <el-table-column :label="$t('Character name')" prop="roleName" :show-overflow-tooltip="true" width="150" />
+      <el-table-column :label="$t('Permission key')" prop="roleKey" :show-overflow-tooltip="true" width="150" />
+      <el-table-column :label="$t('Display order')" prop="roleSort" width="100" />
+      <el-table-column :label="$t('Status')" align="center" width="100">
         <template slot-scope="scope">
           <el-switch
             v-model="scope.row.status"
@@ -113,12 +113,12 @@
           ></el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="Created at" align="center" prop="createTime" width="180">
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope" v-if="scope.row.roleId !== 1">
           <el-button
             size="mini"
@@ -126,21 +126,21 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:role:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:role:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
           <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['system:role:edit']">
-            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">More</el-button>
+            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">{{ $t('More') }}</el-button>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item command="handleDataScope" icon="el-icon-circle-check"
-                v-hasPermi="['system:role:edit']">Data permissions</el-dropdown-item>
+                v-hasPermi="['system:role:edit']">{{ $t('Data permissions') }}</el-dropdown-item>
               <el-dropdown-item command="handleAuthUser" icon="el-icon-user"
-                v-hasPermi="['system:role:edit']">Assign users</el-dropdown-item>
+                v-hasPermi="['system:role:edit']">{{ $t('Assign users') }}</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
         </template>
@@ -158,22 +158,22 @@
     <!-- Add or modify role configuration dialog box -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="Character name" prop="roleName">
-          <el-input v-model="form.roleName" placeholder="Enter the role name" />
+        <el-form-item :label="$t('Character name')" prop="roleName">
+          <el-input v-model="form.roleName" :placeholder="$t('Enter the role name')" />
         </el-form-item>
         <el-form-item prop="roleKey">
           <span slot="label">
-            <el-tooltip content="Permission characters defined in the controller，e.g.：@PreAuthorize(`@ss.hasRole('admin')`)" placement="top">
+            <el-tooltip :content="$t('Permission characters defined in the controller，e.g.：@PreAuthorize(`@ss.hasRole(\u0027admin\u0027)`)')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
-            Permission key
+            {{ $t('Permission key') }}
           </span>
-          <el-input v-model="form.roleKey" placeholder="Enter a role key" />
+          <el-input v-model="form.roleKey" :placeholder="$t('Enter a role key')" />
         </el-form-item>
-        <el-form-item label="Role order" prop="roleSort">
+        <el-form-item :label="$t('Role order')" prop="roleSort">
           <el-input-number v-model="form.roleSort" controls-position="right" :min="0" />
         </el-form-item>
-        <el-form-item label="Status">
+        <el-form-item :label="$t('Status')">
           <el-radio-group v-model="form.status">
             <el-radio
               v-for="dict in dict.type.sys_normal_disable"
@@ -182,10 +182,10 @@
             >{{dict.label}}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="Menu permissions">
-          <el-checkbox v-model="menuExpand" @change="handleCheckedTreeExpand($event, 'menu')">Expand/collapse</el-checkbox>
-          <el-checkbox v-model="menuNodeAll" @change="handleCheckedTreeNodeAll($event, 'menu')">Select all/Select none</el-checkbox>
-          <el-checkbox v-model="form.menuCheckStrictly" @change="handleCheckedTreeConnect($event, 'menu')">Cascade selection</el-checkbox>
+        <el-form-item :label="$t('Menu permissions')">
+          <el-checkbox v-model="menuExpand" @change="handleCheckedTreeExpand($event, 'menu')">{{ $t('Expand/collapse') }}</el-checkbox>
+          <el-checkbox v-model="menuNodeAll" @change="handleCheckedTreeNodeAll($event, 'menu')">{{ $t('Select all/Select none') }}</el-checkbox>
+          <el-checkbox v-model="form.menuCheckStrictly" @change="handleCheckedTreeConnect($event, 'menu')">{{ $t('Cascade selection') }}</el-checkbox>
           <el-tree
             class="tree-border"
             :data="menuOptions"
@@ -193,30 +193,30 @@
             ref="menu"
             node-key="id"
             :check-strictly="!form.menuCheckStrictly"
-            empty-text="Loading，Please wait"
-            :props="defaultProps"
+            :empty-text="$t('Loading，Please wait')"
+            :props="menuProps"
           ></el-tree>
         </el-form-item>
-        <el-form-item label="Notes">
-          <el-input v-model="form.remark" type="textarea" placeholder="Enter content"></el-input>
+        <el-form-item :label="$t('Notes')">
+          <el-input v-model="form.remark" type="textarea" :placeholder="$t('Enter content')"></el-input>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
 
     <!-- Assign role data permissions dialog box -->
     <el-dialog :title="title" :visible.sync="openDataScope" width="500px" append-to-body>
       <el-form :model="form" label-width="80px">
-        <el-form-item label="Character name">
+        <el-form-item :label="$t('Character name')">
           <el-input v-model="form.roleName" :disabled="true" />
         </el-form-item>
-        <el-form-item label="Permission key">
+        <el-form-item :label="$t('Permission key')">
           <el-input v-model="form.roleKey" :disabled="true" />
         </el-form-item>
-        <el-form-item label="Scope of authority">
+        <el-form-item :label="$t('Scope of authority')">
           <el-select v-model="form.dataScope" @change="dataScopeSelectChange">
             <el-option
               v-for="item in dataScopeOptions"
@@ -226,10 +226,10 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="Data permissions" v-show="form.dataScope == 2">
-          <el-checkbox v-model="deptExpand" @change="handleCheckedTreeExpand($event, 'dept')">Expand/collapse</el-checkbox>
-          <el-checkbox v-model="deptNodeAll" @change="handleCheckedTreeNodeAll($event, 'dept')">Select all/Select none</el-checkbox>
-          <el-checkbox v-model="form.deptCheckStrictly" @change="handleCheckedTreeConnect($event, 'dept')">Cascade selection</el-checkbox>
+        <el-form-item :label="$t('Data permissions')" v-show="form.dataScope == 2">
+          <el-checkbox v-model="deptExpand" @change="handleCheckedTreeExpand($event, 'dept')">{{ $t('Expand/collapse') }}</el-checkbox>
+          <el-checkbox v-model="deptNodeAll" @change="handleCheckedTreeNodeAll($event, 'dept')">{{ $t('Select all/Select none') }}</el-checkbox>
+          <el-checkbox v-model="form.deptCheckStrictly" @change="handleCheckedTreeConnect($event, 'dept')">{{ $t('Cascade selection') }}</el-checkbox>
           <el-tree
             class="tree-border"
             :data="deptOptions"
@@ -238,20 +238,22 @@
             ref="dept"
             node-key="id"
             :check-strictly="!form.deptCheckStrictly"
-            empty-text="Loading，Please wait"
+            :empty-text="$t('Loading，Please wait')"
             :props="defaultProps"
           ></el-tree>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitDataScope">Confirm </el-button>
-        <el-button @click="cancelDataScope">Cancel </el-button>
+        <el-button type="primary" @click="submitDataScope">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancelDataScope">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listRole, getRole, delRole, addRole, updateRole, dataScope, changeRoleStatus, deptTreeSelect } from "@/api/system/role"
 import { treeselect as menuTreeselect, roleMenuTreeselect } from "@/api/system/menu"
 
@@ -290,23 +292,23 @@ export default {
       dataScopeOptions: [
         {
           value: "1",
-          label: "All records"
+          label: t("All records")
         },
         {
           value: "2",
-          label: "Custom departments"
+          label: t("Custom departments")
         },
         {
           value: "3",
-          label: "This department only"
+          label: t("This department only")
         },
         {
           value: "4",
-          label: "This department and its subdepartments"
+          label: t("This department and its subdepartments")
         },
         {
           value: "5",
-          label: "Own records only"
+          label: t("Own records only")
         }
       ],
       // Menu list
@@ -327,16 +329,20 @@ export default {
         children: "children",
         label: "label"
       },
+      menuProps: {
+        children: "children",
+        label: data => t(data.label)
+      },
       // Form validation
       rules: {
         roleName: [
-          { required: true, message: "Role name cannot be empty", trigger: "blur" }
+          { required: true, message: t("Role name cannot be empty"), trigger: "blur" }
         ],
         roleKey: [
-          { required: true, message: "Role key is required", trigger: "blur" }
+          { required: true, message: t("Role key is required"), trigger: "blur" }
         ],
         roleSort: [
-          { required: true, message: "Role order cannot be empty", trigger: "blur" }
+          { required: true, message: t("Role order cannot be empty"), trigger: "blur" }
         ]
       }
     }
@@ -395,11 +401,11 @@ export default {
     },
     // Character status modification
     handleStatusChange(row) {
-      let text = row.status === "0" ? "Enable" : "Disable"
-      this.$modal.confirm(text + ' role "' + row.roleName + '"?').then(function() {
+      const action = row.status === "0" ? t('Enable') : t('Disable')
+      this.$modal.confirm(t('{action} role "{name}"?', { action, name: row.roleName })).then(function() {
         return changeRoleStatus(row.roleId, row.status)
       }).then(() => {
-        this.$modal.msgSuccess("Role status updated")
+        this.$modal.msgSuccess(t("Role status updated"))
       }).catch(function() {
         row.status = row.status === "0" ? "1" : "0"
       })
@@ -502,7 +508,7 @@ export default {
       this.reset()
       this.getMenuTreeselect()
       this.open = true
-      this.title = "Add role"
+      this.title = t("Add role")
     },
     /** Edit action */
     handleUpdate(row) {
@@ -523,7 +529,7 @@ export default {
           })
         })
       })
-      this.title = "Modify role"
+      this.title = t("Modify role")
     },
     /** Select role permission range to trigger */
     dataScopeSelectChange(value) {
@@ -544,7 +550,7 @@ export default {
           })
         })
       })
-      this.title = "Assign data permissions"
+      this.title = t("Assign data permissions")
     },
     /** Assign user actions */
     handleAuthUser(row) {
@@ -558,14 +564,14 @@ export default {
           if (this.form.roleId != undefined) {
             this.form.menuIds = this.getMenuAllCheckedKeys()
             updateRole(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             this.form.menuIds = this.getMenuAllCheckedKeys()
             addRole(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -578,7 +584,7 @@ export default {
       if (this.form.roleId != undefined) {
         this.form.deptIds = this.getDeptAllCheckedKeys()
         dataScope(this.form).then(() => {
-          this.$modal.msgSuccess("Updated successfully")
+          this.$modal.msgSuccess(t("Updated successfully"))
           this.openDataScope = false
           this.getList()
         })
@@ -587,11 +593,11 @@ export default {
     /** Delete action */
     handleDelete(row) {
       const roleIds = row.roleId || this.ids
-      this.$modal.confirm('Delete roles with IDs "' + roleIds + '"?').then(function() {
+      this.$modal.confirm(t('Delete roles with IDs "{ids}"?', { ids: roleIds })).then(function() {
         return delRole(roleIds)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     },
     /** Export action */

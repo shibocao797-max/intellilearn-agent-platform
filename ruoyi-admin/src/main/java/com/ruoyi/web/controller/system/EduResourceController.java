@@ -1,5 +1,7 @@
 package com.ruoyi.web.controller.system;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -15,6 +17,7 @@ import com.ruoyi.common.annotation.RateLimiter;
 import com.ruoyi.common.enums.LimitType;
 
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -26,6 +29,11 @@ import java.util.Map;
 @RestController
 @RequestMapping("/edu/resource")
 public class EduResourceController extends BaseController {
+
+    private static final String ANIMATION_CONTENT_SECURITY_POLICY =
+            "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; "
+            + "style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; "
+            + "base-uri 'none'; form-action 'none'";
 
     @Autowired
     private EduResourceMapper eduResourceMapper;
@@ -139,16 +147,23 @@ public class EduResourceController extends BaseController {
         Long currentUserId = SecurityUtils.getUserId();
         EduResource res = eduResourceMapper.selectResourceByIdAndUserId(id, currentUserId);
         if (isHiddenFromUser(res)) {
-            return ResponseEntity.status(404).contentType(MediaType.TEXT_PLAIN).body("Resource not found or access denied");
+            return animationResponse(404, MediaType.TEXT_PLAIN, "Resource not found or access denied");
         }
         if (!"animation".equals(res.getType()) || res.getContent() == null
-                || !res.getContent().toLowerCase().contains("<!doctype html")) {
-            return ResponseEntity.status(400).contentType(MediaType.TEXT_PLAIN).body("This resource is not a playable animation");
+                || !res.getContent().toLowerCase(Locale.ROOT).contains("<!doctype html")) {
+            return animationResponse(400, MediaType.TEXT_PLAIN, "This resource is not a playable animation");
         }
-        return ResponseEntity.ok()
-                .contentType(MediaType.TEXT_HTML)
+        return animationResponse(200, MediaType.TEXT_HTML, UserFacingTextSanitizer.sanitize(res.getContent()));
+    }
+
+    private ResponseEntity<String> animationResponse(int status, MediaType contentType, String body) {
+        return ResponseEntity.status(status)
+                .contentType(contentType)
                 .header("X-Content-Type-Options", "nosniff")
-                .body(UserFacingTextSanitizer.sanitize(res.getContent()));
+                .header("Content-Security-Policy", ANIMATION_CONTENT_SECURITY_POLICY)
+                .header("Cache-Control", "no-store")
+                .header("Referrer-Policy", "no-referrer")
+                .body(body);
     }
 
     /**
@@ -157,7 +172,7 @@ public class EduResourceController extends BaseController {
     @GetMapping("/video/{videoId}/status")
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP)
     public AjaxResult videoStatus(@PathVariable String videoId,
-                                  @RequestParam(required = false) Long resourceId,
+                                  @RequestParam Long resourceId,
                                   @RequestParam(defaultValue = "1") Integer attempts,
                                   @RequestParam(defaultValue = "2000") Long intervalMs) {
         if (agnesMediaClient == null) {
@@ -167,36 +182,57 @@ public class EduResourceController extends BaseController {
             Long currentUserId = SecurityUtils.getUserId();
             EduResource ownedResource = resourceId == null ? null
                     : eduResourceMapper.selectResourceByIdAndUserId(resourceId, currentUserId);
-            if (resourceId != null && isHiddenFromUser(ownedResource)) {
+            if (isHiddenFromUser(ownedResource)) {
+                return error("Resource not found or access denied");
+            }
+            String boundVideoId = getBoundVideoId(ownedResource);
+            if (boundVideoId == null || !boundVideoId.equals(videoId)) {
                 return error("Resource not found or access denied");
             }
             int safeAttempts = Math.max(1, Math.min(10, attempts == null ? 1 : attempts));
             long safeIntervalMs = Math.max(0L, Math.min(10000L, intervalMs == null ? 2000L : intervalMs));
-            var status = agnesMediaClient.pollVideoStatus(videoId, safeAttempts, safeIntervalMs);
+            Map<String, Object> status = new LinkedHashMap<>();
+            agnesMediaClient.pollVideoStatus(boundVideoId, safeAttempts, safeIntervalMs)
+                    .forEach((key, value) -> status.put(key, UserFacingTextSanitizer.sanitizeValue(value)));
+            // A provider response cannot remove or replace the validated resource binding.
+            status.put("videoId", boundVideoId);
             Object videoUrl = status.get("videoUrl");
             boolean completed = "completed".equals(String.valueOf(status.get("status")));
             boolean failed = "failed".equals(String.valueOf(status.get("status")));
             boolean hasVideoUrl = videoUrl != null && !String.valueOf(videoUrl).isBlank();
             boolean resourceUpdated = false;
-            if (resourceId != null && resourceTool != null) {
+            if (resourceTool != null) {
                 if (completed && hasVideoUrl) {
-                    resourceUpdated = resourceTool.updateMediaResult(resourceId,
-                            com.alibaba.fastjson2.JSON.toJSONString(status),
+                    resourceUpdated = resourceTool.updateOwnedVideoResult(resourceId, currentUserId,
+                            JSON.toJSONString(status),
                             String.valueOf(videoUrl),
                             null,
                             com.ruoyi.system.ai.tool.ResourceTool.STATUS_ACTIVE);
                 } else if (failed) {
-                    resourceUpdated = resourceTool.updateMediaResult(resourceId,
-                            com.alibaba.fastjson2.JSON.toJSONString(status),
+                    resourceUpdated = resourceTool.updateOwnedVideoResult(resourceId, currentUserId,
+                            JSON.toJSONString(status),
                             null,
                             null,
                             com.ruoyi.system.ai.tool.ResourceTool.STATUS_REJECTED);
                 }
             }
             status.put("resourceUpdated", resourceUpdated);
-            return success(UserFacingTextSanitizer.sanitizeValue(status));
+            return success(status);
         } catch (Exception e) {
             return error("Failed to retrieve video status. Please try again later");
+        }
+    }
+
+    private String getBoundVideoId(EduResource resource) {
+        if (!"video".equals(resource.getType()) || resource.getContent() == null) {
+            return null;
+        }
+        try {
+            JSONObject content = JSON.parseObject(resource.getContent());
+            Object binding = content == null ? null : content.get("videoId");
+            return binding instanceof String id && !id.isBlank() ? id : null;
+        } catch (RuntimeException ignored) {
+            return null;
         }
     }
 

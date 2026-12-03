@@ -1,25 +1,25 @@
 <template>
   <div class="errPage-container">
     <el-button icon="arrow-left" class="pan-back-btn" @click="back">
-      Return
+      {{ $t('Return') }}
     </el-button>
     <el-row>
       <el-col :span="12">
         <h1 class="text-jumbo text-ginormous">
-          401 Error!
+          {{ $t('401 Error!') }}
         </h1>
-        <h2>You do not have access rights！</h2>
-        <h6>You do not have permission to access this page. Return to the dashboard.</h6>
+        <h2>{{ $t('You do not have access rights！') }}</h2>
+        <h6>{{ $t('You do not have permission to access this page. Return to the dashboard.') }}</h6>
         <ul class="list-unstyled">
           <li class="link-type">
             <router-link to="/">
-              Return to home page
+              {{ $t('Return to home page') }}
             </router-link>
           </li>
         </ul>
       </el-col>
       <el-col :span="12">
-        <img :src="errGif" width="313" height="428" alt="Girl has dropped her ice cream.">
+        <img :src="errGif" width="313" height="428" :alt="$t('Girl has dropped her ice cream.')">
       </el-col>
     </el-row>
   </div>

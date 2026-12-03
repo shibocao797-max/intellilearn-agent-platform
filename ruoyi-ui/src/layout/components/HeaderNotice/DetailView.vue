@@ -1,20 +1,20 @@
 <template>
-  <el-drawer title="Announcement details" :visible.sync="visible" direction="rtl" size="50%" append-to-body :before-close="handleClose" custom-class="notice-detail-drawer">
+  <el-drawer :title="$t('Announcement details')" :visible.sync="visible" direction="rtl" size="50%" append-to-body :before-close="handleClose" custom-class="notice-detail-drawer">
     <div v-loading="loading" class="notice-detail-drawer__body">
       <div v-if="!detail" class="notice-empty">
         <i class="el-icon-document"></i>
-        <span>No data yet</span>
+        <span>{{ $t('No data yet') }}</span>
       </div>
       <div v-else class="notice-page">
         <div class="notice-type-wrap">
           <span v-if="detail.noticeType === '1'" class="notice-type-tag type-notify">
-            <i class="el-icon-bell"></i> Notifications
+            <i class="el-icon-bell"></i> {{ $t('Notifications') }}
           </span>
           <span v-else-if="detail.noticeType === '2'" class="notice-type-tag type-announce">
-            <i class="el-icon-message"></i> Announcement
+            <i class="el-icon-message"></i> {{ $t('Announcement') }}
           </span>
           <span v-else class="notice-type-tag type-notify">
-            <i class="el-icon-document"></i> Message
+            <i class="el-icon-document"></i> {{ $t('Message') }}
           </span>
         </div>
 
@@ -31,7 +31,7 @@
           </span>
           <span class="meta-item">
             <span :class="['status-dot', isStatusNormal ? 'status-ok' : 'status-off']"></span>
-            <span>{{ isStatusNormal ? 'Active' : 'Closed' }}</span>
+            <span>{{ isStatusNormal ? $t('Active') : $t('Closed') }}</span>
           </span>
         </div>
 
@@ -44,7 +44,7 @@
         <div class="notice-body">
           <div v-if="hasContent" class="notice-content" v-html="safeNoticeContent" />
           <div v-else class="notice-empty notice-empty--inner">
-            <i class="el-icon-document"></i> No content yet
+            <i class="el-icon-document"></i> {{ $t('No content yet') }}
           </div>
         </div>
       </div>

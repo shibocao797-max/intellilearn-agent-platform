@@ -20,7 +20,7 @@
         @contextmenu.prevent.native="openMenu(tag, $event)"
       >
         <svg-icon v-if="tagsIcon && tag.meta && tag.meta.icon && tag.meta.icon !== '#'" :icon-class="tag.meta.icon" style="margin-right: 3px;" />
-        {{ tag.title }}
+        {{ $t(tag.title) }}
         <span v-if="!isAffix(tag)" class="el-icon-close" @click.prevent.stop="closeSelectedTag(tag)" />
       </router-link>
     </scroll-pane>
@@ -36,31 +36,31 @@
         <i class="el-icon-arrow-down" />
       </span>
       <el-dropdown-menu slot="dropdown" class="tags-dropdown-menu">
-        <el-dropdown-item v-if="!isAffix(selectedDropdownTag)" command="close" icon="el-icon-close">Close the current</el-dropdown-item>
-        <el-dropdown-item command="closeOthers" icon="el-icon-circle-close">Close other</el-dropdown-item>
-        <el-dropdown-item command="closeLeft" :disabled="isFirstView()" icon="el-icon-back">Close left</el-dropdown-item>
-        <el-dropdown-item command="closeRight" :disabled="isLastView()" icon="el-icon-right">Close the right side</el-dropdown-item>
-        <el-dropdown-item command="closeAll" icon="el-icon-circle-close">Close all</el-dropdown-item>
+        <el-dropdown-item v-if="!isAffix(selectedDropdownTag)" command="close" icon="el-icon-close">{{ $t('Close the current') }}</el-dropdown-item>
+        <el-dropdown-item command="closeOthers" icon="el-icon-circle-close">{{ $t('Close other') }}</el-dropdown-item>
+        <el-dropdown-item command="closeLeft" :disabled="isFirstView()" icon="el-icon-back">{{ $t('Close left') }}</el-dropdown-item>
+        <el-dropdown-item command="closeRight" :disabled="isLastView()" icon="el-icon-right">{{ $t('Close the right side') }}</el-dropdown-item>
+        <el-dropdown-item command="closeAll" icon="el-icon-circle-close">{{ $t('Close all') }}</el-dropdown-item>
         <el-dropdown-item command="fullscreen" divided>
-          <template v-if="!isFullscreen"><i class="el-icon-full-screen"></i>Full screen display</template>
-          <template v-else><i class="el-icon-close"></i>Exit full screen</template>
+          <template v-if="!isFullscreen"><i class="el-icon-full-screen"></i>{{ $t('Full screen display') }}</template>
+          <template v-else><i class="el-icon-close"></i>{{ $t('Exit full screen') }}</template>
         </el-dropdown-item>
       </el-dropdown-menu>
     </el-dropdown>
 
     <!-- Refresh button -->
-    <span class="tags-action-btn tags-refresh-btn" title="Refresh the page" @click="refreshSelectedTag(selectedDropdownTag)">
-      <i class="el-icon-refresh-right" /> Refresh
+    <span class="tags-action-btn tags-refresh-btn" :title="$t('Refresh the page')" @click="refreshSelectedTag(selectedDropdownTag)">
+      <i class="el-icon-refresh-right" /> {{ $t('Refresh') }}
     </span>
 
     <!-- Right-click context menu -->
     <ul v-show="visible" :style="{ left: left + 'px', top: top + 'px' }" class="contextmenu">
-      <li @click="refreshSelectedTag(selectedTag)"><i class="el-icon-refresh-right"></i> Refresh the page</li>
-      <li v-if="!isAffix(selectedTag)" @click="closeSelectedTag(selectedTag)"><i class="el-icon-close"></i> Close the current</li>
-      <li @click="closeOthersTags"><i class="el-icon-circle-close"></i> Close other</li>
-      <li v-if="!isFirstView()" @click="closeLeftTags"><i class="el-icon-back"></i> Close left</li>
-      <li v-if="!isLastView()" @click="closeRightTags"><i class="el-icon-right"></i> Close the right side</li>
-      <li @click="closeAllTags(selectedTag)"><i class="el-icon-circle-close"></i> Close all</li>
+      <li @click="refreshSelectedTag(selectedTag)"><i class="el-icon-refresh-right"></i> {{ $t('Refresh the page') }}</li>
+      <li v-if="!isAffix(selectedTag)" @click="closeSelectedTag(selectedTag)"><i class="el-icon-close"></i> {{ $t('Close the current') }}</li>
+      <li @click="closeOthersTags"><i class="el-icon-circle-close"></i> {{ $t('Close other') }}</li>
+      <li v-if="!isFirstView()" @click="closeLeftTags"><i class="el-icon-back"></i> {{ $t('Close left') }}</li>
+      <li v-if="!isLastView()" @click="closeRightTags"><i class="el-icon-right"></i> {{ $t('Close the right side') }}</li>
+      <li @click="closeAllTags(selectedTag)"><i class="el-icon-circle-close"></i> {{ $t('Close all') }}</li>
     </ul>
   </div>
 </template>

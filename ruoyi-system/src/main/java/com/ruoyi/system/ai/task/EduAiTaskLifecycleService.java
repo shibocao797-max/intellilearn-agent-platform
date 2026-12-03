@@ -5,6 +5,7 @@ import java.util.Map;
 import com.alibaba.fastjson2.JSON;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.system.ai.graph.EducationState;
+import com.ruoyi.system.ai.support.AiFailureMessages;
 import com.ruoyi.system.ai.support.UserFacingTextSanitizer;
 import com.ruoyi.system.ai.service.ConversationService;
 import com.ruoyi.system.domain.EduAiTask;
@@ -73,7 +74,7 @@ public class EduAiTaskLifecycleService
         {
             return markCancelled(task, callback);
         }
-        return markFailed(task, sanitizeError(message), callback);
+        return markFailed(task, AiFailureMessages.AI_UNAVAILABLE, callback);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -135,9 +136,4 @@ public class EduAiTaskLifecycleService
             .value(EducationState.GENERATED_RESOURCES).orElse(List.of());
     }
 
-    private String sanitizeError(String message)
-    {
-        String value = message == null || message.isBlank() ? "AI task failed" : message;
-        return value.length() > 2000 ? value.substring(0, 2000) : value;
-    }
 }

@@ -9,12 +9,12 @@
       @close="onClose"
     >
       <div slot="title">
-        Select icon
+        {{ $t('Select icon') }}
         <el-input
           v-model="key"
           size="mini"
           :style="{width: '260px'}"
-          placeholder="Please enter the icon name"
+          :placeholder="$t('Please enter the icon name')"
           prefix-icon="el-icon-search"
           clearable
         />

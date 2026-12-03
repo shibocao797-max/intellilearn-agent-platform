@@ -2,44 +2,44 @@
   <section class="bank-panel" aria-labelledby="bank-title">
     <header class="panel-header">
       <div>
-        <p class="section-kicker">Question bank</p>
-        <h1 id="bank-title">Choose questions to practice</h1>
-        <p>Answers and explanations are available after submission.</p>
+        <p class="section-kicker">{{ $t('Question bank') }}</p>
+        <h1 id="bank-title">{{ $t('Choose questions to practice') }}</h1>
+        <p>{{ $t('Answers and explanations are available after submission.') }}</p>
       </div>
       <button class="ghost-button compact" type="button" @click="$emit('reset')">
         <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-        Clear filters
+        {{ $t('Clear filters') }}
       </button>
     </header>
 
     <form class="filter-bar" @submit.prevent="search">
       <label class="search-field" for="question-keyword">
-        <span class="sr-only">Search topic</span>
+        <span class="sr-only">{{ $t('Search topic') }}</span>
         <span class="material-symbols-outlined" aria-hidden="true">search</span>
-        <input id="question-keyword" v-model.trim="draft.keyword" type="search" placeholder="Search for question stems or knowledge points">
+        <input id="question-keyword" v-model.trim="draft.keyword" type="search" :placeholder="$t('Search for question stems or knowledge points')">
       </label>
       <label>
-        <span>Question type</span>
+        <span>{{ $t('Question type') }}</span>
         <select v-model="draft.questionType">
-          <option value="">All question types</option>
+          <option value="">{{ $t('All question types') }}</option>
           <option v-for="item in facets.questionTypes || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
       <label>
-        <span>Difficulty</span>
+        <span>{{ $t('Difficulty') }}</span>
         <select v-model="draft.difficulty">
-          <option value="">All difficulties</option>
+          <option value="">{{ $t('All difficulties') }}</option>
           <option v-for="item in facets.difficulties || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
       <label>
-        <span>Knowledge points</span>
+        <span>{{ $t('Knowledge points') }}</span>
         <select v-model="draft.knowledgePoint">
-          <option value="">All knowledge points</option>
+          <option value="">{{ $t('All knowledge points') }}</option>
           <option v-for="item in facets.knowledgePoints || []" :key="facetValue(item)" :value="facetValue(item)">{{ facetLabel(item) }}</option>
         </select>
       </label>
-      <button class="primary-button filter-submit" type="submit" :disabled="loading">Filter questions</button>
+      <button class="primary-button filter-submit" type="submit" :disabled="loading">{{ $t('Filter questions') }}</button>
     </form>
 
     <div v-if="loading" class="question-list loading-list" aria-busy="true" aria-live="polite">
@@ -48,26 +48,26 @@
 
     <p v-else-if="error" class="panel-message error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ error }}
-      <button type="button" @click="$emit('retry')">Retry</button>
+      <button type="button" @click="$emit('retry')">{{ $t('Retry') }}</button>
     </p>
 
     <div v-else-if="!rows.length" class="empty-state">
       <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
-      <h2>No matching questions found</h2>
-      <p>Try different filters or clear your current selection.</p>
-      <button class="ghost-button compact" type="button" @click="$emit('reset')">Clear filters</button>
+      <h2>{{ $t('No matching questions found') }}</h2>
+      <p>{{ $t('Try different filters or clear your current selection.') }}</p>
+      <button class="ghost-button compact" type="button" @click="$emit('reset')">{{ $t('Clear filters') }}</button>
     </div>
 
     <template v-else>
       <div class="list-toolbar">
-        <span>Total {{ total }} questions</span>
-        <span>Select questions for your session</span>
+        <span>{{ $t('Total questions: {0}', [total]) }}</span>
+        <span>{{ $t('Select questions for your session') }}</span>
       </div>
-      <div class="question-list" aria-label="Question list">
+      <div class="question-list" :aria-label="$t('Question list')">
         <article v-for="question in rows" :key="question.id" class="question-row" :class="{ selected: selectedIds.includes(question.id) }">
           <label class="row-selector">
             <input :checked="selectedIds.includes(question.id)" type="checkbox" :value="question.id" @change="$emit('toggle', question.id)">
-            <span class="sr-only">Select this question</span>
+            <span class="sr-only">{{ $t('Select this question') }}</span>
           </label>
           <div class="row-main">
             <div class="row-meta">
@@ -75,38 +75,38 @@
               <span>{{ difficultyLabel(question.difficulty) }}</span>
               <span v-for="tag in tagsOf(question)" :key="tag">{{ tag }}</span>
             </div>
-            <h2>{{ question.stem || 'Question unavailable' }}</h2>
+            <h2>{{ question.stem || $t('Question unavailable') }}</h2>
           </div>
           <button class="row-add" type="button" :aria-pressed="selectedIds.includes(question.id)" @click="$emit('toggle', question.id)">
             <span class="material-symbols-outlined" aria-hidden="true">{{ selectedIds.includes(question.id) ?'check_circle' : 'add_circle' }}</span>
-            {{ selectedIds.includes(question.id) ?'Selected' : 'Add' }}
+            {{ selectedIds.includes(question.id) ?$t('Selected') : $t('Add') }}
           </button>
         </article>
       </div>
 
-      <nav v-if="total > pageSize" class="pagination" aria-label="Question bank paging">
-        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">Previous page</button>
-        <span>Page {{ pageNum }} of {{ pageCount }}</span>
-        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">Next page</button>
+      <nav v-if="total > pageSize" class="pagination" :aria-label="$t('Question bank paging')">
+        <button class="ghost-button compact" type="button" :disabled="pageNum <= 1" @click="$emit('page', pageNum - 1)">{{ $t('Previous page') }}</button>
+        <span>{{ $t('Page {0} of {1}', [pageNum, pageCount]) }}</span>
+        <button class="ghost-button compact" type="button" :disabled="pageNum >= pageCount" @click="$emit('page', pageNum + 1)">{{ $t('Next page') }}</button>
       </nav>
     </template>
 
-    <aside v-if="selectedIds.length" class="selection-basket" aria-label="Selected questions">
+    <aside v-if="selectedIds.length" class="selection-basket" :aria-label="$t('Selected questions')">
       <div>
-        <strong>Selected {{ selectedIds.length }} questions</strong>
-        <span>Your progress will be saved.</span>
+        <strong>{{ $t('Selected questions: {0}', [selectedIds.length]) }}</strong>
+        <span>{{ $t('Your progress will be saved.') }}</span>
       </div>
       <p v-if="activeSession?.id || !canCreate" class="session-guard" :class="{ error: creationError }" role="status">
-        <span v-if="activeSession?.id">An unfinished practice session is available.</span>
-        <span v-else-if="creationChecking">Checking practice status.</span>
-        <span v-else>{{ creationError || 'A practice session cannot be created right now.' }}</span>
-        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">Resume practice</button>
-        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">Retry</button>
+        <span v-if="activeSession?.id">{{ $t('An unfinished practice session is available.') }}</span>
+        <span v-else-if="creationChecking">{{ $t('Checking practice status.') }}</span>
+        <span v-else>{{ creationError || $t('A practice session cannot be created right now.') }}</span>
+        <button v-if="activeSession?.id" type="button" @click="$emit('resume-session')">{{ $t('Resume practice') }}</button>
+        <button v-else-if="!creationChecking" type="button" @click="$emit('retry-session-check')">{{ $t('Retry') }}</button>
       </p>
       <div>
-        <button class="text-action" type="button" @click="$emit('clear-selection')">Clear</button>
-        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?'Start new practice' : 'Start practice'">
-          {{ starting ?'Creating' : activeSession?.id ?'Start new practice' : 'Start practice' }}
+        <button class="text-action" type="button" @click="$emit('clear-selection')">{{ $t('Clear') }}</button>
+        <button class="primary-button basket-start" type="button" :disabled="starting || (!canCreate && !activeSession?.id)" @click="requestStart" :aria-label="activeSession?.id ?$t('Start new practice') : $t(&quot;Start practice&quot;)">
+          {{ starting ?$t('Creating') : activeSession?.id ?$t('Start new practice') : $t("Start practice") }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </div>
@@ -115,6 +115,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, ref, watch } from 'vue'
 import { safeJson } from '@/utils/format'
 
@@ -144,12 +145,12 @@ watch(() => props.filters, value => { draft.value = { ...value } }, { deep: true
 function search() { emit('search', { ...draft.value }) }
 function requestStart() {
   const selected = [...props.selectedIds]
-  emit(props.activeSession?.id ?'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: 'BANK' } : selected)
+  emit(props.activeSession?.id ?'new-round' : 'start', props.activeSession?.id ? { questionIds: selected, source: t("BANK") } : selected)
 }
 function facetValue(item) { return typeof item === 'object' ? String(item.value ?? item.code ?? item.name ??'') : String(item) }
 function facetLabel(item) { return typeof item === 'object' ? String(item.label ?? item.name ?? item.value ??'') : String(item) }
-function typeLabel(value) { return ({ single_choice: 'Single choice', multi_choice: 'Multiple choice', fill_blank: 'Fill in the blank', short_answer: 'Short answer', code: 'Code question' }[String(value || '').toLowerCase()] || 'Practice questions') }
-function difficultyLabel(value) { return ({ easy: 'Basics', medium: 'Advanced', hard: 'Challenge' }[String(value || '').toLowerCase()] || 'Not rated') }
+function typeLabel(value) { return ({ single_choice: t("Single choice"), multi_choice: t("Multiple choice"), fill_blank: t("Fill in the blank"), short_answer: t("Short answer"), code: t("Code question") }[String(value || '').toLowerCase()] || t("Practice questions")) }
+function difficultyLabel(value) { return ({ easy: t("Basics"), medium: t("Advanced"), hard: t("Challenge") }[String(value || '').toLowerCase()] || t("Not rated")) }
 function tagsOf(question) { const tags = safeJson(question.knowledgePoints, []); return Array.isArray(tags) ? tags.slice(0, 2) : [] }
 </script>
 

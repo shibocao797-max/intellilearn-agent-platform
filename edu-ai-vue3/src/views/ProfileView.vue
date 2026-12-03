@@ -2,17 +2,17 @@
   <section class="page profile-page">
     <div class="page-title-row">
       <div class="profile-heading">
-        <h2>Learner profile</h2>
-        <p>Your learning preferences, confirmed insights, and supporting evidence.</p>
+        <h2>{{ $t('Learner profile') }}</h2>
+        <p>{{ $t('Your learning preferences, confirmed insights, and supporting evidence.') }}</p>
       </div>
       <div class="profile-meta panel">
         <div>
-          <span>Current version</span>
-          <strong>{{ profile.version ?`Version ${profile.version}` : 'Not yet established' }}</strong>
+          <span>{{ $t('Current version') }}</span>
+          <strong>{{ profile.version ?$t('Version {0}', [profile.version]) : $t('Not yet established') }}</strong>
         </div>
         <div class="meta-divider"></div>
         <div>
-          <span>Last updated</span>
+          <span>{{ $t('Last updated') }}</span>
           <strong>{{ lastUpdatedLabel }}</strong>
         </div>
       </div>
@@ -26,9 +26,9 @@
     <UiState
       v-else-if="loadError"
       icon="error"
-      title="Unable to load your profile"
+      :title="$t('Unable to load your profile')"
       :description="loadError"
-      action-label="Reload"
+      :action-label="$t('Reload')"
       action-icon="refresh"
       @action="loadProfile"
     />
@@ -36,9 +36,9 @@
     <UiState
       v-else-if="!hasProfile"
       icon="person_search"
-      title="No profile evidence yet"
-      description="Complete a learning conversation or practice session to build your profile."
-      action-label="Open chat"
+      :title="$t('No profile evidence yet')"
+      :description="$t('Complete a learning conversation or practice session to build your profile.')"
+      :action-label="$t('Open chat')"
       action-icon="chat"
       @action="$router.push('/chat')"
     />
@@ -46,43 +46,43 @@
     <template v-else>
       <section class="panel profile-overview" aria-labelledby="profile-overview-title">
         <div class="overview-main">
-          <span class="eyebrow">Current version</span>
+          <span class="eyebrow">{{ $t('Current version') }}</span>
           <div class="overview-title-row">
-            <h3 id="profile-overview-title">Profile overview</h3>
+            <h3 id="profile-overview-title">{{ $t('Profile overview') }}</h3>
             <span class="status-pill" :class="statusTone(overallStatus)">{{ statusLabel(overallStatus) }}</span>
           </div>
-          <p class="overview-summary">{{ summary.text || 'No summary available yet.' }}</p>
-          <dl class="overview-stats" aria-label="Profile statistics">
+          <p class="overview-summary">{{ summary.text || $t('No summary available yet.') }}</p>
+          <dl class="overview-stats" :aria-label="$t('Profile statistics')">
             <div>
-              <dt>Recorded dimensions</dt>
+              <dt>{{ $t('Recorded dimensions') }}</dt>
               <dd>{{ overview.dimensionCount ?? profileDimensions.length }}</dd>
             </div>
             <div>
-              <dt>Current evidence</dt>
+              <dt>{{ $t('Current evidence') }}</dt>
               <dd>{{ overview.evidenceCount ?? evidence.length }}</dd>
             </div>
             <div>
-              <dt>Pending confirmation</dt>
+              <dt>{{ $t('Pending confirmation') }}</dt>
               <dd>{{ overview.pendingConfirmationCount ?? inferenceStatusCounts.pending }}</dd>
             </div>
             <div>
-              <dt>Practice-verified</dt>
+              <dt>{{ $t('Practice-verified') }}</dt>
               <dd>{{ overview.verifiedDimensionCount ?? capabilityMetrics.length }}</dd>
             </div>
           </dl>
         </div>
 
-        <aside class="evidence-summary" aria-label="Summary of evidence for current version">
-          <span class="eyebrow">Summary of evidence</span>
+        <aside class="evidence-summary" :aria-label="$t('Summary of evidence for current version')">
+          <span class="eyebrow">{{ $t('Summary of evidence') }}</span>
           <strong>{{ evidenceSummaryTitle }}</strong>
           <p>{{ evidenceSummaryText }}</p>
           <dl class="evidence-breakdown">
-            <div><dt>Conversations</dt><dd>{{ evidenceSourceCounts.conversation }}</dd></div>
-            <div><dt>Topic exercises</dt><dd>{{ evidenceSourceCounts.practice }}</dd></div>
-            <div v-if="evidenceSourceCounts.other"><dt>Other records</dt><dd>{{ evidenceSourceCounts.other }}</dd></div>
+            <div><dt>{{ $t('Conversations') }}</dt><dd>{{ evidenceSourceCounts.conversation }}</dd></div>
+            <div><dt>{{ $t('Topic exercises') }}</dt><dd>{{ evidenceSourceCounts.practice }}</dd></div>
+            <div v-if="evidenceSourceCounts.other"><dt>{{ $t('Other records') }}</dt><dd>{{ evidenceSourceCounts.other }}</dd></div>
           </dl>
           <button class="ai-button overview-action" type="button" :disabled="planLoading" @click="generateOrRegenerateActionPlan">
-            {{ planLoading ?'Generating plan' : hasActionPlan ?'Regenerate action plan' : 'Generate action plan' }}
+            {{ planLoading ?$t("Generating plan") : hasActionPlan ?$t("Regenerate action plan") : $t("Generate action plan") }}
           </button>
         </aside>
       </section>
@@ -90,10 +90,10 @@
       <section class="dimensions-panel" aria-labelledby="profile-dimensions-title">
         <header>
           <div>
-            <span class="eyebrow">Current profile</span>
-            <h3 id="profile-dimensions-title">Profile dimensions</h3>
+            <span class="eyebrow">{{ $t('Current profile') }}</span>
+            <h3 id="profile-dimensions-title">{{ $t('Profile dimensions') }}</h3>
           </div>
-          <small>Preferences and inferences are not mastery scores. Review each pending insight.</small>
+          <small>{{ $t('Preferences and inferences are not mastery scores. Review each pending insight.') }}</small>
         </header>
         <p v-if="confirmationError" class="confirmation-feedback error" role="alert" aria-live="assertive" aria-atomic="true">{{ confirmationError }}</p>
         <p v-else-if="confirmationMessage" class="confirmation-feedback success" role="status" aria-live="polite" aria-atomic="true">{{ confirmationMessage }}</p>
@@ -112,94 +112,94 @@
               <span>{{ formatDisplayValue(item.evidence) }}</span>
             </p>
             <div class="dimension-footer">
-              <span>{{ item.evidenceCount ?`${item.evidenceCount} evidence record${item.evidenceCount === 1 ? '' : 's'}` : 'No evidence for this version' }}</span>
-              <span v-if="item.kind === 'mastery' && item.sampleCount">{{ item.sampleCount }} practice samples</span>
+              <span>{{ item.evidenceCount ? $t('Evidence records: {0}', [item.evidenceCount]) : $t('No evidence for this version') }}</span>
+              <span v-if="item.kind === 'mastery' && item.sampleCount">{{ item.sampleCount }} {{ $t("practice samples") }}</span>
             </div>
             <div v-if="isConfirmableInference(item)" class="confirmation-actions" :aria-busy="confirmationBusyKey === item.key">
               <button
                 class="primary-button confirmation-button"
                 type="button"
                 :disabled="Boolean(confirmationBusyKey)"
-                :aria-label="`Confirm that ${item.label} is accurate`"
+                :aria-label="$t('Confirm that {0} is accurate', [item.label])"
                 @click="confirmInference(item, 'CONFIRMED')"
               >
-                {{ confirmationBusyKey === item.key ?'Submitting.' : 'Confirm' }}
+                {{ confirmationBusyKey === item.key ?$t('Submitting.') : $t('Confirm') }}
               </button>
               <button
                 class="ghost-button confirmation-button"
                 type="button"
                 :disabled="Boolean(confirmationBusyKey)"
-                :aria-label="`Mark ${item.label} as inaccurate`"
+                :aria-label="$t('Mark {0} as inaccurate', [item.label])"
                 @click="confirmInference(item, 'REJECTED')"
               >
-                Not accurate
+                {{ $t('Not accurate') }}
               </button>
             </div>
           </article>
         </div>
-        <p v-else class="section-empty">No dimensions recorded for this profile version.</p>
+        <p v-else class="section-empty">{{ $t('No dimensions recorded for this profile version.') }}</p>
       </section>
 
       <section class="panel capability-panel" aria-labelledby="mastery-title">
         <header>
           <div>
-            <span class="eyebrow">Objective practice results</span>
-            <h3 id="mastery-title"><span class="material-symbols-outlined" aria-hidden="true">query_stats</span>Verified mastery</h3>
+            <span class="eyebrow">{{ $t('Objective practice results') }}</span>
+            <h3 id="mastery-title"><span class="material-symbols-outlined" aria-hidden="true">query_stats</span>{{ $t('Verified mastery') }}</h3>
           </div>
           <span class="status-pill" :class="statusTone(masteryStatus)">{{ statusLabel(masteryStatus) }}</span>
         </header>
         <div v-if="capabilityMetrics.length" class="metric-list">
           <article v-for="metric in capabilityMetrics" :key="metric.key" class="metric-row">
             <div class="metric-head"><strong>{{ metric.topic ?`${metric.label} · ${metric.topic}` : metric.label }}</strong><span>{{ metric.score.toFixed(0) }}%</span></div>
-            <div class="bar-track" role="progressbar" :aria-label="metric.topic ?`${metric.topic} mastery` : metric.label" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(metric.score)"><i :style="{ width: `${metric.score}%` }"></i></div>
-            <small>Based on {{ metric.sampleCount }} submitted practice questions on this topic</small>
+            <div class="bar-track" role="progressbar" :aria-label="metric.topic ?$t('{0} mastery', [metric.topic]) : metric.label" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(metric.score)"><i :style="{ width: `${metric.score}%` }"></i></div>
+            <small>{{ $t('Based on') }} {{ metric.sampleCount }} {{ $t('submitted practice questions on this topic') }}</small>
           </article>
         </div>
         <div v-else class="mastery-empty">
           <span class="material-symbols-outlined" aria-hidden="true">rule</span>
           <div>
-            <strong>No verified mastery data yet</strong>
-            <p>Mastery reflects submitted practice results, not conversational inferences.</p>
+            <strong>{{ $t('No verified mastery data yet') }}</strong>
+            <p>{{ $t('Mastery reflects submitted practice results, not conversational inferences.') }}</p>
           </div>
-          <button class="ghost-button" type="button" @click="$router.push('/quiz')">Open practice</button>
+          <button class="ghost-button" type="button" @click="$router.push('/quiz')">{{ $t('Open practice') }}</button>
         </div>
       </section>
 
       <section class="evidence-panel">
         <header>
           <div>
-            <span class="eyebrow">Traceability basis</span>
-            <h3>Profile evidence</h3>
+            <span class="eyebrow">{{ $t('Traceability basis') }}</span>
+            <h3>{{ $t('Profile evidence') }}</h3>
           </div>
-          <small>Each record corresponds to a real learning activity.</small>
+          <small>{{ $t('Each record corresponds to a real learning activity.') }}</small>
         </header>
         <div v-if="evidence.length" class="evidence-list">
           <article v-for="item in evidence" :key="item.id ??`${item.dimensionKey}-${item.profileVersion ??'unknown'}-${item.createdAt}`">
             <div class="evidence-icon"><span class="material-symbols-outlined">receipt_long</span></div>
             <div class="evidence-content">
               <div class="evidence-head"><h4>{{ item.dimensionLabel }}</h4><span class="status-pill" :class="statusTone(item.status)">{{ statusLabel(item.status) }}</span></div>
-              <p>{{ item.excerpt || 'No evidence summary available.' }}</p>
+              <p>{{ item.excerpt || $t('No evidence summary available.') }}</p>
               <small>{{ sourceLabel(item.sourceType) }} · {{ formatDate(item.createdAt) }}</small>
-              <dl class="evidence-meta" aria-label="Evidence record metadata">
-                <div><dt>ID</dt><dd>{{ item.id ??'Unavailable' }}</dd></div>
-                <div><dt>Profile version</dt><dd>{{ item.profileVersion ??'Unavailable' }}</dd></div>
-                <div><dt>Status</dt><dd :title="item.status || 'Unavailable'">{{ statusLabel(item.status) }}</dd></div>
+              <dl class="evidence-meta" :aria-label="$t('Evidence record metadata')">
+                <div><dt>ID</dt><dd>{{ item.id ??$t('Unavailable') }}</dd></div>
+                <div><dt>{{ $t('Profile version') }}</dt><dd>{{ item.profileVersion ??$t('Unavailable') }}</dd></div>
+                <div><dt>{{ $t('Status') }}</dt><dd :title="item.status || $t('Unavailable')">{{ statusLabel(item.status) }}</dd></div>
               </dl>
             </div>
           </article>
         </div>
-        <div v-else class="truthful-empty evidence-empty"><span class="material-symbols-outlined">fact_check</span><p>No supporting evidence has been recorded yet.</p></div>
+        <div v-else class="truthful-empty evidence-empty"><span class="material-symbols-outlined">fact_check</span><p>{{ $t('No supporting evidence has been recorded yet.') }}</p></div>
       </section>
 
       <section v-if="hasActionPlan || planError" ref="planPanelRef" class="panel plan-panel">
         <header>
-          <div><span class="eyebrow">Action plan</span><h3>{{ actionPlan?.title || 'Plan generation failed' }}</h3></div>
+          <div><span class="eyebrow">{{ $t('Action plan') }}</span><h3>{{ actionPlan?.title || $t("Plan generation failed") }}</h3></div>
           <div v-if="hasActionPlan" class="plan-controls">
             <span class="status-pill" :class="planStatusTone(actionPlan.status)">{{ planStatusLabel(actionPlan.status) }}</span>
-            <small v-if="actionPlans.length" class="plan-history-count">Total {{ actionPlans.length }} plans</small>
-            <button v-if="actionPlan.status === 'DRAFT'" class="primary-button plan-control-button" type="button" :disabled="planLoading" @click="confirmActionPlan">Confirm plan</button>
-            <button v-if="actionPlan.status !== 'ARCHIVED'" class="ghost-button plan-control-button" type="button" :disabled="planLoading" @click="archiveActionPlan">Archive</button>
-            <button class="ghost-button plan-control-button" type="button" :disabled="planLoading" @click="regenerateActionPlan">Regenerate</button>
+            <small v-if="actionPlans.length" class="plan-history-count">{{ $t('Total plans: {0}', [actionPlans.length]) }}</small>
+            <button v-if="actionPlan.status === 'DRAFT'" class="primary-button plan-control-button" type="button" :disabled="planLoading" @click="confirmActionPlan">{{ $t('Confirm plan') }}</button>
+            <button v-if="actionPlan.status !== 'ARCHIVED'" class="ghost-button plan-control-button" type="button" :disabled="planLoading" @click="archiveActionPlan">{{ $t('Archive') }}</button>
+            <button class="ghost-button plan-control-button" type="button" :disabled="planLoading" @click="regenerateActionPlan">{{ $t('Regenerate') }}</button>
           </div>
         </header>
         <p v-if="planError" class="error-copy">{{ planError }}</p>
@@ -213,10 +213,10 @@
                 <small :class="{ complete: item.status === 'COMPLETED' }">{{ planItemStatusLabel(item.status) }}</small>
                 <button v-if="item.action && actionPlan.status === 'ACTIVE' && item.status !== 'COMPLETED'" type="button" class="ghost-button plan-step-button" :disabled="planItemBusyId === item.id" @click="executePlanItem(item)">
                   <span class="material-symbols-outlined">{{ planItemBusyId === item.id ?'progress_activity' : item.action.icon }}</span>
-                  {{ planItemBusyId === item.id ?'Processing' : item.action.label }}
+                  {{ planItemBusyId === item.id ?$t('Processing') : $t(item.action.label) }}
                 </button>
                 <button v-if="actionPlan.status === 'ACTIVE' && item.status === 'IN_PROGRESS'" type="button" class="ghost-button plan-step-button" :disabled="planItemBusyId === item.id" @click="updatePlanItemStatus(item, 'COMPLETED')">
-                  Mark completed
+                  {{ $t('Mark completed') }}
                 </button>
               </div>
             </li>
@@ -228,6 +228,7 @@
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { eduApi } from '@/services/api'
@@ -251,16 +252,16 @@ const confirmationError = ref('')
 const router = useRouter()
 
 const DIMENSION_META = {
-  learningGoal: { label: 'Learning objectives', category: 'Goals and preferences', kind: 'preference', order: 10 },
-  preferredResourceType: { label: 'Resource preference', category: 'Goals and preferences', kind: 'preference', order: 20 },
-  cognitiveStyle: { label: 'Cognitive style', category: 'Learning methods', kind: 'preference', order: 30 },
-  knowledgeDepthPreference: { label: 'Knowledge depth preference', category: 'Learning methods', kind: 'preference', order: 40 },
-  learningStrategyMode: { label: 'Learning strategies', category: 'Learning methods', kind: 'preference', order: 50 },
-  selfDrivenLearning: { label: 'Independent learning habits', category: 'Learning methods', kind: 'preference', order: 60 },
-  knowledgeLevel: { label: 'Knowledge base', category: 'Profile inference', kind: 'inference', order: 70 },
-  weakPoints: { label: 'Knowledge points to be consolidated', category: 'Profile inference', kind: 'inference', order: 80 },
-  strengths: { label: 'Advantages of knowledge points', category: 'Profile inference', kind: 'inference', order: 90 },
-  knowledgeMastery: { label: 'Knowledge mastery', category: 'Objective indicators', kind: 'mastery', order: 100 }
+  learningGoal: { label: t("Learning objectives"), category: t("Goals and preferences"), kind: 'preference', order: 10 },
+  preferredResourceType: { label: t("Resource preference"), category: t("Goals and preferences"), kind: 'preference', order: 20 },
+  cognitiveStyle: { label: t("Cognitive style"), category: t("Learning methods"), kind: 'preference', order: 30 },
+  knowledgeDepthPreference: { label: t("Knowledge depth preference"), category: t("Learning methods"), kind: 'preference', order: 40 },
+  learningStrategyMode: { label: t("Learning strategies"), category: t("Learning methods"), kind: 'preference', order: 50 },
+  selfDrivenLearning: { label: t("Independent learning habits"), category: t("Learning methods"), kind: 'preference', order: 60 },
+  knowledgeLevel: { label: t("Knowledge base"), category: t("Profile inference"), kind: 'inference', order: 70 },
+  weakPoints: { label: t("Knowledge points to be consolidated"), category: t("Profile inference"), kind: 'inference', order: 80 },
+  strengths: { label: t("Advantages of knowledge points"), category: t("Profile inference"), kind: 'inference', order: 90 },
+  knowledgeMastery: { label: t("Knowledge mastery"), category: t("Objective indicators"), kind: 'mastery', order: 100 }
 }
 
 const view = computed(() => isRecord(profile.value.profileView) ? profile.value.profileView : {})
@@ -305,7 +306,7 @@ const profileDimensions = computed(() => {
         kind,
         value,
         label: item.label || meta.label || key,
-        category: meta.category || 'Profile dimension',
+        category: meta.category || t("Profile dimension"),
         order: meta.order ?? 999,
         evidence: item.evidence || raw.evidence || '',
         evidenceCount: dimensionEvidenceCounts.value[key] || 0,
@@ -314,7 +315,7 @@ const profileDimensions = computed(() => {
       }
     })
     .filter(Boolean)
-    .sort((left, right) => left.order - right.order || left.label.localeCompare(right.label, 'en-US'))
+    .sort((left, right) => left.order - right.order || left.label.localeCompare(right.label, 'zh-CN'))
 })
 const inferenceStatusCounts = computed(() => inferences.value.reduce((counts, item) => {
   const status = normalizeStatus(item.status) || 'PENDING_CONFIRMATION'
@@ -329,14 +330,14 @@ const evidenceSourceCounts = computed(() => evidence.value.reduce((counts, item)
   else counts.other += 1
   return counts
 }, { conversation: 0, practice: 0, other: 0 }))
-const evidenceSummaryTitle = computed(() => evidence.value.length ?`${evidence.value.length} evidence record${evidence.value.length === 1 ? '' : 's'}` : 'No evidence for this version')
+const evidenceSummaryTitle = computed(() => evidence.value.length ? t('Evidence records: {0}', [evidence.value.length]) : t("No evidence for this version"))
 const evidenceSummaryText = computed(() => {
-  if (!evidence.value.length) return 'No supporting records are available for this profile version.'
+  if (!evidence.value.length) return t("No supporting records are available for this profile version.")
   const parts = []
-  if (evidenceSourceCounts.value.conversation) parts.push(`${evidenceSourceCounts.value.conversation} from conversation${evidenceSourceCounts.value.conversation === 1 ? '' : 's'}`)
-  if (evidenceSourceCounts.value.practice) parts.push(`${evidenceSourceCounts.value.practice} from practice`)
-  if (evidenceSourceCounts.value.other) parts.push(`${evidenceSourceCounts.value.other} from other learning activity`)
-  return `${parts.join(', ')}. Source details and profile versions appear below.`
+  if (evidenceSourceCounts.value.conversation) parts.push(t('Conversation records: {0}', [evidenceSourceCounts.value.conversation]))
+  if (evidenceSourceCounts.value.practice) parts.push(t('Practice records: {0}', [evidenceSourceCounts.value.practice]))
+  if (evidenceSourceCounts.value.other) parts.push(t('Other learning records: {0}', [evidenceSourceCounts.value.other]))
+  return t("{0}. Source details and profile versions appear below.", [parts.join(', ')])
 })
 const masteryStatus = computed(() => capabilityMetrics.value.length ?'VERIFIED' : 'INSUFFICIENT_EVIDENCE')
 const hasProfile = computed(() => profileDimensions.value.length > 0 || evidence.value.length > 0)
@@ -344,10 +345,10 @@ const overallStatus = computed(() => resolveOverallStatus())
 const hasActionPlan = computed(() => Boolean(actionPlan.value?.id))
 const planItems = computed(() => (Array.isArray(actionPlan.value?.items) ? actionPlan.value.items : []).map(item => ({ ...item, action: resolvePlanAction(item) })))
 const lastUpdatedLabel = computed(() => {
-  if (!profile.value.lastUpdated) return 'No valid update yet'
+  if (!profile.value.lastUpdated) return t("No valid update yet")
   const timestamp = new Date(profile.value.lastUpdated).getTime()
-  if (Number.isNaN(timestamp)) return 'Update time unavailable'
-  if (!Number.isNaN(timestamp) && timestamp > Date.now() + 5 * 60 * 1000) return 'Waiting for a valid update time'
+  if (Number.isNaN(timestamp)) return t("Update time unavailable")
+  if (!Number.isNaN(timestamp) && timestamp > Date.now() + 5 * 60 * 1000) return t("Waiting for a valid update time")
   return formatDate(profile.value.lastUpdated)
 })
 
@@ -358,14 +359,14 @@ function isRecord(value) {
 function statusLabel(status) {
   const normalized = normalizeStatus(status)
   return {
-    INSUFFICIENT_EVIDENCE: 'Insufficient samples',
-    PENDING_CONFIRMATION: 'To be confirmed',
-    PARTIALLY_CONFIRMED: 'Partial confirmation',
-    CONFIRMED: 'Confirmed',
-    REJECTED: 'Rejected',
-    VERIFIED: 'Verified',
-    RECORDED: 'Recorded'
-  }[normalized] || 'Not evaluated'
+    INSUFFICIENT_EVIDENCE: t("Insufficient samples"),
+    PENDING_CONFIRMATION: t("To be confirmed"),
+    PARTIALLY_CONFIRMED: t("Partial confirmation"),
+    CONFIRMED: t("Confirmed"),
+    REJECTED: t("Rejected"),
+    VERIFIED: t("Verified"),
+    RECORDED: t("Recorded")
+  }[normalized] || t("Not evaluated")
 }
 function statusTone(status) {
   const normalized = normalizeStatus(status)
@@ -379,7 +380,7 @@ function statusTone(status) {
 function inferenceStatusLabel(status) { return statusLabel(normalizeStatus(status) || 'PENDING_CONFIRMATION') }
 function inferenceStatusTone(status) { return statusTone(normalizeStatus(status) || 'PENDING_CONFIRMATION') }
 function isPendingConfirmation(status) { return normalizeStatus(status) === 'PENDING_CONFIRMATION' || !status }
-function sourceLabel(type) { return type === 'CONVERSATION' ?'Learning Dialogue' : type === 'PRACTICE_SESSION' ?'Topic exercises' : type || 'Learning records' }
+function sourceLabel(type) { return type === 'CONVERSATION' ?t("Learning Dialogue") : type === 'PRACTICE_SESSION' ?t("Topic exercises") : type || t("Learning records") }
 
 function normalizeStatus(status) {
   const value = String(status || '').trim().toUpperCase()
@@ -450,14 +451,14 @@ function resolveOverallStatus() {
 }
 
 function formatDisplayValue(value) {
-  if (value === undefined || value === null || value === '') return 'To be added'
+  if (value === undefined || value === null || value === '') return t("To be added")
   let normalized = value
   if (typeof value === 'string') {
     try { normalized = JSON.parse(value) } catch { return value }
   }
   if (Array.isArray(normalized)) {
     const labels = normalized.map(item => formatDisplayValue(item)).filter(Boolean)
-    return labels.length ? labels.join(', ') : 'To be added'
+    return labels.length ? labels.join(', ') : t("To be added")
   }
   if (typeof normalized === 'object') {
     const type = normalized.type || normalized.resourceType
@@ -468,25 +469,25 @@ function formatDisplayValue(value) {
     }
     if (topic) {
       const details = []
-      if (Number.isFinite(Number(normalized.errorCount))) details.push(`Error ${Number(normalized.errorCount)} `)
-      if (hasMeaningfulValue(normalized.mastery)) details.push(`Keep track of the situation: ${formatDisplayValue(normalized.mastery)}`)
+      if (Number.isFinite(Number(normalized.errorCount))) details.push(t("Error {0} ", [Number(normalized.errorCount)]))
+      if (hasMeaningfulValue(normalized.mastery)) details.push(t("Keep track of the situation: {0}", [formatDisplayValue(normalized.mastery)]))
       return details.length ?`${topic}(${details.join(', ')})` : String(topic)
     }
     const values = Object.values(normalized).filter(value => ['string', 'number', 'boolean'].includes(typeof value))
-    return values.length ? values.map(value => String(value)).join(', ') : 'To be added'
+    return values.length ? values.map(value => String(value)).join(', ') : t("To be added")
   }
   return String(normalized)
 }
 
 function resourceLabel(type) {
   const labels = {
-    video_resource: 'Teaching video', video: 'Teaching video',
-    html_animation: 'Interactive animation', animation: 'Interactive animation',
-    teaching_image: 'Teaching pictures', image: 'Teaching pictures',
-    study_document: 'Learning document', document: 'Learning document',
-    quiz: 'Practice questions', mindmap: 'Mind map', code: 'Code examples'
+    video_resource: t("Teaching video"), video: t("Teaching video"),
+    html_animation: t("Interactive animation"), animation: t("Interactive animation"),
+    teaching_image: t("Teaching pictures"), image: t("Teaching pictures"),
+    study_document: t("Learning document"), document: t("Learning document"),
+    quiz: t("Practice questions"), mindmap: t("Mind map"), code: t("Code examples")
   }
-  return labels[type] || type || 'Learning resources'
+  return labels[type] || type || t("Learning resources")
 }
 
 async function loadProfile() {
@@ -496,13 +497,13 @@ async function loadProfile() {
     const response = await eduApi.profileDetail()
     const payload = dataOf(response, null)
     if (!isRecord(payload) || !isRecord(payload.profileView) || !Number.isFinite(Number(payload.dimensionCount ?? 0))) {
-      throw new Error('Profile data is incomplete. Please reload and try again.')
+      throw new Error(t("Profile data is incomplete. Please reload and try again."))
     }
     profile.value = payload
     return true
   } catch (error) {
     profile.value = {}
-    loadError.value = error?.message || 'Please check the network connection or login status and try again.'
+    loadError.value = error?.message || t("Please check the network connection or login status and try again.")
     return false
   } finally { loading.value = false }
 }
@@ -515,12 +516,12 @@ async function confirmInference(item, status) {
   confirmationError.value = ''
   confirmationMessage.value = ''
   if (!Number.isInteger(profileVersion) || profileVersion < 0) {
-    confirmationError.value = 'This profile version is invalid. Reload your profile before confirming an insight.'
+    confirmationError.value = t("This profile version is invalid. Reload your profile before confirming an insight.")
     return
   }
 
   confirmationBusyKey.value = dimensionKey
-  confirmationMessage.value = `Saving your review of ${item.label || dimensionKey}...`
+  confirmationMessage.value = t("Saving your review of {0}...", [item.label || dimensionKey])
   try {
     const confirmationResponse = await eduApi.confirmProfileDimension(dimensionKey, { profileVersion, status })
     const confirmationPayload = dataOf(confirmationResponse, null)
@@ -530,15 +531,15 @@ async function confirmInference(item, status) {
     try {
       const response = await eduApi.profileDetail()
       const payload = dataOf(response, null)
-      if (!isValidProfilePayload(payload)) throw new Error('Profile refresh data is incomplete')
+      if (!isValidProfilePayload(payload)) throw new Error(t("Profile refresh data is incomplete"))
       profile.value = payload
-      confirmationMessage.value = `${item.label || dimensionKey} ${status === 'CONFIRMED' ?'confirmed as accurate' : 'marked as inaccurate'}.`
+      confirmationMessage.value = `${item.label || dimensionKey} ${status === 'CONFIRMED' ?t("confirmed as accurate") : t("marked as inaccurate")}.`
     } catch {
-      confirmationMessage.value = 'Your review was saved, but the updated profile could not be loaded. Your result is preserved. Please reload later.'
+      confirmationMessage.value = t("Your review was saved, but the updated profile could not be loaded. Your result is preserved. Please reload later.")
     }
   } catch (error) {
     confirmationMessage.value = ''
-    confirmationError.value = `${item.label || dimensionKey}: Unable to save your confirmation. ${error?.message || 'Please check your connection and try again.'}`
+    confirmationError.value = t("{0}: Unable to save your confirmation. {1}", [item.label || dimensionKey, error?.message || t('Please check your connection and try again.')])
   } finally {
     confirmationBusyKey.value = ''
   }
@@ -586,7 +587,7 @@ async function loadActionPlans() {
     const latestDraft = actionPlans.value.find(plan => plan?.status === 'DRAFT') || null
     actionPlan.value = current?.id ? current : latestDraft
   } catch (error) {
-    planError.value = error?.message || 'Unable to load the action plan. Please try again.'
+    planError.value = error?.message || t("Unable to load the action plan. Please try again.")
   }
 }
 
@@ -603,10 +604,10 @@ async function generateActionPlan() {
   planError.value = ''
   try {
     applyActionPlanResponse(await eduApi.generateActionPlan())
-    if (!hasActionPlan.value) planError.value = 'No action plan was returned. Please try again.'
+    if (!hasActionPlan.value) planError.value = t("No action plan was returned. Please try again.")
   } catch (error) {
     actionPlan.value = null
-    planError.value = error?.message || 'Unable to generate an action plan. Please try again.'
+    planError.value = error?.message || t("Unable to generate an action plan. Please try again.")
   } finally {
     planLoading.value = false
     await nextTick()
@@ -621,7 +622,7 @@ async function confirmActionPlan() {
   try {
     applyActionPlanResponse(await eduApi.confirmActionPlan(actionPlan.value.id))
   } catch (error) {
-    planError.value = error?.message || 'Unable to confirm the action plan. Please try again.'
+    planError.value = error?.message || t("Unable to confirm the action plan. Please try again.")
   } finally { planLoading.value = false }
 }
 
@@ -632,7 +633,7 @@ async function archiveActionPlan() {
   try {
     applyActionPlanResponse(await eduApi.archiveActionPlan(actionPlan.value.id))
   } catch (error) {
-    planError.value = error?.message || 'Unable to archive the action plan. Please try again.'
+    planError.value = error?.message || t("Unable to archive the action plan. Please try again.")
   } finally { planLoading.value = false }
 }
 
@@ -648,7 +649,7 @@ async function regenerateActionPlan() {
     await nextTick()
     planPanelRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (error) {
-    planError.value = error?.message || 'Unable to regenerate the action plan. Please try again.'
+    planError.value = error?.message || t("Unable to regenerate the action plan. Please try again.")
   } finally { planLoading.value = false }
 }
 
@@ -668,12 +669,12 @@ async function executePlanItem(item) {
     await updatePlanItemStatus(item, 'IN_PROGRESS', { keepBusy: true })
     if (item.action.type === 'refresh') {
       const refreshed = await loadProfile()
-      if (!refreshed) throw new Error(loadError.value || 'Failed to refresh profile')
+      if (!refreshed) throw new Error(loadError.value || t("Failed to refresh profile"))
       return
     }
     await router.push(item.action.route)
   } catch (error) {
-    planError.value = error?.message || 'Unable to complete this action plan step. Please try again.'
+    planError.value = error?.message || t("Unable to complete this action plan step. Please try again.")
   } finally {
     planItemBusyId.value = null
   }
@@ -686,7 +687,7 @@ async function updatePlanItemStatus(item, status, options = {}) {
   try {
     applyActionPlanResponse(await eduApi.updateActionPlanItem(item.id, status))
   } catch (error) {
-    planError.value = error?.message || 'Unable to update the step status. Please try again.'
+    planError.value = error?.message || t("Unable to update the step status. Please try again.")
     throw error
   } finally {
     if (!options.keepBusy) planItemBusyId.value = null
@@ -694,7 +695,7 @@ async function updatePlanItemStatus(item, status, options = {}) {
 }
 
 function planStatusLabel(status) {
-  return { DRAFT: 'To be confirmed', ACTIVE: 'Running', ARCHIVED: 'Archived' }[status] || 'Unknown status'
+  return { DRAFT: t("To be confirmed"), ACTIVE: t("Running"), ARCHIVED: t("Archived") }[status] || t("Unknown status")
 }
 
 function planStatusTone(status) {
@@ -702,7 +703,7 @@ function planStatusTone(status) {
 }
 
 function planItemStatusLabel(status) {
-  return { PENDING: 'To be started', IN_PROGRESS: 'In progress', COMPLETED: 'Completed', SKIPPED: 'skipped' }[status] || 'Unknown status'
+  return { PENDING: t("To be started"), IN_PROGRESS: t("In progress"), COMPLETED: t("Completed"), SKIPPED: 'skipped' }[status] || t("Unknown status")
 }
 
 onMounted(async () => {

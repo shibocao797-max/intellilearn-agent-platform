@@ -1,20 +1,20 @@
 <template>
   <div class="right-board">
     <el-tabs v-model="currentTab" class="center-tabs">
-      <el-tab-pane label="Component properties" name="field" />
-      <el-tab-pane label="Form properties" name="form" />
+      <el-tab-pane :label="$t('Component properties')" name="field" />
+      <el-tab-pane :label="$t('Form properties')" name="form" />
     </el-tabs>
     <div class="field-box">
-      <a class="document-link" target="_blank" :href="documentLink" title="View component documentation">
+      <a class="document-link" target="_blank" :href="documentLink" :title="$t('View component documentation')">
         <i class="el-icon-link" />
       </a>
       <el-scrollbar class="right-scrollbar">
         <!-- Component properties -->
         <el-form v-show="currentTab==='field' && showField" size="small" label-width="90px">
-          <el-form-item v-if="activeData.changeTag" label="Component type">
+          <el-form-item v-if="activeData.changeTag" :label="$t('Component type')">
             <el-select
               v-model="activeData.tagIcon"
-              placeholder="Please select component type"
+              :placeholder="$t('Please select component type')"
               :style="{width: '100%'}"
               @change="tagChange"
             >
@@ -31,38 +31,38 @@
               </el-option-group>
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.vModel!==undefined" label="Field name">
-            <el-input v-model="activeData.vModel" placeholder="Please enter a field name（v-model）" />
+          <el-form-item v-if="activeData.vModel!==undefined" :label="$t('Field name')">
+            <el-input v-model="activeData.vModel" :placeholder="$t('Please enter a field name（v-model）')" />
           </el-form-item>
-          <el-form-item v-if="activeData.componentName!==undefined" label="component name">
+          <el-form-item v-if="activeData.componentName!==undefined" :label="$t('component name')">
             {{ activeData.componentName }}
           </el-form-item>
-          <el-form-item v-if="activeData.label!==undefined" label="Title">
-            <el-input v-model="activeData.label" placeholder="Please enter a title" />
+          <el-form-item v-if="activeData.label!==undefined" :label="$t('Title')">
+            <el-input v-model="activeData.label" :placeholder="$t('Please enter a title')" />
           </el-form-item>
-          <el-form-item v-if="activeData.placeholder!==undefined" label="placeholder reminder">
-            <el-input v-model="activeData.placeholder" placeholder="Please enter a placeholder tip" />
+          <el-form-item v-if="activeData.placeholder!==undefined" :label="$t('placeholder reminder')">
+            <el-input v-model="activeData.placeholder" :placeholder="$t('Please enter a placeholder tip')" />
           </el-form-item>
-          <el-form-item v-if="activeData['start-placeholder']!==undefined" label="Start occupying space">
-            <el-input v-model="activeData['start-placeholder']" placeholder="Please enter a placeholder tip" />
+          <el-form-item v-if="activeData['start-placeholder']!==undefined" :label="$t('Start occupying space')">
+            <el-input v-model="activeData['start-placeholder']" :placeholder="$t('Please enter a placeholder tip')" />
           </el-form-item>
-          <el-form-item v-if="activeData['end-placeholder']!==undefined" label="End space occupation">
-            <el-input v-model="activeData['end-placeholder']" placeholder="Please enter a placeholder tip" />
+          <el-form-item v-if="activeData['end-placeholder']!==undefined" :label="$t('End space occupation')">
+            <el-input v-model="activeData['end-placeholder']" :placeholder="$t('Please enter a placeholder tip')" />
           </el-form-item>
-          <el-form-item v-if="activeData.span!==undefined" label="Form Grid">
+          <el-form-item v-if="activeData.span!==undefined" :label="$t('Form Grid')">
             <el-slider v-model="activeData.span" :max="24" :min="1" :marks="{12:''}" @change="spanChange" />
           </el-form-item>
-          <el-form-item v-if="activeData.layout==='rowFormItem'" label="Grid interval">
-            <el-input-number v-model="activeData.gutter" :min="0" placeholder="Grid interval" />
+          <el-form-item v-if="activeData.layout==='rowFormItem'" :label="$t('Grid interval')">
+            <el-input-number v-model="activeData.gutter" :min="0" :placeholder="$t('Grid interval')" />
           </el-form-item>
-          <el-form-item v-if="activeData.layout==='rowFormItem'" label="Layout mode">
+          <el-form-item v-if="activeData.layout==='rowFormItem'" :label="$t('Layout mode')">
             <el-radio-group v-model="activeData.type">
               <el-radio-button label="default" />
               <el-radio-button label="flex" />
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.justify!==undefined&&activeData.type==='flex'" label="Arrange horizontally">
-            <el-select v-model="activeData.justify" placeholder="Please select horizontal arrangement" :style="{width: '100%'}">
+          <el-form-item v-if="activeData.justify!==undefined&&activeData.type==='flex'" :label="$t('Arrange horizontally')">
+            <el-select v-model="activeData.justify" :placeholder="$t('Please select horizontal arrangement')" :style="{width: '100%'}">
               <el-option
                 v-for="(item, index) in justifyOptions"
                 :key="index"
@@ -71,127 +71,127 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.align!==undefined&&activeData.type==='flex'" label="vertical arrangement">
+          <el-form-item v-if="activeData.align!==undefined&&activeData.type==='flex'" :label="$t('vertical arrangement')">
             <el-radio-group v-model="activeData.align">
               <el-radio-button label="top" />
               <el-radio-button label="middle" />
               <el-radio-button label="bottom" />
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.labelWidth!==undefined" label="Label width">
-            <el-input v-model.number="activeData.labelWidth" type="number" placeholder="Please enter the label width" />
+          <el-form-item v-if="activeData.labelWidth!==undefined" :label="$t('Label width')">
+            <el-input v-model.number="activeData.labelWidth" type="number" :placeholder="$t('Please enter the label width')" />
           </el-form-item>
-          <el-form-item v-if="activeData.style&&activeData.style.width!==undefined" label="Component width">
-            <el-input v-model="activeData.style.width" placeholder="Please enter the component width" clearable />
+          <el-form-item v-if="activeData.style&&activeData.style.width!==undefined" :label="$t('Component width')">
+            <el-input v-model="activeData.style.width" :placeholder="$t('Please enter the component width')" clearable />
           </el-form-item>
-          <el-form-item v-if="activeData.vModel!==undefined" label="Default value">
+          <el-form-item v-if="activeData.vModel!==undefined" :label="$t('Default value')">
             <el-input
               :value="setDefaultValue(activeData.defaultValue)"
-              placeholder="Please enter the default value"
+              :placeholder="$t('Please enter the default value')"
               @input="onDefaultValueInput"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="should select at least">
+          <el-form-item v-if="activeData.tag==='el-checkbox-group'" :label="$t('should select at least')">
             <el-input-number
               :value="activeData.min"
               :min="0"
-              placeholder="should select at least"
+              :placeholder="$t('should select at least')"
               @input="$set(activeData, 'min', $event?$event:undefined)"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.tag==='el-checkbox-group'" label="Optional at most">
+          <el-form-item v-if="activeData.tag==='el-checkbox-group'" :label="$t('Optional at most')">
             <el-input-number
               :value="activeData.max"
               :min="0"
-              placeholder="Optional at most"
+              :placeholder="$t('Optional at most')"
               @input="$set(activeData, 'max', $event?$event:undefined)"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.prepend!==undefined" label="prefix">
-            <el-input v-model="activeData.prepend" placeholder="Please enter the prefix" />
+          <el-form-item v-if="activeData.prepend!==undefined" :label="$t('prefix')">
+            <el-input v-model="activeData.prepend" :placeholder="$t('Please enter the prefix')" />
           </el-form-item>
-          <el-form-item v-if="activeData.append!==undefined" label="Suffix">
-            <el-input v-model="activeData.append" placeholder="Please enter the suffix" />
+          <el-form-item v-if="activeData.append!==undefined" :label="$t('Suffix')">
+            <el-input v-model="activeData.append" :placeholder="$t('Please enter the suffix')" />
           </el-form-item>
-          <el-form-item v-if="activeData['prefix-icon']!==undefined" label="front icon">
-            <el-input v-model="activeData['prefix-icon']" placeholder="Please enter the previous icon name">
+          <el-form-item v-if="activeData['prefix-icon']!==undefined" :label="$t('front icon')">
+            <el-input v-model="activeData['prefix-icon']" :placeholder="$t('Please enter the previous icon name')">
               <el-button slot="append" icon="el-icon-thumb" @click="openIconsDialog('prefix-icon')">
-                Select
+                {{ $t('Select') }}
               </el-button>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData['suffix-icon'] !== undefined" label="back icon">
-            <el-input v-model="activeData['suffix-icon']" placeholder="Please enter the icon name">
+          <el-form-item v-if="activeData['suffix-icon'] !== undefined" :label="$t('back icon')">
+            <el-input v-model="activeData['suffix-icon']" :placeholder="$t('Please enter the icon name')">
               <el-button slot="append" icon="el-icon-thumb" @click="openIconsDialog('suffix-icon')">
-                Select
+                {{ $t('Select') }}
               </el-button>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="option separator">
-            <el-input v-model="activeData.separator" placeholder="Please enter option separator" />
+          <el-form-item v-if="activeData.tag === 'el-cascader'" :label="$t('option separator')">
+            <el-input v-model="activeData.separator" :placeholder="$t('Please enter option separator')" />
           </el-form-item>
-          <el-form-item v-if="activeData.autosize !== undefined" label="Minimum number of lines">
-            <el-input-number v-model="activeData.autosize.minRows" :min="1" placeholder="Minimum number of lines" />
+          <el-form-item v-if="activeData.autosize !== undefined" :label="$t('Minimum number of lines')">
+            <el-input-number v-model="activeData.autosize.minRows" :min="1" :placeholder="$t('Minimum number of lines')" />
           </el-form-item>
-          <el-form-item v-if="activeData.autosize !== undefined" label="Maximum number of rows">
-            <el-input-number v-model="activeData.autosize.maxRows" :min="1" placeholder="Maximum number of rows" />
+          <el-form-item v-if="activeData.autosize !== undefined" :label="$t('Maximum number of rows')">
+            <el-input-number v-model="activeData.autosize.maxRows" :min="1" :placeholder="$t('Maximum number of rows')" />
           </el-form-item>
-          <el-form-item v-if="activeData.min !== undefined" label="minimum value">
-            <el-input-number v-model="activeData.min" placeholder="minimum value" />
+          <el-form-item v-if="activeData.min !== undefined" :label="$t('minimum value')">
+            <el-input-number v-model="activeData.min" :placeholder="$t('minimum value')" />
           </el-form-item>
-          <el-form-item v-if="activeData.max !== undefined" label="Maximum value">
-            <el-input-number v-model="activeData.max" placeholder="Maximum value" />
+          <el-form-item v-if="activeData.max !== undefined" :label="$t('Maximum value')">
+            <el-input-number v-model="activeData.max" :placeholder="$t('Maximum value')" />
           </el-form-item>
-          <el-form-item v-if="activeData.step !== undefined" label="step size">
-            <el-input-number v-model="activeData.step" placeholder="Number of steps" />
+          <el-form-item v-if="activeData.step !== undefined" :label="$t('step size')">
+            <el-input-number v-model="activeData.step" :placeholder="$t('Number of steps')" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Accuracy">
-            <el-input-number v-model="activeData.precision" :min="0" placeholder="Accuracy" />
+          <el-form-item v-if="activeData.tag === 'el-input-number'" :label="$t('Accuracy')">
+            <el-input-number v-model="activeData.precision" :min="0" :placeholder="$t('Accuracy')" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Button position">
+          <el-form-item v-if="activeData.tag === 'el-input-number'" :label="$t('Button position')">
             <el-radio-group v-model="activeData['controls-position']">
               <el-radio-button label="">
-                Default
+                {{ $t('Default') }}
               </el-radio-button>
               <el-radio-button label="right">
-                Right
+                {{ $t('Right') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData.maxlength !== undefined" label="Maximum input">
-            <el-input v-model="activeData.maxlength" placeholder="Please enter the character length">
+          <el-form-item v-if="activeData.maxlength !== undefined" :label="$t('Maximum input')">
+            <el-input v-model="activeData.maxlength" :placeholder="$t('Please enter the character length')">
               <template slot="append">
-                 characters
+                 {{ $t('characters') }}
               </template>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData['active-text'] !== undefined" label="Turn on prompts">
-            <el-input v-model="activeData['active-text']" placeholder="Please enter the opening prompt" />
+          <el-form-item v-if="activeData['active-text'] !== undefined" :label="$t('Turn on prompts')">
+            <el-input v-model="activeData['active-text']" :placeholder="$t('Please enter the opening prompt')" />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-text'] !== undefined" label="Close prompt">
-            <el-input v-model="activeData['inactive-text']" placeholder="Please enter a shutdown prompt" />
+          <el-form-item v-if="activeData['inactive-text'] !== undefined" :label="$t('Close prompt')">
+            <el-input v-model="activeData['inactive-text']" :placeholder="$t('Please enter a shutdown prompt')" />
           </el-form-item>
-          <el-form-item v-if="activeData['active-value'] !== undefined" label="Open value">
+          <el-form-item v-if="activeData['active-value'] !== undefined" :label="$t('Open value')">
             <el-input
               :value="setDefaultValue(activeData['active-value'])"
-              placeholder="Please enter the enable value"
+              :placeholder="$t('Please enter the enable value')"
               @input="onSwitchValueInput($event, 'active-value')"
             />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-value'] !== undefined" label="Close value">
+          <el-form-item v-if="activeData['inactive-value'] !== undefined" :label="$t('Close value')">
             <el-input
               :value="setDefaultValue(activeData['inactive-value'])"
-              placeholder="Please enter a shutdown value"
+              :placeholder="$t('Please enter a shutdown value')"
               @input="onSwitchValueInput($event, 'inactive-value')"
             />
           </el-form-item>
           <el-form-item
             v-if="activeData.type !== undefined && 'el-date-picker' === activeData.tag"
-            label="Time type"
+            :label="$t('Time type')"
           >
             <el-select
               v-model="activeData.type"
-              placeholder="Please select a time type"
+              :placeholder="$t('Please select a time type')"
               :style="{ width: '100%' }"
               @change="dateTypeChange"
             >
@@ -203,27 +203,27 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.name !== undefined" label="File field name">
-            <el-input v-model="activeData.name" placeholder="Please enter the upload file field name" />
+          <el-form-item v-if="activeData.name !== undefined" :label="$t('File field name')">
+            <el-input v-model="activeData.name" :placeholder="$t('Please enter the upload file field name')" />
           </el-form-item>
-          <el-form-item v-if="activeData.accept !== undefined" label="File Type">
+          <el-form-item v-if="activeData.accept !== undefined" :label="$t('File Type')">
             <el-select
               v-model="activeData.accept"
-              placeholder="Please select file type"
+              :placeholder="$t('Please select file type')"
               :style="{ width: '100%' }"
               clearable
             >
-              <el-option label="Pictures" value="image/*" />
-              <el-option label="Video" value="video/*" />
-              <el-option label="Audio" value="audio/*" />
+              <el-option :label="$t('Pictures')" value="image/*" />
+              <el-option :label="$t('Video')" value="video/*" />
+              <el-option :label="$t('Audio')" value="audio/*" />
               <el-option label="excel" value=".xls,.xlsx" />
               <el-option label="word" value=".doc,.docx" />
               <el-option label="pdf" value=".pdf" />
               <el-option label="txt" value=".txt" />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="activeData.fileSize !== undefined" label="File size">
-            <el-input v-model.number="activeData.fileSize" placeholder="Please enter file size">
+          <el-form-item v-if="activeData.fileSize !== undefined" :label="$t('File size')">
+            <el-input v-model.number="activeData.fileSize" :placeholder="$t('Please enter file size')">
               <el-select slot="append" v-model="activeData.sizeUnit" :style="{ width: '66px' }">
                 <el-option label="KB" value="KB" />
                 <el-option label="MB" value="MB" />
@@ -231,10 +231,10 @@
               </el-select>
             </el-input>
           </el-form-item>
-          <el-form-item v-if="activeData.action !== undefined" label="Upload address">
-            <el-input v-model="activeData.action" placeholder="Please enter the upload address" clearable />
+          <el-form-item v-if="activeData.action !== undefined" :label="$t('Upload address')">
+            <el-input v-model="activeData.action" :placeholder="$t('Please enter the upload address')" clearable />
           </el-form-item>
-          <el-form-item v-if="activeData['list-type'] !== undefined" label="List type">
+          <el-form-item v-if="activeData['list-type'] !== undefined" :label="$t('List type')">
             <el-radio-group v-model="activeData['list-type']" size="small">
               <el-radio-button label="text">
                 text
@@ -250,28 +250,28 @@
           <el-form-item
             v-if="activeData.buttonText !== undefined"
             v-show="'picture-card' !== activeData['list-type']"
-            label="Button text"
+            :label="$t('Button text')"
           >
-            <el-input v-model="activeData.buttonText" placeholder="Please enter button text" />
+            <el-input v-model="activeData.buttonText" :placeholder="$t('Please enter button text')" />
           </el-form-item>
-          <el-form-item v-if="activeData['range-separator'] !== undefined" label="delimiter">
-            <el-input v-model="activeData['range-separator']" placeholder="Please enter the delimiter" />
+          <el-form-item v-if="activeData['range-separator'] !== undefined" :label="$t('delimiter')">
+            <el-input v-model="activeData['range-separator']" :placeholder="$t('Please enter the delimiter')" />
           </el-form-item>
-          <el-form-item v-if="activeData['picker-options'] !== undefined" label="time period">
+          <el-form-item v-if="activeData['picker-options'] !== undefined" :label="$t('time period')">
             <el-input
               v-model="activeData['picker-options'].selectableRange"
-              placeholder="Please enter the time period"
+              :placeholder="$t('Please enter the time period')"
             />
           </el-form-item>
-          <el-form-item v-if="activeData.format !== undefined" label="Time format">
+          <el-form-item v-if="activeData.format !== undefined" :label="$t('Time format')">
             <el-input
               :value="activeData.format"
-              placeholder="Please enter the time format"
+              :placeholder="$t('Please enter the time format')"
               @input="setTimeValue($event)"
             />
           </el-form-item>
           <template v-if="['el-checkbox-group', 'el-radio-group', 'el-select'].indexOf(activeData.tag) > -1">
-            <el-divider>Options</el-divider>
+            <el-divider>{{ $t('Options') }}</el-divider>
             <draggable
               :list="activeData.options"
               :animation="340"
@@ -282,9 +282,9 @@
                 <div class="select-line-icon option-drag">
                   <i class="el-icon-s-operation" />
                 </div>
-                <el-input v-model="item.label" placeholder="option name" size="small" />
+                <el-input v-model="item.label" :placeholder="$t('option name')" size="small" />
                 <el-input
-                  placeholder="option value"
+                  :placeholder="$t('option value')"
                   size="small"
                   :value="item.value"
                   @input="setOptionValue(item, $event)"
@@ -301,34 +301,34 @@
                 type="text"
                 @click="addSelectItem"
               >
-                Add options
+                {{ $t('Add options') }}
               </el-button>
             </div>
             <el-divider />
           </template>
 
           <template v-if="['el-cascader'].indexOf(activeData.tag) > -1">
-            <el-divider>Options</el-divider>
-            <el-form-item label="Data type">
+            <el-divider>{{ $t('Options') }}</el-divider>
+            <el-form-item :label="$t('Data type')">
               <el-radio-group v-model="activeData.dataType" size="small">
                 <el-radio-button label="dynamic">
-                  Dynamic data
+                  {{ $t('Dynamic data') }}
                 </el-radio-button>
                 <el-radio-button label="static">
-                  Static data
+                  {{ $t('Static data') }}
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
 
             <template v-if="activeData.dataType === 'dynamic'">
-              <el-form-item label="Tag key name">
-                <el-input v-model="activeData.labelKey" placeholder="Please enter the tag key name" />
+              <el-form-item :label="$t('Tag key name')">
+                <el-input v-model="activeData.labelKey" :placeholder="$t('Please enter the tag key name')" />
               </el-form-item>
-              <el-form-item label="Value key name">
-                <el-input v-model="activeData.valueKey" placeholder="Please enter the value key name" />
+              <el-form-item :label="$t('Value key name')">
+                <el-input v-model="activeData.valueKey" :placeholder="$t('Please enter the value key name')" />
               </el-form-item>
-              <el-form-item label="Child key name">
-                <el-input v-model="activeData.childrenKey" placeholder="Please enter the child key name" />
+              <el-form-item :label="$t('Child key name')">
+                <el-input v-model="activeData.childrenKey" :placeholder="$t('Please enter the child key name')" />
               </el-form-item>
             </template>
 
@@ -347,54 +347,54 @@
                 type="text"
                 @click="addTreeItem"
               >
-                Add parent
+                {{ $t('Add parent') }}
               </el-button>
             </div>
             <el-divider />
           </template>
 
-          <el-form-item v-if="activeData.optionType !== undefined" label="Option style">
+          <el-form-item v-if="activeData.optionType !== undefined" :label="$t('Option style')">
             <el-radio-group v-model="activeData.optionType">
               <el-radio-button label="default">
-                Default
+                {{ $t('Default') }}
               </el-radio-button>
               <el-radio-button label="button">
-                Button
+                {{ $t('Button') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData['active-color'] !== undefined" label="Turn on color">
+          <el-form-item v-if="activeData['active-color'] !== undefined" :label="$t('Turn on color')">
             <el-color-picker v-model="activeData['active-color']" />
           </el-form-item>
-          <el-form-item v-if="activeData['inactive-color'] !== undefined" label="Turn off color">
+          <el-form-item v-if="activeData['inactive-color'] !== undefined" :label="$t('Turn off color')">
             <el-color-picker v-model="activeData['inactive-color']" />
           </el-form-item>
 
-          <el-form-item v-if="activeData['allow-half'] !== undefined" label="Allow half selection">
+          <el-form-item v-if="activeData['allow-half'] !== undefined" :label="$t('Allow half selection')">
             <el-switch v-model="activeData['allow-half']" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-text'] !== undefined" label="Auxiliary text">
+          <el-form-item v-if="activeData['show-text'] !== undefined" :label="$t('Auxiliary text')">
             <el-switch v-model="activeData['show-text']" @change="rateTextChange" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-score'] !== undefined" label="Show score">
+          <el-form-item v-if="activeData['show-score'] !== undefined" :label="$t('Show score')">
             <el-switch v-model="activeData['show-score']" @change="rateScoreChange" />
           </el-form-item>
-          <el-form-item v-if="activeData['show-stops'] !== undefined" label="Show discontinuities">
+          <el-form-item v-if="activeData['show-stops'] !== undefined" :label="$t('Show discontinuities')">
             <el-switch v-model="activeData['show-stops']" />
           </el-form-item>
-          <el-form-item v-if="activeData.range !== undefined" label="Range selection">
+          <el-form-item v-if="activeData.range !== undefined" :label="$t('Range selection')">
             <el-switch v-model="activeData.range" @change="rangeChange" />
           </el-form-item>
           <el-form-item
             v-if="activeData.border !== undefined && activeData.optionType === 'default'"
-            label="Whether to have a border"
+            :label="$t('Whether to have a border')"
           >
             <el-switch v-model="activeData.border" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-color-picker'" label="Color format">
+          <el-form-item v-if="activeData.tag === 'el-color-picker'" :label="$t('Color format')">
             <el-select
               v-model="activeData['color-format']"
-              placeholder="Please select color format"
+              :placeholder="$t('Please select color format')"
               :style="{ width: '100%' }"
               @change="colorFormatChange"
             >
@@ -411,65 +411,65 @@
               (activeData.optionType === 'button' ||
                 activeData.border ||
                 activeData.tag === 'el-color-picker')"
-            label="Option size"
+            :label="$t('Option size')"
           >
             <el-radio-group v-model="activeData.size">
               <el-radio-button label="medium">
-                Medium
+                {{ $t('Medium') }}
               </el-radio-button>
               <el-radio-button label="small">
-                smaller
+                {{ $t('smaller') }}
               </el-radio-button>
               <el-radio-button label="mini">
-                Mini
+                {{ $t('Mini') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item v-if="activeData['show-word-limit'] !== undefined" label="Enter statistics">
+          <el-form-item v-if="activeData['show-word-limit'] !== undefined" :label="$t('Enter statistics')">
             <el-switch v-model="activeData['show-word-limit']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-input-number'" label="Strict number of steps">
+          <el-form-item v-if="activeData.tag === 'el-input-number'" :label="$t('Strict number of steps')">
             <el-switch v-model="activeData['step-strictly']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Whether to multiple-select">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" :label="$t('Whether to multiple-select')">
             <el-switch v-model="activeData.props.props.multiple" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Show full path">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" :label="$t('Show full path')">
             <el-switch v-model="activeData['show-all-levels']" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-cascader'" label="Whether to filter">
+          <el-form-item v-if="activeData.tag === 'el-cascader'" :label="$t('Whether to filter')">
             <el-switch v-model="activeData.filterable" />
           </el-form-item>
-          <el-form-item v-if="activeData.clearable !== undefined" label="Can it be cleared?">
+          <el-form-item v-if="activeData.clearable !== undefined" :label="$t('Can it be cleared?')">
             <el-switch v-model="activeData.clearable" />
           </el-form-item>
-          <el-form-item v-if="activeData.showTip !== undefined" label="Show prompt">
+          <el-form-item v-if="activeData.showTip !== undefined" :label="$t('Show prompt')">
             <el-switch v-model="activeData.showTip" />
           </el-form-item>
-          <el-form-item v-if="activeData.multiple !== undefined" label="Multiple selection of files">
+          <el-form-item v-if="activeData.multiple !== undefined" :label="$t('Multiple selection of files')">
             <el-switch v-model="activeData.multiple" />
           </el-form-item>
-          <el-form-item v-if="activeData['auto-upload'] !== undefined" label="Automatic upload">
+          <el-form-item v-if="activeData['auto-upload'] !== undefined" :label="$t('Automatic upload')">
             <el-switch v-model="activeData['auto-upload']" />
           </el-form-item>
-          <el-form-item v-if="activeData.readonly !== undefined" label="Whether to read only">
+          <el-form-item v-if="activeData.readonly !== undefined" :label="$t('Whether to read only')">
             <el-switch v-model="activeData.readonly" />
           </el-form-item>
-          <el-form-item v-if="activeData.disabled !== undefined" label="Whether to disable">
+          <el-form-item v-if="activeData.disabled !== undefined" :label="$t('Whether to disable')">
             <el-switch v-model="activeData.disabled" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-select'" label="Is it searchable?">
+          <el-form-item v-if="activeData.tag === 'el-select'" :label="$t('Is it searchable?')">
             <el-switch v-model="activeData.filterable" />
           </el-form-item>
-          <el-form-item v-if="activeData.tag === 'el-select'" label="Whether to multiple-select">
+          <el-form-item v-if="activeData.tag === 'el-select'" :label="$t('Whether to multiple-select')">
             <el-switch v-model="activeData.multiple" @change="multipleChange" />
           </el-form-item>
-          <el-form-item v-if="activeData.required !== undefined" label="Is it required?">
+          <el-form-item v-if="activeData.required !== undefined" :label="$t('Is it required?')">
             <el-switch v-model="activeData.required" />
           </el-form-item>
 
           <template v-if="activeData.layoutTree">
-            <el-divider>Layout structure tree</el-divider>
+            <el-divider>{{ $t('Layout structure tree') }}</el-divider>
             <el-tree
               :data="[activeData]"
               :props="layoutTreeProps"
@@ -487,7 +487,7 @@
           </template>
 
           <template v-if="activeData.layout === 'colFormItem' && activeData.tag !== 'el-button'">
-            <el-divider>Regularity check</el-divider>
+            <el-divider>{{ $t('Regularity check') }}</el-divider>
             <div
               v-for="(item, index) in activeData.regList"
               :key="index"
@@ -496,82 +496,84 @@
               <span class="close-btn" @click="activeData.regList.splice(index, 1)">
                 <i class="el-icon-close" />
               </span>
-              <el-form-item label="Expression">
-                <el-input v-model="item.pattern" placeholder="Please enter the regular expression" />
+              <el-form-item :label="$t('Expression')">
+                <el-input v-model="item.pattern" :placeholder="$t('Please enter the regular expression')" />
               </el-form-item>
-              <el-form-item label="Error message" style="margin-bottom:0">
-                <el-input v-model="item.message" placeholder="Please enter an error message" />
+              <el-form-item :label="$t('Error message')" style="margin-bottom:0">
+                <el-input v-model="item.message" :placeholder="$t('Please enter an error message')" />
               </el-form-item>
             </div>
             <div style="margin-left: 20px">
               <el-button icon="el-icon-circle-plus-outline" type="text" @click="addReg">
-                Add rules
+                {{ $t('Add rules') }}
               </el-button>
             </div>
           </template>
         </el-form>
         <!-- Form properties -->
         <el-form v-show="currentTab === 'form'" size="small" label-width="90px">
-          <el-form-item label="Form name">
-            <el-input v-model="formConf.formRef" placeholder="Please enter the form name（ref）" />
+          <el-form-item :label="$t('Form name')">
+            <el-input v-model="formConf.formRef" :placeholder="$t('Please enter the form name（ref）')" />
           </el-form-item>
-          <el-form-item label="Form model">
-            <el-input v-model="formConf.formModel" placeholder="Please enter the data model" />
+          <el-form-item :label="$t('Form model')">
+            <el-input v-model="formConf.formModel" :placeholder="$t('Please enter the data model')" />
           </el-form-item>
-          <el-form-item label="Verification model">
-            <el-input v-model="formConf.formRules" placeholder="Please enter the verification model" />
+          <el-form-item :label="$t('Verification model')">
+            <el-input v-model="formConf.formRules" :placeholder="$t('Please enter the verification model')" />
           </el-form-item>
-          <el-form-item label="Form size">
+          <el-form-item :label="$t('Form size')">
             <el-radio-group v-model="formConf.size">
               <el-radio-button label="medium">
-                Medium
+                {{ $t('Medium') }}
               </el-radio-button>
               <el-radio-button label="small">
-                smaller
+                {{ $t('smaller') }}
               </el-radio-button>
               <el-radio-button label="mini">
-                Mini
+                {{ $t('Mini') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="Label alignment">
+          <el-form-item :label="$t('Label alignment')">
             <el-radio-group v-model="formConf.labelPosition">
               <el-radio-button label="left">
-                left aligned
+                {{ $t('left aligned') }}
               </el-radio-button>
               <el-radio-button label="right">
-                right aligned
+                {{ $t('right aligned') }}
               </el-radio-button>
               <el-radio-button label="top">
-                Top alignment
+                {{ $t('Top alignment') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="Label width">
-            <el-input-number v-model="formConf.labelWidth" placeholder="Label width" />
+          <el-form-item :label="$t('Label width')">
+            <el-input-number v-model="formConf.labelWidth" :placeholder="$t('Label width')" />
           </el-form-item>
-          <el-form-item label="Grid interval">
-            <el-input-number v-model="formConf.gutter" :min="0" placeholder="Grid interval" />
+          <el-form-item :label="$t('Grid interval')">
+            <el-input-number v-model="formConf.gutter" :min="0" :placeholder="$t('Grid interval')" />
           </el-form-item>
-          <el-form-item label="Disable form">
+          <el-form-item :label="$t('Disable form')">
             <el-switch v-model="formConf.disabled" />
           </el-form-item>
-          <el-form-item label="Form button">
+          <el-form-item :label="$t('Form button')">
             <el-switch v-model="formConf.formBtns" />
           </el-form-item>
-          <el-form-item label="Show unselected component borders">
+          <el-form-item :label="$t('Show unselected component borders')">
             <el-switch v-model="formConf.unFocusedComponentBorder" />
           </el-form-item>
         </el-form>
       </el-scrollbar>
     </div>
 
-    <treeNode-dialog :visible.sync="dialogVisible" title="Add options" @commit="addNode" />
+    <treeNode-dialog :visible.sync="dialogVisible" :title="$t('Add options')" @commit="addNode" />
     <icons-dialog :visible.sync="iconsVisible" :current="activeData[currentIconModel]" @select="setIcon" />
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { isArray } from 'util'
 import draggable from 'vuedraggable'
 import TreeNodeDialog from './TreeNodeDialog'
@@ -717,11 +719,11 @@ export default {
     tagList() {
       return [
         {
-          label: 'Input component',
+          label: t('Input component'),
           options: inputComponents
         },
         {
-          label: 'Selective components',
+          label: t('Selective components'),
           options: selectComponents
         }
       ]

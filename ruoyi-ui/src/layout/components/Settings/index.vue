@@ -4,34 +4,34 @@
       <div>
         <div class="setting-drawer-content">
           <div class="setting-drawer-title">
-            <h3 class="drawer-title">Menu navigation settings</h3>
+            <h3 class="drawer-title">{{ $t('Menu navigation settings') }}</h3>
           </div>
           <div class="nav-wrap">
-            <el-tooltip content="Left menu" placement="bottom">
+            <el-tooltip :content="$t('Left menu')" placement="bottom">
               <div class="item left" @click="handleNavType(1)" :style="{'--theme': theme}" :class="{ activeItem: navType == 1 }">
                 <b></b><b></b>
               </div>
             </el-tooltip>
 
-            <el-tooltip content="Mixed menu" placement="bottom">
+            <el-tooltip :content="$t('Mixed menu')" placement="bottom">
               <div class="item mix" @click="handleNavType(2)" :style="{'--theme': theme}" :class="{ activeItem: navType == 2 }">
                 <b></b><b></b>
               </div>
             </el-tooltip>
-            <el-tooltip content="Top menu" placement="bottom">
+            <el-tooltip :content="$t('Top menu')" placement="bottom">
               <div class="item top" @click="handleNavType(3)" :style="{'--theme': theme}" :class="{ activeItem: navType == 3 }">
                 <b></b><b></b>
               </div>
             </el-tooltip>
           </div>
           <div class="setting-drawer-title">
-            <h3 class="drawer-title">Theme style settings</h3>
+            <h3 class="drawer-title">{{ $t('Theme style settings') }}</h3>
           </div>
           <div class="setting-drawer-block-checbox">
             <div class="setting-drawer-block-checbox-item" @click="handleTheme('theme-dark')">
-              <img src="@/assets/images/dark.svg" alt="dark">
+              <img src="@/assets/images/dark.svg" :alt="$t('Dark sidebar theme')">
               <div v-if="sideTheme === 'theme-dark'" class="setting-drawer-block-checbox-selectIcon" style="display: block;">
-                <i aria-label="icon: check" class="anticon anticon-check">
+                <i :aria-label="$t('Selected theme')" class="anticon anticon-check">
                   <svg viewBox="64 64 896 896" data-icon="check" width="1em" height="1em" :fill="theme" aria-hidden="true" focusable="false" class="">
                     <path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 0 0-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/>
                   </svg>
@@ -39,9 +39,9 @@
               </div>
             </div>
             <div class="setting-drawer-block-checbox-item" @click="handleTheme('theme-light')">
-              <img src="@/assets/images/light.svg" alt="light">
+              <img src="@/assets/images/light.svg" :alt="$t('Light sidebar theme')">
               <div v-if="sideTheme === 'theme-light'" class="setting-drawer-block-checbox-selectIcon" style="display: block;">
-                <i aria-label="icon: check" class="anticon anticon-check">
+                <i :aria-label="$t('Selected theme')" class="anticon anticon-check">
                   <svg viewBox="64 64 896 896" data-icon="check" width="1em" height="1em" :fill="theme" aria-hidden="true" focusable="false" class="">
                     <path d="M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 0 0-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z"/>
                   </svg>
@@ -51,68 +51,70 @@
           </div>
 
           <div class="drawer-item">
-            <span>theme color</span>
+            <span>{{ $t('theme color') }}</span>
             <theme-picker style="float: right;height: 26px;margin: -3px 8px 0 0;" @change="themeChange" />
           </div>
         </div>
 
         <el-divider/>
 
-        <h3 class="drawer-title">System layout configuration</h3>
+        <h3 class="drawer-title">{{ $t('System layout configuration') }}</h3>
 
         <div class="drawer-item">
-          <span>Open tab</span>
+          <span>{{ $t('Open tab') }}</span>
           <el-switch v-model="tagsView" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Persistence tab</span>
+          <span>{{ $t('Persistence tab') }}</span>
           <el-switch v-model="tagsViewPersist" :disabled="!tagsView" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Show tab icon</span>
+          <span>{{ $t('Show tab icon') }}</span>
           <el-switch v-model="tagsIcon" :disabled="!tagsView" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Tab style</span>
+          <span>{{ $t('Tab style') }}</span>
           <el-radio-group v-model="tagsViewStyle" :disabled="!tagsView" size="mini" class="drawer-switch">
-            <el-radio-button label="card">Card</el-radio-button>
-            <el-radio-button label="chrome">Google</el-radio-button>
+            <el-radio-button label="card">{{ $t('Card') }}</el-radio-button>
+            <el-radio-button label="chrome">{{ $t('Google') }}</el-radio-button>
           </el-radio-group>
         </div>
 
         <div class="drawer-item">
-          <span>Fixed Header</span>
+          <span>{{ $t('Fixed Header') }}</span>
           <el-switch v-model="fixedHeader" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Show Logo</span>
+          <span>{{ $t('Show Logo') }}</span>
           <el-switch v-model="sidebarLogo" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Dynamic title</span>
+          <span>{{ $t('Dynamic title') }}</span>
           <el-switch v-model="dynamicTitle" class="drawer-switch" />
         </div>
 
         <div class="drawer-item">
-          <span>Bottom copyright</span>
+          <span>{{ $t('Bottom copyright') }}</span>
           <el-switch v-model="footerVisible" class="drawer-switch" />
         </div>
 
         <el-divider/>
 
-        <el-button size="small" type="primary" plain icon="el-icon-document-add" @click="saveSetting">Save configuration</el-button>
-        <el-button size="small" plain icon="el-icon-refresh" @click="resetSetting">Reset configuration</el-button>
+        <el-button size="small" type="primary" plain icon="el-icon-document-add" @click="saveSetting">{{ $t('Save configuration') }}</el-button>
+        <el-button size="small" plain icon="el-icon-refresh" @click="resetSetting">{{ $t('Reset configuration') }}</el-button>
       </div>
     </div>
   </el-drawer>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import ThemePicker from '@/components/ThemePicker'
 
 export default {
@@ -265,7 +267,7 @@ export default {
       this.showSettings = false
     },
     saveSetting() {
-      this.$modal.loading("Saving settings...")
+      this.$modal.loading(t("Saving settings..."))
       if (!this.tagsViewPersist) {
         this.$cache.local.remove('tags-view-visited')
       }
@@ -288,7 +290,7 @@ export default {
       setTimeout(this.$modal.closeLoading(), 1000)
     },
     resetSetting() {
-      this.$modal.loading("Resetting settings...")
+      this.$modal.loading(t("Resetting settings..."))
       this.$cache.local.remove('tags-view-visited')
       this.$cache.local.remove("layout-setting")
       setTimeout("window.location.reload()", 1000)

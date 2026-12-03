@@ -1,16 +1,16 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch">
-      <el-form-item label="Department name" prop="deptName">
+      <el-form-item :label="$t('Department name')" prop="deptName">
         <el-input
           v-model="queryParams.deptName"
-          placeholder="Please enter the department name"
+          :placeholder="$t('Please enter the department name')"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="Status" prop="status">
-        <el-select v-model="queryParams.status" placeholder="Department status" clearable>
+      <el-form-item :label="$t('Status')" prop="status">
+        <el-select v-model="queryParams.status" :placeholder="$t('Department status')" clearable>
           <el-option
             v-for="dict in dict.type.sys_normal_disable"
             :key="dict.value"
@@ -20,8 +20,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">Search</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">Reset</el-button>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t('Search') }}</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t('Reset') }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -34,7 +34,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:dept:add']"
-        >Add</el-button>
+        >{{ $t('Add') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -44,7 +44,7 @@
           size="mini"
           @click="handleSaveSort"
           v-hasPermi="['system:dept:edit']"
-        >Save sort</el-button>
+        >{{ $t('Save sort') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -53,7 +53,7 @@
           icon="el-icon-sort"
           size="mini"
           @click="toggleExpandAll"
-        >Expand/fold</el-button>
+        >{{ $t('Expand/fold') }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -66,23 +66,23 @@
       :default-expand-all="isExpandAll"
       :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
     >
-      <el-table-column prop="deptName" label="Department name" width="260"></el-table-column>
-      <el-table-column prop="orderNum" label="Sort" width="200">
+      <el-table-column prop="deptName" :label="$t('Department name')" width="260"></el-table-column>
+      <el-table-column prop="orderNum" :label="$t('Sort')" width="200">
         <template slot-scope="scope">
           <el-input-number v-model="scope.row.orderNum" controls-position="right" :min="0" size="mini" style="width: 88px" />
         </template>
       </el-table-column>
-      <el-table-column prop="status" label="Status" width="100">
+      <el-table-column prop="status" :label="$t('Status')" width="100">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/>
         </template>
       </el-table-column>
-      <el-table-column label="Created at" align="center" prop="createTime" width="200">
+      <el-table-column :label="$t('Created at')" align="center" prop="createTime" width="200">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="Actions" align="center" class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Actions')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -90,14 +90,14 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dept:edit']"
-          >Edit</el-button>
+          >{{ $t('Edit') }}</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-plus"
             @click="handleAdd(scope.row)"
             v-hasPermi="['system:dept:add']"
-          >Add</el-button>
+          >{{ $t('Add') }}</el-button>
           <el-button
             v-if="scope.row.parentId != 0"
             size="mini"
@@ -105,7 +105,7 @@
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:dept:remove']"
-          >Delete</el-button>
+          >{{ $t('Delete') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -115,43 +115,43 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="24" v-if="form.parentId !== 0">
-            <el-form-item label="Superior department" prop="parentId">
-              <treeselect v-model="form.parentId" :options="deptOptions" :normalizer="normalizer" placeholder="Select parent department" />
+            <el-form-item :label="$t('Superior department')" prop="parentId">
+              <treeselect v-model="form.parentId" :options="deptOptions" :normalizer="normalizer" :placeholder="$t('Select parent department')" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Department name" prop="deptName">
-              <el-input v-model="form.deptName" placeholder="Please enter the department name" />
+            <el-form-item :label="$t('Department name')" prop="deptName">
+              <el-input v-model="form.deptName" :placeholder="$t('Please enter the department name')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Show sorting" prop="orderNum">
+            <el-form-item :label="$t('Show sorting')" prop="orderNum">
               <el-input-number v-model="form.orderNum" controls-position="right" :min="0" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Person in charge" prop="leader">
-              <el-input v-model="form.leader" placeholder="Please enter the person in charge" maxlength="20" />
+            <el-form-item :label="$t('Person in charge')" prop="leader">
+              <el-input v-model="form.leader" :placeholder="$t('Please enter the person in charge')" maxlength="20" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Contact number" prop="phone">
-              <el-input v-model="form.phone" placeholder="Please enter your contact number" maxlength="11" />
+            <el-form-item :label="$t('Contact number')" prop="phone">
+              <el-input v-model="form.phone" :placeholder="$t('Please enter your contact number')" maxlength="11" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="Email" prop="email">
-              <el-input v-model="form.email" placeholder="Please enter your email address" maxlength="50" />
+            <el-form-item :label="$t('Email')" prop="email">
+              <el-input v-model="form.email" :placeholder="$t('Please enter your email address')" maxlength="50" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="Department status">
+            <el-form-item :label="$t('Department status')">
               <el-radio-group v-model="form.status">
                 <el-radio
                   v-for="dict in dict.type.sys_normal_disable"
@@ -164,14 +164,16 @@
         </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">Confirm </el-button>
-        <el-button @click="cancel">Cancel </el-button>
+        <el-button type="primary" @click="submitForm">{{ $t('Confirm') }} </el-button>
+        <el-button @click="cancel">{{ $t('Cancel') }} </el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { listDept, getDept, delDept, addDept, updateDept, updateDeptSort, listDeptExcludeChild } from "@/api/system/dept"
 import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
@@ -210,25 +212,25 @@ export default {
       // Form validation
       rules: {
         parentId: [
-          { required: true, message: "The upper-level department cannot be empty", trigger: "blur" }
+          { required: true, message: t("The upper-level department cannot be empty"), trigger: "blur" }
         ],
         deptName: [
-          { required: true, message: "Department name cannot be empty", trigger: "blur" }
+          { required: true, message: t("Department name cannot be empty"), trigger: "blur" }
         ],
         orderNum: [
-          { required: true, message: "Display sort cannot be empty", trigger: "blur" }
+          { required: true, message: t("Display sort cannot be empty"), trigger: "blur" }
         ],
         email: [
           {
             type: "email",
-            message: "Please enter the correct email address",
+            message: t("Please enter the correct email address"),
             trigger: ["blur", "change"]
           }
         ],
         phone: [
           {
             pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-            message: "Please enter the correct mobile phone number",
+            message: t("Please enter the correct mobile phone number"),
             trigger: "blur"
           }
         ]
@@ -295,7 +297,7 @@ export default {
         this.form.parentId = row.deptId
       }
       this.open = true
-      this.title = "Add department"
+      this.title = t("Add department")
       listDept().then(response => {
         this.deptOptions = this.handleTree(response.data, "deptId")
       })
@@ -314,7 +316,7 @@ export default {
       getDept(row.deptId).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "Modify department"
+        this.title = t("Modify department")
         listDeptExcludeChild(row.deptId).then(response => {
           this.deptOptions = this.handleTree(response.data, "deptId")
           if (this.deptOptions.length == 0) {
@@ -330,13 +332,13 @@ export default {
         if (valid) {
           if (this.form.deptId != undefined) {
             updateDept(this.form).then(() => {
-              this.$modal.msgSuccess("Updated successfully")
+              this.$modal.msgSuccess(t("Updated successfully"))
               this.open = false
               this.getList()
             })
           } else {
             addDept(this.form).then(() => {
-              this.$modal.msgSuccess("Added successfully")
+              this.$modal.msgSuccess(t("Added successfully"))
               this.open = false
               this.getList()
             })
@@ -370,21 +372,21 @@ export default {
       }
       collectChanged(this.deptList)
       if (changedDeptIds.length === 0) {
-        this.$modal.msgWarning("No sort modification detected")
+        this.$modal.msgWarning(t("No sort modification detected"))
         return
       }
       updateDeptSort({ deptIds: changedDeptIds.join(","), orderNums: changedOrderNums.join(",") }).then(() => {
-        this.$modal.msgSuccess("Sorting saved successfully")
+        this.$modal.msgSuccess(t("Sorting saved successfully"))
         this.recordOriginalOrders(this.deptList)
       })
     },
     /** Delete action */
     handleDelete(row) {
-      this.$modal.confirm('Delete department "' + row.deptName + '"?').then(function() {
+      this.$modal.confirm(t('Delete department "{name}"?', { name: row.deptName })).then(function() {
         return delDept(row.deptId)
       }).then(() => {
         this.getList()
-        this.$modal.msgSuccess("Deleted successfully")
+        this.$modal.msgSuccess(t("Deleted successfully"))
       }).catch(() => {})
     }
   }

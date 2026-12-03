@@ -1,3 +1,5 @@
+import { t } from '@/locales'
+
 /**
  * @classdesc Dictionary data
  * @property {String} label tag
@@ -6,7 +8,7 @@
  */
 export default class DictData {
   constructor(label, value, raw) {
-    this.label = label
+    this.label = t(label)
     this.value = value
     this.raw = raw
   }

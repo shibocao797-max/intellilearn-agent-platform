@@ -1,6 +1,6 @@
 <template>
   <section class="quiz-home" aria-labelledby="quiz-home-title">
-    <h2 id="quiz-home-title" class="sr-only">Quiz Home Page</h2>
+    <h2 id="quiz-home-title" class="sr-only">{{ $t('Quiz Home Page') }}</h2>
 
     <div v-if="loading" class="home-loading" aria-busy="true" aria-live="polite">
       <span class="home-skeleton primary-skeleton"></span>
@@ -11,24 +11,24 @@
     </div>
 
     <div v-else class="home-layout">
-      <article v-if="activeSession" class="home-primary-card continue-session" aria-label="Continue unfinished exercises">
+      <article v-if="activeSession" class="home-primary-card continue-session" :aria-label="$t('Continue unfinished exercises')">
         <div class="primary-content">
           <span class="action-icon material-symbols-outlined" aria-hidden="true">resume</span>
           <div>
-            <p class="action-label">Resume your last session</p>
-            <h3>Pick up where you left off</h3>
-            <ul class="session-facts" aria-label="Practice status of this round">
+            <p class="action-label">{{ $t('Resume your last session') }}</p>
+            <h3>{{ $t('Pick up where you left off') }}</h3>
+            <ul class="session-facts" :aria-label="$t('Practice status of this round')">
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
-                Source: {{ sourceLabel(activeSession.source) }}
+                {{ $t('Source:') }} {{ sourceLabel(activeSession.source) }}
               </li>
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>
-                Current question: {{ sessionPosition }}
+                {{ $t('Current question:') }} {{ sessionPosition }}
               </li>
               <li>
                 <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-                Submitted {{ submittedCount }} / {{ totalCount }} questions
+                {{ $t('Submitted') }} {{ submittedCount }} / {{ totalCount }} {{ $t('questions') }}
               </li>
               <li v-if="startedText">
                 <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
@@ -39,11 +39,11 @@
         </div>
         <div class="home-primary-actions">
           <button class="primary-button home-primary" type="button" @click="$emit('resume')">
-            Resume practice
+            {{ $t('Resume practice') }}
             <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
-          <button class="ghost-button home-primary" type="button" @click="$emit('new-round', { source: 'BANK' })">
-            Start new practice
+          <button class="ghost-button home-primary" type="button" @click="$emit('new-round', { source: $t('BANK') })">
+            {{ $t('Start new practice') }}
             <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
           </button>
         </div>
@@ -53,22 +53,22 @@
         <div class="primary-content">
           <span class="action-icon material-symbols-outlined" aria-hidden="true">play_circle</span>
           <div>
-            <p class="action-label">Quick start</p>
-            <h3>Start a 10-question session</h3>
-            <p class="card-description">Practice questions from the bank, then review your results.</p>
-            <ul class="quick-start-facts" aria-label="Practice arrangement for this round">
-              <li><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>10 questions</li>
-              <li><span class="material-symbols-outlined" aria-hidden="true">save</span>Answers automatically saved</li>
-              <li><span class="material-symbols-outlined" aria-hidden="true">flag</span>Flag questions for later</li>
+            <p class="action-label">{{ $t('Quick start') }}</p>
+            <h3>{{ $t('Start a 10-question session') }}</h3>
+            <p class="card-description">{{ $t('Practice questions from the bank, then review your results.') }}</p>
+            <ul class="quick-start-facts" :aria-label="$t('Practice arrangement for this round')">
+              <li><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span>{{ $t('10 questions') }}</li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">save</span>{{ $t('Answers automatically saved') }}</li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">flag</span>{{ $t('Flag questions for later') }}</li>
             </ul>
-            <p v-if="bankTotal > 0" class="primary-stat"><strong>{{ bankTotal }}</strong> questions available</p>
-            <p v-else-if="bankTotal === 0" class="inline-state">No questions available yet.</p>
-            <p v-else-if="summary.bankError" class="inline-state error-state">Question count unavailable.</p>
-            <p v-else class="inline-state">Question count unavailable</p>
+            <p v-if="bankTotal > 0" class="primary-stat"><strong>{{ bankTotal }}</strong> {{ $t('questions available') }}</p>
+            <p v-else-if="bankTotal === 0" class="inline-state">{{ $t('No questions available yet.') }}</p>
+            <p v-else-if="summary.bankError" class="inline-state error-state">{{ $t('Question count unavailable.') }}</p>
+            <p v-else class="inline-state">{{ $t('Question count unavailable') }}</p>
           </div>
         </div>
         <button class="primary-button home-primary" type="button" :disabled="starting || bankTotal === 0 || Boolean(error)" @click="$emit('quick-start')">
-          {{ starting ?'Creating' : 'Start practice' }}
+          {{ starting ?$t('Creating') : $t("Start practice") }}
           <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
         </button>
       </article>
@@ -78,17 +78,17 @@
           <div class="secondary-heading">
             <span class="quiet-icon material-symbols-outlined" aria-hidden="true">library_books</span>
             <div>
-              <p class="action-label">Choose your own topic</p>
-              <h3>Start from the question bank</h3>
+              <p class="action-label">{{ $t('Choose your own topic') }}</p>
+              <h3>{{ $t('Start from the question bank') }}</h3>
             </div>
           </div>
-          <p class="secondary-copy">Filter by topic, difficulty, and question type.</p>
-          <p v-if="bankTotal > 0" class="secondary-stat"><strong>{{ bankTotal }}</strong><span>questions available</span></p>
-          <p v-else-if="bankTotal === 0" class="inline-state">No questions available yet.</p>
-          <p v-else-if="summary.bankError" class="inline-state error-state">Question count unavailable.</p>
-          <p v-else class="inline-state">Question count unavailable</p>
+          <p class="secondary-copy">{{ $t('Filter by topic, difficulty, and question type.') }}</p>
+          <p v-if="bankTotal > 0" class="secondary-stat"><strong>{{ bankTotal }}</strong><span>{{ $t('questions available') }}</span></p>
+          <p v-else-if="bankTotal === 0" class="inline-state">{{ $t('No questions available yet.') }}</p>
+          <p v-else-if="summary.bankError" class="inline-state error-state">{{ $t('Question count unavailable.') }}</p>
+          <p v-else class="inline-state">{{ $t('Question count unavailable') }}</p>
           <button class="text-action" type="button" @click="$emit('open-bank')">
-            Browse question bank <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            {{ $t('Browse question bank') }} <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
         </article>
 
@@ -96,42 +96,42 @@
           <div class="secondary-heading">
             <span class="quiet-icon material-symbols-outlined" aria-hidden="true">history_edu</span>
             <div>
-              <p class="action-label">Review mistakes</p>
-              <h3>Review incorrect answers</h3>
+              <p class="action-label">{{ $t('Review mistakes') }}</p>
+              <h3>{{ $t('Review incorrect answers') }}</h3>
             </div>
           </div>
-          <p class="secondary-copy">Revisit recent incorrect answers and update your progress.</p>
-          <p v-if="wrongTotal > 0" class="secondary-stat"><strong>{{ wrongTotal }}</strong><span>questions to review</span></p>
-          <p v-else-if="wrongTotal === 0" class="inline-state">No questions to review.</p>
-          <p v-else-if="summary.wrongError" class="inline-state error-state">Review count unavailable.</p>
-          <p v-else class="inline-state">Review count unavailable</p>
+          <p class="secondary-copy">{{ $t('Revisit recent incorrect answers and update your progress.') }}</p>
+          <p v-if="wrongTotal > 0" class="secondary-stat"><strong>{{ wrongTotal }}</strong><span>{{ $t('questions to review') }}</span></p>
+          <p v-else-if="wrongTotal === 0" class="inline-state">{{ $t('No questions to review.') }}</p>
+          <p v-else-if="summary.wrongError" class="inline-state error-state">{{ $t('Review count unavailable.') }}</p>
+          <p v-else class="inline-state">{{ $t('Review count unavailable') }}</p>
           <button class="text-action" type="button" @click="$emit('open-wrong')">
-            View mistakes <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            {{ $t('View mistakes') }} <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </button>
         </article>
       </div>
 
       <section class="learning-summary" aria-labelledby="learning-summary-title">
         <div class="summary-intro">
-          <p class="action-label">Practice history</p>
-          <h3 id="learning-summary-title">{{ hasStudyRecord ?'Learning overview' : 'No practice history yet' }}</h3>
-          <p v-if="hasStudyRecord">The accuracy rate only counts objective questions that have been automatically scored.</p>
-          <p v-else-if="summary.statsError" class="error-state">Practice statistics could not be loaded.</p>
-          <p v-else>Your results will appear after your first submitted answer.</p>
+          <p class="action-label">{{ $t('Practice history') }}</p>
+          <h3 id="learning-summary-title">{{ hasStudyRecord ?$t("Learning overview") : $t('No practice history yet') }}</h3>
+          <p v-if="hasStudyRecord">{{ $t('The accuracy rate only counts objective questions that have been automatically scored.') }}</p>
+          <p v-else-if="summary.statsError" class="error-state">{{ $t('Practice statistics could not be loaded.') }}</p>
+          <p v-else>{{ $t('Your results will appear after your first submitted answer.') }}</p>
         </div>
 
-        <div class="summary-metrics" aria-label="Accumulated practice data">
+        <div class="summary-metrics" :aria-label="$t('Accumulated practice data')">
           <div class="summary-metric">
-            <span>Objective questions answered</span>
-            <strong>{{ statsAvailable ? objectiveAnsweredCount : '--' }}</strong><small v-if="statsAvailable">questions</small>
+            <span>{{ $t('Objective questions answered') }}</span>
+            <strong>{{ statsAvailable ? objectiveAnsweredCount : '--' }}</strong><small v-if="statsAvailable">{{ $t('questions') }}</small>
           </div>
           <div class="summary-metric">
-            <span>Objective accuracy</span>
+            <span>{{ $t('Objective accuracy') }}</span>
             <strong>{{ statsAvailable && objectiveAnsweredCount > 0 && objectiveCorrectRate !== null ?`${objectiveCorrectRate}%` : '--' }}</strong>
           </div>
           <div class="summary-metric">
-            <span>Awaiting review</span>
-            <strong>{{ statsAvailable ? pendingReviewCount : '--' }}</strong><small v-if="statsAvailable">questions</small>
+            <span>{{ $t('Awaiting review') }}</span>
+            <strong>{{ statsAvailable ? pendingReviewCount : '--' }}</strong><small v-if="statsAvailable">{{ $t('questions') }}</small>
           </div>
         </div>
       </section>
@@ -140,12 +140,13 @@
     <p v-if="error" class="panel-error" role="alert">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>
       {{ error }}
-      <button type="button" @click="$emit('retry')">Retry</button>
+      <button type="button" @click="$emit('retry')">{{ $t('Retry') }}</button>
     </p>
   </section>
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
@@ -196,7 +197,7 @@ function validRate(value) {
 }
 
 function sourceLabel(value) {
-  return ({ BANK: 'Question bank', WRONG: 'Mistake review', AI_CHAT: 'AI chat' })[String(value || '').toUpperCase()] || 'Practice session'
+  return ({ BANK: t("Question bank"), WRONG: t("Mistake review"), AI_CHAT: t("AI chat") })[String(value || '').toUpperCase()] || t("Practice session")
 }
 
 function startedAtLabel(value, now) {
@@ -204,12 +205,12 @@ function startedAtLabel(value, now) {
   const time = new Date(value).getTime()
   if (!Number.isFinite(time)) return ''
   const minutes = Math.max(0, Math.floor((now - time) / 60000))
-  if (minutes < 1) return 'Just started'
-  if (minutes < 60) return `Started ${minutes} minute${minutes === 1 ? '' : 's'} ago`
+  if (minutes < 1) return t("Just started")
+  if (minutes < 60) return t('Started {0} minutes ago', [minutes])
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `Started ${hours} hour${hours === 1 ? '' : 's'} ago`
+  if (hours < 24) return t('Started {0} hours ago', [hours])
   const days = Math.floor(hours / 24)
-  return `Started ${days} day${days === 1 ? '' : 's'} ago`
+  return t('Started {0} days ago', [days])
 }
 </script>
 

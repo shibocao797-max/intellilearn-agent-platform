@@ -4,19 +4,19 @@
       <el-col :xs="24" :sm="8">
         <div class="stat-box">
           <div class="stat-value">{{ quizStats.total || 0 }}</div>
-          <div class="stat-label">Cumulative answers</div>
+          <div class="stat-label">{{ $t('Cumulative answers') }}</div>
         </div>
       </el-col>
       <el-col :xs="24" :sm="8">
         <div class="stat-box success">
           <div class="stat-value">{{ quizStats.correct || 0 }}</div>
-          <div class="stat-label">The answer is correct</div>
+          <div class="stat-label">{{ $t('The answer is correct') }}</div>
         </div>
       </el-col>
       <el-col :xs="24" :sm="8">
         <div class="stat-box warning">
           <div class="stat-value">{{ formatSeconds(quizStats.avgTimeSec) }}</div>
-          <div class="stat-label">Average time</div>
+          <div class="stat-label">{{ $t('Average time') }}</div>
         </div>
       </el-col>
     </el-row>
@@ -26,9 +26,9 @@
       <el-col :xs="24" :md="8">
         <el-card>
           <div slot="header">
-            <span>Question list</span>
+            <span>{{ $t('Question list') }}</span>
             <el-button style="float: right; padding: 3px 0" type="text" @click="loadQuestions">
-              Refresh
+              {{ $t('Refresh') }}
             </el-button>
           </div>
           <div class="question-list">
@@ -50,7 +50,7 @@
                 </el-tag>
               </div>
             </div>
-            <div v-if="questions.length === 0" class="empty-tip">No title yet</div>
+            <div v-if="questions.length === 0" class="empty-tip">{{ $t('No title yet') }}</div>
           </div>
         </el-card>
       </el-col>
@@ -64,7 +64,7 @@
               {{ getDifficultyName(currentQuestion.difficulty) }}
             </el-tag>
             <span v-if="currentQuestion.correctRate !== null && currentQuestion.correctRate !== undefined" class="correct-rate">
-              Historical accuracy {{ formatRate(currentQuestion.correctRate) }}
+              {{ $t('Historical accuracy') }} {{ formatRate(currentQuestion.correctRate) }}
             </span>
           </div>
 
@@ -114,33 +114,33 @@
               v-model="userAnswer"
               type="textarea"
               :rows="3"
-              placeholder="Please enter your answer..."
+              :placeholder="$t('Please enter your answer...')"
             />
           </div>
 
           <!-- Submit action -->
           <div class="action-bar">
             <el-button type="primary" :loading="submitting" @click="handleSubmit">
-              Submit answer
+              {{ $t('Submit answer') }}
             </el-button>
-            <el-button @click="handleReset">Reset</el-button>
+            <el-button @click="handleReset">{{ $t('Reset') }}</el-button>
           </div>
 
           <!-- Answer results -->
           <div v-if="showResult" class="result-section">
             <el-alert
-              :title="result.isCorrect ? 'The answer is correct！' : 'Wrong answer'"
+              :title="result.isCorrect ? $t('The answer is correct！') : $t('Wrong answer')"
               :type="result.isCorrect ? 'success' : 'error'"
               show-icon
               :closable="false"
             />
             <div class="result-detail">
               <div class="result-item">
-                <span class="label">Correct answer: </span>
+                <span class="label">{{ $t('Correct answer:') }} </span>
                 <span class="value correct">{{ result.correctAnswer }}</span>
               </div>
               <div v-if="result.explanation" class="result-item">
-                <span class="label">Explanation: </span>
+                <span class="label">{{ $t('Explanation:') }} </span>
                 <span class="value">{{ result.explanation }}</span>
               </div>
             </div>
@@ -148,7 +148,7 @@
             <!-- AI Guided explanation -->
             <div v-if="aiExplanation" class="ai-explanation">
               <div class="ai-header">
-                <span>🤖 AI Guided explanation</span>
+                <span>{{ $t('🤖 AI Guided explanation') }}</span>
               </div>
               <div class="ai-content">{{ aiExplanation }}</div>
             </div>
@@ -159,7 +159,7 @@
               :loading="loadingExplanation"
               @click="loadAiExplanation"
             >
-              Get AI Explain
+              {{ $t('Get AI Explain') }}
             </el-button>
           </div>
         </el-card>
@@ -167,7 +167,7 @@
         <el-card v-else>
           <div class="empty-state">
             <i class="el-icon-edit-outline" style="font-size: 48px; color: #ccc;"></i>
-            <p>Please select a question from the left to start practicing</p>
+            <p>{{ $t('Please select a question from the left to start practicing') }}</p>
           </div>
         </el-card>
       </el-col>
@@ -175,22 +175,22 @@
 
     <el-card class="record-card" v-loading="recordsLoading">
       <div slot="header">
-        <span>Recent answer records</span>
-        <el-button style="float: right; padding: 3px 0" type="text" @click="loadRecords">Refresh</el-button>
+        <span>{{ $t('Recent answer records') }}</span>
+        <el-button style="float: right; padding: 3px 0" type="text" @click="loadRecords">{{ $t('Refresh') }}</el-button>
       </div>
       <el-table :data="records" size="small" border>
-        <el-table-column prop="answerTime" label="Answer time" min-width="160" />
-        <el-table-column prop="questionId" label="Question ID" width="100" />
-        <el-table-column prop="userAnswer" label="My answer" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="isCorrect" label="Results" width="100">
+        <el-table-column prop="answerTime" :label="$t('Answer time')" min-width="160" />
+        <el-table-column prop="questionId" :label="$t('Question ID')" width="100" />
+        <el-table-column prop="userAnswer" :label="$t('My answer')" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="isCorrect" :label="$t('Results')" width="100">
           <template slot-scope="scope">
             <el-tag size="mini" :type="scope.row.isCorrect ? 'success' : 'danger'">
               {{ scope.row.isCorrect ? 'Correct' : 'Error' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="score" label="Score" width="90" />
-        <el-table-column prop="timeSpentSec" label="Time used" width="100">
+        <el-table-column prop="score" :label="$t('Score')" width="90" />
+        <el-table-column prop="timeSpentSec" :label="$t('Time used')" width="100">
           <template slot-scope="scope">{{ formatSeconds(scope.row.timeSpentSec) }}</template>
         </el-table-column>
       </el-table>
@@ -199,6 +199,8 @@
 </template>
 
 <script>
+import { t } from '@/locales'
+
 import { aiExplain, getQuizDetail, getQuizList, getQuizRecords, getQuizStats, submitAnswer } from '@/api/edu/quiz'
 
 export default {
@@ -231,7 +233,7 @@ export default {
         const res = await getQuizList()
         this.questions = res.data || []
       } catch (e) {
-        console.error('Failed to load questions', e)
+        console.error(t('Failed to load questions'), e)
       }
     },
 
@@ -247,7 +249,7 @@ export default {
         const res = await getQuizDetail(q.id)
         this.currentQuestion = res.data || q
       } catch (e) {
-        this.$message.error('Failed to load question details')
+        this.$message.error(t('Failed to load question details'))
       } finally {
         this.questionLoading = false
       }
@@ -317,7 +319,7 @@ export default {
         : this.userAnswer
 
       if (!answer) {
-        this.$message.warning('Please enter your answer')
+        this.$message.warning(t('Please enter your answer'))
         return
       }
 
@@ -331,7 +333,7 @@ export default {
         this.showResult = true
         await Promise.all([this.loadStats(), this.loadRecords()])
       } catch (e) {
-        this.$message.error('Submission failed')
+        this.$message.error(t('Submission failed'))
       } finally {
         this.submitting = false
       }
@@ -353,7 +355,7 @@ export default {
         })
         this.aiExplanation = res.data.explanation
       } catch (e) {
-        this.$message.error('Failed to obtain explanation')
+        this.$message.error(t('Failed to obtain explanation'))
       } finally {
         this.loadingExplanation = false
       }
@@ -364,7 +366,7 @@ export default {
         const res = await getQuizStats()
         this.quizStats = res.data || {}
       } catch (e) {
-        console.error('Failed to load question bank statistics', e)
+        console.error(t('Failed to load question bank statistics'), e)
       }
     },
 
@@ -374,7 +376,7 @@ export default {
         const res = await getQuizRecords({ limit: 20 })
         this.records = res.data || []
       } catch (e) {
-        console.error('Failed to load answer records', e)
+        console.error(t('Failed to load answer records'), e)
       } finally {
         this.recordsLoading = false
       }
@@ -392,7 +394,7 @@ export default {
 
     formatSeconds(value) {
       if (!value) return '-'
-      if (value < 60) return Math.round(value) + 'seconds'
+      if (value < 60) return Math.round(value) + t('seconds')
       return Math.round(value / 60) + ' minutes'
     },
 
@@ -405,11 +407,11 @@ export default {
     getTypeName(type) {
       const normalized = this.normalizeQuestionType(type)
       const map = {
-        single_choice: 'Single choice',
-        multi_choice: 'Multiple choice',
-        fill_blank: 'Fill in the blank',
-        short_answer: 'Short answer',
-        code: 'Programming questions'
+        single_choice: t('Single choice'),
+        multi_choice: t('Multiple choice'),
+        fill_blank: t('Fill in the blank'),
+        short_answer: t('Short answer'),
+        code: t('Programming questions')
       }
       return map[normalized] || type
     },
@@ -427,7 +429,7 @@ export default {
     },
 
     getDifficultyName(diff) {
-      const map = { easy: 'Simple', medium: 'Medium', hard: 'Difficulty' }
+      const map = { easy: 'Simple', medium: t('Medium'), hard: 'Difficulty' }
       return map[diff] || diff
     },
 

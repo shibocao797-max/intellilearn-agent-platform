@@ -56,6 +56,9 @@ public interface EduResourceMapper
      */
     public int updateMediaResource(EduResource resource);
 
+    /** Updates a video only while it still belongs to the specified user. */
+    public int updateOwnedMediaResource(EduResource resource);
+
     /**
      * Only delete resources belonging to the current user, Do not use an unscoped ID Deletion beyond authority.
      */

@@ -3,40 +3,40 @@
     <div class="transfer-shell panel">
       <div class="transfer-head">
         <div>
-          <p class="transfer-kicker">Workspace migration</p>
-          <h1>Workspace migration</h1>
+          <p class="transfer-kicker">{{ $t('Workspace migration') }}</p>
+          <h1>{{ $t('Workspace migration') }}</h1>
           <p class="transfer-copy">
-            Import a workspace into your signed-in account. Paste JSON exported from your previous workspace to transfer it.
+            {{ $t('Import a workspace into your signed-in account. Paste JSON exported from your previous workspace to transfer it.') }}
           </p>
         </div>
         <div class="transfer-origin">
-          <span>Current address</span>
+          <span>{{ $t('Current address') }}</span>
           <strong>{{ currentOrigin }}</strong>
         </div>
       </div>
 
       <div class="transfer-actions">
         <button class="primary-button transfer-button" type="button" @click="loadCurrentWorkspace">
-          Load current workspace
+          {{ $t('Load current workspace') }}
         </button>
         <button class="ghost-button transfer-button" type="button" @click="copyWorkspace">
-          Copy content
+          {{ $t('Copy content') }}
         </button>
         <button class="ghost-button transfer-button" type="button" @click="importWorkspace">
-          Import workspace
+          {{ $t('Import workspace') }}
         </button>
         <button class="ghost-button transfer-button" type="button" @click="openChat">
-          Return to chat
+          {{ $t('Return to chat') }}
         </button>
       </div>
 
       <label class="field transfer-field">
-        <span>Workspace JSON</span>
+        <span>{{ $t('Workspace JSON') }}</span>
         <textarea
           v-model="workspacePayload"
           class="transfer-textarea"
           spellcheck="false"
-          placeholder="Load the current workspace or paste workspace JSON exported from a previous address."
+          :placeholder="$t('Load the current workspace or paste workspace JSON exported from a previous address.')"
         ></textarea>
       </label>
 
@@ -45,14 +45,15 @@
       </div>
 
       <div class="transfer-notes">
-        <p>Includes project groups, names, session aliases, and your current selection.</p>
-        <p>Missing sessions are not restored. Import updates this account's workspace without changing your sign-in status.</p>
+        <p>{{ $t('Includes project groups, names, session aliases, and your current selection.') }}</p>
+        <p>{{ $t('Missing sessions are not restored. Import updates this account\'s workspace without changing your sign-in status.') }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <script setup>
+import { t } from '@/locales'
 import { computed, ref } from 'vue'
 import { authApi, eduApi } from '@/services/api'
 import { getToken, setAuthProfile } from '@/services/storage'
@@ -60,7 +61,7 @@ import { getToken, setAuthProfile } from '@/services/storage'
 const ACCOUNT_STORAGE_KEY_PREFIX = 'eduai-workspace-v2'
 
 const workspacePayload = ref('')
-const statusText = ref('Ready. Load the current workspace or paste previously exported workspace JSON.')
+const statusText = ref(t("Ready. Load the current workspace or paste previously exported workspace JSON."))
 const statusTone = ref('neutral')
 const currentOrigin = computed(() => window.location.origin)
 
@@ -69,13 +70,13 @@ async function loadCurrentWorkspace() {
   if (!token) {
     workspacePayload.value = ''
     statusTone.value = 'error'
-    statusText.value = 'Sign in to load your workspace. You can also paste previously exported JSON below.'
+    statusText.value = t("Sign in to load your workspace. You can also paste previously exported JSON below.")
     return
   }
   const account = await resolveCurrentAccount()
   if (!account || account.token !== getToken()) {
     statusTone.value = 'error'
-    statusText.value = 'Your account could not be verified. Sign in again before loading the workspace.'
+    statusText.value = t("Your account could not be verified. Sign in again before loading the workspace.")
     return
   }
 
@@ -83,24 +84,24 @@ async function loadCurrentWorkspace() {
   workspacePayload.value = raw
   statusTone.value = raw ?'success' : 'neutral'
   statusText.value = raw
-    ?`Loaded this account's local workspace cache (${raw.length} characters).`
-    : 'There is no local workspace cache for the current account.'
+    ?t("Loaded this account's local workspace cache ({0} characters).", [raw.length])
+    : t("There is no local workspace cache for the current account.")
 }
 
 async function copyWorkspace() {
   if (!workspacePayload.value) {
     statusTone.value = 'error'
-    statusText.value = 'No workspace content to copy.'
+    statusText.value = t("No workspace content to copy.")
     return
   }
 
   try {
     await navigator.clipboard.writeText(workspacePayload.value)
     statusTone.value = 'success'
-    statusText.value = 'Copied to clipboard.'
+    statusText.value = t("Copied to clipboard.")
   } catch {
     statusTone.value = 'error'
-    statusText.value = 'Copy failed. Select the text and copy it manually.'
+    statusText.value = t("Copy failed. Select the text and copy it manually.")
   }
 }
 
@@ -108,36 +109,36 @@ async function importWorkspace() {
   const raw = workspacePayload.value.trim()
   if (!raw) {
     statusTone.value = 'error'
-    statusText.value = 'Paste workspace JSON first.'
+    statusText.value = t("Paste workspace JSON first.")
     return
   }
 
   try {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed?.projects)) {
-      throw new Error('The projects array is missing')
+      throw new Error(t("The projects array is missing"))
     }
 
     const account = await resolveCurrentAccount()
     const requestToken = getToken()
     if (!account || account.token !== requestToken) {
       statusTone.value = 'error'
-      statusText.value = 'Sign in to the destination account, then import the workspace again.'
+      statusText.value = t("Sign in to the destination account, then import the workspace again.")
       return
     }
 
     await eduApi.saveWorkspace(parsed)
     if (getToken() !== requestToken) {
       statusTone.value = 'error'
-      statusText.value = 'The signed-in account changed. The import result was not saved to the local cache.'
+      statusText.value = t("The signed-in account changed. The import result was not saved to the local cache.")
       return
     }
     localStorage.setItem(storageKeyForUser(account.userId), JSON.stringify(parsed))
     statusTone.value = 'success'
-    statusText.value = 'Workspace imported and synced to your account. Return to chat and refresh to see it.'
+    statusText.value = t("Workspace imported and synced to your account. Return to chat and refresh to see it.")
   } catch (error) {
     statusTone.value = 'error'
-    statusText.value = `Import failed: ${error?.message || 'Invalid JSON format'}`
+    statusText.value = t("Import failed: {0}", [error?.message || t('Invalid JSON format')])
   }
 }
 
