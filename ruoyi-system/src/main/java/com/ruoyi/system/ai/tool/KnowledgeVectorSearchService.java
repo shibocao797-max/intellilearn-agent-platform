@@ -14,9 +14,16 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Lightweight in-process vector retrieval for the education knowledge base.
@@ -29,6 +36,9 @@ import java.util.Set;
 public class KnowledgeVectorSearchService
 {
     private static final Logger log = LoggerFactory.getLogger(KnowledgeVectorSearchService.class);
+    private static final int DEFAULT_CANDIDATE_LIMIT = 80;
+    private static final int MAX_CANDIDATE_LIMIT = 512;
+    private static final long MAX_SNAPSHOT_AGE_NANOS = TimeUnit.MILLISECONDS.toNanos(600000);
 
     @Autowired
     private EduKnowledgeChunkMapper knowledgeChunkMapper;
@@ -42,10 +52,23 @@ public class KnowledgeVectorSearchService
     @Value("${edu.ai.rag.vector-min-score:0.18}")
     private double vectorMinScore;
 
-    private volatile List<VectorEntry> index = List.of();
-    private volatile boolean initialized = false;
-    private volatile boolean unavailable = false;
+    private volatile IndexSnapshot snapshot;
+    private volatile boolean initializationAttempted;
+    private final AtomicBoolean building = new AtomicBoolean();
     private EmbeddingModel embeddingModel;
+    private final Supplier<EmbeddingModel> modelFactory;
+    private final LongSupplier nanoTime;
+
+    public KnowledgeVectorSearchService()
+    {
+        this(AllMiniLmL6V2EmbeddingModel::new, System::nanoTime);
+    }
+
+    KnowledgeVectorSearchService(Supplier<EmbeddingModel> modelFactory, LongSupplier nanoTime)
+    {
+        this.modelFactory = modelFactory;
+        this.nanoTime = nanoTime;
+    }
 
     public List<SearchHit> search(String query, int topK)
     {
@@ -55,8 +78,14 @@ public class KnowledgeVectorSearchService
             {
                 return List.of();
             }
-            ensureIndex();
-            if (unavailable || index.isEmpty())
+            IndexSnapshot current = snapshot;
+            if (current == null && !initializationAttempted)
+            {
+                buildIndex(true);
+                current = snapshot;
+            }
+            if (current == null || current.entries.isEmpty()
+                    || nanoTime.getAsLong() - current.refreshedAt >= MAX_SNAPSHOT_AGE_NANOS)
             {
                 return List.of();
             }
@@ -64,15 +93,15 @@ public class KnowledgeVectorSearchService
             float[] queryVector = embed(query);
             List<String> keywords = extractKeywords(query);
             List<SearchHit> hits = new ArrayList<>();
-            for (VectorEntry entry : index)
+            for (VectorEntry entry : current.entries)
             {
                 double score = cosine(queryVector, entry.vector);
                 double hybridScore = score * 0.78
                         + keywordScore(entry.searchText, keywords) * 0.16
-                        + trustBoost(entry.chunk.getTrustLevel());
+                        + trustBoost(entry.chunk.trustLevel);
                 if (score >= vectorMinScore)
                 {
-                    hits.add(new SearchHit(entry.chunk, hybridScore, "vector_hybrid"));
+                    hits.add(new SearchHit(entry.chunk.toChunk(), hybridScore, "vector_hybrid"));
                 }
             }
             return hits.stream()
@@ -80,10 +109,67 @@ public class KnowledgeVectorSearchService
                     .limit(topK)
                     .toList();
         }
-        catch (Exception e)
+        catch (Throwable t)
         {
-            log.warn("Vector search failed, fallback to keyword retrieval: {}", e.getMessage());
+            if (isFatalJvmError(t))
+            {
+                throw t;
+            }
+            log.warn("Vector search failed; using keyword fallback, category={}", t.getClass().getName());
             return List.of();
+        }
+    }
+
+    private void buildIndex(boolean initialOnly)
+    {
+        if (!building.compareAndSet(false, true))
+        {
+            return;
+        }
+        try
+        {
+            if (initialOnly && initializationAttempted)
+            {
+                return;
+            }
+            initializationAttempted = true;
+            IndexSnapshot previous = snapshot;
+            Map<String, float[]> reusable = new HashMap<>();
+            if (previous != null)
+            {
+                for (VectorEntry entry : previous.entries)
+                {
+                    reusable.put(entry.searchText, entry.vector);
+                }
+            }
+            int limit = vectorCandidateLimit >= 1 && vectorCandidateLimit <= MAX_CANDIDATE_LIMIT
+                    ? vectorCandidateLimit : DEFAULT_CANDIDATE_LIMIT;
+            List<EduKnowledgeChunk> chunks = knowledgeChunkMapper.selectEnabledKnowledgeChunks(limit);
+            List<VectorEntry> entries = new ArrayList<>();
+            Set<Long> seen = new LinkedHashSet<>();
+            for (int i = 0; i < Math.min(limit, chunks.size()); i++)
+            {
+                EduKnowledgeChunk source = chunks.get(i);
+                if (source == null || source.getId() == null || !"0".equals(source.getEnabled())
+                        || !hasText(source.getChunkText()) || !seen.add(source.getId()))
+                {
+                    continue;
+                }
+                ChunkSnapshot chunk = ChunkSnapshot.from(source);
+                String searchText = toEmbeddingText(chunk);
+                float[] vector = reusable.get(searchText);
+                if (vector == null)
+                {
+                    if (embeddingModel == null)
+                    {
+                        embeddingModel = modelFactory.get();
+                    }
+                    vector = embed(searchText);
+                }
+                entries.add(new VectorEntry(chunk, vector, searchText));
+            }
+            snapshot = new IndexSnapshot(List.copyOf(entries), nanoTime.getAsLong());
+            log.info("Knowledge vector snapshot refreshed with {} chunks", entries.size());
         }
         catch (Throwable t)
         {
@@ -91,70 +177,12 @@ public class KnowledgeVectorSearchService
             {
                 throw t;
             }
-            unavailable = true;
-            index = List.of();
-            log.warn("Vector search hit non-Exception throwable, fallback to keyword retrieval: {}",
-                    summarizeThrowable(t));
-            return List.of();
+            log.warn("Knowledge vector refresh failed; retaining bounded snapshot, category={}",
+                    t.getClass().getName());
         }
-    }
-
-    private void ensureIndex()
-    {
-        if (initialized || unavailable)
+        finally
         {
-            return;
-        }
-        synchronized (this)
-        {
-            if (initialized || unavailable)
-            {
-                return;
-            }
-            try
-            {
-                embeddingModel = new AllMiniLmL6V2EmbeddingModel();
-                List<EduKnowledgeChunk> chunks = knowledgeChunkMapper.selectEnabledKnowledgeChunks(
-                    Math.max(1, vectorCandidateLimit));
-                if (chunks.size() > vectorCandidateLimit)
-                {
-                    chunks = chunks.subList(0, vectorCandidateLimit);
-                }
-
-                List<VectorEntry> entries = new ArrayList<>();
-                Set<Long> seen = new LinkedHashSet<>();
-                for (EduKnowledgeChunk chunk : chunks)
-                {
-                    if (chunk.getId() == null || seen.contains(chunk.getId()) || !hasText(chunk.getChunkText()))
-                    {
-                        continue;
-                    }
-                    seen.add(chunk.getId());
-                    String searchText = toEmbeddingText(chunk);
-                    entries.add(new VectorEntry(chunk, embed(searchText), searchText));
-                }
-                index = List.copyOf(entries);
-                initialized = true;
-                log.info("Knowledge vector index initialized with {} chunks", index.size());
-            }
-            catch (Exception e)
-            {
-                unavailable = true;
-                index = List.of();
-                log.warn("Knowledge vector index initialization failed, fallback to keyword retrieval: {}",
-                        e.getMessage());
-            }
-            catch (Throwable t)
-            {
-                if (isFatalJvmError(t))
-                {
-                    throw t;
-                }
-                unavailable = true;
-                index = List.of();
-                log.warn("Knowledge vector index hit non-Exception throwable, fallback to keyword retrieval: {}",
-                        summarizeThrowable(t));
-            }
+            building.set(false);
         }
     }
 
@@ -166,29 +194,23 @@ public class KnowledgeVectorSearchService
         {
             return;
         }
-        synchronized (this)
-        {
-            initialized = false;
-            unavailable = false;
-            index = List.of();
-            ensureIndex();
-        }
+        buildIndex(false);
     }
 
     private float[] embed(String text)
     {
         Embedding embedding = embeddingModel.embed(text).content();
-        float[] vector = embedding.vector();
+        float[] vector = embedding.vector().clone();
         normalize(vector);
         return vector;
     }
 
-    private String toEmbeddingText(EduKnowledgeChunk chunk)
+    private String toEmbeddingText(ChunkSnapshot chunk)
     {
-        return nullToEmpty(chunk.getTitle()) + "\n"
-                + nullToEmpty(chunk.getSubject()) + "\n"
-                + nullToEmpty(chunk.getTags()) + "\n"
-                + nullToEmpty(chunk.getChunkText());
+        return nullToEmpty(chunk.title) + "\n"
+                + nullToEmpty(chunk.subject) + "\n"
+                + nullToEmpty(chunk.tags) + "\n"
+                + nullToEmpty(chunk.chunkText);
     }
 
     private List<String> extractKeywords(String query)
@@ -302,17 +324,51 @@ public class KnowledgeVectorSearchService
         return t instanceof VirtualMachineError || t instanceof ThreadDeath;
     }
 
-    private String summarizeThrowable(Throwable t)
-    {
-        String message = t.getMessage();
-        if (message == null || message.isBlank())
-        {
-            return t.getClass().getName();
-        }
-        return t.getClass().getName() + ": " + message;
-    }
+    private record IndexSnapshot(List<VectorEntry> entries, long refreshedAt) {}
 
-    private record VectorEntry(EduKnowledgeChunk chunk, float[] vector, String searchText) {}
+    private record VectorEntry(ChunkSnapshot chunk, float[] vector, String searchText) {}
+
+    private record ChunkSnapshot(Long id, String title, String subject, String gradeLevel,
+                                 String sourceType, String sourceName, String sourceUrl,
+                                 String chunkText, Integer chunkIndex, String tags, String trustLevel,
+                                 String contentHash, String enabled, Long createTime, Long updateTime,
+                                 String createBy, String updateBy, String remark, String searchValue)
+    {
+        private static ChunkSnapshot from(EduKnowledgeChunk chunk)
+        {
+            return new ChunkSnapshot(chunk.getId(), chunk.getTitle(), chunk.getSubject(), chunk.getGradeLevel(),
+                    chunk.getSourceType(), chunk.getSourceName(), chunk.getSourceUrl(), chunk.getChunkText(),
+                    chunk.getChunkIndex(), chunk.getTags(), chunk.getTrustLevel(), chunk.getContentHash(),
+                    chunk.getEnabled(), chunk.getCreateTime() == null ? null : chunk.getCreateTime().getTime(),
+                    chunk.getUpdateTime() == null ? null : chunk.getUpdateTime().getTime(),
+                    chunk.getCreateBy(), chunk.getUpdateBy(), chunk.getRemark(), chunk.getSearchValue());
+        }
+
+        private EduKnowledgeChunk toChunk()
+        {
+            EduKnowledgeChunk chunk = new EduKnowledgeChunk();
+            chunk.setId(id);
+            chunk.setTitle(title);
+            chunk.setSubject(subject);
+            chunk.setGradeLevel(gradeLevel);
+            chunk.setSourceType(sourceType);
+            chunk.setSourceName(sourceName);
+            chunk.setSourceUrl(sourceUrl);
+            chunk.setChunkText(chunkText);
+            chunk.setChunkIndex(chunkIndex);
+            chunk.setTags(tags);
+            chunk.setTrustLevel(trustLevel);
+            chunk.setContentHash(contentHash);
+            chunk.setEnabled(enabled);
+            chunk.setCreateTime(createTime == null ? null : new Date(createTime));
+            chunk.setUpdateTime(updateTime == null ? null : new Date(updateTime));
+            chunk.setCreateBy(createBy);
+            chunk.setUpdateBy(updateBy);
+            chunk.setRemark(remark);
+            chunk.setSearchValue(searchValue);
+            return chunk;
+        }
+    }
 
     public record SearchHit(EduKnowledgeChunk chunk, double score, String mode) {}
 }

@@ -167,7 +167,7 @@ public class KnowledgeTool
         }
         catch (Exception e)
         {
-            log.warn("Keyword retrieval failed; falling back to empty evidence: query={}, error={}", trim(query, 120), e.getMessage());
+            log.warn("Keyword retrieval failed; returning empty evidence, category={}", e.getClass().getName());
             return List.of();
         }
     }
