@@ -17,6 +17,7 @@ import com.ruoyi.common.constant.UserType;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.core.redis.SecurityMutationFence;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.bean.BeanValidators;
@@ -45,6 +46,9 @@ public class SysUserServiceImpl implements ISysUserService
 
     @Autowired
     private SysUserMapper userMapper;
+
+    @Autowired
+    private SecurityMutationFence securityMutationFence;
 
     @Autowired
     private SysRoleMapper roleMapper;
@@ -297,16 +301,21 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int updateUser(SysUser user)
     {
-        Long userId = user.getUserId();
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        // New users and Role Management
-        insertUserRole(user);
-        // Delete the association between user and position
-        userPostMapper.deleteUserPostByUserId(userId);
-        // Add new users and position management
-        insertUserPost(user);
-        return userMapper.updateUser(user);
+        try (var mutation = securityMutationFence.beginUserMutation(user.getUserId()))
+        {
+            Long userId = user.getUserId();
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            // New users and Role Management
+            insertUserRole(user);
+            // Delete the association between user and position
+            userPostMapper.deleteUserPostByUserId(userId);
+            // Add new users and position management
+            insertUserPost(user);
+            int rows = userMapper.updateUser(user);
+            mutation.markSuccessful();
+            return rows;
+        }
     }
 
     /**
@@ -319,8 +328,12 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public void insertUserAuth(Long userId, Long[] roleIds)
     {
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        insertUserRole(userId, roleIds);
+        try (var mutation = securityMutationFence.beginUserMutation(userId))
+        {
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            insertUserRole(userId, roleIds);
+            mutation.markSuccessful();
+        }
     }
 
     /**
@@ -332,7 +345,12 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int updateUserStatus(SysUser user)
     {
-        return userMapper.updateUserStatus(user.getUserId(), user.getStatus());
+        try (var mutation = securityMutationFence.beginUserMutation(user.getUserId()))
+        {
+            int rows = userMapper.updateUserStatus(user.getUserId(), user.getStatus());
+            mutation.markSuccessful();
+            return rows;
+        }
     }
 
     /**
@@ -344,7 +362,7 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int updateUserProfile(SysUser user)
     {
-        return userMapper.updateUser(user);
+        return userMapper.updateUserProfile(user);
     }
 
     /**
@@ -382,7 +400,7 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int resetPwd(SysUser user)
     {
-        return userMapper.resetUserPwd(user.getUserId(), user.getPassword());
+        return resetUserPwd(user.getUserId(), user.getPassword());
     }
 
     /**
@@ -395,7 +413,12 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int resetUserPwd(Long userId, String password)
     {
-        return userMapper.resetUserPwd(userId, password);
+        try (var mutation = securityMutationFence.beginUserMutation(userId))
+        {
+            int rows = userMapper.resetUserPwd(userId, password);
+            mutation.markSuccessful();
+            return rows;
+        }
     }
 
     /**
@@ -439,18 +462,22 @@ public class SysUserServiceImpl implements ISysUserService
      */
     public void insertUserRole(Long userId, Long[] roleIds)
     {
-        if (StringUtils.isNotEmpty(roleIds))
+        try (var mutation = securityMutationFence.beginUserMutation(userId))
         {
-            // New users and Role Management
-            List<SysUserRole> list = new ArrayList<SysUserRole>(roleIds.length);
-            for (Long roleId : roleIds)
+            if (StringUtils.isNotEmpty(roleIds))
             {
-                SysUserRole ur = new SysUserRole();
-                ur.setUserId(userId);
-                ur.setRoleId(roleId);
-                list.add(ur);
+                // New users and Role Management
+                List<SysUserRole> list = new ArrayList<SysUserRole>(roleIds.length);
+                for (Long roleId : roleIds)
+                {
+                    SysUserRole ur = new SysUserRole();
+                    ur.setUserId(userId);
+                    ur.setRoleId(roleId);
+                    list.add(ur);
+                }
+                userRoleMapper.batchUserRole(list);
             }
-            userRoleMapper.batchUserRole(list);
+            mutation.markSuccessful();
         }
     }
 
@@ -464,11 +491,16 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int deleteUserById(Long userId)
     {
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRoleByUserId(userId);
-        // Delete user and position tables
-        userPostMapper.deleteUserPostByUserId(userId);
-        return userMapper.deleteUserById(userId);
+        try (var mutation = securityMutationFence.beginUserMutation(userId))
+        {
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRoleByUserId(userId);
+            // Delete user and position tables
+            userPostMapper.deleteUserPostByUserId(userId);
+            int rows = userMapper.deleteUserById(userId);
+            mutation.markSuccessful();
+            return rows;
+        }
     }
 
     /**
@@ -481,16 +513,21 @@ public class SysUserServiceImpl implements ISysUserService
     @Transactional
     public int deleteUserByIds(Long[] userIds)
     {
-        for (Long userId : userIds)
+        try (var mutation = securityMutationFence.beginUserMutation(userIds))
         {
-            checkUserAllowed(new SysUser(userId));
-            checkUserDataScope(userId);
+            for (Long userId : userIds)
+            {
+                checkUserAllowed(new SysUser(userId));
+                checkUserDataScope(userId);
+            }
+            // Delete user with Role Association
+            userRoleMapper.deleteUserRole(userIds);
+            // Delete the association between user and position
+            userPostMapper.deleteUserPost(userIds);
+            int rows = userMapper.deleteUserByIds(userIds);
+            mutation.markSuccessful();
+            return rows;
         }
-        // Delete user with Role Association
-        userRoleMapper.deleteUserRole(userIds);
-        // Delete the association between user and position
-        userPostMapper.deleteUserPost(userIds);
-        return userMapper.deleteUserByIds(userIds);
     }
 
     /**
@@ -508,6 +545,20 @@ public class SysUserServiceImpl implements ISysUserService
         {
             throw new ServiceException("User import data must not be empty");
         }
+        UserImportResult result;
+        try (var mutation = securityMutationFence.beginPolicyMutation())
+        {
+            result = importUsers(userList, isUpdateSupport, operName);
+            mutation.markSuccessful();
+        }
+        if (result.hasFailures()) throw new ServiceException(result.message());
+        return result.message();
+    }
+
+    private record UserImportResult(String message, boolean hasFailures) { }
+
+    private UserImportResult importUsers(List<SysUser> userList, Boolean isUpdateSupport, String operName)
+    {
         int successNum = 0;
         int failureNum = 0;
         StringBuilder successMsg = new StringBuilder();
@@ -525,7 +576,11 @@ public class SysUserServiceImpl implements ISysUserService
                     String password = configService.selectConfigByKey("sys.user.initPassword");
                     user.setPassword(SecurityUtils.encryptPassword(password));
                     user.setCreateBy(operName);
-                    userMapper.insertUser(user);
+                    try (var rowMutation = securityMutationFence.beginPolicyMutation())
+                    {
+                        userMapper.insertUser(user);
+                        rowMutation.markSuccessful();
+                    }
                     successNum++;
                     successMsg.append("<br/>" + successNum + ". Account " + user.getUserName() + " imported successfully");
                 }
@@ -538,7 +593,11 @@ public class SysUserServiceImpl implements ISysUserService
                     user.setUserId(u.getUserId());
                     user.setDeptId(u.getDeptId());
                     user.setUpdateBy(operName);
-                    userMapper.updateUser(user);
+                    try (var rowMutation = securityMutationFence.beginPolicyMutation())
+                    {
+                        userMapper.updateUser(user);
+                        rowMutation.markSuccessful();
+                    }
                     successNum++;
                     successMsg.append("<br/>" + successNum + ". Account " + user.getUserName() + " updated successfully");
                 }
@@ -559,12 +618,12 @@ public class SysUserServiceImpl implements ISysUserService
         if (failureNum > 0)
         {
             failureMsg.insert(0, "Import failed. A total of " + failureNum + " records have invalid formats. Errors: ");
-            throw new ServiceException(failureMsg.toString());
+            return new UserImportResult(failureMsg.toString(), true);
         }
         else
         {
             successMsg.insert(0, "All data imported successfully. Total: " + successNum + " records. Details: ");
         }
-        return successMsg.toString();
+        return new UserImportResult(successMsg.toString(), false);
     }
 }

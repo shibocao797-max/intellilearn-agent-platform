@@ -76,6 +76,32 @@ test('logout Escape preserves active IME composition', () => {
   assert.equal(prevented, 1)
 })
 
+test('recovery durability warning remains in the visible workspace outside mobile navigation', () => {
+  const source = readFileSync(new URL('../src/components/AppShell.vue', import.meta.url), 'utf8')
+  const ast = baseParse(parseSfc(source).descriptor.template.content, parserOptions)
+  const warnings = []
+  const warningKey = 'Browser storage is unavailable. Keep this page open; a recovery copy cannot survive closing it.'
+  function visit(node, ancestors = []) {
+    const inDialog = ancestors.some(ancestor => ancestor.props?.some(prop =>
+      prop.type === 6 && prop.name === 'role' && prop.value?.content === 'dialog'
+    ))
+    if (node.type === 5 && node.content.content.includes(warningKey) && !inDialog) {
+      warnings.push({ node: ancestors.at(-1), ancestors })
+    }
+    for (const child of node.children || []) visit(child, [...ancestors, node])
+  }
+  visit(ast)
+  assert.equal(warnings.length, 1, 'Render one warning to avoid duplicate live announcements')
+  const { node, ancestors } = warnings[0]
+  const attribute = name => node.props.find(prop => prop.type === 6 && prop.name === name)?.value?.content
+  assert.equal(attribute('role'), 'status')
+  assert.equal(attribute('aria-live'), 'polite')
+  assert.equal(ancestors.some(ancestor => ancestor.tag === 'aside'), false, 'Closed mobile navigation is inert')
+  assert.ok(ancestors.some(ancestor => ancestor.props?.some(prop =>
+    prop.type === 6 && prop.name === 'class' && prop.value?.content.split(/\s+/).includes('workspace')
+  )), 'Keep the warning in the visible workspace shell')
+})
+
 test('Vue templates contain no authored English text fragments outside catalog calls', () => {
   const root = fileURLToPath(new URL('../src/', import.meta.url))
   const leftovers = []

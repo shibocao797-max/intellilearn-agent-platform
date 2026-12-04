@@ -13,7 +13,7 @@
       id="primary-navigation"
       class="side-nav"
       :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileNavOpen }"
-      :inert="editorDialog.open || deleteDialog.open || (isMobileViewport && !mobileNavOpen)"
+      :inert="anyDialogOpen || (isMobileViewport && !mobileNavOpen)"
       @click="handleSideNavClick"
     >
       <div class="side-nav-head">
@@ -149,7 +149,19 @@
         </div>
       </section>
 
-      <div v-if="workspace.state.syncStatus === 'error'" class="workspace-save-warning" role="status" aria-live="polite">
+      <div v-if="workspace.state.syncStatus === 'conflict'" class="workspace-save-warning" role="status" aria-live="polite">
+        <span class="material-symbols-outlined" aria-hidden="true">sync_problem</span>
+        <div>
+          <strong>{{ $t('Workspace needs review') }}</strong>
+          <p>{{ $t('Another device or an older draft changed this workspace. Automatic saving is paused.') }}</p>
+          <p>{{ workspace.state.localCacheAvailable ? $t('Local changes are kept on this device.') : $t('Keep this page open to preserve your changes.') }}</p>
+          <button ref="workspaceReviewButtonRef" type="button" class="workspace-retry-button" @click="openWorkspaceConflictDialog">
+            <span class="material-symbols-outlined" aria-hidden="true">compare_arrows</span>
+            {{ $t('Review workspace changes') }}
+          </button>
+        </div>
+      </div>
+      <div v-else-if="workspace.state.syncStatus === 'error'" class="workspace-save-warning" role="status" aria-live="polite">
         <span class="material-symbols-outlined" aria-hidden="true">cloud_off</span>
         <div>
           <strong>{{ $t('Workspace not synced') }}</strong>
@@ -161,6 +173,10 @@
         </div>
       </div>
       <p v-else-if="workspace.state.syncStatus === 'saving'" class="workspace-save-status" role="status" aria-live="polite">{{ $t('Saving workspace...') }}</p>
+      <button v-if="workspace.state.recoveryAvailable" type="button" class="workspace-retry-button workspace-recovery-button" @click="openWorkspaceRecovery">
+        <span class="material-symbols-outlined" aria-hidden="true">history</span>
+        {{ $t('Review recovery copy') }}
+      </button>
 
       <nav class="nav-section nav-footer">
         <div class="settings-dock" :class="{ active: isSettingsRoute }">
@@ -195,7 +211,7 @@
       class="mobile-nav-scrim"
       type="button"
       :aria-label="$t('Close navigation menu')"
-      :inert="editorDialog.open || deleteDialog.open"
+      :inert="anyDialogOpen"
       @click="closeMobileNav"
     ></button>
 
@@ -205,7 +221,7 @@
       type="button"
       :aria-label="$t('Expand the left column')"
       :title="$t('Expand the left column')"
-      :inert="editorDialog.open || deleteDialog.open"
+      :inert="anyDialogOpen"
       @click="expandSidebar"
     >
       <span class="material-symbols-outlined">chevron_right</span>
@@ -217,10 +233,11 @@
       role="separator"
       aria-orientation="vertical"
       :aria-label="$t('Adjust left column width')"
+      :inert="anyDialogOpen"
       @pointerdown.prevent.stop="startSidebarResize"
     ></div>
 
-    <div class="workspace" :inert="editorDialog.open || deleteDialog.open">
+    <div class="workspace" :inert="anyDialogOpen">
       <header class="top-nav">
         <button
           ref="mobileMenuButtonRef"
@@ -299,6 +316,9 @@
               </div>
             </section>
           </div>
+          <button v-if="workspace.state.syncStatus === 'conflict'" class="icon-button workspace-conflict-trigger" type="button" :title="$t('Review workspace changes')" :aria-label="$t('Review workspace changes')" @click="openWorkspaceConflictDialog">
+            <span class="material-symbols-outlined" aria-hidden="true">sync_problem</span>
+          </button>
           <button class="icon-button sync-button" type="button" :disabled="syncing" :title="syncing ?$t('Synchronizing') : $t('Synchronize workspace')" :aria-label="syncing ?$t('Synchronizing') : $t('Synchronize workspace')" @click="syncWorkspace">
             <span class="material-symbols-outlined" :class="{ spin: syncing }">sync</span>
           </button>
@@ -312,6 +332,16 @@
           <span v-if="syncStatus" class="sync-status" :class="syncStatusTone" role="status" aria-live="polite">{{ syncStatus }}</span>
         </div>
       </header>
+
+      <p
+        v-if="workspace.state.recoveryAvailable && !workspace.state.recoveryDurable"
+        class="workspace-save-status workspace-recovery-warning"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {{ $t('Browser storage is unavailable. Keep this page open; a recovery copy cannot survive closing it.') }}
+      </p>
 
       <p
         class="shell-task-status-announcement"
@@ -396,6 +426,39 @@
         </footer>
       </section>
     </div>
+    <div v-if="workspaceConflictDialogOpen" class="dialog-scrim" @click.self="closeWorkspaceConflictDialog">
+      <section ref="workspaceConflictDialogRef" class="dialog-card workspace-conflict-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-conflict-title" aria-describedby="workspace-conflict-description" tabindex="-1" @keydown.stop="handleDialogKeydown($event, 'workspace')">
+        <header>
+          <h3 id="workspace-conflict-title">{{ $t('Review workspace changes') }}</h3>
+          <button ref="workspaceConflictCloseRef" class="icon-button" type="button" :disabled="workspace.state.conflict?.loading || workspaceResolutionBusy" :aria-label="$t('Close workspace review')" @click="closeWorkspaceConflictDialog">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <p id="workspace-conflict-description">{{ $t('Automatic saving is paused. Compare both versions before choosing. Your latest local edits are included.') }}</p>
+        <p class="workspace-conflict-backup">{{ workspace.state.localCacheAvailable ? $t('Loading the remote version keeps a recovery copy on this device for this account.') : $t('Browser storage is unavailable. Keep this page open; a recovery copy cannot survive closing it.') }}</p>
+        <div class="workspace-conflict-comparison">
+          <section v-for="summary in workspaceConflictSummaries" :key="summary.key" :aria-label="summary.label">
+            <h4>{{ summary.label }}</h4>
+            <template v-if="summary.available">
+              <p>{{ $t('{0} projects, {1} session references', [summary.projectCount, summary.referenceCount]) }}</p>
+              <ul>
+                <li v-for="(name, index) in summary.names" :key="index">{{ name }}</li>
+              </ul>
+              <p v-if="summary.remaining">{{ $t('And {0} more projects', [summary.remaining]) }}</p>
+              <p>{{ $t('Assistant name: {0}', [summary.nickname]) }}</p>
+            </template>
+            <p v-else>{{ $t('Load the remote version to compare it safely.') }}</p>
+          </section>
+        </div>
+        <p v-if="workspace.state.conflict?.loading || workspaceResolutionBusy" role="status" aria-live="polite">{{ $t('Checking or saving the workspace...') }}</p>
+        <p v-if="workspace.state.conflict?.error" class="dialog-error" role="alert">{{ workspace.state.conflict.error }}</p>
+        <footer class="dialog-actions workspace-conflict-actions">
+          <button class="ghost-button" type="button" :disabled="workspace.state.conflict?.loading || workspaceResolutionBusy" @click="workspace.reviewWorkspaceConflict">{{ $t('Refresh comparison') }}</button>
+          <button class="ghost-button" type="button" :disabled="!workspace.state.conflict?.remote || workspace.state.conflict?.loading || workspaceResolutionBusy" @click="resolveWorkspaceConflict('remote')">{{ $t('Load remote version') }}</button>
+          <button class="primary-button" type="button" :disabled="!workspace.state.conflict?.remote || workspace.state.conflict?.loading || workspaceResolutionBusy" @click="resolveWorkspaceConflict('local')">{{ $t('Keep this device version') }}</button>
+        </footer>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -449,6 +512,12 @@ const editorDialogRef = ref(null)
 const editorInputRef = ref(null)
 const deleteDialogRef = ref(null)
 const deleteCancelButtonRef = ref(null)
+const workspaceReviewButtonRef = ref(null)
+const workspaceConflictDialogRef = ref(null)
+const workspaceConflictCloseRef = ref(null)
+const workspaceConflictDialogOpen = ref(false)
+const workspaceResolutionBusy = ref(false)
+let workspaceConflictTrigger = null
 const createProjectButtonRef = ref(null)
 let editorDialogTrigger = null
 let deleteDialogTrigger = null
@@ -488,6 +557,52 @@ const deleteDialog = reactive({
   submitting: false,
   error: ''
 })
+const anyDialogOpen = computed(() => editorDialog.open || deleteDialog.open || workspaceConflictDialogOpen.value)
+const workspaceConflictSummaries = computed(() => [
+  summarizeWorkspace('local', t('This device'), workspace.state),
+  summarizeWorkspace('remote', t('Remote version'), workspace.state.conflict?.remote)
+])
+
+function summarizeWorkspace(key, label, metadata) {
+  const projects = metadata?.projects || []
+  return { key, label, available: Boolean(metadata), projectCount: projects.length,
+    referenceCount: projects.reduce((count, project) => count + project.sessionIds.length, 0),
+    names: projects.slice(0, 3).map(project => project.name), remaining: Math.max(0, projects.length - 3),
+    nickname: metadata?.coordinatorNickname || '' }
+}
+
+async function openWorkspaceConflictDialog() {
+  workspaceConflictTrigger = document.activeElement
+  closeContextMenu()
+  notificationsOpen.value = false
+  workspaceConflictDialogOpen.value = true
+  nextTick(() => workspaceConflictDialogRef.value?.focus())
+  await workspace.reviewWorkspaceConflict()
+  if (workspaceConflictDialogOpen.value) nextTick(() => workspaceConflictCloseRef.value?.focus())
+}
+
+function closeWorkspaceConflictDialog() {
+  if (workspace.state.conflict?.loading || workspaceResolutionBusy.value) return
+  workspaceConflictDialogOpen.value = false
+  nextTick(() => restoreOverlayFocus(workspaceConflictTrigger))
+}
+
+async function resolveWorkspaceConflict(choice) {
+  if (workspaceResolutionBusy.value) return
+  workspaceResolutionBusy.value = true
+  let resolved = false
+  try { resolved = choice === 'remote' ? await workspace.loadRemoteWorkspace() : await workspace.keepLocalWorkspace() }
+  finally { workspaceResolutionBusy.value = false }
+  if (resolved) closeWorkspaceConflictDialog()
+}
+
+async function openWorkspaceRecovery() {
+  workspaceConflictTrigger = document.activeElement
+  workspaceConflictDialogOpen.value = true
+  nextTick(() => workspaceConflictDialogRef.value?.focus())
+  await workspace.restoreWorkspaceRecovery()
+  if (workspaceConflictDialogOpen.value) nextTick(() => workspaceConflictCloseRef.value?.focus())
+}
 
 const mainNav = [
   { path: '/chat', label: t("Chat"), icon: 'chat' },
@@ -717,6 +832,10 @@ function formatNoticeTime(value) {
 
 async function syncWorkspace({ silent = false } = {}) {
   if (syncing.value) return
+  if (workspace.state.conflict) {
+    if (!silent) await openWorkspaceConflictDialog()
+    return
+  }
   syncing.value = true
   if (!silent) syncStatus.value = ''
   try {
@@ -983,11 +1102,12 @@ function handleDialogKeydown(event, kind) {
   if (event.key === 'Escape') {
     event.preventDefault()
     if (kind === 'editor') closeEditorDialog()
+    else if (kind === 'workspace') closeWorkspaceConflictDialog()
     else closeDeleteDialog()
     return
   }
   if (event.key !== 'Tab') return
-  const dialog = kind === 'editor' ? editorDialogRef.value : deleteDialogRef.value
+  const dialog = kind === 'editor' ? editorDialogRef.value : kind === 'workspace' ? workspaceConflictDialogRef.value : deleteDialogRef.value
   const items = [...(dialog?.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])') || [])]
   if (!items.length) {
     event.preventDefault()
@@ -1185,7 +1305,7 @@ function handleGlobalPointer(event) {
 
 function handleGlobalKeydown(event) {
   if (event.isComposing || event.keyCode === 229) return
-  if (contextMenu.value || editorDialog.open || deleteDialog.open) return
+  if (contextMenu.value || anyDialogOpen.value) return
   if (event.key === 'Tab' && mobileNavOpen.value && isMobileViewport.value) {
     const focusable = focusableItemsInSideNav()
     if (!focusable.length) return
@@ -1218,6 +1338,12 @@ function handleGlobalKeydown(event) {
 watch(mobileNavOpen, value => {
   document.body.classList.toggle('mobile-nav-lock', value)
 })
+
+watch(() => workspace.state.currentUserId, () => {
+  workspaceConflictDialogOpen.value = false
+  workspaceResolutionBusy.value = false
+  workspaceConflictTrigger = null
+}, { flush: 'sync' })
 
 watch(autoSyncEnabled, () => {
   configureAutoSync()
@@ -1289,6 +1415,22 @@ onBeforeUnmount(() => {
 .workspace-retry-button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 600; }
 .workspace-retry-button .material-symbols-outlined { font-size: 18px; }
 .workspace-save-status { margin: 4px 18px 10px; color: var(--on-surface-variant); font-size: 12px; line-height: 18px; }
+.workspace-recovery-button { margin: 0 14px 8px; }
+.workspace-conflict-trigger { color: var(--warning); }
+.workspace-conflict-dialog { width: min(640px, calc(100vw - 32px)); min-width: 0; }
+.workspace-conflict-dialog > p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.workspace-conflict-backup { color: var(--on-surface-variant); font-size: 13px; }
+.workspace-conflict-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.workspace-conflict-comparison > section { min-width: 0; padding-top: 12px; border-top: 1px solid var(--outline-variant); }
+.workspace-conflict-comparison h4 { margin: 0 0 8px; font-size: 14px; }
+.workspace-conflict-comparison p, .workspace-conflict-comparison li { margin: 6px 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.workspace-conflict-comparison ul { margin: 8px 0; padding-left: 20px; }
+.workspace-conflict-actions { flex-wrap: wrap; }
+.workspace-conflict-actions button { min-height: 44px; white-space: normal; }
+@media (max-width: 540px) {
+  .workspace-conflict-comparison { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .workspace-conflict-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
 .row-more-button:focus-visible, .workspace-retry-button:focus-visible, .sidebar-context-menu button:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
 @media (max-width: 1024px) {
   .project-action-button { width: 44px; height: 44px; border-radius: 6px; }

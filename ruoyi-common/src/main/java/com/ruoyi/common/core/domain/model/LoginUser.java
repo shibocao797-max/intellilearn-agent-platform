@@ -35,6 +35,10 @@ public class LoginUser implements UserDetails
      */
     private String token;
 
+    private String securityUserEpoch;
+
+    private String securityPolicyEpoch;
+
     /**
      * Login time
      */
@@ -121,6 +125,26 @@ public class LoginUser implements UserDetails
     public void setToken(String token)
     {
         this.token = token;
+    }
+
+    public String getSecurityUserEpoch()
+    {
+        return securityUserEpoch;
+    }
+
+    public void setSecurityUserEpoch(String securityUserEpoch)
+    {
+        this.securityUserEpoch = securityUserEpoch;
+    }
+
+    public String getSecurityPolicyEpoch()
+    {
+        return securityPolicyEpoch;
+    }
+
+    public void setSecurityPolicyEpoch(String securityPolicyEpoch)
+    {
+        this.securityPolicyEpoch = securityPolicyEpoch;
     }
 
     @JSONField(serialize = false)

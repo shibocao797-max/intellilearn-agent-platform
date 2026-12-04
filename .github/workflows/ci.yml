@@ -21,6 +21,18 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-infrastructure-root-password
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
 
     steps:
       - name: Check out repository
@@ -66,7 +78,16 @@ jobs:
       - name: Verify backend tests and packaging
         env:
           CONVERSATION_TEST_REDIS_PORT: "6379"
-        run: mvn --batch-mode verify
+          SESSION_TEST_REDIS_PORT: "6379"
+          SESSION_TEST_MYSQL_PORT: "3306"
+          SESSION_TEST_MYSQL_USER: root
+          SESSION_TEST_MYSQL_PASSWORD: ci-infrastructure-root-password
+          WORKSPACE_TEST_MYSQL_PORT: "3306"
+          WORKSPACE_TEST_MYSQL_USER: root
+          WORKSPACE_TEST_MYSQL_PASSWORD: ci-infrastructure-root-password
+        run: |
+          mvn --batch-mode verify
+          python scripts/ci/check-infrastructure-tests.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

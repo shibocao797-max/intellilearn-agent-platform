@@ -16,6 +16,8 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.exception.DemoModeException;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.exception.WorkspaceException;
+import org.springframework.http.ResponseEntity;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.html.EscapeUtil;
 
@@ -28,6 +30,12 @@ import com.ruoyi.common.utils.html.EscapeUtil;
 public class GlobalExceptionHandler
 {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(WorkspaceException.class)
+    public ResponseEntity<AjaxResult> handleWorkspaceException(WorkspaceException e)
+    {
+        return ResponseEntity.status(e.getStatus()).body(AjaxResult.error(e.getStatus(), e.getMessage()));
+    }
 
     /**
      * Permission verification exception

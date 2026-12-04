@@ -784,11 +784,11 @@
   "ruoyi-system/src/test/java/com/ruoyi/system/ai/service/UserWorkspaceServiceContractTest.java": [
     {
       "reason": "Multilingual compatibility fixture or negative English-publication test.",
-      "line": "service.saveWorkspace(1L, Map.of(\"coordinatorNickname\", \"  \\u5b66\\u4e60\\u642d\\u5b50  \"));"
+      "line": "save(service, 1L, Map.of(\"coordinatorNickname\", \"  \\u5b66\\u4e60\\u642d\\u5b50  \"));"
     },
     {
       "reason": "Multilingual compatibility fixture or negative English-publication test.",
-      "line": "service.saveWorkspace(2L, Map.of(\"coordinatorNickname\", \"Java\\u6559\\u7ec3\"));"
+      "line": "save(service, 2L, Map.of(\"coordinatorNickname\", \"Java\\u6559\\u7ec3\"));"
     },
     {
       "reason": "Multilingual compatibility fixture or negative English-publication test.",

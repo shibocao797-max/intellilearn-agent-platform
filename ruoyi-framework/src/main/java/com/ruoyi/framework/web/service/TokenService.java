@@ -1,9 +1,7 @@
 package com.ruoyi.framework.web.service;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +53,9 @@ public class TokenService
     @Autowired
     private RedisCache redisCache;
 
+    @Autowired
+    private SessionSecurityService sessionSecurity;
+
     /**
      * Get user identity information
      * 
@@ -71,13 +72,11 @@ public class TokenService
                 Claims claims = parseToken(token);
                 // Parse corresponding permissions and user information
                 String uuid = (String) claims.get(Constants.LOGIN_USER_KEY);
-                String userKey = getTokenKey(uuid);
-                LoginUser user = redisCache.getCacheObject(userKey);
-                return user;
+                return sessionSecurity.readSession(uuid);
             }
             catch (Exception e)
             {
-                log.error("Failed to retrieve user information '{}'", e.getMessage());
+                log.warn("Authentication session verification failed ({})", e.getClass().getSimpleName());
             }
         }
         return null;
@@ -117,7 +116,8 @@ public class TokenService
         String token = IdUtils.fastUUID();
         loginUser.setToken(token);
         setUserAgent(loginUser);
-        refreshToken(loginUser);
+        updateSessionTimes(loginUser);
+        sessionSecurity.issueSession(loginUser, expireTime);
 
         Map<String, Object> claims = new HashMap<>();
         claims.put(Constants.LOGIN_USER_KEY, token);
@@ -148,11 +148,14 @@ public class TokenService
      */
     public void refreshToken(LoginUser loginUser)
     {
+        updateSessionTimes(loginUser);
+        sessionSecurity.refreshSession(loginUser, expireTime);
+    }
+
+    private void updateSessionTimes(LoginUser loginUser)
+    {
         loginUser.setLoginTime(System.currentTimeMillis());
         loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
-        // Cache loginUser based on uuid
-        String userKey = getTokenKey(loginUser.getToken());
-        redisCache.setCacheObject(userKey, loginUser, expireTime, TimeUnit.MINUTES);
     }
 
     /**
@@ -231,40 +234,4 @@ public class TokenService
         return CacheConstants.LOGIN_TOKEN_KEY + uuid;
     }
 
-    /**
-     * After the role permissions are changed, refresh the permissions of all online users holding the role.
-     *
-     * @param roleId            Changed role ID
-     * @param permissionService Permission service
-     */
-    public void refreshPermissionByRoleId(Long roleId, SysPermissionService permissionService)
-    {
-        // Scan all online token
-        String pattern = CacheConstants.LOGIN_TOKEN_KEY + "*";
-        Collection<String> keys = redisCache.keys(pattern);
-        if (keys == null || keys.isEmpty())
-        {
-            return;
-        }
-        for (String key : keys)
-        {
-            LoginUser loginUser = redisCache.getCacheObject(key);
-            if (loginUser == null || loginUser.getUser() == null || loginUser.getUser().isAdmin())
-            {
-                // Administrator has all permissions, skip
-                continue;
-            }
-            // Determine whether the user has this role
-            boolean hasRole = loginUser.getUser().getRoles() != null
-                    && loginUser.getUser().getRoles().stream().anyMatch(r -> roleId.equals(r.getRoleId()));
-            if (!hasRole)
-            {
-                continue;
-            }
-            // Refresh permission cache
-            loginUser.setPermissions(permissionService.getMenuPermission(loginUser.getUser()));
-            refreshToken(loginUser);
-            log.info("Permissions for role [{}] changed; refreshed permissions for online user [{}]", roleId, loginUser.getUsername());
-        }
-    }
 }

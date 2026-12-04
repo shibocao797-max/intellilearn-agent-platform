@@ -13,6 +13,12 @@ const context = { messages }
 vm.runInNewContext(source, context)
 const t = context.translate
 
+test('security fence reauthentication errors have reviewed Chinese copy', () => {
+  const key = 'Authentication security state changed; sign in again'
+  assert.notEqual(t(key), key)
+  assert.match(t(key), /[\p{Script=Han}]/u)
+})
+
 test('the admin interface defaults to reviewed Simplified Chinese copy', () => {
   assert.equal(t('Sign in'), messages['Sign in'])
   assert.notEqual(t('Sign in'), 'Sign in')

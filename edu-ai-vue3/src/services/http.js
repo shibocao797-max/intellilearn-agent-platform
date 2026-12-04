@@ -5,6 +5,29 @@ import { withRequestDeadline } from './requestDeadline'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/dev-api'
 
+export class WorkspaceApiError extends Error {
+  constructor(code, status) {
+    const safeCode = Number.isInteger(code) && code >= 100 && code <= 599 ? code : null
+    const safeStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null
+    const message = safeCode === 409 && safeStatus === 409
+      ? t('The workspace changed on another device. Review before saving.')
+      : safeCode === 428 && safeStatus === 428
+        ? t('A workspace revision is required. Reload before saving.')
+        : t('Your latest changes have not been synced. Retry synchronization.')
+    super(sanitizeDisplayText(message))
+    this.name = 'WorkspaceApiError'
+    this.code = safeCode
+    this.status = safeStatus
+  }
+}
+
+function requestError(path, payload, status, fallback) {
+  // Workspace messages are controlled locally; remote diagnostics never enter recovery errors.
+  return path === '/edu/workspace'
+    ? new WorkspaceApiError(payload?.code, status)
+    : new Error(normalizeError(payload, fallback))
+}
+
 function buildUrl(path, params) {
   const url = path.startsWith('http') ? new URL(path) : new URL(`${API_BASE}${path}`, window.location.origin)
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -77,17 +100,18 @@ async function requestJson(path, options) {
 
   if (!response.ok) {
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, t('Interface request failed: {status}', { status: response.status })))
+    throw requestError(path, payload, response.status, t('Interface request failed: {status}', { status: response.status }))
   }
 
   if (payload && typeof payload === 'object') {
     const code = payload.code ?? 200
     if (code === 401) {
       redirectToLogin()
+      if (path === '/edu/workspace') throw requestError(path, payload, response.status)
       throw new Error(sanitizeDisplayText(t(payload.msg || 'Login status has expired')))
     }
     if (code !== 200) {
-      throw new Error(normalizeError(payload, 'The interface returns an exception'))
+      throw requestError(path, payload, response.status, 'The interface returns an exception')
     }
   }
 
@@ -138,7 +162,7 @@ async function requestBlobBody(path, options) {
       ? await response.json().catch(() => ({}))
       : await response.text()
     if (response.status === 401) redirectToLogin()
-    throw new Error(normalizeError(payload, t('Interface request failed: {status}', { status: response.status })))
+    throw requestError(path, payload, response.status, t('Interface request failed: {status}', { status: response.status }))
   }
   return response.blob()
 }

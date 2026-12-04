@@ -6,6 +6,12 @@ import { APP_LOCALE, t } from '../src/locales/index.js'
 const catalogSource = readFileSync(new URL('../src/locales/zh-CN.json', import.meta.url), 'utf8')
 const messages = JSON.parse(catalogSource)
 
+test('security fence reauthentication errors have reviewed Chinese copy', () => {
+  const key = 'Authentication security state changed; sign in again'
+  assert.notEqual(t(key), key)
+  assert.match(t(key), /[\p{Script=Han}]/u)
+})
+
 test('student messages use Simplified Chinese and preserve interpolation data', () => {
   assert.equal(APP_LOCALE, 'zh-CN')
   assert.equal(t('Sign in'), messages['Sign in'])
