@@ -39,3 +39,11 @@ Run the workspace revision contract tests and the student Node suite. Use Worksp
 Real HTTP acceptance must separately assert both the wire status and JSON code for missing, malformed and stale revisions, unchanged stored data after a stale write, and authenticated ownership. A successful build or direct exception-handler invocation is insufficient HTTP proof.
 
 Browser acceptance must cover opening review, Tab containment, Escape, focus restoration, disabled duplicate submission, live status/error announcements, recovery restoration, account changes, long project names, desktop layout and a 375px viewport. The modal uses the existing application shell and localized Chinese catalog. Do not interpret backend/store tests as browser acceptance.
+
+### Recorded Acceptance: December 4, 2026
+
+The task passed 291 Java tests across 25 suites with disposable MySQL/Redis and no skipped tests. This includes binary CAS and forced concurrent creation/update tests against real MySQL. After independent review fixes, all 63 student tests and the production build passed. The store suite covers account isolation, queued saves, missing/old draft bases, failed resolution, and import/recovery without automatic upload.
+
+Root acceptance separately passed 46 workspace and 38 authentication assertions over real HTTP against the packaged application on Java 17. Actual browser checks covered desktop focus containment, inert background, Escape and focus restoration, long names and 375px action access, a second remote update during review returning 409, explicit conditional saving returning 200 with a confirming GET, and loading/restoring recovery without automatic PUT. Injected native request failures produced controlled Chinese feedback. A selective recovery-key quota failure followed by a successful active-cache write left one visible, live recovery warning below the header with mobile navigation closed.
+
+The fixtures used only disposable synthetic accounts and isolated infrastructure. These results do not establish deployment readiness, provider availability, accessibility conformance for the entire application, or production capacity. Final combined regression and exact-head CI are separate release gates.
