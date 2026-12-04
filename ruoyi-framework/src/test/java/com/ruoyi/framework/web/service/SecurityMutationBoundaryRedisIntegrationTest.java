@@ -108,6 +108,32 @@ class SecurityMutationBoundaryRedisIntegrationTest
                 assertNull(f.redis.security.readSession(f.a.getToken()));
                 if (boundary.policy() || boundary.batch()) assertNull(f.redis.security.readSession(f.b.getToken()));
                 else assertNotNull(f.redis.security.readSession(f.b.getToken()));
+                assertNotNull(f.redis.security.capturePolicyEpoch());
+                assertNotNull(f.redis.security.captureUserEpoch(700001L));
+                assertNotNull(f.redis.security.readSession(f.redis.validSession(700001L).getToken()),
+                    "A successful direct/helper boundary must allow a fresh session");
+            }
+        }));
+    }
+
+    @TestFactory
+    Stream<DynamicTest> nontransactionalMapperFailuresKeepEveryActualBoundaryPending()
+    {
+        return boundaries().map(boundary -> DynamicTest.dynamicTest(boundary.name(), () -> {
+            try (Fixture f = new Fixture(boundary))
+            {
+                f.failWrite = true;
+                assertThrows(RuntimeException.class, () -> boundary.operation().accept(f));
+                assertTrue(f.writes.get() > 0, "The actual persistence boundary must be reached before failure");
+                String key = boundary.policy() ? SessionSecurityService.POLICY_KEY : SessionSecurityService.USER_PREFIX + 700001L;
+                assertTrue(f.redis.strings.opsForValue().get(key).startsWith("p:"),
+                    "An exceptional autocommit outcome is not confirmed completion");
+                assertEquals(-1L, f.redis.strings.getExpire(key), "Uncertain outcomes must not reopen on a timeout");
+                assertNull(f.redis.security.readSession(f.a.getToken()));
+                assertThrows(RuntimeException.class, () -> f.redis.security.refreshSession(f.a, 30));
+                assertThrows(RuntimeException.class, () -> f.redis.validSession(700001L));
+                if (boundary.policy() || boundary.batch()) assertNull(f.redis.security.readSession(f.b.getToken()));
+                else assertNotNull(f.redis.security.readSession(f.b.getToken()));
             }
         }));
     }
@@ -125,6 +151,94 @@ class SecurityMutationBoundaryRedisIntegrationTest
                 assertEquals(0, f.writes.get(), "A failed Redis begin must stop before any protected persistence write");
             }
         }));
+    }
+
+    @Test
+    void emptyImportRejectsBeforeGlobalInvalidation() throws Exception
+    {
+        try (Fixture f = new Fixture(new Boundary("empty import", true, false, ignored -> { })))
+        {
+            assertThrows(RuntimeException.class, () -> f.users.importUser(List.of(), false, "test-operator"));
+            assertEquals(0, f.writes.get());
+            assertNotNull(f.redis.security.readSession(f.a.getToken()));
+            assertNotNull(f.redis.security.readSession(f.b.getToken()));
+        }
+    }
+
+    @Test
+    void duplicateImportReportDoesNotLeaveGlobalAuthenticationPending() throws Exception
+    {
+        try (Fixture f = new Fixture(new Boundary("duplicate import", true, false, ignored -> { })))
+        {
+            assertThrows(RuntimeException.class, () -> f.users.importUser(List.of(f.user()), false, "test-operator"));
+            assertEquals(0, f.writes.get());
+            assertNotNull(f.redis.security.capturePolicyEpoch());
+            assertNotNull(f.redis.security.readSession(f.redis.validSession(700001L).getToken()));
+        }
+    }
+
+    @Test
+    void invalidImportRowPreservesPreviousSuccessfulWritesAndAllowsFreshLogin() throws Exception
+    {
+        try (Fixture f = new Fixture(new Boundary("partial import validation", true, false, ignored -> { })))
+        {
+            SysUser invalid = f.user();
+            invalid.setUserName("x".repeat(40));
+            assertThrows(RuntimeException.class, () -> f.users.importUser(List.of(f.user(), invalid), true, "test-operator"));
+            assertEquals(1, f.writes.get(), "The earlier accepted row must retain existing partial-import behavior");
+            assertNull(f.redis.security.readSession(f.a.getToken()));
+            assertNotNull(f.redis.security.capturePolicyEpoch());
+            assertNotNull(f.redis.security.readSession(f.redis.validSession(700001L).getToken()));
+        }
+    }
+
+    @Test
+    void caughtImportWriteFailureKeepsGlobalPendingAfterLaterSuccessfulRow() throws Exception
+    {
+        try (Fixture f = new Fixture(new Boundary("partial import persistence failure", true, false, ignored -> { })))
+        {
+            f.failWriteNumber = 1;
+            assertThrows(RuntimeException.class, () -> f.users.importUser(List.of(f.user(), f.user()), true, "test-operator"));
+            assertEquals(2, f.writes.get());
+            assertTrue(f.redis.strings.opsForValue().get(SessionSecurityService.POLICY_KEY).startsWith("p:"));
+            assertNull(f.redis.security.readSession(f.a.getToken()));
+            assertThrows(RuntimeException.class, () -> f.redis.validSession(700001L));
+        }
+    }
+
+    @Test
+    void failedNewUserImportKeepsGlobalPending() throws Exception
+    {
+        try (Fixture f = new Fixture(new Boundary("new-user import failure", true, false, ignored -> { })))
+        {
+            f.importNewUsers = true;
+            f.failWrite = true;
+            assertThrows(RuntimeException.class, () -> f.users.importUser(List.of(f.user()), false, "test-operator"));
+            assertEquals(1, f.writes.get());
+            assertTrue(f.redis.strings.opsForValue().get(SessionSecurityService.POLICY_KEY).startsWith("p:"));
+            assertThrows(RuntimeException.class, () -> f.redis.validSession(700001L));
+        }
+    }
+
+    @Test
+    void synchronizationOnlyCompletionCannotConfirmAutocommitPasswordFailure() throws Exception
+    {
+        Boundary boundary = new Boundary("synchronization-only password failure", false, false, f -> { });
+        try (Fixture f = new Fixture(boundary))
+        {
+            TransactionSynchronizationManager.initSynchronization();
+            try
+            {
+                f.failWrite = true;
+                assertThrows(IllegalStateException.class, () -> f.users.resetPwd(f.user()));
+                for (var synchronization : TransactionSynchronizationManager.getSynchronizations())
+                    synchronization.afterCompletion(org.springframework.transaction.support.TransactionSynchronization.STATUS_COMMITTED);
+                assertTrue(f.redis.strings.opsForValue().get(SessionSecurityService.USER_PREFIX + 700001L).startsWith("p:"));
+                assertNull(f.redis.security.readSession(f.a.getToken()));
+                assertThrows(RuntimeException.class, () -> f.redis.validSession(700001L));
+            }
+            finally { TransactionSynchronizationManager.clearSynchronization(); }
+        }
     }
 
     @Test
@@ -202,6 +316,8 @@ class SecurityMutationBoundaryRedisIntegrationTest
         final LoginUser a;
         final LoginUser b;
         boolean failWrite;
+        int failWriteNumber;
+        boolean importNewUsers;
 
         Fixture(Boundary boundary) throws Exception
         {
@@ -258,14 +374,13 @@ class SecurityMutationBoundaryRedisIntegrationTest
                 if (name.matches("(insert|update|delete|reset|batch).*"))
                 {
                     writes.incrementAndGet();
-                    if (TransactionSynchronizationManager.isSynchronizationActive())
-                        assertTrue(TransactionSynchronizationManager.isActualTransactionActive());
                     assertNull(redis.security.readSession(a.getToken()), "User A must be fenced before the persistence write");
                     if (boundary.policy() || boundary.batch()) assertNull(redis.security.readSession(b.getToken()));
                     else assertNotNull(redis.security.readSession(b.getToken()));
-                    if (failWrite) throw new IllegalStateException("Synthetic mapper failure");
+                    if (failWrite || writes.get() == failWriteNumber) throw new IllegalStateException("Synthetic mapper failure");
                     return method.getReturnType() == void.class ? null : 1;
                 }
+                if (importNewUsers && "selectUserByUserName".equals(name)) return null;
                 if (method.getReturnType() == SysUser.class) return user();
                 if (method.getReturnType() == SysRole.class) return role();
                 if (method.getReturnType() == String.class) return "synthetic-config";

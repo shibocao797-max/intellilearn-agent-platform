@@ -104,6 +104,7 @@ class TokenSessionRedisIntegrationTest
                 assertThrows(RuntimeException.class, () -> f.security.captureUserEpoch(700001L));
                 assertNotNull(f.security.readSession(b1.getToken()));
                 assertEquals(-1L, f.strings.getExpire(SessionSecurityService.USER_PREFIX + 700001L));
+                mutation.markSuccessful();
             }
             assertNull(f.security.readSession(a1.getToken()));
             assertNotEquals("a:user-700001-before", f.security.captureUserEpoch(700001L));
@@ -120,6 +121,7 @@ class TokenSessionRedisIntegrationTest
             try (var mutation = f.security.beginUserMutation(700001L))
             {
                 assertThrows(RuntimeException.class, () -> f.tokens.createToken(captured));
+                mutation.markSuccessful();
             }
             assertThrows(RuntimeException.class, () -> f.tokens.createToken(captured));
             assertNull(f.template.opsForValue().get(f.key(captured)));
@@ -140,6 +142,7 @@ class TokenSessionRedisIntegrationTest
                 assertFalse(other.finishOwned(List.of(SessionSecurityService.USER_PREFIX + 700001L), "p:wrong-owner"));
                 assertEquals(pending, f.strings.opsForValue().get(SessionSecurityService.USER_PREFIX + 700001L));
                 assertNull(other.readSession(login.getToken()));
+                mutation.markSuccessful();
             }
             assertNull(other.readSession(login.getToken()));
         }
@@ -157,6 +160,7 @@ class TokenSessionRedisIntegrationTest
                 assertNull(f.security.readSession(a.getToken()));
                 assertNull(f.security.readSession(b.getToken()));
                 assertThrows(RuntimeException.class, f.security::capturePolicyEpoch);
+                mutation.markSuccessful();
             }
             assertNull(f.security.readSession(a.getToken()));
             f.strings.delete(SessionSecurityService.USER_PREFIX + 700002L);
@@ -232,6 +236,7 @@ class TokenSessionRedisIntegrationTest
         {
             LoginUser login = f.validSession(700001L);
             TransactionSynchronizationManager.initSynchronization();
+            TransactionSynchronizationManager.setActualTransactionActive(true);
             try
             {
                 try (var mutation = f.security.beginUserMutation(700001L)) { }
@@ -240,7 +245,11 @@ class TokenSessionRedisIntegrationTest
                 assertTrue(f.strings.opsForValue().get(SessionSecurityService.USER_PREFIX + 700001L).startsWith("p:"));
                 assertNull(f.security.readSession(login.getToken()));
             }
-            finally { TransactionSynchronizationManager.clearSynchronization(); }
+            finally
+            {
+                TransactionSynchronizationManager.setActualTransactionActive(false);
+                TransactionSynchronizationManager.clearSynchronization();
+            }
         }
     }
 
@@ -256,7 +265,73 @@ class TokenSessionRedisIntegrationTest
             {
                 assertNull(f.security.readSession(other.getToken()), "A large batch must use one global policy fence");
                 assertTrue(f.strings.opsForValue().get(SessionSecurityService.POLICY_KEY).startsWith("p:"));
+                mutation.markSuccessful();
             }
+        }
+    }
+
+    @Test
+    void unacknowledgedScopeRetainsPendingWithoutLeakingItsThreadContext() throws Exception
+    {
+        try (Fixture f = new Fixture())
+        {
+            LoginUser a = f.validSession(700001L);
+            f.validSession(700002L);
+            try (var mutation = f.security.beginUserMutation(700001L)) { }
+            assertTrue(f.strings.opsForValue().get(SessionSecurityService.USER_PREFIX + 700001L).startsWith("p:"));
+            assertNull(f.security.readSession(a.getToken()));
+            assertThrows(RuntimeException.class, () -> f.validSession(700001L));
+            try (var mutation = f.security.beginUserMutation(700002L)) { mutation.markSuccessful(); }
+            assertNotNull(f.security.readSession(f.validSession(700002L).getToken()),
+                "An uncertain completed scope must not contaminate the thread's next independent operation");
+            assertThrows(RuntimeException.class, () -> f.validSession(700001L));
+        }
+    }
+
+    @Test
+    void caughtNestedFailurePoisonsEveryOwnedNontransactionalFence() throws Exception
+    {
+        try (Fixture f = new Fixture())
+        {
+            f.validSession(700001L);
+            f.validSession(700002L);
+            try (var outer = f.security.beginUserMutation(700001L))
+            {
+                assertThrows(IllegalStateException.class, () -> {
+                    try (var inner = f.security.beginUserMutation(700002L))
+                    {
+                        throw new IllegalStateException("Synthetic uncertain write");
+                    }
+                });
+                outer.markSuccessful();
+            }
+            for (long id : new long[] {700001L, 700002L})
+            {
+                assertTrue(f.strings.opsForValue().get(SessionSecurityService.USER_PREFIX + id).startsWith("p:"));
+                assertThrows(RuntimeException.class, () -> f.validSession(id));
+            }
+        }
+    }
+
+    @Test
+    void acknowledgedNestedScopesRemainPendingUntilTheirOwnerCompletes() throws Exception
+    {
+        try (Fixture f = new Fixture())
+        {
+            LoginUser a = f.validSession(700001L);
+            LoginUser b = f.validSession(700002L);
+            try (var outer = f.security.beginUserMutation(700001L))
+            {
+                try (var inner = f.security.beginUserMutation(700002L)) { inner.markSuccessful(); }
+                assertNull(f.security.readSession(a.getToken()));
+                assertNull(f.security.readSession(b.getToken()));
+                assertThrows(RuntimeException.class, () -> f.validSession(700002L));
+                outer.markSuccessful();
+            }
+            assertNull(f.security.readSession(a.getToken()));
+            assertNull(f.security.readSession(b.getToken()));
+            assertNotNull(f.security.readSession(f.validSession(700001L).getToken()));
+            assertNotNull(f.security.readSession(f.validSession(700002L).getToken()));
         }
     }
 

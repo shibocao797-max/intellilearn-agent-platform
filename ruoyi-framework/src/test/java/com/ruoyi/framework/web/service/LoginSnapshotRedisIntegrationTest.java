@@ -37,9 +37,9 @@ class LoginSnapshotRedisIntegrationTest
                 ISysUserService accounts = (ISysUserService) Proxy.newProxyInstance(ISysUserService.class.getClassLoader(),
                     new Class<?>[] {ISysUserService.class}, (proxy, method, args) -> {
                         if ("selectUserByUserName".equals(method.getName()) && stage == DuringRead.USERNAME_LOOKUP)
-                            try (var mutation = f.security.beginPolicyMutation()) { }
+                            try (var mutation = f.security.beginPolicyMutation()) { mutation.markSuccessful(); }
                         if ("selectUserById".equals(method.getName()) && stage == DuringRead.AUTHORITATIVE_ACCOUNT)
-                            try (var mutation = f.security.beginUserMutation(700001L)) { }
+                            try (var mutation = f.security.beginUserMutation(700001L)) { mutation.markSuccessful(); }
                         return account();
                     });
                 inject(login, UserDetailsServiceImpl.class, "userService", accounts);
@@ -50,7 +50,7 @@ class LoginSnapshotRedisIntegrationTest
                 inject(login, UserDetailsServiceImpl.class, "permissionService", new SysPermissionService() {
                     @Override public Set<String> getMenuPermission(SysUser user)
                     {
-                        if (stage == DuringRead.PERMISSIONS) try (var mutation = f.security.beginPolicyMutation()) { }
+                        if (stage == DuringRead.PERMISSIONS) try (var mutation = f.security.beginPolicyMutation()) { mutation.markSuccessful(); }
                         return Set.of("system:user:query");
                     }
                 });
@@ -138,7 +138,7 @@ class LoginSnapshotRedisIntegrationTest
                     }
                     if ("selectUserById".equals(method.getName()))
                     {
-                        try (var mutation = f.security.beginUserMutation(700001L)) { }
+                        try (var mutation = f.security.beginUserMutation(700001L)) { mutation.markSuccessful(); }
                         SysUser renamed = account();
                         renamed.setUserName("renamed-user");
                         return renamed;

@@ -237,11 +237,13 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int insertRole(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             // New Role Information
             roleMapper.insertRole(role);
-            return insertRoleMenu(role);
+            int rows = insertRoleMenu(role);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -255,13 +257,15 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int updateRole(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             // Modify Role Information
             roleMapper.updateRole(role);
             // Delete Role associated with menu
             roleMenuMapper.deleteRoleMenuByRoleId(role.getRoleId());
-            return insertRoleMenu(role);
+            int rows = insertRoleMenu(role);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -274,9 +278,11 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int updateRoleStatus(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
-            return roleMapper.updateRole(role);
+            int rows = roleMapper.updateRole(role);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -290,14 +296,16 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int authDataScope(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             // Modify Role Information
             roleMapper.updateRole(role);
             // Delete Role Associated with department
             roleDeptMapper.deleteRoleDeptByRoleId(role.getRoleId());
             // New Role and department information (Data permissions)
-            return insertRoleDept(role);
+            int rows = insertRoleDept(role);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -308,7 +316,7 @@ public class SysRoleServiceImpl implements ISysRoleService
      */
     public int insertRoleMenu(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             int rows = 1;
             // New users and Role Management
@@ -324,6 +332,7 @@ public class SysRoleServiceImpl implements ISysRoleService
             {
                 rows = roleMenuMapper.batchRoleMenu(list);
             }
+            mutation.markSuccessful();
             return rows;
         }
     }
@@ -335,7 +344,7 @@ public class SysRoleServiceImpl implements ISysRoleService
      */
     public int insertRoleDept(SysRole role)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             int rows = 1;
             // New Role with the department (Data permissions) Management
@@ -351,6 +360,7 @@ public class SysRoleServiceImpl implements ISysRoleService
             {
                 rows = roleDeptMapper.batchRoleDept(list);
             }
+            mutation.markSuccessful();
             return rows;
         }
     }
@@ -365,13 +375,15 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int deleteRoleById(Long roleId)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             // Delete Role associated with menu
             roleMenuMapper.deleteRoleMenuByRoleId(roleId);
             // Delete Role Associated with department
             roleDeptMapper.deleteRoleDeptByRoleId(roleId);
-            return roleMapper.deleteRoleById(roleId);
+            int rows = roleMapper.deleteRoleById(roleId);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -385,7 +397,7 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional
     public int deleteRoleByIds(Long[] roleIds)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
             for (Long roleId : roleIds)
             {
@@ -401,7 +413,9 @@ public class SysRoleServiceImpl implements ISysRoleService
             roleMenuMapper.deleteRoleMenu(roleIds);
             // Delete Role Associated with department
             roleDeptMapper.deleteRoleDept(roleIds);
-            return roleMapper.deleteRoleByIds(roleIds);
+            int rows = roleMapper.deleteRoleByIds(roleIds);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -414,9 +428,11 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int deleteAuthUser(SysUserRole userRole)
     {
-        try (var ignored = securityMutationFence.beginUserMutation(userRole.getUserId()))
+        try (var mutation = securityMutationFence.beginUserMutation(userRole.getUserId()))
         {
-            return userRoleMapper.deleteUserRoleInfo(userRole);
+            int rows = userRoleMapper.deleteUserRoleInfo(userRole);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -430,9 +446,11 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int deleteAuthUsers(Long roleId, Long[] userIds)
     {
-        try (var ignored = securityMutationFence.beginUserMutation(userIds))
+        try (var mutation = securityMutationFence.beginUserMutation(userIds))
         {
-            return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
+            int rows = userRoleMapper.deleteUserRoleInfos(roleId, userIds);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -446,7 +464,7 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int insertAuthUsers(Long roleId, Long[] userIds)
     {
-        try (var ignored = securityMutationFence.beginUserMutation(userIds))
+        try (var mutation = securityMutationFence.beginUserMutation(userIds))
         {
             // New users and Role Management
             List<SysUserRole> list = new ArrayList<SysUserRole>();
@@ -457,7 +475,9 @@ public class SysRoleServiceImpl implements ISysRoleService
                 ur.setRoleId(roleId);
                 list.add(ur);
             }
-            return userRoleMapper.batchUserRole(list);
+            int rows = userRoleMapper.batchUserRole(list);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 }

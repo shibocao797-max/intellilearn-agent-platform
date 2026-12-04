@@ -131,8 +131,8 @@ public class SessionSecurityService implements SecurityMutationFence
 
     private Mutation begin(List<String> keys)
     {
-        boolean transactional = TransactionSynchronizationManager.isSynchronizationActive();
-        if (TransactionSynchronizationManager.isActualTransactionActive() && !transactional) throw denied();
+        boolean transactional = TransactionSynchronizationManager.isActualTransactionActive();
+        if (transactional && !TransactionSynchronizationManager.isSynchronizationActive()) throw denied();
         FenceContext context = null;
         if (transactional)
         {
@@ -162,14 +162,22 @@ public class SessionSecurityService implements SecurityMutationFence
         return new Mutation()
         {
             private boolean closed;
+            private boolean successful;
+            @Override public void markSuccessful()
+            {
+                if (closed) throw new IllegalStateException("Security mutation is already closed");
+                successful = true;
+            }
             @Override public void close()
             {
                 if (closed) return;
                 closed = true;
+                if (!successful) owned.unconfirmed = true;
                 if (--owned.depth == 0 && !owned.transactional)
                 {
                     localMutation.remove();
-                    finish(owned);
+                    if (!owned.unconfirmed) finish(owned);
+                    else log.error("Security mutation autocommit outcome is unconfirmed; pending fences require operator recovery (count={})", owned.keys.size());
                 }
             }
         };
@@ -201,6 +209,7 @@ public class SessionSecurityService implements SecurityMutationFence
         private final String pending = "p:" + UUID.randomUUID();
         private final Set<String> keys = new LinkedHashSet<>();
         private int depth;
+        private boolean unconfirmed;
 
         private FenceContext(boolean transactional) { this.transactional = transactional; }
         private SessionSecurityService service() { return SessionSecurityService.this; }

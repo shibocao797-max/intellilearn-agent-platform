@@ -11,6 +11,10 @@ bounded engineering acceptance, not commercial-launch approval.
   security change or be recreated by a late refresh after logout.
 - Transaction outcome controls invalidation. An unknown outcome remains closed
   pending operator recovery; there is no timeout that silently opens access.
+- Autocommit writes require explicit normal-completion acknowledgment from all
+  nested scopes. A caught mapper failure remains pending; synchronization-only
+  contexts cannot report an actual database commit. Routine import validation
+  reports preserve partial success without leaving global authentication pending.
 - Case-insensitive login revalidation uses the stable user ID while rejecting a
   real rename race. Cached profile edits cannot restore stale credentials or
   permission fields.
@@ -54,7 +58,7 @@ bounded engineering acceptance, not commercial-launch approval.
   document embeddings, zero for an unchanged refresh, and one for a one-document
   change. This is avoided work, not a measured latency or capacity guarantee.
 - Independent task review approved spec compliance and code quality. The
-  focused 41-test run and subsequent 318-test backend run had no failures,
+  focused 41-test run and final 352-test backend run had no failures,
   errors, or skips. Host tests used JDK 21 targeting Java 17; full exact-head
   Java 17 CI remains a separate publication gate. See
   [retrieval-refresh maintenance](retrieval-refresh.md).
@@ -73,6 +77,8 @@ bounded engineering acceptance, not commercial-launch approval.
   package after retrieval commit `dd71df1`, using Temurin 17.0.20.1. Only
   run-owned synthetic users and infrastructure were used; no provider was
   called, and vector retrieval was disabled only in that runtime fixture.
+  After the final autocommit-outcome fix, all 84 assertions passed again against
+  the fresh package in the same Java 17 fixture.
 - The final student source passed 63 tests and its production build; the final
   administrator source passed 25 tests and its production build. The
   administrator build retains existing bundle-size and Browserslist warnings.
@@ -84,14 +90,21 @@ bounded engineering acceptance, not commercial-launch approval.
 
 ## Final Combined Local Acceptance
 
-- After all four task implementations, a fresh `mvn clean verify` passed 318
+- After all four tasks and the independently reviewed autocommit-outcome fix,
+  a fresh `mvn clean verify` passed 352
   tests across 26 suites with zero failures, errors, or skips. All required
   Redis/MySQL environment flags pointed to run-owned disposable services.
 - The infrastructure checker ran immediately after that clean reactor build.
   All six exact required reports passed: conversation Redis 3 tests, login
-  snapshot Redis 6, token-session Redis 12, mutation-boundary Redis 52, profile
+  snapshot Redis 6, token-session Redis 15, mutation-boundary Redis 83, profile
   MySQL 1, and workspace MySQL 2. No stale replacement report or skipped suite
   satisfied the gate.
+- Final whole-branch review identified an autocommit failure path that reopened
+  security fences before the outcome was known. Regression tests reproduced
+  the failure across 25 real service entry points and a synchronization-only
+  context. The correction also covers nested failures and ordinary partial-import
+  reports. Independent rereview approved the complete nine-file fix with no
+  remaining findings; its focused run passed 105 tests without failures or skips.
 - CI now provisions separate disposable MySQL and Redis services and runs the
   report gate immediately after Maven. The SQL-initialization validation keeps
   its separate container and lifecycle. See the

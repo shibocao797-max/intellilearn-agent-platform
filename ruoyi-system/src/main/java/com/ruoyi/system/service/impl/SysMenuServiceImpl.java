@@ -312,9 +312,11 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int insertMenu(SysMenu menu)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
-            return menuMapper.insertMenu(menu);
+            int rows = menuMapper.insertMenu(menu);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -327,9 +329,11 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int updateMenu(SysMenu menu)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
-            return menuMapper.updateMenu(menu);
+            int rows = menuMapper.updateMenu(menu);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
@@ -368,9 +372,11 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public int deleteMenuById(Long menuId)
     {
-        try (var ignored = securityMutationFence.beginPolicyMutation())
+        try (var mutation = securityMutationFence.beginPolicyMutation())
         {
-            return menuMapper.deleteMenuById(menuId);
+            int rows = menuMapper.deleteMenuById(menuId);
+            mutation.markSuccessful();
+            return rows;
         }
     }
 
