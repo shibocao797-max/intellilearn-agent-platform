@@ -177,7 +177,6 @@
         <span class="material-symbols-outlined" aria-hidden="true">history</span>
         {{ $t('Review recovery copy') }}
       </button>
-      <p v-if="workspace.state.recoveryAvailable && !workspace.state.recoveryDurable" class="workspace-save-status" role="status" aria-live="polite">{{ $t('Browser storage is unavailable. Keep this page open; a recovery copy cannot survive closing it.') }}</p>
 
       <nav class="nav-section nav-footer">
         <div class="settings-dock" :class="{ active: isSettingsRoute }">
@@ -333,6 +332,16 @@
           <span v-if="syncStatus" class="sync-status" :class="syncStatusTone" role="status" aria-live="polite">{{ syncStatus }}</span>
         </div>
       </header>
+
+      <p
+        v-if="workspace.state.recoveryAvailable && !workspace.state.recoveryDurable"
+        class="workspace-save-status workspace-recovery-warning"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {{ $t('Browser storage is unavailable. Keep this page open; a recovery copy cannot survive closing it.') }}
+      </p>
 
       <p
         class="shell-task-status-announcement"
